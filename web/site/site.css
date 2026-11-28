@@ -344,3 +344,6 @@ h1 em { font-style: normal; color: var(--mint); }
 .dxpill:disabled { opacity: .45; cursor: default; }
 
 #cases.cases { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 860px; }
+
+.dxlist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 860px; max-height: none; overflow: visible; margin-bottom: 6px; }
+.dxrow { padding: 12px 18px; } .dxrow .who b { font-size: 16px; } .dxlist:empty { display: none; }

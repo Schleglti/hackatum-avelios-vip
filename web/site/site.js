@@ -34,11 +34,14 @@ const DX_LOCKED = "Migraine with aura";
 let DX = DX_LOCKED;
 const playable = () => CASE.ready && DX === "Migraine with aura";
 function cases() {
-  // a real search over all diagnoses; for the demo only the locked one can be picked, the rest show greyed out
-  const qy = $("cSearch").value.trim().toLowerCase(), open = document.activeElement === $("cSearch");
-  const hits = DIAGNOSES.filter((d) => !qy || d.toLowerCase().includes(qy) || qy === DX.toLowerCase()).slice(0, 12);
-  $("dxlist").innerHTML = open ? hits.map((d) => `<button class="dxpill ${d === DX ? "on" : ""}" data-dx="${esc(d)}" ${DX_LOCKED && d !== DX_LOCKED ? "disabled" : ""}>${esc(d)}</button>`).join("") : "";
-  document.querySelectorAll("[data-dx]").forEach((b) => (b.onmousedown = (e) => { e.preventDefault(); DX = b.dataset.dx; $("cSearch").value = DX; $("cSearch").blur(); cases(); }));
+  // diagnoses like the patient cards: the demo one first and selected, the others below, faded; the search filters them
+  const qy = $("cSearch").value.trim().toLowerCase(), searching = qy && qy !== DX.toLowerCase();
+  const area = (d) => (CASES.find((c) => c.ddx[0] === d) || CASES.find((c) => c.ddx.includes(d)) || {}).area || "";
+  const rest = DIAGNOSES.filter((d) => d !== DX && (!searching || d.toLowerCase().includes(qy)));
+  const list = [...(!searching || DX.toLowerCase().includes(qy) ? [DX] : []), ...rest.slice(0, searching ? 8 : 4)];
+  $("dxlist").innerHTML = list.map((d) => `<button class="casecard dxrow ${d === DX ? "picked" : ""}" data-dx="${esc(d)}" ${DX_LOCKED && d !== DX_LOCKED ? "disabled" : ""}>
+      <div class="who"><b>${esc(d)}</b><span>${esc(area(d))}</span></div><span class="state">${d === DX ? "Selected" : "Coming soon"}</span></button>`).join("");
+  document.querySelectorAll("[data-dx]").forEach((b) => (b.onclick = () => { DX = b.dataset.dx; $("cSearch").value = ""; cases(); }));
   $("cCount").textContent = "";
   // shown: Emma, and one patient below as "Avatar coming" (the rest of the library stays for the evaluations log)
   const SHOWN = CASES.filter((c) => c.ready).concat(CASES.filter((c) => !c.ready).slice(0, 1));
@@ -53,10 +56,8 @@ function cases() {
   $("pairNote").textContent = playable() ? "" : `${CASE.name.split(", ").reverse().join(" ")}'s avatar is coming. For the demo: Emma Clarke.`;
   document.querySelectorAll('.actions [data-go="interview"]').forEach((b) => b.toggleAttribute("data-noavatar", !playable()));
 }
-$("cSearch").value = DX;
 $("cSearch").addEventListener("input", cases);
-$("cSearch").addEventListener("focus", () => { $("cSearch").select(); cases(); });
-$("cSearch").addEventListener("blur", () => { $("cSearch").value = DX; setTimeout(cases, 0); });   // back to the chosen diagnosis
+$("cSearch").addEventListener("focus", () => $("cSearch").select());
 $("random").onclick = () => { const r = CASES.filter((c) => c.ready); CASE = r[Math.floor(Math.random() * r.length)]; cases(); };   // a random patient for this diagnosis
 
 // --- the hero text follows the step ---
