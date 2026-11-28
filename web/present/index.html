@@ -183,11 +183,12 @@ $("coldframe").addEventListener("load", () => {
 });
 function live(on) { $("live").classList.toggle("on", on); document.body.classList.toggle("lit", on); }
 // scroll the website so the part that matters fills the screen (the app card, Emma, the review)
-function scrollSite(sel, ms = 900, delay = 150) {
+function scrollSite(sel, ms = 900, delay = 150, center = false) {
   const go = (n) => { try {
     const w = site(), el = w.document.querySelector(sel);
     if (!el || el.offsetParent === null) { if (n) setTimeout(() => go(n - 1), 250); return; }
-    const from = w.scrollY, to = from + el.getBoundingClientRect().top, t0 = performance.now();
+    const r = el.getBoundingClientRect(), from = w.scrollY, t0 = performance.now();
+    const to = from + r.top - (center ? Math.max(0, (w.innerHeight - r.height) / 2) : 0);   // center: the element in the middle of the screen
     const step = (t) => { const u = Math.min(1, (t - t0) / ms), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // ease in-out
       w.scrollTo(0, from + (to - from) * e); if (u < 1) w.requestAnimationFrame(step); };
     w.requestAnimationFrame(step);
@@ -198,7 +199,7 @@ function scrollSite(sel, ms = 900, delay = 150) {
 let evalWait = null;
 function playEvaluation(tries = 200) {
   clearTimeout(evalWait);
-  if (run("!!SUB")) { run("evaluate()"); scrollSite("#step-evaluating", 700); return; }
+  if (run("!!SUB")) { run("evaluate()"); scrollSite("#step-evaluating", 1600); return; }
   if (tries === 200) run("EVALUATING = true; go('evaluating'); EVALUATING = false; waitingPage()");   // show the waiting scanner meanwhile
   if (tries) evalWait = setTimeout(() => playEvaluation(tries - 1), 300);
 }
@@ -225,13 +226,13 @@ const BEATS = [
   { cold: true },                                                                                        // cold open: flat clip, then frozen
   { slide: "why" },
   { live: () => { run("go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 3200, 1400); } },     // the website: the hero first, then a slow glide down to the dashboard
-  { live: () => { run("IPAD.skip = true; go('interview')"); scrollSite(".app"); } },                  // the interview: Emma loads
+  { live: () => { run("IPAD.skip = true; go('interview')"); run("scrollTo(0, 0)"); scrollSite(".stagewrap", 3000, 700, true); } },   // the interview: from the top, a slow glide down to Emma
   { live: () => { click("full"); startEmma(); }, voice: true },                                         // full screen, mic on: talk until the next click
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
   // not yet: the waiting page, and the website plays it the moment the iPad submits.
   { live: () => { run("focusMode(false)"); playEvaluation(); } },
   // the evaluation: score, progress and the five bars (feedback stays closed)
-  { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite(".app"); } },                             // score today and progress
+  { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite(".app", 1600); } },                             // score today and progress
   { slide: "ami" },
   { slide: "bench" },
   { slide: "end" },
