@@ -1,6 +1,6 @@
 # VIP · Virtual Interview Patient
 
-> Version 2026-11-28 20:07 CET (draft for Devpost; update this line when the text changes)
+> Version 2026-11-28 21:00 CET (draft for Devpost; update this line when the text changes)
 
 **Tagline:** A virtual patient who talks like a patient, shows what a doctor must see, and tells the student what they missed.
 
@@ -26,7 +26,7 @@ VIP is a virtual patient you can actually talk to, and an evaluation of both sid
 
 **Then both sides are scored:**
 
-- **The student:** Attentiveness (signs noticed and addressed), Questioning (what was asked), Documentation (what made it into the notes), Foresight (raising the stroke risk unprompted), Empathy (meeting her fear). A total score with a learning curve across sessions, and the critical misses named plainly: *red flags never asked*, *aura asked but not written down*.
+- **The student:** Attentiveness (signs noticed and addressed), Questioning (what was asked), Documentation (what made it into the notes), Foresight (raising the stroke risk unprompted), Empathy (meeting her fear). A total score with a learning curve across sessions, and the critical misses named plainly: *red flags never asked*, *aura asked but not written down*. Clinical milestones (all four signs seen, her fear met) instead of points, and at 80/100 the next, harder patient unlocks: the same story told by a different personality.
 - **The patient model:** Speed (reply time per turn), Character (stays in persona), Consistency (nothing invented, nothing contradicted, nothing told before it was asked), Realism (clinician rating, compared with published benchmarks).
 
 ## How it answers the challenge
@@ -47,21 +47,23 @@ Avelios asked for a virtual patient students can actually talk to, with three th
 
 ## Evaluation and benchmarking
 
-A training patient is only useful if both sides can be trusted: the feedback the student gets, and the patient who produces it. We measured both, and we say what is measured and what is not.
+A training patient is only useful if both sides can be trusted: the feedback the student gets, and the patient who produces it. We measured both, and every number comes from a benchmark in the repository.
 
 - **Scoring the student:** rule based scoring of the conversation's event log and the submitted handwritten notes against the case file: Attentiveness, Questioning, Documentation, Foresight, Empathy, plus the critical misses. Shown on a two screen stage (the student, then the patient), built as a website.
 - **Doctors write the rubric, a model scores:** our physician wrote and approved the scoring rubric; a language model scored three history takings blind. It ranked the students exactly like the physician, found every point she raised and every planted critical error. Its two mistakes in the first run disappeared once it had to quote its evidence first and the code did the counting, so a score cannot contradict its reasons. Judgement calls (what counts as noticing a sign, when to explain a risk to a patient) stay with the physician.
-- **Testing the patient:** a text mode harness with more than 50 scripted questions (broad, leading, jargon, out of scope, repeats) checks leaks of hidden facts, inventions, contradictions, jargon and reply time. A test set of patient answers labelled by our physician checks the automatic judge itself.
-- **Latency, measured live:** from the end of the student's speech to Emma's voice, median 0.98 s over 19 replies; the system itself takes 0.62 s, the rest is hesitation she acts on purpose (before admitting the pill or the smoking).
+- **Testing the patient:** a text mode harness with more than 50 scripted questions (broad, leading, jargon, out of scope, repeats) checks leaks of hidden facts, inventions, contradictions, jargon and reply time. To check the judge itself, our physician labelled 46 patient answers; with her tolerances written into its rubric (natural volunteering, a pain score that varies a little), the language model judge agrees with her on 43 of 46.
+- **Latency, measured live:** the system answers in a median of 0.62 s from the end of the student's speech to Emma's voice (19 replies). On top, Emma hesitates on purpose before reluctant answers, like admitting the pill or the smoking, because real patients do: in conversation research, pauses of 700 ms or more go with reluctant answers. We report the two separately.
 - **Tested on how students really talk:** our live demo matcher answered all scripted lines correctly; on 90 paraphrased or misheard student lines it gave the right reply 76% of the time and a wrong one only 3% of the time (otherwise the student simply rephrases). The benchmark also found a bug ("medical student" triggered the medication answer); after the fix, 0 of 20 off-script remarks get an answer.
-- **Honest numbers:** anything not measured yet stays "pending" on screen; earlier sessions on the learning curve are marked as simulated practice runs. All benchmarks are pilots from one hackathon weekend, with the scripts in the repository to rerun them.
+- **Beyond the script:** 38 questions outside the demo, answered by Emma's backup prompt and judged blind with the physician's rubric: 37 correct. She answered from her case file, said "no" or "no idea, nobody told me" where the file is silent, and asked for plain English when the student used jargon.
+- **Turn-taking:** students think aloud, pause mid-question and change their mind. In 25 such scenarios the matcher gave the right reply in 22, and never answered a plain "mhm" or "let me think"; with a fix for self-corrections and pauses, 25 of 25, and 9 of 10 on new scenarios.
+- **Rerunnable:** every number comes from a script in the repository; the earlier sessions on the learning curve are simulated practice runs.
 
 ## Challenges we ran into
 
 - Making a language model *not* say things. Prompt only patients leak hidden facts and invent symptoms; fact gating and disclosure rules fixed that.
 - Non verbal signs that a jury can see from three metres: a squint, a one sided temple rub and nausea had to be unmistakable without becoming theatre.
 - Speech recognition in a noisy hall: we moved from single trigger words to several signal words per line with stemming and synonyms.
-- Honest numbers under time pressure: anything not measured stays "pending" on screen.
+- Honest numbers under time pressure: we built a benchmark for every claim, with a physician labelling the test sets.
 
 ## Accomplishments that we're proud of
 

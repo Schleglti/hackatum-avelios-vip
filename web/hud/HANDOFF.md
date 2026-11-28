@@ -45,3 +45,13 @@ Total score = mean of the 5 student lines; each earlier session = mean of the sa
 - Small grey labels `#a9adcf`; text `#f4f5fb`; number circles `#2a20e0`
 - Status colours (validated for contrast and colour blindness on `#1d2263`): ok `#36b176`, warn `#c99322`, critical `#c95ae8`, neutral `#8a8fb8`; always with a word or symbol, never colour alone
 - Thin bars (0.55vh), grey tick = last session, dashed line = target, dashed outline = pending
+
+## Added 28 Nov evening: what she showed, and coaching tips
+- **"Did you look?"** (first Oberarzt beat): a card over the lower part of the app image, "What she showed you": time (mm:ss),
+  sign, ✓ how the student noticed it / ✗ not noticed. Data: `walkthrough.json` → `student[key=look].replay` (from the demo's
+  event log: sign_start time + noticed event; sample until a live run).
+- **"And next time?"** (new beat after "Overall?"): card "Next time" with at most 2 tips, from `data/coaching.json` (templates,
+  physician approval pending) filled with the evaluated misses: critical first, never asked before not written.
+- **Progression on the score card** (visible at "Overall?", no extra beat): milestone badges computed from the scored criteria
+  (all signs noticed, empathy 100, foresight 100, red flags asked) and the next patient unlocking at 80 (`data/progression.json`;
+  dashed "unlock 80" line on the learning curve, chip "Unlocked: Mr. Miller, sceptic").

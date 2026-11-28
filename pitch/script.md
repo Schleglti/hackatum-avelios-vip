@@ -1,6 +1,6 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 19:31 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-28 21:00 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
@@ -78,18 +78,19 @@ Field by field, so the screen matches what you say and write (the sample evaluat
 
 | → | Oberarzt (very brief) | Screen |
 |---|---|---|
-| 1 | "Did you **look**?" | 1 · Attentiveness 100%: light, left temple, nausea, fear |
+| 1 | "Did you **look**?" | 1 · Attentiveness 100% + card "What she showed you": 0:12 light ✓ · 0:41 left temple ✓ · 1:05 nausea ✓ · 1:58 fear ✓ |
 | 2 | "Did you **ask**?" | 1 · Questioning 64% · missing: Red flags (critical), Pain score, History +2 |
 | 3 | "Did you **write** it down?" | 1 · Documentation 89% · missing: Aura (critical) |
 | 4 | "And her **fear**?" | 1 · Empathy 100% |
-| 5 | "**Overall**?" | 1 · 91/100, +17 vs last session, learning curve over 7 sessions, 2 critical missing |
-| 6 | *(turns to the patient)* "And you. **Fast** enough?" | 2 · Speed: reply time per turn vs 1.2 s |
-| 7 | "Made anything **up**?" | 2 · Consistency: 0 invented · 0 contradicted · 0 told before asked |
+| 5 | "**Overall**?" | 1 · 91/100, +17 vs last session, learning curve over 7 sessions, 2 critical missing; milestones (✓ all 4 signs, ✓ met her fear, ✓ thought ahead, ○ red flags) and "Unlocked: Mr. Miller, sceptic" (no words needed) |
+| 6 | "And **next time**?" | 1 · card "Next time": 1. Ask for the red flags: weakness, numbness, trouble speaking. 2. Write the aura into your notes. |
+| 7 | *(turns to the patient)* "And you. **Fast** enough?" | 2 · Speed: system delay per turn (Emma's hesitation in grey) |
+| 8 | "Made anything **up**?" | 2 · Consistency: 0 invented · 0 contradicted · 0 told before asked |
 
 Not asked, but visible on screen: Foresight (screen 1), Character and Realism (screen 2). The → key skips them.
 
 *(one more → shows the patient screen without highlight; then press 5)*
-**Cut if running late:** beat 6 (Speed; the line stays visible). **Only real numbers:** sessions 1 to 6 on the curve are simulated practice runs (scripted test students through the same scorer); anything not measured stays "pending". Key **6** opens the patient screen directly. **App on screen:** start the stage with `?notes=<app url>` or put a screenshot at `web/hud/data/app_screenshot.png`.
+**Cut if running late:** beat 7 (Speed; the line stays visible). **Only real numbers:** sessions 1 to 6 on the curve are simulated practice runs (scripted test students through the same scorer); anything not measured stays "pending". Key **6** opens the patient screen directly. **App on screen:** start the stage with `?notes=<app url>` or put a screenshot at `web/hud/data/app_screenshot.png`.
 
 ## 4. Tech + close
 *(press 5)*
@@ -108,6 +109,7 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 | Why not an actor? | "An actor can't be there for every student, at 11 pm, showing the same signs every time. And there are never enough of them." |
 44| Where do the facts come from? | "Every case is written by a physician: facts, what the patient reveals when, and the expected presentation." |
 | Hallucinations? | "Every medical fact comes from the case file a physician wrote. In the demo the lines are scripted; for questions beyond the script, a language model backup answers from the case knowledge, and if the file has no answer, she says she's not sure, like a real patient, instead of inventing something." |
+| Isn't she slow sometimes? | "The system answers in about half a second. When you ask about the pill, she hesitates on purpose, because real patients do: in conversation research, long pauses go with reluctant answers." |
 | Is the iPad connected? | "Yes, the app sends the notes to the evaluation. On stage we show the prepared page so wifi can't break the demo." |
 | How do you know the scoring is right? | "Doctors write the rubric, a model scores. In a blind pilot I scored three history takings myself; the model, using my rubric, ranked them exactly like me and found every critical error. It has to quote its evidence first, so a score can't contradict its reasons." |
 | What's next? | "A case editor for teachers: a new patient is one file, a new personality a handful of traits." |
@@ -115,6 +117,9 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
+| 2026-11-28 21:00 | Christina | Score card shows milestones and the next unlocked patient (visual only, no extra words) |
+| 2026-11-28 20:52 | Christina | Oberarzt: 'Did you look?' shows what she showed and when; new beat 'And next time?' with two coaching tips (about +3 s) |
+| 2026-11-28 20:09 | Christina | Q&A: hesitation is realism (system delay about half a second) |
 | 2026-11-28 19:31 | Christina | Q&A: hallucinations (case file + backup says 'not sure'), scoring (physician rubric pilot instead of the 79% judge number), personality wording |
 | 2026-11-28 19:15 | Christina | Heading "Timeline" above the overview table |
 | 2026-11-28 17:54 | Christina | Why: "from the patient history"; demo intro: "A lawyer, frustrated by her headache. Let's look into the anamnesis. Watch out for her face and her gestures."; step 1 opens with "I hear you, but before we jump to conclusions" (answers her sinus theory) |

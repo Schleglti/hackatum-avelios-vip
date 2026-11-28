@@ -1,0 +1,28 @@
+{
+ "status": "draft templates by Claude, physician approval pending (Christina)",
+ "note": "Coaching tips at the Oberarzt's last question 'And next time?'. The stage picks at most 2, in this order: critical anamnesis misses, other anamnesis misses, signs not noticed, empathy, foresight. {label} = field or sign name.",
+ "by_field": {
+  "red_flags": {
+   "not_asked": "Ask for the red flags: weakness, numbness, trouble speaking. Only then can you rule out a stroke."
+  },
+  "aura": {
+   "not_documented": "Write the aura into your notes. You asked, but it never made it in.",
+   "not_asked": "Ask what happened before the headache: the aura changes everything here."
+  },
+  "contraception": {
+   "not_asked": "Ask about contraception. With an aura, the combined pill is the key risk."
+  },
+  "smoking": {
+   "not_asked": "Ask about smoking, calmly and without judging, then get the amount."
+  }
+ },
+ "generic": {
+  "not_asked": "Ask about {label}.",
+  "not_documented": "Write {label} into your notes: you asked, but it never made it in.",
+  "documented_wrong": "Check {label} in your notes against what she said.",
+  "invented": "Only write what she said: {label} was never mentioned."
+ },
+ "sign_missed": "She showed it without words: {label}. Name it or act on it.",
+ "empathy": "When she is afraid, name the fear before you move on.",
+ "foresight": "Connect the dots: aura plus the combined pill (and smoking) means a higher stroke risk. Tell her, or plan it."
+}

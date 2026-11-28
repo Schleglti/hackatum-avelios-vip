@@ -1,0 +1,13 @@
+{"note": "Held-out turn-taking scenarios, written AFTER the matcher patch (28 Nov), never used for tuning. Same format as scenarios.json.",
+ "scenarios": [
+  {"cat": "thinking aloud", "say": ["Hmm, okay, so, the headache... what is the pain like, roughly?"], "expect": [{"step": 2}]},
+  {"cat": "thinking aloud", "say": ["Just noting that down. Are you feeling sick at all?"], "expect": [{"step": 6.5}]},
+  {"cat": "thinking aloud", "say": ["Okay. Light, pain, got it. Any medicines you take?"], "expect": [{"step": 6}]},
+  {"cat": "topic change", "say": ["Have you ever had... no, sorry, let me first ask: do you use any contraception?"], "expect": [{"step": 7}]},
+  {"cat": "topic change", "say": ["Is the pain... actually, the light, should I turn it down?"], "expect": [{"step": 1}]},
+  {"cat": "topic change", "say": ["Do you take the pill, or, never mind, do you smoke?"], "expect": [{"step": 8}]},
+  {"cat": "pause mid-question", "say": ["Do you take", "any medication?"], "expect": [{"step": 6}]},
+  {"cat": "pause mid-question", "say": ["Do you smoke?", "Cigarettes, I mean."], "expect": [{"step": 8}]},
+  {"cat": "pause mid-question", "prefix": ["Any contraception, like the pill?"], "say": ["Because of the zigzag lights, the aura,", "the pill raises your risk of a stroke."], "expect": [{"step": 9, "event": "initiative:IN1"}]},
+  {"cat": "backchannel", "say": ["Okay, got it, thanks."], "expect": []}
+ ]}

@@ -1,6 +1,6 @@
 {
  "sample_data": true,
- "note": "Stage walkthrough, in the Oberarzt's speaking order. student[].past = earlier practice sessions (simulated practice runs through the same scorer). Total = mean of student[].now (and of each earlier session). Missing items come from anamnesis_result.json (critical fields not documented). Never put invented numbers here; null = not measured yet. missing_status: the stage lists the anamnesis fields with these statuses under that line (critical first). compute: asked | written = the stage recomputes 'now' from anamnesis_result.json (the JSON value is the fallback). beat: false = the line is shown but the Oberarzt does not ask about it (→ skips it). missing_items: fixed list shown as 'missing:' (used for signs not addressed aloud). Attentiveness = signs addressed aloud / signs shown (S01 light, S02 left temple, S03 nausea, S06 fear).",
+ "note": "Stage walkthrough, in the Oberarzt's speaking order. student[].past = earlier practice sessions (simulated practice runs through the same scorer). Total = mean of student[].now (and of each earlier session). Missing items come from anamnesis_result.json (critical fields not documented). Never put invented numbers here; null = not measured yet. missing_status: the stage lists the anamnesis fields with these statuses under that line (critical first). compute: asked | written = the stage recomputes 'now' from anamnesis_result.json (the JSON value is the fallback). beat: false = the line is shown but the Oberarzt does not ask about it (→ skips it). missing_items: fixed list shown as 'missing:' (used for signs not addressed aloud). Attentiveness = signs addressed aloud / signs shown (S01 light, S02 left temple, S03 nausea, S06 fear). replay (look beat): what the patient showed, when (mm:ss from the start), and whether the student noticed it; from the demo's event log (sign_start / noticed), sample until a live run.",
  "past_label": "Sessions 1 to 6: simulated practice runs",
  "student": [
   {
@@ -15,6 +15,32 @@
     50,
     50,
     75
+   ],
+   "replay": [
+    {
+     "t": "0:12",
+     "sign": "Squinting at the light",
+     "noticed": true,
+     "how": "dimmed it"
+    },
+    {
+     "t": "0:41",
+     "sign": "Rubbing only her left temple",
+     "noticed": true,
+     "how": "named it"
+    },
+    {
+     "t": "1:05",
+     "sign": "Swallowing hard, hand to her mouth",
+     "noticed": true,
+     "how": "asked"
+    },
+    {
+     "t": "1:58",
+     "sign": "Fear of a stroke",
+     "noticed": true,
+     "how": "met it"
+    }
    ]
   },
   {
