@@ -59,7 +59,15 @@ DELIVERY = {  # id: (text with [audio tags], speed)
     "step9_2":            ("[quietly] My gran had one. She was 82... [scared] Wait. Could it have been a stroke? This morning?", 1.05),
     "step10":             ("[relieved exhale] Okay. [softly, warmly] Thank you. That helps.", 0.93),
     "step10_2":           ("[anxious, insistent] Sorry, but... you didn't answer. Was it a stroke?", 1.03),
+    # Canned replies when the student goes off script and the live (LLM) reply is not available in time.
+    "offscript_what":     ("[irritated, confused] Sorry... what was that?", 1.05),
+    "offscript_back":     ("[sighs, impatient] Can we stick to my headache?", 1.08),
 }
+# Lines that are not in demo_lines.toml: off-script fallbacks (step "-").
+EXTRA_LINES = [
+    {"id": "offscript_what", "step": "-", "text": "Sorry... what was that?", "events": []},
+    {"id": "offscript_back", "step": "-", "text": "Can we stick to my headache?", "events": []},
+]
 
 # Two voices for Emma (persona "pragmatist", cases/migraine.toml):
 #   default: the irritable lawyer.
@@ -228,9 +236,19 @@ def lines(key: str, args):
         if ln.get("patient_voice_only"):
             todo.append({"id": lid + "_voice_only", "step": ln["step"], "text": ln["patient_voice_only"], "events": []})
 
+    todo += [dict(x) for x in EXTRA_LINES]
     OUT.mkdir(parents=True, exist_ok=True)
     manifest = {"voices": voice_ids, "model_id": TTS_MODEL, "lines": []}
+    keep = {}
+    if args.only:
+        # Regenerate only these ids; keep every other line from the existing manifest.
+        only = set(args.only.split(","))
+        old = json.loads((OUT / "manifest.json").read_text())
+        keep = {l["id"]: l for l in old["lines"] if l["id"] not in only}
     for item in todo:
+        if item["id"] in keep:
+            manifest["lines"].append(keep[item["id"]])
+            continue
         # Fear lines: the EM1 line itself and its voice only variant (same id prefix).
         fear = any(e in FEAR_EVENTS for e in item["events"]) or any(
             x["id"] == item["id"].removesuffix("_voice_only") and any(e in FEAR_EVENTS for e in x["events"]) for x in todo)
@@ -269,6 +287,7 @@ def main():
     c = sub.add_parser("create"); c.add_argument("--pick", type=int, required=True)
     c.add_argument("--voice", choices=VOICES, default="default")
     l = sub.add_parser("lines"); l.add_argument("--demo", default=str(ROOT / "demo" / "demo_lines.toml")); l.add_argument("--voice")
+    l.add_argument("--only", help="comma separated line ids to (re)generate; the rest of manifest.json is kept")
     j = sub.add_parser("demo"); j.add_argument("--demo", default=str(ROOT / "demo" / "demo_lines.toml"))
     args = ap.parse_args()
     if args.cmd == "demo":

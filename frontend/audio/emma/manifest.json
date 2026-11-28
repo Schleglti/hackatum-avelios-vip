@@ -919,6 +919,64 @@
     40,
     697
    ]
+  },
+  {
+   "id": "offscript_what",
+   "step": "-",
+   "text": "Sorry... what was that?",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/offscript_what.mp3",
+   "words": [
+    "Sorry...",
+    "what",
+    "was",
+    "that?"
+   ],
+   "wtimes": [
+    512,
+    816,
+    920,
+    1104
+   ],
+   "wdurations": [
+    288,
+    64,
+    120,
+    416
+   ]
+  },
+  {
+   "id": "offscript_back",
+   "step": "-",
+   "text": "Can we stick to my headache?",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/offscript_back.mp3",
+   "words": [
+    "Can",
+    "we",
+    "stick",
+    "to",
+    "my",
+    "headache?"
+   ],
+   "wtimes": [
+    340,
+    427,
+    520,
+    773,
+    907,
+    1013
+   ],
+   "wdurations": [
+    60,
+    53,
+    200,
+    107,
+    53,
+    907
+   ]
   }
  ]
 }

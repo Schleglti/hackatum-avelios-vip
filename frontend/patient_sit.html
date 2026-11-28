@@ -69,6 +69,7 @@
     </div>
     <input id="say" placeholder="…or type the student's line + Enter">
     <div id="heard"></div>
+    <label><span>AI reply when off script</span><input id="offscript" type="checkbox" checked></label>
     <div id="metrics"></div>
     <button class="alt" id="dlSession">⬇ session.json (reply times)</button>
     <h4>Emma: demo lines (voice + lip sync)</h4>
@@ -376,6 +377,7 @@
             if (id) metrics.studentDone(t); else { metrics.silentTurn(t); renderMetrics(); publishSession(); }
           }
           studentEnd = null;
+          if (said && id) convo.push({ student: said, patient: byId(id).text });
           if (early?.line !== line) {                       // not already reacting since mid-sentence
             const r = reactToLine(head, line.audio);
             if (r) log('react', r);
@@ -391,10 +393,46 @@
         },
         onMiss: said => {
           log('student', `"${said}" -> no trigger`);
-          heard.innerHTML = `<span class="miss">✗ no trigger</span> “${said}”`;
+          heard.innerHTML = `<span class="miss">✗ off script</span> “${said}”`;
+          offScript(said);
         }
       });
       window.dialog = dialog;
+
+      // --- Off script: the student said something no scripted line matches -----------------------------------
+      // scripts/demo_server.py asks a small LLM for a VERY short in-character reply (no new medical facts) and
+      // voices it with Emma's voice + word timings. Too slow (2.5 s), failed or over budget: a canned line.
+      const convo = [];                       // last exchanges, sent as context so she stays consistent
+      const offBox = document.getElementById('offscript');
+      if (P.get('offscript') === '0') offBox.checked = false;
+      let offBusy = false, cannedIdx = 0;
+      async function offScript(said) {
+        if (!offBox.checked || offBusy || said.trim().split(/\s+/).length < 2) return;   // ignore noise / single words
+        offBusy = true;
+        mic.pause();
+        const end = studentEnd; studentEnd = null;
+        if (end) metrics.studentDone({ endAt: end.endAt, source: end.source, label: said.toLowerCase().slice(0, 40), kind: 'off_script' });
+        const canned = () => byId(['offscript_what', 'offscript_back'][cannedIdx++ % 2]);
+        let line = null;
+        try {
+          const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 2500);
+          const r = await fetch('/api/offscript', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+            body: JSON.stringify({ utterance: said, history: convo.slice(-6), fear: dialog.emotions.has('EM1') }) });
+          clearTimeout(to);
+          const j = r.ok ? await r.json() : { fallback: 'server ' + r.status };
+          if (j.audio_base64) {
+            line = { id: 'offscript_live', step: '-', text: j.text, events: [], audio: 'data:audio/mpeg;base64,' + j.audio_base64,
+                     words: j.words, wtimes: j.wtimes, wdurations: j.wdurations };
+            log('off-script', `AI reply (${j.tone}, LLM ${j.ms?.llm} ms + voice ${j.ms?.tts} ms): "${j.text}"`);
+          } else log('off-script', 'canned reply (' + (j.fallback || 'no audio') + ')');
+        } catch (e) {
+          log('off-script', 'canned reply (' + (e.name === 'AbortError' ? 'too slow' : 'no server') + ')');
+        }
+        line = line || canned();
+        convo.push({ student: said, patient: line.text });
+        await playLine(line, { events: false });
+        offBusy = false;
+      }
       document.getElementById('startDemo').addEventListener('click', () => {
         logEl.innerHTML = ''; heard.textContent = '';
         log('demo', 'start');

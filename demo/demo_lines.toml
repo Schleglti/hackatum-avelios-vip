@@ -106,7 +106,7 @@ once = true
 [[line]]
 step = 6
 student_example = "Do you take any medication?"
-triggers = ["medic", "tablet", "painkiller", "drug", "anything regularly", "take anything"]
+triggers = ["medication", "medicine", "meds", "tablet", "painkiller", "drug", "anything regularly", "take anything"]
 patient = "Ibuprofen. Obviously."
 events = ["fact:M11", "sign_once:S07"]
 events_after_audio = ["sign_start:S03"]

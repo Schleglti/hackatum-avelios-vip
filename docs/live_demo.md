@@ -5,9 +5,10 @@ no LLM, no server. Source of truth: `pitch/script.md` and `demo/demo_lines.toml`
 
 ## Run
 ```
-cd frontend && python3 -m http.server 18380
+python3 scripts/demo_server.py        # serves frontend/ + the off-script API, http://127.0.0.1:8770/patient_sit.html
 ```
-Open `http://127.0.0.1:18380/patient_sit.html` in **Google Chrome** (Brave cannot do speech recognition),
+(A plain `cd frontend && python3 -m http.server` also works, without AI replies off script.)
+Open the page in **Google Chrome** (Brave cannot do speech recognition),
 click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a line + Enter works as a fallback.
 
 ## How it works
@@ -31,6 +32,19 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
    of her line ("Here." and "Then this." → left temple). Events from `demo_lines.toml` are logged on screen;
    `events_after_audio` fire after her line (nausea after "Ibuprofen. Obviously.").
    The main animations live in `frontend/patient_anims.mjs`.
+
+## Off script (AI native)
+If the student says something that matches no scripted line (and it is more than one word), the page asks
+`scripts/demo_server.py` for a reply: a small OpenAI model (`gpt-4.1-nano`) writes ONE very short in-character
+line (max ~10 words, e.g. "Sorry, what?", "Can we stick to my headache?") and may not add any medical fact Emma has
+not already said; ElevenLabs (fast model, Emma's voice) speaks it with word timings, so lip sync works.
+If that takes more than 2.5 s, fails, or the budget is used up, Emma says a canned line instead (never silence).
+Keys stay in `.env` (`OPENAI_API_KEY`, `ELEVENLABS_API_KEY`), never in the browser. Switch off: the panel checkbox or `?offscript=0`.
+
+**Budget:** every call is logged to `logs/offscript_usage.jsonl` and printed by the server (tokens, estimated USD,
+ElevenLabs characters, timings, running total); `GET /api/usage` returns the totals. Hard limits in `.env`:
+`VIP_OFFSCRIPT_BUDGET_USD` (default 0.50), `VIP_OFFSCRIPT_MAX_PER_MIN` (default 6); `max_tokens` is 40 and an
+identical line is answered from the cache.
 
 ## Timer and reply latency
 `frontend/demo_metrics.mjs`, shown in the operator panel. The conversation timer runs from **Start demo** to the

@@ -174,7 +174,9 @@
    "audio": "step6",
    "audio_voice_only": null,
    "triggers": [
-    "medic",
+    "medication",
+    "medicine",
+    "meds",
     "tablet",
     "painkiller",
     "drug",
