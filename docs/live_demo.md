@@ -74,8 +74,8 @@ p90, max and turns under the 1.2 s stage target, split into **system** time and 
 page also posts it to the parent window (`{type: 'vip-session', session}`).
 
 ## Look and pronunciation
-- Emma is dark blonde: the hair texture is recoloured when the avatar loads (`makeBlonde` in `patient_sit.html`);
-  `?hair=dark` keeps the original brunette.
+- Hair: Emma's own dark hair; `?hair=blonde` recolours it to dark blonde when the avatar loads (`makeBlonde` in
+  `patient_sit.html`).
 - Avelios outfit: the top is recoloured to Avelios navy (colours from avelios.com: #001233 navy, #0058dc blue),
   the white AVELIOS logo stays (`recolorTop`); `?outfit=teal` keeps the original.
 

@@ -148,9 +148,8 @@
     await head.showAvatar({ url: AVATAR, body: BODY, avatarMood: 'neutral', lipsyncLang: 'en' },
       ev => { if (ev.lengthComputable) status.textContent = 'Loading ' + Math.round(ev.loaded / ev.total * 100) + '%'; });
 
-    // Blonde: the hair colour is in the texture, so recolour it once (keeps strands, shading and alpha).
-    // ?hair=dark keeps the original brunette.
-    if ((P.get('hair') || 'blonde') === 'blonde') makeBlonde(head);
+    // Hair: the avatar's own dark hair by default. ?hair=blonde recolours the texture once (keeps strands, shading, alpha).
+    if (P.get('hair') === 'blonde') makeBlonde(head);
     function makeBlonde(head) {
       head.armature.parent.traverse(o => {
         if (!o.isMesh || !/hair/i.test(o.name) || !o.material?.map?.image) return;
