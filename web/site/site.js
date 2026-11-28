@@ -238,7 +238,7 @@ const MOCK_FIELDS = {
 };
 async function mockSubmit() {
   if (EVALUATING) return;
-  const blob = await (await fetch(DATA + "mock_notes.png")).blob();
+  const blob = await (await fetch(DATA + "mock_screen.png")).blob();
   const image = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
   await fetch("/api/anamnesis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
     session: "demo-" + Date.now(), case: "migraine", submitted_at: new Date().toISOString().slice(0, 19), code: SESSION ? SESSION.code : "",

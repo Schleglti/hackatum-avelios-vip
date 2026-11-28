@@ -431,3 +431,6 @@ html.pitch .progress h2 { font-size: clamp(34px, 3vw, 52px); } html.pitch .check
 html.pitch { --side: 2.5vw; } html.pitch .paper { max-height: 74vh; }
 html.pitch .paper { aspect-ratio: 1 / 1.38; height: 80vh; max-height: 80vh; width: auto; justify-self: center; }
 html.pitch .paper img { width: 100%; height: 100%; object-fit: contain; object-position: top center; background: #fff; }
+/* the scanned picture is the iPad screen: iPad proportions, as large as the screen allows */
+html.pitch .paper { aspect-ratio: 1640 / 2360; height: 84vh; max-height: 84vh; }
+html.pitch .evalwait { grid-template-columns: auto minmax(0, 1fr); justify-content: center; }

@@ -114,22 +114,6 @@
   </div>
 </section>
 
-<section class="slide" data-k="ami">
-  <div class="frame"></div>
-  <div class="inner ami">
-    <div>
-      <img class="appicon" src="img/ami-icon.png" alt="">
-      <h2>Talk. Note. <em>Get scored.</em></h2>
-      <ul class="steps">
-        <li><span class="ic">◉</span><div><b>Emma</b><small>A patient who only tells what you ask.</small></div></li>
-        <li><span class="ic">✎</span><div><b>AMI</b><small>Your notes on the iPad, question by question.</small></div></li>
-        <li><span class="ic">✓</span><div><b>The review</b><small>Every part scored against the case.</small></div></li>
-      </ul>
-    </div>
-    <div class="ipad"><img src="img/ami-answers.png" alt="AMI on the iPad: questions with handwritten answers, Next question and Submit"></div>
-  </div>
-</section>
-
 <section class="slide" data-k="end">
   <div class="frame"></div>
   <div class="inner">
@@ -200,7 +184,7 @@ let evalWait = null;
 function playEvaluation(tries = 200) {
   clearTimeout(evalWait);
   if (run("!!SUB")) {
-    run("evaluate()"); scrollSite("#step-evaluating", 1200, 50);
+    run("evaluate()"); scrollSite("#notepane", 1200, 50, true);
     const here = at; evalWait = setTimeout(() => { if (at === here) show(at + 1); }, 4500);   // the scan ends ("Evaluated"), then the evaluation opens by itself
     return;
   }
@@ -237,7 +221,6 @@ const BEATS = [
   { live: () => { run("focusMode(false)"); playEvaluation(); } },
   // the evaluation: score, progress and the five bars (feedback stays closed)
   { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite(".app", 1600); } },                             // score today and progress
-  { slide: "ami" },
   { slide: "bench" },
   { slide: "end" },
 ];
