@@ -540,6 +540,45 @@
                               anims: [{ name: 'pose', delay: 1e9, dt: [], vs: {} }] };   // keep the seated pose
       let flatState = null, frozen = false, coldRun = 0, flatPinned = [];
       const FLAT_PIN = /^(head|body|eyes?|brow|cheek|nose|chest)|^eyeBlink|^eyeSquint|^eyeWide|^eyeLook/;
+      // Points a bone (along its child) in a world direction, keeping its twist; z = towards the camera, y = up.
+      const _q = () => new THREE.Quaternion(), _v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+      function aim(name, dir, tip) {   // tip: which child bone gives its direction (a hand's first child is the thumb)
+        const bone = head.armature.getObjectByName(name);
+        const child = tip ? head.armature.getObjectByName(tip) : bone?.children.find(c => c.isBone);
+        if (!child) return;
+        bone.parent.updateWorldMatrix(true, false);
+        const world = bone.getWorldQuaternion(_q());
+        const now = child.position.clone().normalize().applyQuaternion(world);
+        const want = world.premultiply(_q().setFromUnitVectors(now, dir.clone().normalize()));
+        bone.quaternion.copy(bone.parent.getWorldQuaternion(_q()).invert().multiply(want));
+        bone.updateWorldMatrix(false, true);
+      }
+      // Rotates a bone about its own length so the vector from bone `from` to bone `to` (descendants) points to `want`.
+      function twist(name, from, to, want) {
+        const bone = head.armature.getObjectByName(name), A = head.armature.getObjectByName(from), B = head.armature.getObjectByName(to);
+        const child = bone?.children.find(c => c.isBone);
+        if (!child || !A || !B) return;
+        const world = bone.getWorldQuaternion(_q()), axis = child.position.clone().normalize().applyQuaternion(world);
+        const cur = B.getWorldPosition(_v()).sub(A.getWorldPosition(_v())).projectOnPlane(axis).normalize();
+        const tgt = want.clone().projectOnPlane(axis).normalize();
+        const ang = Math.atan2(axis.dot(cur.clone().cross(tgt)), cur.dot(tgt));
+        world.premultiply(_q().setFromAxisAngle(axis, ang));
+        bone.quaternion.copy(bone.parent.getWorldQuaternion(_q()).invert().multiply(world));
+        bone.updateWorldMatrix(false, true);
+      }
+      function robotPose() {
+        if (!head.armature) return;
+        for (const n of ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head']) aim(n, _v(0, 1, 0));
+        for (const [side, x] of [['Left', 1], ['Right', -1]]) {
+          aim(side + 'Shoulder', _v(x, 0.05, 0));
+          aim(side + 'Arm', _v(x * 0.08, -1, 0));          // stiff along the body
+          aim(side + 'ForeArm', _v(0, 0, 1));              // 90 degrees, straight forward
+          aim(side + 'Hand', _v(0, 0, 1), side + 'HandMiddle1');   // flat, no wrist bend
+          // Palms down: twist the forearm until the index knuckle is on the inner side, level with the little finger.
+          twist(side + 'ForeArm', side + 'HandPinky1', side + 'HandIndex1', _v(-x, 0, 0));
+          aim(side + 'Hand', _v(0, 0, 1), side + 'HandMiddle1');
+        }
+      }
       function goFlat() {
         if (flatState) return;
         stopHandAnim(head); if (heldCue) lowerHand(heldCue.name);
@@ -553,6 +592,12 @@
         if (!head.mtAvatar.__flat) head.mtAvatar.__flat = { ...head.mtAvatar[head.mtRandomized[0]], ms: [], is: [],
                                                             base: null, value: 0, applied: 0, needsUpdate: false, onchange: null };
         head.mtRandomized = ['__flat'];
+        // Robot posture on top of the seated pose (GPT's pose code untouched): spine, neck and head dead straight,
+        // upper arms stiff along the body, forearms at 90 degrees straight forward, symmetric. Applied after every
+        // other per-frame hook, so nothing else moves the body while she is flat.
+        const prevUpdate = head.opt.update;
+        flatState.update = prevUpdate;
+        head.opt.update = dt => { prevUpdate?.(dt); if (flatState) robotPose(); };
         head.volumeHeadVelocity = 0;            // no head bobbing with the voice
         Object.assign(head.opt, { avatarIdleEyeContact: 1, avatarSpeakingEyeContact: 1, avatarIdleHeadMove: 0, avatarSpeakingHeadMove: 0 });
         // Robot still at once: pin head, body, gaze, lids, brows, cheeks and breathing to 0 (fixed values beat every
@@ -579,6 +624,7 @@
         coldRun++;
         if (frozen) { head.start(); frozen = window.__frozen = false; }
         if (!flatState) return;
+        head.opt.update = flatState.update;                          // her own posture again
         for (const mt of flatPinned) head.setFixedValue(mt, null);   // let her move again
         flatPinned = [];
         head.mtRandomized = flatState.randomized;

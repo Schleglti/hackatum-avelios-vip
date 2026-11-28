@@ -182,7 +182,7 @@ def create(key: str, args):
     print(f"voice_id {r['voice_id']} saved to {(OUT / v['file']).relative_to(ROOT)}")
 
 
-def robotize(path: Path, mix: float = 0.5):
+def robotize(path: Path, mix: float = 0.8):
     """Slightly robotic, flat voice for the cold open: ffmpeg's FFT 'robotization' (phase set to zero), mixed with
     the original so it stays clear. Same length, so the word timings for lip sync still fit. Needs ffmpeg."""
     import shutil, subprocess
