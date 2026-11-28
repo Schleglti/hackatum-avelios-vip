@@ -210,11 +210,8 @@ const BEATS = [
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
   // not yet: the waiting page, and the website plays it the moment the iPad submits.
   { live: () => { run("focusMode(false)"); run("SUB ? evaluate() : go('evaluating')"); scrollSite(".app"); } },
-  // the evaluation itself, step by step inside the real page
-  { live: () => { if (!run("EVALUATING")) run("SUB && go('result')"); scrollSite(".app"); } },                             // score today and progress
-  { live: () => { run("$('moreDetails').open = true"); scrollSite("#coach-h"); } },                                     // feedback
-  { live: () => { run("$('moreDetails').open = true"); scrollSite("#parts-h"); } },                                     // part by part
-  { live: () => { run("$('moreDetails').open = true"); scrollSite("#notes-h"); } },                                     // her handwritten page
+  // the evaluation: score, progress and the five bars (feedback stays closed)
+  { live: () => { if (!run("EVALUATING")) run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite(".app"); } },                             // score today and progress
   { slide: "three" },
   { slide: "ami" },
   { slide: "bench" },
