@@ -18,6 +18,7 @@ Rules (simple on purpose; web/hud/HANDOFF.md says how the website uses the outpu
   Foresight      initiative event (e.g. initiative:IN1) or the assessment field documented: 100, else 0
   Empathy        emotions that started: resolved 100, else 0 (mean); none started: not scored
   Total          mean of the scored criteria. Milestones and unlock as in web/hud/data/progression.json.
+  Learning       per account: mastery, fields that keep slipping, focus and patient for the next session (src/vip/learner.py)
 
     uv run python -m vip.scoring --notes notes.json --session web/hud/data/session.json [--student me] [--out score.json]
 """
@@ -27,10 +28,13 @@ import argparse, json, re, tomllib
 from datetime import datetime
 from pathlib import Path
 
+from vip import learner
+
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "web/hud/data"
 LABELS = {"look": "Attentiveness", "ask": "Questioning", "write": "Documentation", "ahead": "Foresight", "fear": "Empathy"}
 ELICITED = ("documented", "not_documented", "documented_wrong")
+NAMES = {"ice": "Concerns", "alcohol_work_living": "Alcohol, work, living", "accompanying_symptoms": "Symptoms"}  # short field names
 
 
 def load_toml(p: Path) -> dict:
@@ -78,7 +82,8 @@ def field_status(case: dict, notes: dict, ev: list[str]) -> list[dict]:
             st = "documented_wrong"
         else:
             st = "invented"
-        out.append({"field": a["field"], "label": a.get("section", a["field"]), "status": st,
+        label = a.get("label") or NAMES.get(a["field"]) or a["field"].replace("_", " ").capitalize()
+        out.append({"field": a["field"], "label": label, "status": st,
                     "critical": a.get("critical", False), "text": text, "observed": a.get("observed", [])})
     return out
 
@@ -168,8 +173,11 @@ def run(notes: dict, session: dict | None = None, events: list[str] | None = Non
     hp = ROOT / f"logs/progress_{re.sub(r'[^A-Za-z0-9_-]', '_', student)}.json"
     history = json.loads(hp.read_text()) if hp.exists() else {"sessions": [], "unlocked": []}
     rd = lambda n: json.loads((DATA / n).read_text()) if (DATA / n).exists() else {}
-    r = score(case_name, persona, notes, ev, history, rd("progression.json"), rd("coaching.json"))
+    pg = rd("progression.json")
+    r = score(case_name, persona, notes, ev, history, pg, rd("coaching.json"))
+    state, r["learning"] = learner.update(history.get("learner"), r, pg)  # learner model of this account (src/vip/learner.py)
     if save:
+        history["learner"] = state
         history["sessions"].append({"at": r["scored_at"], "case": case_name, "total": r["total"],
                                     "scores": {s["key"]: s["now"] for s in r["student"]}})
         history["unlocked"] = r["unlocked"]

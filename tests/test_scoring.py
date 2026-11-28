@@ -38,3 +38,22 @@ def test_history_and_unlock_persist(tmp_path, monkeypatch):
         assert b["unlocked_now"] == "Mr. Miller, sceptic" and c["unlocked_now"] == "Emma, exhausted"
     finally:
         p.unlink(missing_ok=True)
+
+
+def test_learner_focus_mastery_and_next_patient():
+    student = "pytest_learner"
+    p = ROOT / f"logs/progress_{student}.json"
+    weak = {"case": "migraine", "fields": {"chief_complaint": "headache"}}
+    try:
+        a = run(weak, events=["fact:M01", "fact:M03"], student=student)["learning"]
+        assert a["sessions"] == 1 and a["focus"][0]["field"] in ("Aura", "Contraception", "Smoking", "Red flags")
+        assert a["focus"][0]["critical"] and a["next_session"]["patient"] == "same patient again"
+        for _ in range(3):
+            b = run(NOTES, SESSION, student=student)["learning"]
+        assert "Chief complaint" in b["mastered"]                         # documented 4 times in a row
+        assert any(f["field"] == "Red flags" for f in b["focus"])          # never asked: stays a focus
+        assert b["readiness"] < 91 and b["mastery"]["Questioning"] < 64   # the weak first session still weighs in
+        c = run(NOTES, SESSION, student=student)["learning"]
+        assert c["readiness"] >= 80 and c["next_session"]["patient"] == "Mr. Miller, sceptic"
+    finally:
+        p.unlink(missing_ok=True)

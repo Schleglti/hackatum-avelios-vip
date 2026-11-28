@@ -1,6 +1,6 @@
 # VIP: Virtual Interview Patient · hackaTUM 2026 · Avelios challenge
 
-> **Version 2026-11-28 21:25 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
+> **Version 2026-11-28 21:26 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
 
 A virtual patient medical students can actually talk to: a medical story revealed only when asked, a distinct personality,
 visible clinical signs, a conversation that flows, and feedback for the student (conversation + handwritten notes) and for
@@ -53,7 +53,7 @@ Every number reruns from the repository; results and data in the linked folders.
 | **Student scoring** (`bench/scoring/`) | Doctors write the rubric, a model scores: blind model run vs the physician's verdicts on 3 history takings | Same ranking as the physician; all her points and all planted critical errors found | see `bench/scoring/README.md` |
 | **Turn-taking** (`bench/turntaking/`) | Students think aloud, pause mid-question, change topic, say "mhm": 25 scenarios + 10 new ones | **22 of 25**; with the matcher patch (`patches/matcher_turntaking.patch`) **25 of 25**, and **9 of 10** on new scenarios; plain backchannels never trigger a reply | `node scripts/bench_turntaking.mjs --frontend frontend` |
 | **How students really talk** (`bench/matching/`) | Paraphrased and misheard student lines (90) and off-script remarks (20) | Script lines 9 of 9; paraphrased or misheard **76% right**, 3% wrong; off-script remarks answered 0 of 20 | `node scripts/bench_matching.mjs --frontend frontend` |
-| **Patient tests and scorer** (`src/vip/patient_tests.py`, `src/vip/scoring.py`) | 50+ scripted questions: broad, leading, jargon, out of scope, repeats. Rule based scorer (scores, milestones, unlock, tips) on the live run | 18 of 18 tests pass; the scorer reproduces the physician's hand evaluation field by field (15 of 15) | `uv run pytest` |
+| **Patient tests and scorer** (`src/vip/patient_tests.py`, `src/vip/scoring.py`) | 50+ scripted questions: broad, leading, jargon, out of scope, repeats. Rule based scorer (scores, milestones, unlock, tips) and learner model per account (mastery, focus, next patient) | 19 of 19 tests pass; the scorer reproduces the physician's hand evaluation field by field (15 of 15) | `uv run pytest` |
 
 ## Research basis (full list with verification status: [docs/references.md](docs/references.md))
 - **History:** the history alone led to the diagnosis in about 76 to 83% of outpatients (Hampton, *BMJ* 1975; Peterson, *West J Med* 1992).
@@ -72,6 +72,7 @@ Team board: https://github.com/users/Schleglti/projects/1
 ## Change log
 | Version (CET) | What changed |
 |---|---|
+| 2026-11-28 21:26 | Learner model per account `src/vip/learner.py`: skill mastery, fields to practise until mastered, recommended next patient |
 | 2026-11-28 21:25 | Mr. Miller 51 of 51 after the physician's decisions (rubric tolerance 7, insulin adherence in the case file) |
 | 2026-11-28 21:23 | Mr. Miller benchmark (49 of 51); live scorer `src/vip/scoring.py` (scores, milestones, unlock, tips) runs in the background on every Send |
 | 2026-11-28 20:47 | Off-script backup benchmark (37 of 38); matcher patch for turn-taking (25 of 25, 9 of 10 held-out) |
