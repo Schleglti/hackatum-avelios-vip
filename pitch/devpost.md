@@ -1,6 +1,6 @@
 # VIP · Virtual Interview Patient
 
-> Version 2026-11-28 21:29 CET (draft for Devpost; update this line when the text changes)
+> Version 2026-11-28 21:42 CET (draft for Devpost; update this line when the text changes)
 
 **Tagline:** A virtual patient who talks like a patient, shows what a doctor must see, and tells the student what they missed.
 
@@ -55,6 +55,7 @@ A training patient is only useful if both sides can be trusted: the feedback the
 - **Latency, measured live:** the system answers in a median of 0.62 s from the end of the student's speech to Emma's voice (19 replies). On top, Emma hesitates on purpose before reluctant answers, like admitting the pill or the smoking, because real patients do: in conversation research, pauses of 700 ms or more go with reluctant answers. We report the two separately.
 - **Tested on how students really talk:** our live demo matcher answered all scripted lines correctly; on 90 paraphrased or misheard student lines it gave the right reply 76% of the time and a wrong one only 3% of the time (otherwise the student simply rephrases). The benchmark also found a bug ("medical student" triggered the medication answer); after the fix, 0 of 20 off-script remarks get an answer.
 - **Beyond the script:** 38 questions outside the demo, answered by Emma's backup prompt and judged blind with the physician's rubric: 37 correct. She answered from her case file, said "no" or "no idea, nobody told me" where the file is silent, and asked for plain English when the student used jargon.
+- **The next patient holds up too:** Mr. Miller, the sceptic with chest pain a student unlocks, answered all 51 questions of his question bank in one conversation, judged blind with the same physician rubric: 51 of 51 correct (49 in the first run; our physician then ruled that ordinary everyday details are realistic, and that taking his insulin as usual belongs in the case file). He forgets his diabetes until it is asked directly, gives no number when lectured about smoking, and the true amount ("a pack a day, thirty years") when asked calmly.
 - **Turn-taking:** students think aloud, pause mid-question and change their mind. In 25 such scenarios the matcher gave the right reply in 22, and never answered a plain "mhm" or "let me think"; with a fix for self-corrections and pauses, 25 of 25, and 9 of 10 on new scenarios.
 - **Rerunnable:** every number comes from a script in the repository; the earlier sessions on the learning curve are simulated practice runs.
 
