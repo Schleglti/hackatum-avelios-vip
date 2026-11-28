@@ -7,3 +7,5 @@ recordings/
 logs/
 web/hud/data/anamnesis_submitted.json
 web/hud/data/app_submitted.png
+web/hud/data/ipad.json
+web/hud/data/server.json

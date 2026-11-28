@@ -17,7 +17,7 @@ score. POST /api/reset clears it (stage key 0). Standard library only, no instal
 
 Only the stage folders are served (web/, demo/); .git, .env, logs and everything else return 404.
 """
-import base64, json, os, re, socket, sys
+import base64, json, os, re, socket, sys, time
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
@@ -27,6 +27,8 @@ DATA = os.path.join(ROOT, "web", "hud", "data")
 LOGS = os.path.join(ROOT, "logs")
 SUB = os.path.join(DATA, "anamnesis_submitted.json")
 IMG = os.path.join(DATA, "app_submitted.png")
+IPAD = os.path.join(DATA, "ipad.json")      # the iPad app checks in every few seconds while it is open
+SERVER = os.path.join(DATA, "server.json")  # the address the iPad app needs (shown on the website for the first setup)
 SERVED = ("/web/", "/demo/", "/frontend/")  # frontend/: the avatar page the website embeds
 MAX_BYTES = 15 * 1024 * 1024
 
@@ -80,6 +82,15 @@ class Handler(SimpleHTTPRequestHandler):
                     os.remove(f)
             self.reply(200, {"ok": True})
             return
+        if path == "/api/ipad":  # check-in from the iPad app while it is open; the website waits for it
+            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                body = json.loads(self.rfile.read(n) or b"{}") if 0 <= n <= 4096 else {}
+            except Exception:
+                body = {}
+            write_json(IPAD, {"last_seen": time.time(), "device": str(body.get("device") or "iPad")[:60]})
+            self.reply(200, {"ok": True})
+            return
         if path != "/api/anamnesis":
             self.reply(404, {"error": "unknown endpoint"})
             return
@@ -110,12 +121,20 @@ class Handler(SimpleHTTPRequestHandler):
         status = {"received_at": now.isoformat(timespec="seconds"), "session": session, "case": sub.get("case"),
                   "submitted_at": sub.get("submitted_at"), "fields": len(sub.get("fields") or {}),
               "notes": sub.get("fields") or {},  # the website reviews what was actually written, part by part
+              "asked": sub.get("asked") or [],  # parts a question was written for: asked but not written vs never asked
                   "image": "data/app_submitted.png" if has_image else None}
         tmp = SUB + ".tmp"
         with open(tmp, "w") as fh:
             json.dump(status, fh, indent=1)
         os.replace(tmp, SUB)
         self.reply(200, {"ok": True, **status})
+
+
+def write_json(path, obj):
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(obj, fh)
+    os.replace(tmp, path)
 
 
 def lan_ip():
@@ -132,6 +151,7 @@ def lan_ip():
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
     srv = ThreadingHTTPServer(("0.0.0.0", port), partial(Handler, directory=ROOT))
+    write_json(SERVER, {"ipad_address": f"http://{lan_ip()}:{port}"})
     print(f"Stage:  http://localhost:{port}/web/hud/stage.html")
     print(f"iPad:   POST http://{lan_ip()}:{port}/api/anamnesis")
     try:
