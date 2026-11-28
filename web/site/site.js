@@ -39,25 +39,33 @@ const HERO = {
   interview: ["Talk to <em>Emma Clarke.</em>", "<b>Ask out loud.</b> Take your notes on the iPad as you would on the ward, then tap Submit.", "Choose another case", "case"],
   evaluating: ["Reading <em>your notes.</em>", "<b>Every part of the history</b> is checked against what Emma told you.", "Back to the interview", "interview"],
   result: ["Your history taking, <em>scored.</em>", "<b>What you noticed, asked and wrote down,</b> part by part, with what to ask next time.", "New interview", "case"],
+  evaluations: ["Every session, <em>on record.</em>", "<b>All your evaluations over time.</b> Open one to see how each criterion went.", "Start interview", "interview"],
   dashboard: ["Your progress, <em>at a glance.</em>", "<b>Every session and the patient model,</b> in one place: your learning curve, your evaluations, and how the virtual patient performs.", "Start interview", "interview"],
 };
 
 // --- steps ---
 function go(step) {
-  if (!STEPS.includes(step) && step !== "dashboard") step = "case";
+  const PAGES = ["evaluations", "dashboard"];
+  if (!STEPS.includes(step) && !PAGES.includes(step)) step = "case";
   if (step === "interview" && !IPAD.ok && !IPAD.skip) step = "case";   // the iPad first
+  if (step === "result" && !SUB) step = STEPS[Math.min(REACHED, 1)];  // no skipping: the evaluation exists only after Submit
+  if (step === "evaluating" && !EVALUATING) step = SUB ? "result" : STEPS[Math.min(REACHED, 1)];
+  if (STEPS.includes(step)) REACHED = Math.max(REACHED, STEPS.indexOf(step));
   const i = STEPS.indexOf(step);
   document.querySelectorAll(".step").forEach((s) => s.classList.toggle("on", s.id === "step-" + step));
-  document.querySelectorAll(".side a[data-go]").forEach((a) => { const j = STEPS.indexOf(a.dataset.go); a.classList.toggle("on", j === i); a.classList.toggle("done", j < i); });
+  document.querySelectorAll(".side a[data-go]").forEach((a) => { const j = STEPS.indexOf(a.dataset.go);
+    a.classList.toggle("on", a.dataset.go === step); a.classList.toggle("done", j >= 0 && j < i);
+    if (j >= 0) a.toggleAttribute("aria-disabled", j > REACHED && !(j === 3 && SUB)); });
   document.querySelectorAll(".side a[data-pane]").forEach((a) => a.classList.remove("on"));
   const [t, lead, cta, next] = HERO[step];
-  $("heroTitle").innerHTML = t; $("heroLead").innerHTML = lead; $("heroCta").innerHTML = `${cta} <span aria-hidden="true">›</span>`; $("heroCta").onclick = () => go(next);
+  $("heroTitle").innerHTML = t; $("heroLead").innerHTML = lead; $("heroCta").innerHTML = `${cta} <span aria-hidden="true">›</span>`;
+  $("heroCta").onclick = () => next === "case" && step === "result" ? newSession() : go(next);
   if (location.hash !== "#" + step) history.replaceState(null, "", location.search + "#" + step);
   if (step === "interview" && !$("patientpane").firstChild) patientPane();
   if (step === "evaluating" && !EVALUATING) waitingPage();
   if (step === "result") { pane("overview"); load(); }
   if (step === "case" || step === "dashboard") load().then(() => grow($("step-" + step)));
-  document.querySelectorAll('.side a[data-go="dashboard"]').forEach((a) => a.classList.toggle("on", step === "dashboard"));
+  if (step === "evaluations") load();
 }
 function pane(name, jump) {
   if (!$("step-result").classList.contains("on")) go("result");
@@ -68,22 +76,36 @@ function pane(name, jump) {
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); go(b.dataset.go); }));
 document.querySelectorAll("[data-pane]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); pane(a.dataset.pane, a.dataset.jump); }));
 
-// --- the iPad: the app checks in every few seconds while it is open (POST /api/ipad -> data/ipad.json) ---
-const IPAD = { ok: false, skip: false, name: "" };
-async function ipad() {
-  try {
-    const [s, cfg] = await Promise.all([get("ipad.json"), get("server.json").catch(() => null)]);
-    IPAD.ok = Date.now() / 1000 - s.last_seen < 10; IPAD.name = s.device || "iPad";
-    if (cfg) IPAD.address = cfg.ipad_address;
-  } catch (e) { IPAD.ok = false; try { IPAD.address = (await get("server.json")).ipad_address; } catch (_) {} }
-  $("ipad").className = "ipad " + (IPAD.ok ? "ok" : "");
-  $("ipad").innerHTML = IPAD.ok
-    ? `<i></i><div><b>${esc(IPAD.name)} is connected</b><span>AMI is open. Your notes will arrive here when you tap Submit.</span></div>`
-    : `<i></i><div><b>Open AMI on your iPad</b><span>First time only: in AMI → Settings → Server, enter <code>${esc(IPAD.address || "the address the stage server prints")}</code>. The app remembers it.</span></div>
-       <button class="btn line small" id="skipIpad" title="For testing without the iPad">Continue without iPad</button>`;
-  const skip = $("skipIpad"); if (skip) skip.onclick = () => { IPAD.skip = true; go("interview"); };
-  document.querySelectorAll('[data-go="interview"]').forEach((b) => b.toggleAttribute("aria-disabled", !IPAD.ok && !IPAD.skip));
+// --- pairing: each practice session has a 4-digit code; the iPad joins it (QR from the Camera app, or typed in AMI) ---
+const IPAD = { ok: false, skip: false, name: "", seen: false };
+let SESSION = null;
+async function session(fresh) {
+  if (!fresh) { try { SESSION = await get("session_code.json"); return; } catch (e) {} }
+  SESSION = await (await fetch("/api/session", { method: "POST" })).json(); SUB = null;
 }
+async function ipad() {
+  let s = null, cfg = null;
+  try { s = await get("ipad.json"); } catch (e) {}
+  try { cfg = await get("server.json"); } catch (e) {}
+  IPAD.seen = !!s && Date.now() / 1000 - s.last_seen < 10;       // AMI is open somewhere
+  IPAD.ok = IPAD.seen && SESSION && s.code === SESSION.code;       // ... and has joined this session
+  IPAD.name = (s && s.device) || "iPad";
+  const code = SESSION ? SESSION.code : "····", link = cfg ? `ami://join?server=${encodeURIComponent(cfg.ipad_address)}&code=${code}` : "";
+  $("ipad").className = "ipad " + (IPAD.ok ? "ok" : IPAD.seen ? "half" : "");
+  $("ipad").innerHTML = IPAD.ok
+    ? `<i></i><div><b>${esc(IPAD.name)} joined session ${code}</b><span>AMI is open and paired. Your notes arrive here when you tap Submit.</span></div><span class="code">${code}</span>`
+    : `<div class="qr" id="qr" aria-label="QR code to join with the iPad camera"></div>
+       <div><b>${IPAD.seen ? `${esc(IPAD.name)} is open, but not in this session` : "Pair your iPad"}</b>
+         <span>Scan the code with the iPad camera, or in AMI tap <b>Join session</b> and enter</span>
+         <span class="code big">${code}</span>
+         <span class="small">${cfg ? `Server ${esc(cfg.ipad_address)}` : ""}</span>
+         <button class="btn line small" id="skipIpad" title="For testing without the iPad">Continue without iPad</button></div>`;
+  if (!IPAD.ok && link && window.qrcode) { const qr = qrcode(0, "M"); qr.addData(link); qr.make(); $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+  const skip = $("skipIpad"); if (skip) skip.onclick = () => { IPAD.skip = true; go("interview"); };
+  document.querySelectorAll('.actions [data-go="interview"], .top [data-go="interview"]').forEach((b) => b.toggleAttribute("aria-disabled", !IPAD.ok && !IPAD.skip));
+}
+
+async function newSession() { await session(true); REACHED = 0; await ipad(); status(); go("case"); }
 
 // --- the live patient: the avatar app (frontend/patient_sit.html); its test controls stay behind the magic wand ---
 function patientPane() {
@@ -108,6 +130,8 @@ function controls(show) {
   } catch (e) { $("wand").title = "Test controls: only when the avatar page is served by the stage server"; }
 }
 $("wand").onclick = () => controls(!SHOW_CONTROLS);
+// the interview without distraction: only Emma on the screen (Esc leaves)
+$("full").onclick = () => { const el = $("patientpane"); (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); };
 
 // --- bars and curve ---
 function bar(now, max, c, past = [], target = null, ref = null) {
@@ -190,7 +214,7 @@ function renderHistory(w, h) {
   // like the iPad's Evaluations: grouped by day, newest first; each row the patient, time and verdict, the score on the right
   if (!w || !h) return;
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-  const rows = h.sessions.map((s, j) => ({ ...s, score: Math.round(mean(w.student.map((b) => b.past[j]))) }));
+  const rows = h.sessions.map((s, j) => ({ ...s, j, score: Math.round(mean(w.student.map((b) => b.past[j]))) }));
   const today = new Date().toISOString().slice(0, 10);
   if (SUB) rows.push({ date: today, time: hhmmss(SUB.received_at).slice(0, 5), case: CASE.name.split(", ").reverse().join(" ") + ", " + CASE.age + " · " + CASE.complaint.toLowerCase(),
                        persona: CASE.persona.toLowerCase(), score: Math.round(mean(w.student.map((b) => b.now))), comment: "this session", today: true });
@@ -198,11 +222,16 @@ function renderHistory(w, h) {
   const day = (d) => d === today ? "Today" : new Date(d + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const groups = [];
   rows.reverse().forEach((r) => { const g = groups.find((x) => x.d === r.date); g ? g.rows.push(r) : groups.push({ d: r.date, rows: [r] }); });
+  const crit = (r) => r.today ? (SUB ? w.student.length && $("critn").textContent : "") : r.critical ? `${r.critical} critical missing` : "";
   $("history").innerHTML = groups.map((g) => `<p class="dayhead">${day(g.d)}</p><div class="table">${g.rows.map((r) => `
-    <div class="hrow ${r.today ? "today" : ""}"><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z M7 9h5 M7 12h5 M7 15h3 M15 9h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+    <details class="hrow-d"><summary class="hrow ${r.today ? "today" : ""}"><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z M7 9h5 M7 12h5 M7 15h3 M15 9h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
       <div class="c"><b>${esc(r.case)}</b><span>${esc(r.time || "")}${r.time ? " · " : ""}${verdict(r.score)} · persona: ${esc(r.persona)}${r.comment ? " · " + esc(r.comment) : ""}</span></div>
-      <div class="k">${r.critical ? `<span class="chip bad">${r.critical} critical missing</span>` : ""}</div>
-      <div class="s" style="color:${tone(r.score)}">${r.score} %</div></div>`).join("")}</div>`).join("");
+      <div class="k">${crit(r) ? `<span class="chip bad">${esc(crit(r))}</span>` : ""}</div>
+      <div class="s" style="color:${tone(r.score)}">${r.score} %</div></summary>
+      <div class="hdetail">${w.student.map((b) => { const v = r.today ? b.now : b.past[r.j]; return `<div class="crow"><div>${esc(b.label)}</div>${bar(v, 100, tone(v))}<div class="v" style="color:${tone(v)}">${v}%</div></div>`; }).join("")}
+        ${r.today ? `<button class="btn line small" data-open-result>Open the full evaluation ›</button>` : ""}</div></details>`).join("")}</div>`).join("");
+  document.querySelectorAll("[data-open-result]").forEach((b) => (b.onclick = () => go("result")));
+  document.querySelectorAll(".hrow-d").forEach((d) => d.addEventListener("toggle", () => d.open && grow(d)));
   const scores = rows.map((r) => r.score);
   $("dSessions").textContent = rows.length; $("dAvg").textContent = Math.round(mean(scores)); $("dLast").textContent = rows.length ? rows[0].score : "–";
   $("histnote").textContent = `${rows.length} evaluations · avg ${Math.round(mean(scores))} %` + (h.sample_data ? " · earlier ones are sample data" : "");
@@ -243,7 +272,7 @@ async function load() {
 }
 
 // --- Submit on the iPad: scripts/stage_server.py writes anamnesis_submitted.json ---
-let SUB, EVALUATING = false;  // SUB: undefined = not polled yet, null = nothing submitted
+let SUB, EVALUATING = false, REACHED = 0;  // SUB: undefined = not polled yet, null = nothing submitted
 function status() {
   $("status").textContent = SUB ? `Notes received ${hhmmss(SUB.received_at)}` : IPAD.ok ? `${IPAD.name} connected` : "iPad not connected";
   $("status").classList.toggle("got", !!SUB || IPAD.ok);
@@ -270,11 +299,12 @@ function evaluate() {
 async function poll() {
   let s = null;
   try { s = await get("anamnesis_submitted.json"); } catch (e) {}
+  if (s && SESSION && s.code && s.code !== SESSION.code) s = null;  // another session's notes
   const first = SUB === undefined, changed = s && (!SUB || s.received_at !== SUB.received_at);
   SUB = s; status();
   if (changed && !first) evaluate();  // a new Submit while the page is open
 }
 
 cases();
-ipad().then(() => go(location.hash.slice(1) || "case"));
+session().then(ipad).then(() => go(location.hash.slice(1) || "case"));
 poll(); setInterval(poll, 700); setInterval(() => ipad().then(status), 3000);

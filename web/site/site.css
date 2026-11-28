@@ -193,3 +193,19 @@ h1 em { font-style: normal; color: var(--mint); }
 .kpi.wide { margin-top: 0; } .cap.head.first { margin-top: 0; }
 .chips.row { flex-direction: row; flex-wrap: wrap; } .kpis .kpi.big { min-width: 260px; }
 .patientrows { margin-top: 12px; }
+
+/* pairing card */
+.ipad .qr { width: 120px; height: 120px; flex: none; padding: 8px; background: #fff; border: 1px solid var(--hair); border-radius: 8px; }
+.ipad .qr svg { width: 100%; height: 100%; display: block; }
+.ipad .code { font: 600 22px/1 ui-monospace, Menlo, monospace; letter-spacing: .2em; color: var(--ink); background: var(--panel); border: 1px solid var(--hair); border-radius: 6px; padding: 6px 10px; align-self: center; }
+.ipad .code.big { font-size: 34px; align-self: flex-start; margin: 8px 0; }
+.ipad .small { font-size: 13px; } .ipad button { margin-top: 8px; align-self: flex-start; }
+.ipad.half > i { background: var(--warn); }
+/* evaluations log: open a row for its criteria */
+.hrow-d summary { list-style: none; cursor: pointer; } .hrow-d summary::-webkit-details-marker { display: none; }
+.hrow-d[open] summary { border-bottom-color: transparent; }
+.hdetail { padding: 0 0 16px 54px; border-bottom: 1px solid var(--hair); } .hdetail .crow { padding: 8px 0; border: 0; font-size: 15px; }
+.hrow-d:last-child .hdetail { border-bottom: 0; } .hdetail .btn { margin-top: 6px; }
+.side a[aria-disabled] { opacity: .4; }
+
+.stage:fullscreen { border: 0; border-radius: 0; height: 100vh; } .stage:-webkit-full-screen { border-radius: 0; height: 100vh; }
