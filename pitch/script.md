@@ -1,6 +1,6 @@
 # Pitch script (live, hard limit 3:00)
 
-Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / trigger word.
+Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary).
 **One screen, no slide switching:** `web/hud/stage.html?app=<avatar app url>` shows the patient all the time; overlays slide over it (keys below). The PowerPoint deck is only a backup. Demo: `demo/demo_lines.toml` (step numbers below match that file).
 
 | Part | Stage key | What the jury sees | Time |
@@ -29,24 +29,24 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 *(press 3)*
 > Now meet the same patient, alive. This is Emma. A lawyer, a headache, and on her last nerve. I'm the student. **Watch her face.**
 
-| # | Christina says (keep the **bold** word) | Emma | Shows |
+| # | Christina says (keep at least one **bold** word) | Emma | Shows |
 |---|---|---|---|
 | 0 | *(silence)* | "Hi. Can we make this quick? It's my sinuses. I just need antibiotics." (squints, shields her eyes, eye roll) | Character, a sign to recognise, her own theory |
-| 1 | "You look like the light is really bothering you. Let me **dim** it for you." | "...Yes. Thank you. That's better." (squint fades, relief) | **Recognition + empathy + action** |
+| 1 | "You look like the **light** is really **bothering** you. Let me **dim** it for you." | "...Yes. Thank you. That's better." (squint fades, relief) | **Recognition + empathy + action** |
 | 2 | "What does the pain **feel like**?" | "Pounding. Like someone's hammering behind my eye. Here." (points) | Analogy, no jargon |
-| 3 | "Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." (on "Then this" rubs **only her left temple**) | Facts when asked; **one sided pain** (a migraine feature) goes in the notes |
+| 3 | "Did anything **happen before the headache**?" | "Zigzag lights. Twenty minutes. Then this." (on "Then this" rubs **only her left temple**) | Facts when asked; **one sided pain** (a migraine feature) goes in the notes |
 | 6 | "Do you take any **medication**?" | "Ibuprofen. Obviously." | Hidden fact stays hidden |
 | | *(pause, about 2 s: just watch her)* | *(silent: swallows hard, hand to her mouth, eyes closed for a moment)* | A sign to recognise: **nausea** |
-| 6.5 | "You look a bit **sick**. Are you nauseous?" | "...Yes. I threw up once this morning." (hand comes down) | Recognised, asked, vomiting disclosed; goes in the notes |
-| 7 | "Any contraception, like the **pill**?" | "...The pill. Does that count?" | Rephrasing |
-| 8 | "Do you **smoke**? Roughly how many a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
-| 9 | "Because you get symptoms before the headache, what we call an **aura**, the pill together with smoking increases your risk of a stroke." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
-| 10 | "That sounds really **frightening**. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy** |
+| 6.5 | "You look a bit **sick**. Are you **nauseous**?" | "...Yes. I threw up once this morning." (hand comes down) | Recognised, asked, vomiting disclosed; goes in the notes |
+| 7 | "Any **contraception**, like the **pill**?" | "...The pill. Does that count?" | Rephrasing |
+| 8 | "Do you **smoke**? Roughly **how many** a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
+| 9 | "Because you get symptoms before the headache, what we call an **aura**, the **pill** together with **smoking** increases your **risk** of a **stroke**." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
+| 10 | "That sounds really **frightening**. The **flickering** went away completely, which is **typical** for a migraine aura. We'll find a **safer** contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy** |
 | 11 | *(taps Submit on the iPad anamnesis)* | *(silent)* | **Documentation**: the written anamnesis goes into the evaluation |
 
 *(press 4)*
 
-**Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · stage page broken: the PowerPoint backup (pitch/VIP_pitch.pptx) · everything down: "Let me show you a run from this morning" and play the backup recording.
+**Fallbacks:** trigger missed: repeat with a bold word · avatar down: voice only lines · noisy room: type the lines · stage page broken: the PowerPoint backup (pitch/VIP_pitch.pptx) · everything down: "Let me show you a run from this morning" and play the backup recording.
 **Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
 ## 3. Evaluation (the Oberarzt)

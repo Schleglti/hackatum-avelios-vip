@@ -205,7 +205,7 @@ def demo_json(args):
                              "audio_voice_only": (lid + "_voice_only") if lid and ln.get("patient_voice_only") else None,
                              "triggers": [t.lower() for t in ln.get("triggers", [])], "requires": ln.get("requires", []),
                              "events": ln.get("events", []), "events_after_audio": ln.get("events_after_audio", []),
-                             "once": ln.get("once", False),
+                             "once": ln.get("once", False), "priority": ln.get("priority", False),
                              "patient": ln.get("patient", ""), "example": ln.get("student_example", "")})
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "demo.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))

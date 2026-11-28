@@ -2,10 +2,13 @@
 //
 // Matching follows the rules in the header of demo/demo_lines.toml (exported to audio/emma/demo.json by
 // scripts/gen_emma_voice.py demo):
-//   1. lower-case the student's utterance;
-//   2. check lines in file order; skip used lines (once = true) and lines whose `requires` are not active;
-//   3. the first line where ANY trigger phrase is a substring wins: Emma says `patient`, its events fire;
-//   4. no trigger: nothing happens (no LLM fallback in this pre-scripted demo), the miss is logged.
+//   1. normalise the utterance: lower case, no punctuation, every word reduced to its stem;
+//   2. candidates: unused lines (once = true) whose `requires` are active;
+//   3. a trigger matches when its words appear in order (a word also matches as a prefix, or one letter off
+//      for long words of 7+ letters), so "feels like" / "feeling" / a slightly misheard word still count;
+//   4. the candidate with the most matched triggers wins (priority = true first), ties by file order;
+//   5. no trigger: a candidate whose student_example shares >= 60 % of its content words wins;
+//      otherwise nothing happens (no LLM in this pre-scripted demo) and the miss is logged.
 // requires: "emotion:<id>" (started by emotion_start:<id>, cleared by emotion_resolved:<id>) | "flag:<name>"
 // (set by the event "flag:<name>").
 //
@@ -24,6 +27,47 @@ export function isEcho(utterance, patientText) {
 export function lineProgress(utterance, line) {
   const n = s => (s || '').trim().split(/\s+/).filter(Boolean).length;
   return n(utterance) / Math.max(1, n(line.example));
+}
+
+// --- Word normalisation ---------------------------------------------------------------------------------
+const STOP = new Set('a an and are as at be but by did do does for from had has have how i if in is it its me my no not of on or our so that the then this to was we what when which with you your will just any like really let'.split(' '));
+
+/** Lower case word stem: feels / feeling -> feel, smoking / smoke -> smok, dimmed -> dim, lights -> light. */
+export function stem(w) {
+  w = w.toLowerCase().replace(/[’']s$/, '').replace(/[^a-z0-9]/g, '');
+  if (w.length > 4) w = w.replace(/(ing|ed)$/, '').replace(/(es|s)$/, m => (w.endsWith('ss') ? m : ''));
+  if (w.length > 3 && /([b-df-hj-np-tv-z])\1$/.test(w)) w = w.slice(0, -1);      // dimm -> dim
+  if (w.length > 4 && w.endsWith('e')) w = w.slice(0, -1);                         // smoke -> smok
+  return w;
+}
+export const tokens = text => (text || '').toLowerCase().replace(/[’']/g, "'").split(/[^a-z0-9']+/).filter(Boolean).map(stem).filter(Boolean);
+const contentWords = text => tokens(text).filter(w => !STOP.has(w) && w.length > 2);
+
+function lev1(a, b) {               // true when a and b differ by at most one edit
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+/**
+ * Trigger word t matches heard word u: same stem, t is a prefix of u (4+ letters), or one letter off for long
+ * words (7+ letters, same first letter: 'frightning'). Short words need an exact stem: 'light' must not hit
+ * 'right' / 'night'.
+ */
+function wordMatch(t, u) {
+  return u === t || (t.length >= 4 && u.startsWith(t)) ||
+    (t.length >= 7 && t[0] === u[0] && (lev1(t, u) || lev1(t, u.slice(0, t.length))));
+}
+/** All words of the phrase appear in order (consecutively) in the utterance. */
+function phraseIn(phrase, words) {
+  if (!phrase.length) return false;
+  for (let i = 0; i + phrase.length <= words.length; i++)
+    if (phrase.every((t, k) => wordMatch(t, words[i + k]))) return true;
+  return false;
 }
 
 /** Dialog state machine over demo.json. */
@@ -59,15 +103,28 @@ export class DemoDialog {
 
   /** Find the line for a student utterance (no side effects). */
   match(utterance) {
-    const text = ' ' + utterance.toLowerCase().replace(/\s+/g, ' ').trim() + ' ';
-    for (let i = 0; i < this.demo.lines.length; i++) {
-      const line = this.demo.lines[i];
-      if (line.once && this.used.has(i)) continue;
-      if (!line.requires.every(r => this.active(r))) continue;
-      const trigger = line.triggers.find(t => text.includes(t));
-      if (trigger) return { index: i, line, trigger };
-    }
-    return null;
+    const words = tokens(utterance);
+    if (!words.length) return null;
+    let best = null;
+    this.demo.lines.forEach((line, index) => {
+      if (line.once && this.used.has(index)) return;
+      if (!line.requires.every(r => this.active(r))) return;
+      const hits = line.triggers.filter(t => phraseIn(tokens(t), words));
+      if (!hits.length) return;
+      const score = (line.priority ? 1000 : 0) + hits.length;
+      if (!best || score > best.score) best = { index, line, trigger: hits.join(', '), score };
+    });
+    if (best) return best;
+    // Fallback: most of the scripted student line was said, but no signal word came through.
+    this.demo.lines.forEach((line, index) => {
+      if ((line.once && this.used.has(index)) || !line.requires.every(r => this.active(r))) return;
+      const ex = contentWords(line.example);
+      if (ex.length < 2) return;
+      const said = new Set(contentWords(utterance));
+      const share = ex.filter(w => [...said].some(u => wordMatch(w, u))).length / ex.length;
+      if (share >= 0.6 && (!best || share > best.score)) best = { index, line, trigger: `~${Math.round(share * 100)}% of the example`, score: share };
+    });
+    return best;
   }
 
   /** Handle one finished student utterance. Returns the match (or null). */
