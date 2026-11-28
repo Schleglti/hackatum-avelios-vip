@@ -12,9 +12,8 @@ Slides: `pitch/VIP_pitch.pptx` (4 slides, script in the speaker notes). Demo: `d
 
 ## 1. Why
 > I'm Christina, a medical doctor with experience in neurology.
-> In outpatient studies, around **eighty percent** of diagnoses come from the history alone.
-> But patients don't only speak, they **show**. And doctors respond to only **one in five** emotional clues.
-> A face in pain, eyes squinting against the light, sudden fear: students rarely get to **practise reading them**.
+> In clinic studies, around **eighty percent** of diagnoses come from the history alone. In neurology, even more: there is no blood test for a migraine. **The history is the diagnosis.**
+> But patients don't only speak, they **show**: a face in pain, eyes squinting against the light, sudden fear. And doctors respond to only **one in five** emotional clues.
 > Students learn to listen. **Nobody teaches them to look.**
 
 ## 2. Demo
