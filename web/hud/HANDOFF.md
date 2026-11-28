@@ -52,3 +52,6 @@ Total score = mean of the 5 student lines; each earlier session = mean of the sa
   event log: sign_start time + noticed event; sample until a live run).
 - **"And next time?"** (new beat after "Overall?"): card "Next time" with at most 2 tips, from `data/coaching.json` (templates,
   physician approval pending) filled with the evaluated misses: critical first, never asked before not written.
+- **Progression on the score card** (visible at "Overall?", no extra beat): milestone badges computed from the scored criteria
+  (all signs noticed, empathy 100, foresight 100, red flags asked) and the next patient unlocking at 80 (`data/progression.json`;
+  dashed "unlock 80" line on the learning curve, chip "Unlocked: Mr. Miller, sceptic").

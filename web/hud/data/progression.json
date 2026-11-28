@@ -1,0 +1,38 @@
+{
+ "note": "Progression on the score card (stage, 'Overall?'): milestones computed from the scored criteria; the next patient unlocks when the score reaches unlock_at. Personas exist in the case files (cases/*.toml).",
+ "unlock_at": 80,
+ "next": [
+  {
+   "name": "Mr. Miller, sceptic",
+   "case": "miller",
+   "persona": "sceptic"
+  },
+  {
+   "name": "Emma, exhausted",
+   "case": "migraine",
+   "persona": "exhausted"
+  }
+ ],
+ "milestones": [
+  {
+   "id": "signs",
+   "label": "All 4 signs",
+   "rule": "every sign in the replay noticed"
+  },
+  {
+   "id": "fear",
+   "label": "Met her fear",
+   "rule": "Empathy 100"
+  },
+  {
+   "id": "ahead",
+   "label": "Thought ahead",
+   "rule": "Foresight 100"
+  },
+  {
+   "id": "redflags",
+   "label": "Red flags excluded",
+   "rule": "anamnesis field red_flags not 'not_asked'"
+  }
+ ]
+}
