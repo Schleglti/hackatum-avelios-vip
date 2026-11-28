@@ -357,3 +357,7 @@ h1 em { font-style: normal; color: var(--mint); }
 .opt.on i { border-color: #2a5bff; } .dual .fillr { background: #2a5bff; }
 .dual input::-webkit-slider-thumb { border-color: #2a5bff; } .dual input::-moz-range-thumb { border-color: #2a5bff; }
 .pop button:focus-visible { outline: 2px solid #2a5bff; outline-offset: 1px; }
+
+/* primary action in the card: the site blue */
+.btn.dark { background: #2a5bff; color: #fff; box-shadow: 0 8px 20px -10px rgba(42,91,255,.6); }
+.btn.dark:hover { background: #1f4ae0; }
