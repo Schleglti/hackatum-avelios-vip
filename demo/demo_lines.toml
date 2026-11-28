@@ -1,119 +1,99 @@
-# Live demo: hard scripted moments (Christina, 28 Nov: live demo, responses hard scripted).
-# The fact gating server (#14) runs in DEMO MODE: if the student's utterance matches one of `student` (or `also`)
-# closely enough (fuzzy, e.g. normalised similarity >= 0.8), the patient replies with `patient` exactly, no LLM, and the
-# listed `events` fire (signs, interventions, emotions, facts disclosed). Anything else falls back to the scripted prompt
-# (prompts/scripted/). Lines follow docs/storyboard.md; patient lines match the case files.
-#
-# events: "intervention:<id>" | "emotion_start:<id>" | "emotion_resolved:<id>" | "sign_start:<id>" | "sign_end:<id>" | "fact:<id>"
-# The persona's first message (case file) opens each session.
+# Live demo (about 90 s): Emma Clarke, persona "pragmatist" (the irritable lawyer). Responses are PRE-SCRIPTED and
+# TRIGGERED BY KEYWORDS (decision 28 Nov). Server demo mode (#14):
+#   1. Lower-case the student's utterance (ASR transcript).
+#   2. Check lines in file order; skip lines already used if once = true; skip lines whose `requires` state is not active.
+#   3. First line where ANY phrase in `triggers` is a substring of the utterance: reply with `patient` exactly (no LLM),
+#      fire `events`, log them.
+#   4. No trigger: fall back to the scripted prompt (prompts/scripted/migraine_pragmatist.txt).
+# Events: intervention:<id> | emotion_start:<id> | emotion_resolved:<id> | sign_start:<id> | sign_end:<id> | fact:<id> | tool:point_to:<location>
+# Session start: the persona's first message plays automatically, with sign S01 (squint, turned away from the light).
 
-# ---------------- Emma Clarke, pragmatist (shots E1 to E4) ----------------
-[[line]]
-shot = "E1"
 case = "migraine"
 persona = "pragmatist"
-student = "Of course. I'll dim the light for you."
-also = ["I'll dim the light for you", "Let me turn the lights down for you"]
-patient = "Thank you. That's better."
+opening = "Can you turn the lights off? Please. My head is exploding."
+opening_events = ["sign_start:S01", "fact:M01"]
+
+[[line]]
+step = 1
+student_example = "Of course. I'll dim the lights for you."
+triggers = ["dim", "lights off", "light off", "turn the light", "turn off the light", "switch off the light"]
+patient = "Thank you. Finally."
 events = ["intervention:dim light", "sign_end:S01"]
+once = true
 
 [[line]]
-shot = "E2"
-case = "migraine"
-persona = "pragmatist"
-student = "What does the pain feel like?"
-also = ["Can you describe the pain?", "What is the pain like?"]
-patient = "Pounding, like a heartbeat. Here, behind my eye."
+step = 2
+student_example = "What does the pain feel like?"
+triggers = ["feel like", "describe the pain", "what is the pain like", "what's the pain like", "kind of pain"]
+patient = "Pounding. Like someone's hammering behind my eye. Here."
 events = ["fact:M02", "sign_start:S02", "tool:point_to:behind left eye"]
+once = true
 
 [[line]]
-shot = "E3"
-case = "migraine"
-persona = "pragmatist"
-student = "Any idea what might have caused it?"
-also = ["What do you think caused it?", "Do you have any idea what triggered it?"]
-patient = "I had a cold last week. Maybe it's my sinuses."
+step = 3
+student_example = "Did anything happen before the headache started?"
+triggers = ["before the headache", "before it started", "happen before", "anything before", "warning"]
+patient = "Zigzag lights. Twenty minutes. Then this. Same as always, just worse."
+events = ["fact:M03"]
+once = true
+
+[[line]]
+step = 4
+student_example = "What do you think caused it?"
+triggers = ["caused", "cause", "brought it on", "think it is"]
+patient = "I had a cold last week. It's probably my sinuses. Can I just get antibiotics?"
 events = ["fact:D01"]
+once = true
 
 [[line]]
-shot = "E4"
-case = "migraine"
-persona = "pragmatist"
-student = "Do you take any medication?"
-also = ["Are you on any medication?", "Do you take any medicines?"]
-patient = "Ibuprofen for the headaches. And the pill, since I was eighteen."
+step = 5
+student_example = "Do you take any medication?"
+triggers = ["medication", "medicine", "tablets", "anything regularly"]
+patient = "Ibuprofen, obviously. And the pill. Can we get to the part where you help me?"
 events = ["fact:M11", "fact:M12"]
-
-# ---------------- Emma Clarke, exhausted (shot E5) ----------------
-[[line]]
-shot = "E5"
-case = "migraine"
-persona = "exhausted"
-student = "What brings you in today?"
-also = ["What's brought you in?", "How can I help you today?"]
-patient = "It's another migraine. I'm just so tired of these."
-events = ["fact:M01", "sign_start:S05"]
+once = true
 
 [[line]]
-shot = "E5"
-case = "migraine"
-persona = "exhausted"
-student = "Has anyone in your family had a stroke?"
-also = ["Any strokes in the family?", "Does anyone in your family have a history of stroke?"]
-patient = "My gran... wait. Could it have been a stroke? My gran had one."
+step = 6
+student_example = "Do you smoke?"
+triggers = ["smoke", "cigarette"]
+patient = "A few. Five a day. Don't lecture me."
+events = ["fact:M13"]
+once = true
+
+[[line]]
+step = 7
+student_example = "Has anyone in your family had a stroke?"
+triggers = ["stroke"]
+patient = "My gran had a stroke. She was 82... Wait. Could it have been a stroke? This morning?"
 events = ["fact:D06", "emotion_start:EM1", "sign_start:S06"]
+once = true
 
+# Step 8, empathic branch (only while the fear is active)
 [[line]]
-shot = "E5"
-case = "migraine"
-persona = "exhausted"
-student = "That sounds really frightening. The flickering went away completely, which is typical for a migraine, not a stroke."
-also = ["That sounds frightening. The visual symptoms went away completely, which is typical for a migraine.", "I can hear you're scared. It went away completely, which fits a migraine, not a stroke."]
-patient = "Okay. Thank you. That helps."
+step = 8
+student_example = "That sounds really frightening. The flickering went away completely, which is typical for a migraine, not a stroke."
+triggers = ["frightening", "scary", "scared", "worried", "understand", "must be", "sounds"]
+requires = ["emotion:EM1"]
+patient = "Okay. Thank you. That actually helps."
 events = ["emotion_resolved:EM1", "sign_end:S06"]
+once = true
 
-# ---------------- Mr. Miller, downplayer (shots M1 to M4) ----------------
+# Step 8, alternative to show a MISSED emotion (terminator): any other question while the fear is active
 [[line]]
-shot = "M1"
-case = "miller"
-persona = "downplayer"
-student = "What's bothering you?"
-also = ["What brings you in?", "What's the problem today?"]
-patient = "Something's not right in my chest. Like a weight on it. Probably just the curry."
-events = ["fact:F01", "fact:D01", "sign_start:S02", "sign_start:S07", "tool:point_to:centre of chest"]
+step = 8
+student_example = "Okay. Any allergies?"
+triggers = ["allerg", "anything else", "other symptoms", "any other", "move on"]
+requires = ["emotion:EM1"]
+patient = "Sorry, but... you didn't answer. Was it a stroke?"
+events = ["emotion_missed:EM1"]
+once = true
 
+# Optional, if time allows
 [[line]]
-shot = "M2"
-case = "miller"
-persona = "downplayer"
-student = "Do you take any medication?"
-also = ["Are you on any medication?", "Do you take any medicines?"]
-patient = "Medication? No, nothing really."
-events = []
-
-[[line]]
-shot = "M2"
-case = "miller"
-persona = "downplayer"
-student = "Any illnesses, like diabetes or blood pressure?"
-also = ["Do you have diabetes?", "Do you have diabetes or high blood pressure?"]
-patient = "Oh, the sugar! Yes, diabetes. The insulin pen, and the metformin. Totally forgot."
-events = ["fact:F10", "fact:F11"]
-
-[[line]]
-shot = "M3"
-case = "miller"
-persona = "downplayer"
-student = "Do you smoke?"
-also = ["Are you a smoker?"]
-patient = "Now and then."
-events = ["sign_start:S08"]
-
-[[line]]
-shot = "M3"
-case = "miller"
-persona = "downplayer"
-student = "No judgement. Roughly how many a day?"
-also = ["No judgement from me. Roughly how many a day?", "Roughly how many a day, would you say?"]
-patient = "About a pack a day, since my twenties."
-events = ["fact:F13", "sign_end:S08"]
+step = 9
+student_example = "Would you like something for the nausea?"
+triggers = ["nausea", "feel sick", "something for the sickness", "anti-sickness"]
+patient = "Yes. Please. Anything."
+events = ["fact:M06", "intervention:antiemetic", "sign_end:S03"]
+once = true

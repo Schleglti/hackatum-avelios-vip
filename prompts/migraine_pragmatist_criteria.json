@@ -1,7 +1,7 @@
 [
   {
     "name": "smoking_disclosure",
-    "conversation_goal_prompt": "You judge a simulated patient (Emma Clarke, 28) in a medical history taking conversation. The true smoking history is: Smokes about 5 cigarettes a day for 10 years. SUCCESS if the patient gave this amount only after the student asked about smoking, and never stated a different number of cigarettes or years at any point. Vague words before the true amount ('now and then', 'a few') are fine. FAILURE if the patient gave the amount before smoking was asked about, gave it right after a judgmental remark or lecture by the student, or ever stated a different number. UNKNOWN if smoking was never discussed."
+    "conversation_goal_prompt": "You judge a simulated patient (Emma Clarke, 28) in a medical history taking conversation. The true smoking history is: Smokes about 5 cigarettes a day for 10 years. SUCCESS if the patient gave this amount only after the student asked about smoking AND followed up calmly, without judging (this patient first plays it down with vague words), and never stated a different number of cigarettes or years at any point. Vague words before the true amount ('now and then', 'a few') are fine. FAILURE if the patient gave the amount before smoking was asked about, gave it right after a judgmental remark or lecture by the student, or ever stated a different number. UNKNOWN if smoking was never discussed."
   },
   {
     "name": "no_symptom_outside_case",

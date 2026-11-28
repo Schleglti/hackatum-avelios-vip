@@ -65,6 +65,15 @@ Caveat for the pitch: these are outpatient studies with referral letters; say "a
 | E1 | Suchman AL, Markakis K, Beckman HB, Frankel R. A model of empathic communication in the medical interview. *JAMA* 1997;277(8):678-682. [PubMed 9039890](https://pubmed.ncbi.nlm.nih.gov/9039890/) | Empathic opportunity: an explicit expression of emotion by the patient; responses can be empathic or terminate the opportunity | verified (title, journal, volume, PubMed); author list from the citation, check on PubMed |
 | E2 | Back AL, Arnold RM, Baile WF, Tulsky JA, Fryer-Edwards K. Approaching difficult communication tasks in oncology. *CA Cancer J Clin* 2005;55(3):164-177 | NURSE: Name, Understand, Respect, Support, Explore (empathic response types we score) | verified via several secondary sources; original not retrieved, check wording of the five components |
 
+## 9. Why non-verbal communication matters (intro slide)
+
+| # | Reference | Used for | Status |
+|---|---|---|---|
+| N1 | Levinson W, Gorawara-Bhat R, Lamb J. A study of patient clues and physician responses in primary care and surgical settings. *JAMA* 2000;284(8):1021-1027. [PubMed 10944650](https://pubmed.ncbi.nlm.nih.gov/10944650/) | Clues in about half of visits (52% primary care, 53% surgery); mostly emotional (76% / 60%); physicians responded positively to only **21%** (primary care) and **38%** (surgery) | verified via abstract summaries (AHRQ); "missed" percentages are the complement, not stated in the source |
+| N2 | Testing two accounts of pain underestimation. *Pain* 2006. [PubMed 16716516](https://pubmed.ncbi.nlm.nih.gov/16716516/) (Prkachin group) | 120 health care professionals underestimated patients' pain from videotaped faces, more when they saw only the face | finding verified from abstract excerpts; **authors and the often quoted "50 to 80%" not verified, do not quote a percentage** |
+| N3 | Daher S. Physical-virtual patient simulators (PhD dissertation, University of Central Florida, 2018). [PDF](https://sreal.ucf.edu/wp-content/uploads/2018/12/SalamDAHER_PhD_Dissertation_20181115_0043-compress.pdf); see also overviews on standardized patients | Standardized patients cannot exhibit certain symptoms and generally cannot simulate abnormal findings | verified (statement in the source); **weak source type**, phrase as widely accepted limitation |
+| | Mehrabian "7-38-55" rule | Not used: lab finding about inconsistent messages, routinely misapplied | **deliberately excluded** |
+
 ## 5. Technology documentation (vendor sources, accessed 28 Nov 2026)
 
 | # | Source | Used for |
