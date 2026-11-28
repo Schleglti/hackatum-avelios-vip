@@ -99,6 +99,8 @@ struct NewSessionView: View {
                     var s = problem == .headache && format == Templates.germanAnamnese.id ? Demo.makeSession()
                         : NoteSession(patientLabel: label.isEmpty ? tr("Patient", "Patient") : label, templateIDs: [format], problem: problem, parts: parts)
                     if problem == .headache { s.hiddenSections = Set((Templates.byID(format)?.sections ?? []).map(\.id)).subtracting(parts) }
+                    // the demo is repeatable: a new demo replaces the previous demo note and its evaluation
+                    if s.isDemo == true { store.sessions.removeAll { $0.isDemo == true } }
                     store.sessions.append(s)
                     label = ""
                     onStart(s.id)
