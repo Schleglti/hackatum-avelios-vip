@@ -5,14 +5,14 @@ Slides: `pitch/VIP_pitch.pptx` (4 slides, script in the speaker notes). Demo: `d
 
 | Part | Slide | Time |
 |---|---|---|
-| Cold open | clip (slide 0) | 0:00 to 0:20 |
+| Cold open (walk in, cover, reveal, flat patient) | clip (slide 0) | 0:00 to 0:20 |
 | Why | 1 | 0:20 to 0:40 |
 | Demo | 2 + live app | 0:40 to 2:10 |
 | Evaluation | 3 (or the live feedback screen) | 2:10 to 2:40 |
 | Tech + close | 4 | 2:40 to 3:00 |
 
 ## 0. Cold open
-*(pre-recorded clip, full screen, before Christina says anything: the same avatar with all animations off, flat voice, reads everything at once; see demo/cold_open.md)*
+*(press play as you walk in: a cover "VIP · Virtual Interview Patient" slides away, the same avatar with all animations off reads everything at once in a flat voice, then freezes; see demo/cold_open.md)*
 
 Clip: "I have a headache. It started this morning. I saw flickering lights. I take ibuprofen and the contraceptive pill. I smoke five cigarettes a day."
 
@@ -25,7 +25,7 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 > Students learn to listen. **Nobody teaches them to look.**
 
 ## 2. Demo
-> This is Emma. A lawyer, a headache, and on her last nerve. I'm the student. **Watch her face.**
+> Now meet the same patient, alive. This is Emma. A lawyer, a headache, and on her last nerve. I'm the student. **Watch her face.**
 
 | # | Christina says (keep the **bold** word) | Emma | Shows |
 |---|---|---|---|
