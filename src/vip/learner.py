@@ -1,4 +1,4 @@
-"""Learner model per student account: what the student has mastered, what keeps slipping, what to practise next.
+"""Learner model per student (no login; the student is a name sent with the notes): what the student has mastered, what keeps slipping, what to practise next.
 
 Simple and transparent on purpose (no machine learning model to train, works from session 1):
   skill mastery   running average of each criterion (exponential, recent sessions weigh more: alpha 0.4)

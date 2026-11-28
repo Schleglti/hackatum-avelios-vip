@@ -18,7 +18,7 @@ Rules (simple on purpose; web/hud/HANDOFF.md says how the website uses the outpu
   Foresight      initiative event (e.g. initiative:IN1) or the assessment field documented: 100, else 0
   Empathy        emotions that started: resolved 100, else 0 (mean); none started: not scored
   Total          mean of the scored criteria. Milestones and unlock as in web/hud/data/progression.json.
-  Learning       per account: mastery, fields that keep slipping, focus and patient for the next session (src/vip/learner.py)
+  Learning       per student (a name, no login): mastery, fields that keep slipping, focus and patient for the next session (src/vip/learner.py)
 
     uv run python -m vip.scoring --notes notes.json --session web/hud/data/session.json [--student me] [--out score.json]
 """
@@ -175,7 +175,7 @@ def run(notes: dict, session: dict | None = None, events: list[str] | None = Non
     rd = lambda n: json.loads((DATA / n).read_text()) if (DATA / n).exists() else {}
     pg = rd("progression.json")
     r = score(case_name, persona, notes, ev, history, pg, rd("coaching.json"))
-    state, r["learning"] = learner.update(history.get("learner"), r, pg)  # learner model of this account (src/vip/learner.py)
+    state, r["learning"] = learner.update(history.get("learner"), r, pg)  # learner model of this student (src/vip/learner.py)
     if save:
         history["learner"] = state
         history["sessions"].append({"at": r["scored_at"], "case": case_name, "total": r["total"],
