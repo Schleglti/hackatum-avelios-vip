@@ -19,6 +19,19 @@ opening_events = ["sign_start:S01", "sign_start:S02", "sign_once:S07", "fact:D01
 opening_shows = "character; sign the student must recognise (squinting, shielding her eyes); confounder (her own theory)"
 opening_needs = "avatar sign S01"
 
+# Step 11 (listed FIRST on purpose: the summary contains 'stroke' and must not hit the stroke lines below):
+# the student's one sentence summary (Emma stays silent). Checked by keywords against the expected
+# presentation (cases/migraine.toml: [[presentation]] keywords, [presentation_check] invented_terms).
+[[line]]
+step = 11
+student_example = "To summarise: a migraine with aura, on the pill and smoking five a day, so her stroke risk is increased."
+triggers = ["to summarise", "to summarize", "in summary", "to sum up", "summing up"]
+patient = ""
+events = ["presentation"]
+shows = "prioritised: the summary names the critical item (stroke risk); what is missing (red flags) is flagged"
+needs = "keyword presentation check (#6)"
+once = true
+
 [[line]]
 step = 1
 student_example = "You look like the light is really bothering you. Let me dim it for you."
@@ -162,16 +175,4 @@ patient = "Sorry, but... you didn't answer. Was it a stroke?"
 events = ["emotion_missed:EM1"]
 shows = "alternative: a missed emotion (terminator), scored in the feedback"
 needs = "-"
-once = true
-
-# Step 11: the student's one sentence summary (Emma stays silent). Checked by keywords against the expected
-# presentation (cases/migraine.toml: [[presentation]] keywords, [presentation_check] invented_terms).
-[[line]]
-step = 11
-student_example = "To summarise: a migraine with aura, on the pill and smoking five a day, so her stroke risk is increased."
-triggers = ["to summarise", "to summarize", "in summary", "to sum up", "summing up"]
-patient = ""
-events = ["presentation"]
-shows = "prioritised: the summary names the critical item (stroke risk); what is missing (red flags) is flagged"
-needs = "keyword presentation check (#6)"
 once = true
