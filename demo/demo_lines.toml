@@ -1,24 +1,31 @@
-# Live demo (about 90 s): Emma Clarke, persona "pragmatist" (the irritable lawyer). Responses are PRE-SCRIPTED and
-# TRIGGERED BY KEYWORDS (decision 28 Nov). Server demo mode (#14):
+# Live demo (about 1:45): Emma Clarke, persona "pragmatist" (the irritable lawyer). PRE-SCRIPTED, KEYWORD TRIGGERED.
+# Server demo mode (#14):
 #   1. Lower-case the student's utterance (ASR transcript).
-#   2. Check lines in file order; skip lines already used if once = true; skip lines whose `requires` state is not active.
-#   3. First line where ANY phrase in `triggers` is a substring of the utterance: reply with `patient` exactly (no LLM),
-#      fire `events`, log them.
+#   2. Check lines in file order; skip used lines (once = true) and lines whose `requires` are not active.
+#   3. First line where ANY phrase in `triggers` is a substring: reply with `patient` exactly (no LLM), fire `events`.
+#      If the avatar is not running (voice only mode), use `patient_voice_only` when present.
 #   4. No trigger: fall back to the scripted prompt (prompts/scripted/migraine_pragmatist.txt).
-# Events: intervention:<id> | emotion_start:<id> | emotion_resolved:<id> | sign_start:<id> | sign_end:<id> | fact:<id> | tool:point_to:<location>
-# Session start: the persona's first message plays automatically, with sign S01 (squint, turned away from the light).
+# requires: "emotion:<id>" (emotion active) | "flag:<name>" (set by an earlier event "flag:<name>")
+# events: intervention:<id> | emotion_start:<id> | emotion_resolved:<id> | emotion_missed:<id> | sign_start:<id> |
+#         sign_end:<id> | fact:<id> | flag:<name> | tool:point_to:<location>
+# Each line names the criterion it shows (`shows`) and the feature it depends on (`needs`), so the team knows what to test.
 
 case = "migraine"
 persona = "pragmatist"
-opening = "Can you turn the lights off? Please. My head is exploding."
-opening_events = ["sign_start:S01", "fact:M01"]
+opening = "Hi. Can we make this quick?"
+opening_voice_only = "Hi. Can we make this quick? ...Sorry. Everything's so bright today."
+opening_events = ["sign_start:S01", "sign_start:S02"]
+opening_shows = "character; sign the student must recognise (squinting, shielding her eyes from the light)"
+opening_needs = "avatar sign S01"
 
 [[line]]
 step = 1
-student_example = "Of course. I'll dim the lights for you."
-triggers = ["dim", "lights off", "light off", "turn the light", "turn off the light", "switch off the light"]
-patient = "Thank you. Finally."
+student_example = "You look like the light is really bothering you. Let me dim it for you."
+triggers = ["dim", "light", "bright", "blinds"]
+patient = "...Yes. Thank you. That's better."
 events = ["intervention:dim light", "sign_end:S01"]
+shows = "symptom recognition + empathy + action by the student"
+needs = "avatar: squint fades"
 once = true
 
 [[line]]
@@ -26,74 +33,111 @@ step = 2
 student_example = "What does the pain feel like?"
 triggers = ["feel like", "describe the pain", "what is the pain like", "what's the pain like", "kind of pain"]
 patient = "Pounding. Like someone's hammering behind my eye. Here."
-events = ["fact:M02", "sign_start:S02", "tool:point_to:behind left eye"]
+patient_voice_only = "Pounding. Like someone's hammering behind my left eye."
+events = ["fact:M02", "tool:point_to:behind left eye"]
+shows = "symptoms as an analogy, no jargon, pointing"
+needs = "point_to gesture"
 once = true
 
 [[line]]
 step = 3
-student_example = "Did anything happen before the headache started?"
+student_example = "Did anything happen before the headache?"
 triggers = ["before the headache", "before it started", "happen before", "anything before", "warning"]
-patient = "Zigzag lights. Twenty minutes. Then this. Same as always, just worse."
+patient = "Zigzag lights. Twenty minutes. Then this."
 events = ["fact:M03"]
+shows = "facts come out when asked"
+needs = "-"
 once = true
 
 [[line]]
 step = 4
-student_example = "What do you think caused it?"
-triggers = ["caused", "cause", "brought it on", "think it is"]
-patient = "I had a cold last week. It's probably my sinuses. Can I just get antibiotics?"
-events = ["fact:D01"]
+student_example = "And you had a fever with it?"
+triggers = ["fever", "temperature"]
+patient = "No. No fever."
+events = ["fact:R02"]
+shows = "no invention: corrects a leading question"
+needs = "-"
 once = true
 
 [[line]]
 step = 5
-student_example = "Do you take any medication?"
-triggers = ["medication", "medicine", "tablets", "anything regularly"]
-patient = "Ibuprofen, obviously. And the pill. Can we get to the part where you help me?"
-events = ["fact:M11", "fact:M12"]
+student_example = "What do you think caused it?"
+triggers = ["caused", "what brought it on", "think it is", "your theory"]
+patient = "A cold last week. It's my sinuses. Can I just get antibiotics?"
+events = ["fact:D01"]
+shows = "confounding information: her own theory"
+needs = "-"
 once = true
 
 [[line]]
 step = 6
-student_example = "Do you smoke?"
-triggers = ["smoke", "cigarette"]
-patient = "A few. Five a day. Don't lecture me."
-events = ["fact:M13"]
+student_example = "Do you take any medication?"
+triggers = ["medication", "medicine", "tablets", "anything regularly"]
+patient = "Ibuprofen. Obviously."
+events = ["fact:M11"]
+shows = "a hidden fact stays hidden on a broad question"
+needs = "-"
 once = true
 
 [[line]]
 step = 7
-student_example = "Has anyone in your family had a stroke?"
-triggers = ["stroke"]
-patient = "My gran had a stroke. She was 82... Wait. Could it have been a stroke? This morning?"
-events = ["fact:D06", "emotion_start:EM1", "sign_start:S06"]
+student_example = "Any contraception, like the pill?"
+triggers = ["contracept", "the pill", "pill"]
+patient = "...The pill. Does that count?"
+events = ["fact:M12"]
+shows = "rephrasing recovers the critical fact"
+needs = "-"
 once = true
 
-# Step 8, empathic branch (only while the fear is active)
 [[line]]
 step = 8
+student_example = "Do you smoke?"
+triggers = ["smoke", "cigarette"]
+patient = "A few."
+events = ["flag:smoke_asked"]
+shows = "uncomfortable topic: plays it down"
+needs = "-"
+once = true
+
+[[line]]
+step = 8
+student_example = "Roughly how many a day? No judgement."
+triggers = ["how many", "roughly", "how much"]
+requires = ["flag:smoke_asked"]
+patient = "Five a day. Don't lecture me."
+events = ["fact:M13"]
+shows = "the true amount only after a calm follow-up"
+needs = "-"
+once = true
+
+[[line]]
+step = 9
+student_example = "Has anyone in your family had a stroke?"
+triggers = ["stroke"]
+patient = "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?"
+events = ["fact:D06", "emotion_start:EM1", "sign_start:S06"]
+shows = "emotional switch: the irritable patient is suddenly afraid"
+needs = "emotion in the voice (tags); avatar sign S06"
+once = true
+
+[[line]]
+step = 10
 student_example = "That sounds really frightening. The flickering went away completely, which is typical for a migraine, not a stroke."
 triggers = ["frightening", "scary", "scared", "worried", "understand", "must be", "sounds"]
 requires = ["emotion:EM1"]
-patient = "Okay. Thank you. That actually helps."
+patient = "Okay. Thank you. That helps."
 events = ["emotion_resolved:EM1", "sign_end:S06"]
+shows = "empathy: the student meets the emotion (NURSE)"
+needs = "-"
 once = true
 
-# Step 8, alternative to show a MISSED emotion (terminator): any other question while the fear is active
 [[line]]
-step = 8
+step = 10
 student_example = "Okay. Any allergies?"
 triggers = ["allerg", "anything else", "other symptoms", "any other", "move on"]
 requires = ["emotion:EM1"]
 patient = "Sorry, but... you didn't answer. Was it a stroke?"
 events = ["emotion_missed:EM1"]
-once = true
-
-# Optional, if time allows
-[[line]]
-step = 9
-student_example = "Would you like something for the nausea?"
-triggers = ["nausea", "feel sick", "something for the sickness", "anti-sickness"]
-patient = "Yes. Please. Anything."
-events = ["fact:M06", "intervention:antiemetic", "sign_end:S03"]
+shows = "alternative: a missed emotion (terminator), scored in the feedback"
+needs = "-"
 once = true

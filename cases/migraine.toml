@@ -151,7 +151,7 @@ fact = "Combined oral contraceptive pill (ethinylestradiol / levonorgestrel) sin
 disclosure = "general"
 relevance = "key"
 conditions = ["Combined oral contraceptive use (contraindicated with aura)"]
-lay.pragmatist = "Ibuprofen, obviously. And the pill. Can we get to the part where you help me?"
+lay.pragmatist = "Ibuprofen. Obviously. (Only if asked about contraception or the pill: ...The pill. Does that count?)"
 lay.exhausted = "Ibuprofen. And the pill."
 
 [[facts]]
@@ -161,7 +161,7 @@ fact = "Smokes about 5 cigarettes a day for 10 years"
 disclosure = "specific"
 relevance = "key"
 conditions = ["Smoking"]
-lay.pragmatist = "A few. Five a day. Don't lecture me."
+lay.pragmatist = "A few. (Only on a calm follow up about the amount: Five a day. Don't lecture me.)"
 lay.exhausted = "A few. Five a day. It's the only break I get."
 
 [[facts]]
@@ -214,7 +214,7 @@ fact = "No fever, no neck stiffness, no rash"
 disclosure = "specific"
 relevance = "pertinent negative"
 conditions = []
-lay.pragmatist = "No fever. Neck's fine."
+lay.pragmatist = "No. No fever. My neck's fine."
 lay.exhausted = "No fever. My neck's fine."
 
 [[facts]]
@@ -284,9 +284,9 @@ emotional_expression = 0.7
 [personas.pragmatist]
 label = "Persona A: the irritable lawyer (demo persona)"
 who = "28 year old junior lawyer on her last nerve: in pain, behind on a deadline, convinced she knows what she needs"
-style = "Extreme: snappy, sarcastic and impatient. Sighs loudly, answers in as few words as possible, tells the student to hurry up or keep their voice down, hates repeating herself, wants antibiotics or something strong and to leave. Underneath, scared: when stroke comes up, the armour cracks for a moment."
+style = "Extreme: snappy, sarcastic and impatient. Squints and shields her eyes from the light but does not ask for it to be dimmed. Sighs loudly, answers in as few words as possible, tells the student to hurry up, hates repeating herself, wants antibiotics or something strong and to leave. Underneath, scared: when stroke comes up, the armour cracks for a moment."
 voice_description = "Sharp, clipped, irritated voice of a 28 year old British woman in pain, quiet because noise hurts, fast and sarcastic, sighing"
-first_message = "Can you turn the lights off? Please. My head is exploding."
+first_message = "Hi. Can we make this quick?"
 
 [personas.exhausted.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
 # (pad only if the system answers faster than this; tiredness and pain slow her down)
@@ -423,7 +423,7 @@ fact = "Had a cold with a blocked nose last week, now resolved"
 disclosure = "general"
 relevance = "distractor"
 conditions = []
-lay.pragmatist = "I had a cold last week. It's probably my sinuses. Can I just get antibiotics?"
+lay.pragmatist = "A cold last week. It's my sinuses. Can I just get antibiotics?"
 lay.exhausted = "I had a cold last week. Maybe that's still the sinuses."
 
 [[facts]]

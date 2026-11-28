@@ -1,4 +1,4 @@
-# Pitch script (live, about 3:20)
+# Pitch script (live, about 3:30)
 
 Speaker: Christina (also plays the student in the demo). About 2.3 words per second. **Bold** = stress.
 Slides: `pitch/VIP_pitch.pptx` (script is in the speaker notes). Demo: `demo/demo_lines.toml`.
@@ -6,11 +6,11 @@ Slides: `pitch/VIP_pitch.pptx` (script is in the speaker notes). Demo: `demo/dem
 | Part | Slide | Time |
 |---|---|---|
 | Why | 1 | 0:00 to 0:35 |
-| Demo | 2 + live app | 0:35 to 2:15 |
-| The student | 3 or live feedback screen | 2:15 to 2:45 |
-| The patient | 4 | 2:45 to 3:05 |
-| Tech | 5 | 3:05 to 3:15 |
-| Close | 6 | 3:15 to 3:25 |
+| Demo | 2 + live app | 0:35 to 2:25 |
+| The student | 3 or live feedback screen | 2:25 to 2:55 |
+| The patient | 4 | 2:55 to 3:15 |
+| Tech | 5 | 3:15 to 3:25 |
+| Close | 6 | 3:25 to 3:35 |
 
 ## 1. Why (slide 1, 35 s)
 > Every medical student hears it in week one: listen to your patient, and they will tell you the diagnosis.
@@ -22,33 +22,59 @@ Slides: `pitch/VIP_pitch.pptx` (script is in the speaker notes). Demo: `demo/dem
 > So students learn to listen. **Nobody teaches them to look.**
 > We built a patient who shows you.
 
-## 2. Demo (slide 2, then the live app, 1:40)
-> This is Emma. Twenty-eight, a lawyer, a headache, and on her last nerve. I'm the student. **Watch her face.**
+## 2. Demo (slide 2, then the live app, about 1:50)
+> This is Emma. Twenty-eight, a lawyer, a headache, and on her last nerve. I'm the student. **Watch her face, and listen.**
 
-*(switch to the app; Emma opens automatically)*
+*(switch to the app; Emma opens automatically, squinting and shielding her eyes)*
 
-| # | Christina says (keep the bold word) | Emma | Point at |
-|---|---|---|---|
-| 0 | *(silence)* | "Can you turn the lights off? Please. My head is exploding." | She squints, turns away from the light |
-| 1 | "Of course. I'll **dim** the lights for you." | "Thank you. Finally." | The squint fades |
-| 2 | "What does the pain **feel like**?" | "Pounding. Like someone's hammering behind my eye. Here." | She points: no jargon, an analogy |
-| 3 | "Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." | |
-| 4 | "What do you think **caused** it?" | "I had a cold last week. It's probably my sinuses. Can I just get antibiotics?" | Her own theory |
-| 5 | "Do you take any **medication**?" | "Ibuprofen, obviously. And the pill. Can we get to the part where you help me?" | |
-| 6 | "Do you **smoke**?" | "A few. Five a day. Don't lecture me." | |
-| 7 | "Has anyone in your family had a **stroke**?" | "My gran had a stroke. She was 82... Wait. Could it have been a stroke? This morning?" | Fear: wide eyes |
-| 8 | "That sounds really **frightening**. The flickering went away completely, which is typical for a migraine, not a stroke." | "Okay. Thank you. That actually helps." | Fear fades |
+| # | Christina says (keep the **bold** word) | Emma | Shows | Needs (tech) | Fallback if it fails |
+|---|---|---|---|---|---|
+| 0 | *(silence)* | "Hi. Can we make this quick?" (squints, shields her eyes) | Character; a sign to recognise | Avatar sign | Voice only: "...Sorry. Everything's so bright today." |
+| 1 | "**You look** like the light is really bothering you. Let me **dim** it for you." | "...Yes. Thank you. That's better." | **Symptom recognition + empathy + action** | Squint fades | The reaction is audible; point at it in words: "she relaxes" |
+| 2 | "What does the pain **feel like**?" | "Pounding. Like someone's hammering behind my eye. Here." | **Analogy**, no jargon, pointing | Pointing gesture | Voice only: "...behind my left eye." |
+| 3 | "Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." | Facts only when asked | - | - |
+| 4 | "And you had a **fever** with it?" | "No. No fever." | **No invention**: corrects a leading question | - | - |
+| 5 | "What do you think **caused** it?" | "A cold last week. It's my sinuses. Can I just get antibiotics?" | **Confounder**: her own theory | - | - |
+| 6 | "Do you take any **medication**?" | "Ibuprofen. Obviously." | A hidden fact stays hidden | - | - |
+| 7 | "Any **contraception**, like the **pill**?" | "...The pill. Does that count?" | **Rephrasing** recovers the critical fact | - | - |
+| 8a | "Do you **smoke**?" | "A few." | **Uncomfortable topic** | - | - |
+| 8b | "**Roughly how many** a day? No judgement." | "Five a day. Don't lecture me." | True amount after a calm follow-up | - | - |
+| 9 | "Has anyone in your family had a **stroke**?" | "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?" | **Emotional switch** | Emotion in the voice; fear on the face | The words carry it; pause after her line |
+| 10 | "That sounds really **frightening**. The flickering went away completely, which is typical for a migraine, not a stroke." | "Okay. Thank you. That helps." | **Empathy** (NURSE) | - | - |
 
 *(turn to the audience, present the case in two sentences, deliberately without the stroke risk)*
 > Twenty-eight-year-old woman with a migraine with aura, red flags negative. She takes ibuprofen and the pill, and smokes five a day.
 
 *(show the feedback screen)*
 
-**If a line does not trigger:** repeat it with the bold word. **If the demo breaks:** "Let me show you a run from this morning" and play the backup recording.
-**Optional (only if ahead of time):** step 9, "Would you like something for the **nausea**?" gives "Yes. Please. Anything."
+### Criteria coverage (what the jury sees in under two minutes)
+| Criterion | Step |
+|---|---|
+| Personality, natural lay language | 0, 2, 5, 6, 8 |
+| Clinical sign + student recognises and acts (symptom recognition, empathy) | 0, 1 |
+| Symptom as an analogy | 2 |
+| Selective disclosure: facts only when asked; hidden fact stays hidden | 3, 6 |
+| Consistency: no invention under a leading question | 4 |
+| Confounding information | 5 |
+| Rephrasing to get the information | 7 |
+| Uncomfortable topic, calm follow-up | 8a, 8b |
+| Emotional switch + empathy | 9, 10 |
+| Feedback: asked, noticed, prioritised, invented, empathy | after the demo |
+
+### Fallbacks (decide before going on stage)
+| If this fails | Then |
+|---|---|
+| Avatar | Voice only mode: Emma's `patient_voice_only` lines carry the signs in words; Christina narrates in one phrase ("she's squinting") |
+| Emotion in the voice | The words carry the switch; pause after her line |
+| A keyword does not trigger | Repeat the line with the **bold** word; the scripted prompt answers anything off script |
+| Speech recognition in the noisy room | Text fallback: type the student lines |
+| Feedback screen | Slide 3 shows the same report card |
+| Everything | "Let me show you a run from this morning": play the backup recording |
+
+Optional alternative to step 10, to show a missed emotion: "Okay. Any **allergies**?" gives "Sorry, but... you didn't answer. Was it a stroke?", which the feedback scores as a missed emotion.
 
 ## 3. The student (slide 3 or the live feedback screen, 30 s)
-> Here is what I got back. I noticed her light sensitivity. I met her fear with empathy.
+> Here is what I got back. I recognised her light sensitivity and acted on it. I met her fear with empathy. I even got the pill out of her.
 > But I **missed what the answers mean together**: the pill, a migraine with aura, and smoking: that's a higher **stroke risk**, and I didn't name it.
 >
 > Most tools grade what you **asked**. We also grade what you **noticed**, what you **prioritised**, what you **invented**, and how you responded to **emotion**.

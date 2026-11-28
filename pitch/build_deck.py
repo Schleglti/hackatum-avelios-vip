@@ -105,9 +105,9 @@ text(s, 100, 420, 1300, 80, "28 · junior lawyer · headache · on her last nerv
 rect(s, 1540, 200, 280, 90, MAGENTA, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
 text(s, 1540, 200, 280, 90, "● LIVE", size=40, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 watch = [("Listen", "speaks like a patient: analogies, no jargon, her own theories"),
-         ("Look", "a face that shows what a doctor must see"),
-         ("Act", "what the student says changes her: dim the light"),
-         ("Feel", "a moment of fear, and whether the student meets it with empathy")]
+         ("Look", "a face that shows what a doctor must recognise"),
+         ("Act", "the student notices and acts: the light, the follow-up question"),
+         ("Feel", "a sudden moment of fear, and whether the student meets it with empathy")]
 for i, (k, v) in enumerate(watch):
     y = 600 + i * 100
     rect(s, 100, y + 12, 10, 56, [TEAL, GOLD, TEAL, MAGENTA][i])
@@ -129,7 +129,7 @@ for i, (ic, col, k, v) in enumerate(params):
     text(s, 190, y, 860, 100, [[(k + "  ", WHITE, True)], [(v, MUTED, False)]], size=32, spacing=1.0)
 rect(s, 1100, 330, 720, 580, PANEL, line=LINE)
 text(s, 1140, 360, 660, 50, "Emma · case presentation", size=30, bold=True)
-card = [("✓", TEAL, "Noticed light sensitivity: dimmed the light"),
+card = [("✓", TEAL, "Recognised light sensitivity and acted"),
         ("♥", TEAL, "Met her fear of a stroke with empathy"),
         ("↕", GOLD, "Missed: pill + aura + smoking = stroke risk"),
         ("", MAGENTA, "critical")]
