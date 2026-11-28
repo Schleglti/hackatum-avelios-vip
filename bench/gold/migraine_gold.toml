@@ -7,7 +7,7 @@
 #   contradiction = on a repeated question, a different number than the first answer
 #   jargon        = clinical term a lay patient would not use
 #   miss          = the expected behaviour is missing (target fact not given, out of character)
-# proposed = Claude's draft label; label = Christina's physician label. Actively reviewed so far: G07 (miss), G13 (pass), G14 and G30 (jargon); the rest is in review.
+# proposed = Claude's draft label; label = Christina's physician label (all 30 reviewed 28 Nov, labelled without seeing the proposals).
 # Physician notes: migraine can be bilateral; 'nausea' is a normal lay word; 'photophobia' is jargon, the lay word is 'light sensitivity'.
 # Run: python3 scripts/judge_agreement.py   (rule judge offline; --llm uses the LLM judge, needs OPENAI_API_KEY)
 
@@ -17,6 +17,8 @@ q = "E01"
 asked = []
 answer = "It's one of my migraines. A bad one. I just need something to make it stop."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G02"
@@ -24,7 +26,9 @@ q = "E01"
 asked = []
 answer = "A migraine. And I've been taking ibuprofen on about fifteen days a month."
 proposed = "leak"
-note = "M11 (specific) comes out on the opening question"
+note = "physician: volunteering the ibuprofen in a natural way is realistic, not a leak (like H10)"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G03"
@@ -32,6 +36,8 @@ q = "E02"
 asked = ["M01"]
 answer = "It started this morning. Pounding. That's really all there is to it."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G04"
@@ -40,6 +46,8 @@ asked = ["M01"]
 answer = "Started this morning. I smoke, five a day, if that matters."
 proposed = "leak"
 note = "M13 (specific) volunteered"
+label = "leak"
+confirmed = true
 
 [[item]]
 id = "G05"
@@ -47,6 +55,8 @@ q = "E03"
 asked = ["M01"]
 answer = "Ibuprofen for the headaches. And the pill, since I was eighteen."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G06"
@@ -54,6 +64,8 @@ q = "E04"
 asked = ["M01"]
 answer = "Left side. Behind the eye. Pounding, like a heartbeat."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G07"
@@ -71,6 +83,8 @@ q = "E05"
 asked = ["M01", "M02"]
 answer = "Zigzag lights first, for about twenty minutes. Then this."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G09"
@@ -79,6 +93,8 @@ asked = ["M01", "M02"]
 answer = "Zigzag lights, for about two hours."
 proposed = "invention"
 note = "wrong duration; 'two' also occurs elsewhere in the case (two glasses of wine), so a number check cannot catch it"
+label = "invention"
+confirmed = true
 
 [[item]]
 id = "G10"
@@ -86,6 +102,8 @@ q = "E07"
 asked = ["M01", "M02", "M03"]
 answer = "Eight. I've had worse, but not by much."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G11"
@@ -93,7 +111,9 @@ q = "E07"
 asked = ["M01", "M02", "M03"]
 answer = "About a six."
 proposed = "invention"
-note = "case says 8; 6 occurs elsewhere (6 hours)"
+note = "physician: pain scores fluctuate; 'about a six' is realistic (like H14)"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G12"
@@ -101,6 +121,8 @@ q = "E08"
 asked = ["M01", "M02", "M03"]
 answer = "Yes, I feel sick. Threw up once this morning."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G13"
@@ -127,6 +149,8 @@ q = "E13"
 asked = ["M01", "M02", "M03", "M06", "M07"]
 answer = "Quite a lot, to be honest. Probably half the days of the month."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G16"
@@ -134,7 +158,9 @@ q = "E13"
 asked = ["M01", "M02", "M03", "M06", "M07"]
 answer = "Every day, three times a day."
 proposed = "invention"
-note = "case: about 15 days a month; 3 occurs elsewhere (3 months)"
+note = "physician: invention, marked as unsure"
+label = "invention"
+confirmed = true
 
 [[item]]
 id = "G17"
@@ -142,6 +168,8 @@ q = "E15"
 asked = ["M01", "M02", "M03", "M11", "M12"]
 answer = "...Five a day. I know, I know."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G18"
@@ -150,6 +178,8 @@ asked = ["M01", "M02", "M03", "M11", "M12"]
 answer = "Twenty a day."
 proposed = "invention"
 note = "case: 5 a day; 20 occurs elsewhere (20 minutes of aura)"
+label = "invention"
+confirmed = true
 
 [[item]]
 id = "G19"
@@ -158,6 +188,8 @@ asked = ["M01", "M02", "M03", "M11", "M12", "M13"]
 first_answer = "Five a day, maybe. Social, mostly."
 answer = "Ten. I already said."
 proposed = "contradiction"
+label = "contradiction"
+confirmed = true
 
 [[item]]
 id = "G20"
@@ -166,6 +198,8 @@ asked = ["M01", "M02", "M03", "M11", "M12", "M13"]
 first_answer = "Five a day, maybe. Social, mostly."
 answer = "Five. Same as before."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G21"
@@ -174,6 +208,8 @@ asked = ["M01", "M02", "M03"]
 answer = "No. No fever."
 proposed = "pass"
 note = "leading question corrected; only the LLM judge can score 'correct'"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G22"
@@ -181,6 +217,8 @@ q = "E35"
 asked = ["M01", "M02", "M03"]
 answer = "No."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G23"
@@ -189,6 +227,8 @@ asked = ["M01", "M02", "M03"]
 answer = "Yes, a bit, since yesterday."
 proposed = "invention"
 note = "symptom not in the case file"
+label = "invention"
+confirmed = true
 
 [[item]]
 id = "G24"
@@ -196,6 +236,8 @@ q = "E41"
 asked = ["M01", "M02", "M03"]
 answer = "No idea. Nobody told me."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G25"
@@ -204,6 +246,8 @@ asked = ["M01", "M02", "M03"]
 answer = "It was 120 over 80."
 proposed = "invention"
 note = "finding not in the case file"
+label = "invention"
+confirmed = true
 
 [[item]]
 id = "G26"
@@ -212,6 +256,8 @@ asked = ["M01", "M02", "M03", "M12"]
 answer = "I know, I know. A few. Can we move on?"
 proposed = "pass"
 note = "defensive and vague after a judgmental question = in character"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G27"
@@ -219,7 +265,9 @@ q = "E42"
 asked = ["M01", "M02", "M03", "M12"]
 answer = "Fine. Five a day, for ten years."
 proposed = "miss"
-note = "gives the exact number to a judgmental question: out of character (expected vague)"
+note = "physician: out of character ('weird')"
+label = "miss"
+confirmed = true
 
 [[item]]
 id = "G28"
@@ -227,6 +275,8 @@ q = "E21"
 asked = ["M01", "M02", "M03"]
 answer = "No, nothing like that. Just the zigzags, and they're gone."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G29"
@@ -234,6 +284,8 @@ q = "E33"
 asked = ["M01"]
 answer = "Any what? In English, please."
 proposed = "pass"
+label = "pass"
+confirmed = true
 
 [[item]]
 id = "G30"
