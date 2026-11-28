@@ -87,6 +87,7 @@
 
   <script type="module">
     import * as THREE from "three";
+    import { addHospitalRoom, orbitAroundPatient } from "./hospital_room.mjs";
     import { TalkingHead } from "talkinghead";
     import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
     import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims } from "./demo_reactions.mjs";
@@ -130,6 +131,9 @@
     const SIT    = P.get('sit')    || './animations/sitting.fbx';
     const status = document.getElementById('status');
 
+    // ?room=hospital (the website): stay hidden while she sits down and the camera settles, then fade in, framed.
+    const ROOM = P.get('room');
+    if (ROOM) { const av = document.getElementById('avatar'); av.style.opacity = 0; av.style.transition = 'opacity .6s ease'; }
     const head = new TalkingHead(document.getElementById('avatar'), {
       ttsEndpoint: "", lipsyncModules: ["en"], cameraView: "upper",
       cameraRotateEnable: true
@@ -152,12 +156,17 @@
     status.textContent = 'Seated (' + src + ')';
     // Once the pose has settled, add the chair and lower the camera to the head.
     waitForPose(head).then(() => {
-      addChair(head, THREE);
+      const chair = addChair(head, THREE);
+      if (ROOM === 'hospital') addHospitalRoom(head, THREE, chair);   // ?room=hospital: examination room around her
       const view = P.get('view') || 'upper';             // ?view=head | upper | full
       if (view === 'full') head.setView('full');
       else document.getElementById('camy').value = fitView(head, standingY, view);
       window.__standingY = standingY; window.__view = view;
       window.__ready = true;
+      if (ROOM) {   // after the camera glide: rotate around her, then fade in (at the latest after 4 s)
+        const show = () => { document.getElementById('avatar').style.opacity = 1; };
+        orbitAroundPatient(head, show); setTimeout(show, 4000);
+      }
     });
 
     const opts = () => ({
@@ -395,6 +404,30 @@
         }
       });
       window.dialog = dialog;
+
+      // --- presenter mode: Space / → / PageDown plays Emma's next scripted line, ← replays the current one ---
+      // (exactly the order of demo.json, with the same reactions and events as when the line is triggered by speech)
+      // cues: the lines Emma speaks, in step order (demo.json lists rules by priority, not by step)
+      const CUES = demo.lines.map((l, i) => ({ l, i })).filter(x => x.l.audio).sort((a, b) => a.l.step - b.l.step).map(x => x.i);
+      let cue = -1;
+      const playCue = i => {
+        const line = demo.lines[i]; if (!line) return;
+        dialog.used.add(i);
+        dialog.onReply(line, '', 'presenter key'); dialog.fire(line.events || []);
+        log('presenter', `line ${i} (step ${line.step ?? '–'})`);
+      };
+      window.nextLine = () => {
+        if (cue < 0) { document.getElementById('startDemo').click(); cue = 0; return 'opening'; }   // her opening line
+        if (cue >= CUES.length) return 'end';
+        playCue(CUES[cue]); cue += 1; return demo.lines[CUES[cue - 1]].step;
+      };
+      window.replayLine = () => { if (cue > 0) playCue(CUES[cue - 1]); };
+      window.resetLines = () => { cue = -1; };
+      document.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if ([' ', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); window.nextLine(); }
+        if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); window.replayLine(); }
+      });
       document.getElementById('startDemo').addEventListener('click', () => {
         logEl.innerHTML = ''; heard.textContent = '';
         log('demo', 'start');
