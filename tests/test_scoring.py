@@ -12,7 +12,7 @@ def test_pitch_notes_match_the_physicians_hand_evaluation():
     hand = {f["field"]: f["status"] for f in json.loads((ROOT / "web/hud/data/anamnesis_result.json").read_text())["fields"]}
     assert {f["field"]: f["status"] for f in r["fields"]} == hand
     assert {s["key"]: s["now"] for s in r["student"]} == {"look": 100, "ask": 64, "write": 89, "ahead": 100, "fear": 100}
-    assert r["total"] == 91 and r["unlocked_now"] == "Mr. Miller, sceptic"
+    assert r["total"] == 91 and r["unlocked_now"] == "Emma, exhausted"
     assert [m["id"] for m in r["milestones"] if not m["won"]] == ["redflags"]
     assert len(r["tips"]) == 2 and "red flags" in r["tips"][0]
 
@@ -35,7 +35,7 @@ def test_history_and_unlock_persist(tmp_path, monkeypatch):
         b = run(NOTES, SESSION, student=student)
         c = run(NOTES, SESSION, student=student)
         assert b["past_totals"] == [a["total"]] and b["delta"] == b["total"] - a["total"]
-        assert b["unlocked_now"] == "Mr. Miller, sceptic" and c["unlocked_now"] == "Emma, exhausted"
+        assert b["unlocked_now"] == "Emma, exhausted" and c["unlocked_now"] == "Mr. Miller, sceptic"
     finally:
         p.unlink(missing_ok=True)
 
@@ -54,6 +54,6 @@ def test_learner_focus_mastery_and_next_patient():
         assert any(f["field"] == "Red flags" for f in b["focus"])          # never asked: stays a focus
         assert b["readiness"] < 91 and b["mastery"]["Questioning"] < 64   # the weak first session still weighs in
         c = run(NOTES, SESSION, student=student)["learning"]
-        assert c["readiness"] >= 80 and c["next_session"]["patient"] == "Mr. Miller, sceptic"
+        assert c["readiness"] >= 80 and c["next_session"]["patient"] == "Emma, exhausted"
     finally:
         p.unlink(missing_ok=True)

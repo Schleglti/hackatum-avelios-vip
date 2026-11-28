@@ -1,6 +1,6 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 21:43 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-28 21:45 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
@@ -82,11 +82,11 @@ Field by field, so the screen matches what you say and write (the sample evaluat
 | 2 | "Did you **ask**?" | 1 · Questioning 64% · missing: Red flags (critical), Pain score, History +2 |
 | 3 | "Did you **write** it down?" | 1 · Documentation 89% · missing: Aura (critical) |
 | 4 | "And her **fear**?" | 1 · Empathy 100% |
-| 5 | "**Overall**?" | 1 · 91/100, +17 vs last session, learning curve over 7 sessions, 2 critical missing; milestones (✓ all 4 signs, ✓ met her fear, ✓ thought ahead, ○ red flags) and "Unlocked: Mr. Miller, sceptic" (no words needed) |
+| 5 | "**Overall**?" | 1 · 91/100, +17 vs last session, learning curve over 7 sessions, 2 critical missing; milestones (✓ all 4 signs, ✓ met her fear, ✓ thought ahead, ○ red flags) and "Unlocked: Emma, exhausted" (the same story, harder) (no words needed) |
 | 6 | "And **next time**?" | 1 · card "Next time": 1. Ask for the red flags: weakness, numbness, trouble speaking. 2. Write the aura into your notes. |
-| 7 | *(turns to the screen)* "And the **model**? How did it do?" | 2 · the patient screen, whole (Speed, Character, Consistency, Realism). **You answer, one sentence:** "Under a **second** per answer, and nothing made up: in blind tests, **88 of 89** answers stayed true to the physician's case file." *(about 8 s)* |
+| 7 | *(turns to the screen)* "And the **model**? How did it do?" | 2 · the patient screen, whole (Speed, Character, Consistency, Realism). **You answer, one sentence:** "Under a **second** per answer, and nothing made up: in blind tests, **37 of 38** answers beyond the script stayed true to her case file." *(about 8 s)* |
 
-Not asked, but visible on screen: Foresight (screen 1). Beat 7 shows all of screen 2 at once. 88 of 89 = Emma beyond the script 37 of 38 + Mr. Miller 51 of 51, both judged blind with the physician-validated rubric (`bench/offscript/`, `bench/miller/`).
+Not asked, but visible on screen: Foresight (screen 1). Beat 7 shows all of screen 2 at once. 37 of 38 = Emma's answers beyond the demo script, judged blind with the physician-validated rubric (`bench/offscript/`). Mr. Miller is a backup patient and is not shown on stage.
 
 *(then press 5)*
 **Cut if running late:** shorten beat 7's answer to "Under a second, nothing made up." **Only real numbers:** sessions 1 to 6 on the curve are simulated practice runs (scripted test students through the same scorer); anything not measured stays "pending". Key **6** opens the patient screen directly. **App on screen:** start the stage with `?notes=<app url>` or put a screenshot at `web/hud/data/app_screenshot.png`.
@@ -117,6 +117,7 @@ Not asked, but visible on screen: Foresight (screen 1). Beat 7 shows all of scre
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
+| 2026-11-28 21:45 | Christina | Mr. Miller off the stage (backup only): unlock chip shows 'Emma, exhausted'; beat 7 sentence uses Emma's 37 of 38 |
 | 2026-11-28 21:43 | Christina | Oberarzt beats 7 + 8 merged: 'And the model? How did it do?', whole patient screen, one spoken sentence (under a second, 88 of 89 true to the case file); about +4 s |
 | 2026-11-28 21:29 | Christina | Q&A: learning layer (focus comes back until it sticks; next patient when ready) |
 | 2026-11-28 21:00 | Christina | Score card shows milestones and the next unlocked patient (visual only, no extra words) |
