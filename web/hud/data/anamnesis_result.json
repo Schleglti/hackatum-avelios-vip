@@ -1,0 +1,16 @@
+{"sample_data": true, "fields": [
+ {"label": "Complaint", "status": "documented", "critical": true},
+ {"label": "Aura", "status": "not_documented", "critical": true},
+ {"label": "Pain score", "status": "not_asked", "critical": false},
+ {"label": "Symptoms", "status": "documented", "critical": false},
+ {"label": "History", "status": "not_asked", "critical": false},
+ {"label": "Medication", "status": "documented", "critical": false},
+ {"label": "The pill", "status": "documented", "critical": true},
+ {"label": "Allergies", "status": "not_asked", "critical": false},
+ {"label": "Smoking", "status": "documented", "critical": true},
+ {"label": "Social", "status": "not_asked", "critical": false},
+ {"label": "Family", "status": "documented", "critical": false},
+ {"label": "Red flags", "status": "not_asked", "critical": true},
+ {"label": "Concerns", "status": "documented", "critical": false},
+ {"label": "Assessment", "status": "documented", "critical": true}
+]}

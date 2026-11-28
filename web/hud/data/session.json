@@ -1,0 +1,18 @@
+{"sample_data": true, "target_latency_s": 1.2,
+ "turns": [
+  {"label": "opening", "kind": "patient_only", "latency_s": null},
+  {"label": "dims the light", "kind": "action", "latency_s": 0.8},
+  {"label": "what does it feel like?", "kind": "question", "latency_s": 0.9},
+  {"label": "before the headache?", "kind": "question", "latency_s": 0.7},
+  {"label": "medication?", "kind": "question", "latency_s": 0.6},
+  {"label": "the pill?", "kind": "question", "latency_s": 0.8},
+  {"label": "smoking?", "kind": "question", "latency_s": 1.3},
+  {"label": "stroke risk", "kind": "initiative", "latency_s": 0.9},
+  {"label": "empathy", "kind": "empathy", "latency_s": 1.0},
+  {"label": "submit notes", "kind": "submit", "latency_s": null}
+ ],
+ "signs": [
+  {"label": "Light sensitivity", "start": 0, "end": 1, "status": "noticed"},
+  {"label": "Fear of a stroke", "start": 7, "end": 8, "status": "noticed"}
+ ],
+ "never": [{"label": "Red flags never asked", "critical": true}]}

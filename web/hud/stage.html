@@ -16,23 +16,24 @@
   #cover.gone { transform: translateY(-100%); }
   #cover h1 { font-size: 6vw; letter-spacing: .02em; } #cover p { font-size: 1.6vw; color: var(--teal); margin-top: 1vw; text-align: center; }
   /* why banner (lower third) */
-  #why { top: auto; bottom: 0; height: 30vh; background: linear-gradient(transparent, rgba(11,19,36,.96) 35%); display: flex; align-items: flex-end;
-         padding: 0 5vw 4vh; gap: 3vw; transform: translateY(100%); transition: transform .5s ease; z-index: 30; }
+  #why { top: auto; bottom: 0; height: 30vh; background: linear-gradient(transparent, rgba(11,19,36,.96) 35%); display: grid; grid-template-columns: 1fr 1fr 1.35fr 1.25fr; align-items: start;
+         padding: 13vh 4vw 0; gap: 2.5vw; transform: translateY(100%); transition: transform .5s ease; z-index: 30; }
   #why.on { transform: none; }
-  #why .item { flex: 1; border-top: 4px solid var(--teal); padding-top: 1.2vh; opacity: 0; transform: translateY(2vh); transition: all .5s ease; }
+  #why .item { border-top: 4px solid var(--teal); padding-top: 1.2vh; opacity: 0; transform: translateY(2vh); transition: all .5s ease; }
   #why.on .item { opacity: 1; transform: none; } #why.on .item:nth-child(2) { transition-delay: .4s; } #why.on .item:nth-child(3) { transition-delay: .8s; } #why.on .item:nth-child(4) { transition-delay: 1.2s; }
-  #why .big { font-size: 3vw; font-weight: 800; } #why .small { font-size: 1.2vw; color: var(--muted); margin-top: .4vh; }
-  #why .item.punch { border-color: var(--magenta); } #why .item.punch .big { font-size: 2.2vw; }
+  #why .big { font-size: 2.6vw; font-weight: 800; white-space: nowrap; } #why .small { font-size: 1.2vw; color: var(--muted); margin-top: .4vh; }
+  #why .item.punch { border-color: var(--magenta); } #why .item.punch .big { font-size: 1.9vw; white-space: normal; line-height: 1.15; }
   /* live ticker (patient, this conversation) */
   #ticker { top: auto; left: auto; right: 1.5vw; bottom: 2vh; width: auto; height: auto; background: rgba(11,19,36,.88); border: 1px solid var(--line);
             border-radius: 12px; padding: 1vh 1.2vw; font-size: 1.1vw; display: none; z-index: 20; }
   #ticker b { color: var(--teal); }
+  :root { --ok: #12a888; --warn: #d9a21f; --crit: #e0408a; --neutral: #8a97ab; }
   /* side panels */
   .panel { left: auto; width: 62vw; background: rgba(11,19,36,.97); border-left: 4px solid var(--teal); transform: translateX(100%);
            transition: transform .6s cubic-bezier(.7,0,.3,1); z-index: 40; padding: 5vh 3vw; overflow: hidden; }
   .panel.on { transform: none; }
   .panel h2 { font-size: 2.6vw; margin-bottom: 3vh; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5vw; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5vw; margin-top: 2.5vh; }
   .col h3 { font-size: 1.2vw; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.5vh; }
   .row { display: grid; grid-template-columns: 2.6vw 1fr; gap: .8vw; align-items: start; padding: 1.1vh 0; border-top: 1px solid var(--line); font-size: 1.25vw; line-height: 1.3; }
   .ic { font-size: 1.6vw; text-align: center; }
@@ -42,6 +43,32 @@
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1vw; }
   .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.4vh 1vw; }
   .tile .v { font-size: 2.2vw; font-weight: 800; color: var(--teal); } .tile .l { font-size: 1vw; color: var(--muted); }
+  .panel.wide { width: 74vw; padding: 3.5vh 2.5vw; }
+  .note { font-size: 1vw; color: var(--warn); font-weight: 600; margin-left: 1vw; }
+  .vizlabel { font-size: .9vw; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1.2vh 0 .6vh; }
+  .viz { width: 100%; height: auto; display: block; }
+  .viz text { font-family: inherit; }
+  .bar { display: grid; grid-template-columns: 8.5vw 1fr 3vw; align-items: center; gap: .6vw; height: 3.6vh; font-size: 1vw; }
+  .track { position: relative; height: 1.1vh; background: var(--line); border-radius: 6px; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--ok); }
+  .ghost { position: absolute; top: -.6vh; width: 3px; height: 2.3vh; background: var(--neutral); border-radius: 2px; opacity: .8; }
+  .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .legend { font-size: .85vw; color: var(--muted); margin-top: .6vh; display: flex; align-items: center; gap: .5vw; }
+  .lg { display: inline-block; width: 1.4vw; height: .9vh; border-radius: 4px; } .lg.now { background: var(--ok); } .lg.lghost { width: 3px; height: 1.8vh; background: var(--neutral); margin-left: 1vw; }
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35vw; }
+  .glegend { font-size: .8vw; color: var(--muted); margin-top: .8vh; display: flex; flex-wrap: wrap; gap: .3vh 1vw; }
+  .cell { border-radius: 8px; padding: .7vh .25vw; font-size: .64vw; line-height: 1.2; min-height: 6vh; color: #0b1324; font-weight: 600; hyphens: auto; }
+  .cell b { display: block; font-size: 1vw; }
+  .cell.documented { background: var(--ok); } .cell.not_documented, .cell.documented_wrong { background: var(--warn); }
+  .cell.not_asked, .cell.invented { background: var(--crit); color: #fff; } .cell.critical { outline: 2px solid #fff; outline-offset: -2px; }
+  .counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8vw; margin-bottom: 1.5vh; }
+  .counter { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.2vh .8vw; }
+  .counter .n { font-size: 3vw; font-weight: 800; color: var(--ok); line-height: 1; } .counter .n.bad { color: var(--crit); }
+  .counter .t { font-size: .9vw; color: var(--muted); margin-top: .5vh; }
+  .cmp { margin-top: 1.4vh; } .cmp .title { font-size: 1vw; margin-bottom: .6vh; }
+  .cbar { display: grid; grid-template-columns: 8vw 1fr 3.5vw; align-items: center; gap: .6vw; height: 3.2vh; font-size: .95vw; }
+  .cfill { height: 1.6vh; border-radius: 0 6px 6px 0; background: var(--ok); } .cfill.ref { background: var(--neutral); } .cfill.pending { background: none; border: 2px dashed var(--neutral); }
+  .ctrack { position: relative; } .target { position: absolute; top: -.8vh; bottom: -.8vh; width: 0; border-left: 2px dashed var(--warn); }
   /* tech panel */
   .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; margin-bottom: 5vh; }
   .box { background: var(--panel); border: 1px solid var(--line); border-top: 5px solid var(--teal); border-radius: 12px; padding: 2vh 1vw; opacity: 0; transform: translateY(2vh); transition: all .5s ease; }
@@ -61,17 +88,28 @@
   <div id="why" class="layer">
     <div class="item"><div class="big">~80%</div><div class="small">of diagnoses come from the history</div></div>
     <div class="item"><div class="big">Neurology</div><div class="small">the history is the diagnosis</div></div>
-    <div class="item"><div class="big">Face · posture · voice</div><div class="small">patients show, not only tell</div></div>
+    <div class="item"><div class="big">Face, posture, voice</div><div class="small">patients show, not only tell</div></div>
     <div class="item punch"><div class="big">Nobody teaches them to look.</div></div>
   </div>
 
   <div id="ticker" class="layer"></div>
 
-  <div id="eval" class="layer panel">
-    <h2>Both sides are scored</h2>
+  <div id="eval" class="layer panel wide">
+    <h2>Both sides are scored <span id="evalnote" class="note"></span></h2>
+    <div class="vizlabel">The conversation</div>
+    <svg id="timeline" class="viz" viewBox="0 0 1000 175" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="cols">
-      <div class="col"><h3>The student</h3><div id="student"></div></div>
-      <div class="col"><h3>The patient</h3><div id="patient"></div></div>
+      <div class="col"><h3>The student</h3>
+        <div id="profile"></div>
+        <div class="legend"><span class="lg now"></span>this session <span class="lg lghost"></span>earlier practice sessions</div>
+        <div class="vizlabel">Written anamnesis (iPad)</div>
+        <div id="grid" class="grid"></div>
+        <div class="glegend"><span>✓ documented</span><span>✎ not written down</span><span>≠ written wrong</span><span>✗ never asked</span><span>✱ invented</span><span>white frame = critical</span></div>
+      </div>
+      <div class="col"><h3>The patient</h3>
+        <div id="counters" class="counters"></div>
+        <div id="compare"></div>
+      </div>
     </div>
   </div>
 
@@ -99,18 +137,51 @@ const TONE = { noticed: "ok", initiative: "ok", empathy: "ok", documented: "ok",
 const row = (tone, icon, text, crit) => `<div class="row ${tone}"><div class="ic">${icon}</div><div>${text}${crit ? '<span class="crit">CRITICAL</span>' : ""}</div></div>`;
 const get = async (u) => (await fetch(u + "?t=" + Date.now())).json();
 
+const COL = { ok: "#12a888", warn: "#d9a21f", crit: "#e0408a", neutral: "#8a97ab", text: "#f2f6fc", muted: "#9fb2cf", line: "#24365a" };
+const KIND = { question: ["●", COL.text, "asks"], action: ["◆", COL.ok, "acts"], initiative: ["★", COL.ok, "initiative"],
+               empathy: ["♥", COL.ok, "empathy"], submit: ["✎", COL.text, "submits notes"], patient_only: ["", COL.muted, ""] };
+function timeline(d) {
+  // x = turn; lanes: student actions (top), signs the patient shows (middle), never asked (own row), patient reply time (bottom)
+  const W = 1000, L = 115, R = 10, n = d.turns.length, x = i => L + (i + 0.5) * (W - L - R) / n;
+  let g = `<text x="0" y="26" fill="${COL.muted}" font-size="13">Student</text><text x="0" y="76" fill="${COL.muted}" font-size="13">Patient shows</text><text x="0" y="150" fill="${COL.muted}" font-size="13">Reply time</text>`;
+  d.turns.forEach((t, i) => { const k = KIND[t.kind] || KIND.question; if (k[0]) g += `<text x="${x(i)}" y="28" text-anchor="middle" font-size="18" fill="${k[1]}"><title>${t.label}</title>${k[0]}</text>`;
+    if (t.kind !== "question" && t.kind !== "patient_only") g += `<text x="${x(i)}" y="45" text-anchor="middle" font-size="10.5" fill="${COL.muted}">${t.label}</text>`; });
+  d.signs.forEach(sg => { const lbl = `${sg.label} ${sg.status === "noticed" ? "✓" : "✗"}`, x0 = x(sg.start) - 14,
+      x1 = Math.max(x(sg.end) + 14, x0 + lbl.length * 6.6 + 20), c = sg.status === "noticed" ? COL.ok : COL.crit;
+    g += `<rect x="${x0}" y="62" width="${x1 - x0}" height="20" rx="10" fill="${c}"><title>${sg.label}: ${sg.status}</title></rect><text x="${x0 + 10}" y="76" font-size="11.5" font-weight="700" fill="#0b1324">${lbl}</text>`; });
+  (d.never || []).forEach((m, j) => g += `<text x="${W - R}" y="${102 + j * 15}" text-anchor="end" font-size="12" font-weight="700" fill="${COL.crit}">✗ ${m.label}</text>`);
+  const base = 168, hmax = 42, vmax = Math.max(d.target_latency_s * 1.6, ...d.turns.map(t => t.latency_s || 0)), bw = (W - L - R) / n * 0.36;
+  d.turns.forEach((t, i) => { if (t.latency_s == null) return; const h = t.latency_s / vmax * hmax, over = t.latency_s > d.target_latency_s;
+    g += `<rect x="${x(i) - bw / 2}" y="${base - h}" width="${bw}" height="${h}" rx="4" fill="${over ? COL.warn : COL.ok}"><title>${t.label}: ${t.latency_s} s</title></rect>`; });
+  const ty = base - d.target_latency_s / vmax * hmax;
+  g += `<line x1="${L}" x2="${W - R}" y1="${ty}" y2="${ty}" stroke="${COL.warn}" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${L}" y="${ty - 4}" font-size="10" fill="${COL.warn}">target ${d.target_latency_s} s</text>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="${COL.line}" stroke-width="1"/>`;
+  $("timeline").innerHTML = g;
+}
+function profile(p) {
+  $("profile").innerHTML = p.dimensions.map(dm => `<div class="bar" title="${dm.name}: ${dm.value}%"><div>${dm.name}</div>
+    <div class="track"><div class="fill" style="width:${dm.value}%;background:${dm.value < 50 ? COL.crit : dm.value < 75 ? COL.warn : COL.ok}"></div>
+    ${(dm.earlier || []).map(v => `<div class="ghost" style="left:calc(${v}% - 1px)" title="earlier session: ${v}%"></div>`).join("")}</div>
+    <div class="val">${dm.value}%</div></div>`).join("");
+}
+function grid(a) {
+  const ICO = { documented: "✓", not_documented: "✎", documented_wrong: "≠", not_asked: "✗", invented: "✱" };
+  $("grid").innerHTML = a.fields.map(f => `<div class="cell ${f.status}${f.critical ? " critical" : ""}" title="${f.label}: ${f.status.replace("_", " ")}"><b>${ICO[f.status]}</b>${f.label}</div>`).join("");
+}
+function patient(s, b) {
+  $("counters").innerHTML = s.counters.map(c => `<div class="counter"><div class="n${c.value > 0 ? " bad" : ""}">${c.value}</div><div class="t">${c.label}</div></div>`).join("");
+  $("compare").innerHTML = (b.comparisons || []).map(cp => { const max = cp.max;
+    return `<div class="cmp"><div class="title">${cp.label}</div>` + cp.bars.map(br => `<div class="cbar"><div>${br.name}</div>
+      <div class="ctrack">${br.value == null ? `<div class="cfill pending" style="width:100%"></div>` : `<div class="cfill${br.reference ? " ref" : ""}" style="width:${br.value / max * 100}%"></div>`}
+      ${cp.target != null ? `<div class="target" style="left:${cp.target / max * 100}%"></div>` : ""}</div>
+      <div class="val">${br.value == null ? "pending" : br.value}</div></div>`).join("") + `</div>`; }).join("");
+}
 async function loadEval() {
-  // Student: data/feedback_migraine.json (#6). Patient: data/patient_session.json (this conversation, #14) + data/results.json (benchmark, #5)
-  try {
-    const f = await get("data/feedback_migraine.json");
-    $("student").innerHTML = f.items.map(i => row(TONE[i.type] || "ok", ICON[i.type] || "•", i.text, i.critical)).join("");
-  } catch (e) { $("student").innerHTML = row("warn", "?", "feedback_migraine.json missing"); }
-  try {
-    const s = await get("data/patient_session.json"), b = await get("data/results.json");
-    $("patient").innerHTML = s.items.map(i => row(i.ok ? "ok" : "bad", i.ok ? "✓" : "✗", i.text)).join("") +
-      `<div class="sub">Across ${b.runs} test conversations${b.sample_data ? " (targets)" : ""}</div>` +
-      `<div class="tiles">${b.tiles.map(t => `<div class="tile"><div class="v">${t.value}</div><div class="l">${t.label}</div></div>`).join("")}</div>`;
-  } catch (e) { $("patient").innerHTML = row("warn", "?", "patient_session.json / results.json missing"); }
+  // session.json + student_scores.json + anamnesis_result.json (#6, #14, #20); patient_session.json + results.json (#14, #5)
+  const parts = await Promise.allSettled(["session", "student_scores", "anamnesis_result", "patient_session", "results"].map(n => get(`data/${n}.json`)));
+  const [se, sc, an, ps, rs] = parts.map(p => p.status === "fulfilled" ? p.value : null);
+  if (se) timeline(se); if (sc) profile(sc); if (an) grid(an); if (ps && rs) patient(ps, rs);
+  $("evalnote").textContent = [se, sc, an, ps, rs].some(x => x && x.sample_data) ? "sample data" : "";
 }
 async function tick() {
   try { const s = await get("data/state.json");
@@ -136,5 +207,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "h") { $("help").style.display = $("help").style.display === "none" ? "block" : "none"; }
 });
 setInterval(tick, 500);
+// preview: ?show=3|4|5 opens that state directly (for screenshots and rehearsal)
+if (q.get("show")) { $("cover").classList.add("gone"); document.dispatchEvent(new KeyboardEvent("keydown", { key: q.get("show") })); }
 </script>
 </body></html>
