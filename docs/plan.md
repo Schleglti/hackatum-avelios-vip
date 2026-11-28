@@ -24,7 +24,7 @@ Existing AI patients grade what the student **asked**. We evaluate the **whole c
 | **Failed to prioritise** | Elicited or observed, but missing or ranked low in the presentation | Presentation vs expected priorities |
 | **Invented** | Reported, but never elicited or shown | Presentation vs transcript and signs log |
 
-Built from differentiators 1 and 2 below; differentiator 3 (multimorbidity) makes the prioritisation step hard in a realistic way.
+Built from differentiators 1 and 2 below. The cases include realistic risk factors and comorbidities (diabetes, smoking, the pill), which make prioritisation realistic; multimorbidity is alluded to, not a feature of its own (decision 28 Nov).
 
 ## Personality (judging criterion: two patients with the same disease feel different)
 Each persona has **numeric traits** (0 to 1) in the case file: anxiety, talkativeness, minimisation, humour, trust in doctors, emotional expression. The same facts, different patient. Traits drive:
@@ -35,7 +35,7 @@ Each persona has **numeric traits** (0 to 1) in the case file: anxiety, talkativ
 
 Teachers can create a new personality by changing six numbers, no prompt writing.
 
-## Three differentiators: beyond existing AI patients
+## Differentiators: beyond existing AI patients
 
 ### 1. Nonverbal behaviour that carries clinical meaning
 Not generic emotions, but **findings a doctor must recognise**:
@@ -49,8 +49,8 @@ Not generic emotions, but **findings a doctor must recognise**:
 - Separates two errors current tools merge into one score: **failing to ask** vs **failing to prioritise**
 - Plus a check for **wrong or invented facts** → specific, actionable feedback on clinical reasoning
 
-### 3. Patients with more than one condition
-Real patients rarely present with a single disease. Our cases **link facts and signs to several conditions**, e.g. a smoker with diabetes and chest pain whose shortness of breath could have more than one cause. Students must untangle overlapping findings and attribute them correctly in their presentation.
+### 3. Realistic comorbidities (alluded only)
+The cases carry realistic risk factors and comorbidities, but we do not build or pitch a separate multimorbidity feature or attribution check (out of scope, decision 28 Nov).
 
 ## How this maps to the judging
 | Avelios criterion | Covered by |
@@ -68,7 +68,6 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 4. **USP:** clinical signs on the avatar from the state timeline, logged (works even without perfect lip sync)
 5. Student feedback page: coverage, closing, communication, reaction to signs
 6. Lip sync on the avatar
-7. Multimorbidity shown in the case design and the prioritisation feedback
 8. Not built: login, case creator UI (case file template instead), every speciality
 
 **Fallback for the USP if the avatar is late:** signs as timed, logged events shown in a simple patient view (e.g. image or short clip per sign). The evaluation logic stays identical.
