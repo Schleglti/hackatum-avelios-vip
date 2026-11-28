@@ -45,9 +45,9 @@ def render(case: dict) -> str:
                    + " | ".join(cell(f["lay"][k]) for k in keys) + f" | {', '.join(f['conditions']) or '-'} |")
     if case.get("signs"):
         out += ["", "## Nonverbal signs over time", "",
-                "Start = clinical minute · Stopped by = student action that prevents or ends it", "",
+                "Start = after this many student questions (clinical clock runs per question, not per minute) · Stopped by = student action that prevents or ends it", "",
                 "| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student |", "|---|---|---|---|---|---|---|---|"]
-        out += [f"| {s.get('id', '-')} | {cell(s['sign'])} | {cell(s['when'])} | {s.get('at_min', '-')} | "
+        out += [f"| {s.get('id', '-')} | {cell(s['sign'])} | {cell(s['when'])} | {s.get('at_turn', '-')} | "
                 f"{s.get('unless', '-')} | {', '.join(s.get('personas', ['all']))} | {cell(s['meaning'])} | {cell(s.get('noticed_if', '-'))} |" for s in case["signs"]]
     else:
         out += ["", "## Nonverbal signs over time", "", "_Not defined yet (ticket #9)._"]

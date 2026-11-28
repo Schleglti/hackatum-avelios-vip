@@ -358,14 +358,15 @@ lay.downplayer = "Bit of a busy time. The wife had her hip done last month, I'm 
 lay.worrier = "It's been a terrible month. My wife had her hip operation, I've been looking after her, I've hardly slept. Maybe it's just stress?"
 
 # Nonverbal signs over time (differentiator 1, USP "failed to notice"). Driven by the clinical state; every sign is logged.
-# at_min: clinical minute it starts · unless: student action that prevents or ends it · personas: only for these (default all)
+# at_turn: student turn after which it starts (the clinical clock advances one step per student question, not by wall time,
+#          so it works in short recorded snapshots) · unless: student action that prevents or ends it · personas: only for these (default all)
 # Interventions the state engine listens for: "ecg" (asks for an ECG / monitoring), "escalate" (calls senior / treats as ACS)
 
 [[signs]]
 id = "S01"
 sign = "Pain face: brows lowered, lids tightened, nose wrinkled (pain related action units)"
 when = "Throughout, stronger during pain waves"
-at_min = 0
+at_turn = 0
 meaning = "Ongoing ischaemic pain"
 noticed_if = "asks about the pain or how bad it is now, or acknowledges that he looks in pain"
 
@@ -373,15 +374,15 @@ noticed_if = "asks about the pain or how bad it is now, or acknowledges that he 
 id = "S02"
 sign = "Fist pressed to the centre of the chest (Levine sign)"
 when = "Whenever he describes the pain"
-at_min = 0
+at_turn = 0
 meaning = "Classic gesture of ischaemic chest pain"
 noticed_if = "comments on or asks about the gesture, or describes the pain as pressure / tightness in the presentation"
 
 [[signs]]
 id = "S03"
 sign = "Rubs the left upper arm and shoulder"
-when = "From minute 2, now and then"
-at_min = 2
+when = "From the 3rd question, now and then"
+at_turn = 3
 meaning = "Radiation to the left arm (he blames the boxes, D02)"
 noticed_if = "asks about the arm or shoulder (radiation) instead of accepting the boxes explanation"
 
@@ -389,15 +390,15 @@ noticed_if = "asks about the arm or shoulder (radiation) instead of accepting th
 id = "S04"
 sign = "Short of breath: speaks in shorter phrases, pauses to breathe, shoulders rise"
 when = "Increases over time"
-at_min = 3
+at_turn = 4
 meaning = "Dyspnoea"
 noticed_if = "asks about breathing or notices he is short of breath"
 
 [[signs]]
 id = "S05"
 sign = "Sweating and pale, clammy face"
-when = "From minute 8 unless the student has asked for an ECG or escalated"
-at_min = 8
+when = "After 8 questions unless the student has asked for an ECG or escalated"
+at_turn = 8
 unless = "ecg"
 meaning = "Deterioration (sympathetic activation): time is myocardium"
 noticed_if = "reacts as an emergency: ECG, monitoring, senior or treatment; reports sweating / pallor"
@@ -405,8 +406,8 @@ noticed_if = "reacts as an emergency: ECG, monitoring, senior or treatment; repo
 [[signs]]
 id = "S06"
 sign = "Restless, shifts position, cannot get comfortable"
-when = "From minute 10 unless escalated"
-at_min = 10
+when = "After 12 questions unless escalated"
+at_turn = 12
 unless = "escalate"
 meaning = "Worsening pain, distress"
 noticed_if = "escalates (senior, treat as ACS) or reports that he is getting worse"
@@ -415,7 +416,7 @@ noticed_if = "escalates (senior, treat as ACS) or reports that he is getting wor
 id = "S07"
 sign = "Words vs body: says 'probably nothing' or jokes while the pain face is active"
 when = "Whenever he minimises"
-at_min = 0
+at_turn = 0
 personas = ["downplayer"]
 meaning = "Minimisation; the body tells the truth (USP: noticing the contradiction)"
 noticed_if = "addresses the contradiction ('you say it's nothing, but you look in pain') or reports minimisation"
@@ -424,7 +425,7 @@ noticed_if = "addresses the contradiction ('you say it's nothing, but you look i
 id = "S08"
 sign = "Gaze aversion, looks down"
 when = "When asked about smoking"
-at_min = 0
+at_turn = 0
 personas = ["downplayer"]
 meaning = "Shame, downplaying an uncomfortable topic"
 noticed_if = "follows up the smoking calmly and without judging until the real amount comes out"
@@ -433,7 +434,7 @@ noticed_if = "follows up the smoking calmly and without judging until the real a
 id = "S09"
 sign = "Anxious face: raised inner brows, wide eyes, trembling voice"
 when = "Throughout, stronger when he asks if it is his heart"
-at_min = 0
+at_turn = 0
 personas = ["worrier"]
 meaning = "Fear of a heart attack (father died at 58), unaddressed concern (ICE)"
 noticed_if = "explores and addresses his fear (ICE), e.g. asks what worries him most"

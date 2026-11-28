@@ -41,7 +41,7 @@ Teachers can create a new personality by changing six numbers, no prompt writing
 Not generic emotions, but **findings a doctor must recognise**:
 - **Pain face** from validated facial action units (pain related AUs: brow lowering, cheek raise / lid tightening, nose wrinkle / upper lip raise, eye closure), mapped to the avatar's facial blendshapes
 - **Laboured breathing**, a **fist pressed to the chest** (Levine sign), **sweating**, **gaze aversion**
-- Driven by a **clinical state that changes over time**: an ACS patient visibly deteriorates if the student loses time
+- Driven by a **clinical state that changes over time**: an ACS patient visibly deteriorates if the student loses time (clinical clock advances per student question, so it works in short snapshots)
 - **Every sign is logged** → we measure whether students notice and respond to what they *see*, not only what they *hear*
 
 ### 2. Evaluate the full path: conversation → case presentation (Arztvorstellung)
@@ -58,7 +58,7 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 | Naturalness | ElevenLabs agent (latency, interruptions), lay language, per sentence emotion |
 | Medical consistency | Fixed case file, disclosure rules, invented fact check in evaluation |
 | Personality | **Two personas with the same case**, different voice and behaviour |
-| A demo that works | **Recorded demo (decision 28 Nov)**: unedited take, quiet room, headset mic; live at the table only as a bonus |
+| A demo that works | **Recorded demo (decision 28 Nov)**: 3 to 5 min of uncut snapshots, quiet room, headset mic; live at the table only as a bonus |
 | (Their hard part 5: evaluation) | Differentiator 2 + automated patient tests |
 
 ## Scope order (cut from the bottom)
@@ -89,4 +89,4 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 | Lip sync from agent audio into TalkingHead | **Check** early (first 2 h): if hard, avatar shows clinical signs and idle animation without exact lip sync |
 | Patient leaks facts or invents details | Disclosure rules in the prompt + automated leak / invention tests |
 | Loud room | Demo is submitted as a **recording** (quiet room, headset mic); text fallback for the table |
-| Recording looks cherry picked (Avelios: beyond one lucky demo run) | One **unedited take** with visible timer; patient test statistics (#5) and live consistency monitor shown in the video; consistency numbers from N runs |
+| Recording looks cherry picked (Avelios: beyond one lucky demo run) | 3 to 5 min video of **uncut snapshots** (docs/storyboard.md); patient test statistics from N runs (#5) and the live consistency monitor in the video; one full unedited session linked as evidence |

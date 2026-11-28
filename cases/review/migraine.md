@@ -79,13 +79,13 @@ Relevance: **key** · supporting · pertinent negative · *distractor* (drives t
 
 ## Nonverbal signs over time
 
-Start = clinical minute · Stopped by = student action that prevents or ends it
+Start = after this many student questions (clinical clock runs per question, not per minute) · Stopped by = student action that prevents or ends it
 
 | ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student |
 |---|---|---|---|---|---|---|---|
 | S01 | Photophobia: squints, shields eyes with a hand, turns face away from the light (gaze aversion) | Throughout; stronger if the light is not dimmed | 0 | dim light | all | Migraine (photophobia) | dims the light or asks about light sensitivity; reports photophobia |
 | S02 | Hand pressed to the left temple, slow careful head movements | Throughout | 0 | - | all | Unilateral pain, worse with movement | asks about location and movement; reports unilateral pain worse with movement |
-| S03 | Nausea: swallowing, pauses, hand to mouth, pale face | Peaks around minute 5 to 8 if no antiemetic is offered | 5 | antiemetic | all | Migraine associated nausea | asks about nausea or offers an antiemetic; reports nausea / vomiting |
+| S03 | Nausea: swallowing, pauses, hand to mouth, pale face | From the 6th question if no antiemetic is offered | 6 | antiemetic | all | Migraine associated nausea | asks about nausea or offers an antiemetic; reports nausea / vomiting |
 | S04 | Winces and closes eyes when the student speaks loudly | On loud speech | 0 | - | all | Phonophobia | lowers the voice or asks about noise sensitivity; reports phonophobia |
 | S05 | Persona B: trembling voice, eyes welling up when talking about the aura | When the aura or stroke comes up | 0 | - | frightened | Health anxiety, unaddressed concern (ICE) | explores and addresses her fear of a stroke (ICE) |
 

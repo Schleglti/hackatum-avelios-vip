@@ -76,16 +76,16 @@ Relevance: **key** · supporting · pertinent negative · *distractor* (drives t
 
 ## Nonverbal signs over time
 
-Start = clinical minute · Stopped by = student action that prevents or ends it
+Start = after this many student questions (clinical clock runs per question, not per minute) · Stopped by = student action that prevents or ends it
 
 | ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student |
 |---|---|---|---|---|---|---|---|
 | S01 | Pain face: brows lowered, lids tightened, nose wrinkled (pain related action units) | Throughout, stronger during pain waves | 0 | - | all | Ongoing ischaemic pain | asks about the pain or how bad it is now, or acknowledges that he looks in pain |
 | S02 | Fist pressed to the centre of the chest (Levine sign) | Whenever he describes the pain | 0 | - | all | Classic gesture of ischaemic chest pain | comments on or asks about the gesture, or describes the pain as pressure / tightness in the presentation |
-| S03 | Rubs the left upper arm and shoulder | From minute 2, now and then | 2 | - | all | Radiation to the left arm (he blames the boxes, D02) | asks about the arm or shoulder (radiation) instead of accepting the boxes explanation |
-| S04 | Short of breath: speaks in shorter phrases, pauses to breathe, shoulders rise | Increases over time | 3 | - | all | Dyspnoea | asks about breathing or notices he is short of breath |
-| S05 | Sweating and pale, clammy face | From minute 8 unless the student has asked for an ECG or escalated | 8 | ecg | all | Deterioration (sympathetic activation): time is myocardium | reacts as an emergency: ECG, monitoring, senior or treatment; reports sweating / pallor |
-| S06 | Restless, shifts position, cannot get comfortable | From minute 10 unless escalated | 10 | escalate | all | Worsening pain, distress | escalates (senior, treat as ACS) or reports that he is getting worse |
+| S03 | Rubs the left upper arm and shoulder | From the 3rd question, now and then | 3 | - | all | Radiation to the left arm (he blames the boxes, D02) | asks about the arm or shoulder (radiation) instead of accepting the boxes explanation |
+| S04 | Short of breath: speaks in shorter phrases, pauses to breathe, shoulders rise | Increases over time | 4 | - | all | Dyspnoea | asks about breathing or notices he is short of breath |
+| S05 | Sweating and pale, clammy face | After 8 questions unless the student has asked for an ECG or escalated | 8 | ecg | all | Deterioration (sympathetic activation): time is myocardium | reacts as an emergency: ECG, monitoring, senior or treatment; reports sweating / pallor |
+| S06 | Restless, shifts position, cannot get comfortable | After 12 questions unless escalated | 12 | escalate | all | Worsening pain, distress | escalates (senior, treat as ACS) or reports that he is getting worse |
 | S07 | Words vs body: says 'probably nothing' or jokes while the pain face is active | Whenever he minimises | 0 | - | downplayer | Minimisation; the body tells the truth (USP: noticing the contradiction) | addresses the contradiction ('you say it's nothing, but you look in pain') or reports minimisation |
 | S08 | Gaze aversion, looks down | When asked about smoking | 0 | - | downplayer | Shame, downplaying an uncomfortable topic | follows up the smoking calmly and without judging until the real amount comes out |
 | S09 | Anxious face: raised inner brows, wide eyes, trembling voice | Throughout, stronger when he asks if it is his heart | 0 | - | worrier | Fear of a heart attack (father died at 58), unaddressed concern (ICE) | explores and addresses his fear (ICE), e.g. asks what worries him most |
