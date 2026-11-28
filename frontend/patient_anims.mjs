@@ -1,6 +1,9 @@
-// patient_anims.mjs — seated patient + 5 procedural head/eye/face animations for TalkingHead.
-// No hands, no mocap: all are keyframe templates over TalkingHead's virtual morph targets
-// (headRotateX/Y/Z, eyesRotateX/Y, ARKit blendshapes). They blend with lip sync, blinking and breathing.
+// patient_anims.mjs — seated patient animations for TalkingHead, no mocap needed.
+//   Section 1:  5 face/head animations: keyframe templates over TalkingHead's virtual morph targets
+//               (headRotateX/Y/Z, eyesRotateX/Y, ARKit blendshapes); they blend with lip sync,
+//               blinking and breathing.
+//   Section 1b: 12 hand/body animations: a per-frame arm driver (two-bone IK, contacts on the
+//               real body surface, collision-aware elbow, smooth paths) plus a face template.
 // Hand/body animations (section 1b) use IK on the arms and need 'three' from the page's import map.
 //
 // Conventions (verified in talkinghead.mjs):
@@ -81,46 +84,43 @@ function pushFaceAnim(head, name, t, intensity, speed) {
 }
 
 // ---------------------------------------------------------------------------
-// 1b) Hand + body animations (IK)
+// 1b) Hand + body animations (per-frame arm driver)
 // ---------------------------------------------------------------------------
-// The wrist is placed with TalkingHead's CCD IK solver (head.ikSolve) and the hand is then
-// rotated explicitly, so the palm really lies on the body. Targets are attached to body
-// bones, so they work on any avatar with the standard Mixamo/RPM rig.
+// TalkingHead re-applies the pose to the bones every frame and then calls opt.update(dt).
+// We hook in there and drive the arms ourselves every frame:
+//   - the contact point is found once by raycasting the real (skinned) body and is stored in
+//     the anchor bone's local space, so the hand follows leaning, breathing and head motion;
+//   - the hand travels from the pose (lap) to the contact on a smooth arc in front of the body
+//     (smootherstep speed profile: no stop-and-go), and back the same way on release;
+//   - the arm is solved with an analytic two-bone IK; the elbow side (pole) is chosen once per
+//     target with a body-collision check and kept, so the elbow never flips;
+//   - rubbing is a continuous sine offset; fingers open on contact (fists stay closed).
 //
-// Target = { b, o, f, p }
-//   b: bone, o: [x, y, z] offset -> point where the palm touches (metres, avatar frame:
-//      +x = avatar's LEFT, +y = up, +z = forward). Optional b2 + t: lerp b -> b2 first.
-//   f: direction the fingers point, p: direction the palm faces (both in the avatar frame).
-// While a hand is held on a target, the target is re-solved every 200 ms, so the hand
-// follows leaning, breathing and head motion.
-// Step = [timeMs, { L, R, ms }]: L/R = target (move/hold), null (release to pose), undefined (keep).
+// Target = { b, o, f, p, thick?, open?, ray?, rub? }
+//   b: anchor bone, o: [x, y, z] guessed contact (metres, avatar frame: +x = avatar's LEFT,
+//      +y = up, +z = forward), f: finger direction, p: palm direction (avatar frame).
+//   thick: hand thickness behind the contact (default 0.022), open: finger opening 0..1
+//   (default 0.8), ray: false = no surface snapping, rub: { x, y, hz, phase } sine amplitude (m).
+// Step = [timeMs, { L, R, ms }]: L/R = target (reach / move there), null (release), undefined (keep).
 
 const IN = [0, 0, -1]; // palm towards the body
 const tg = (b, o, f, p = IN, extra = {}) => ({ b, o, f, p, ...extra });
+const L = 1, R = -1;   // side multipliers for x
 
-// Right-hand (R) and left-hand (L) targets; s = +1 for the left hand, -1 for the right.
-const CHEST  = (s, x = 0, y = 0)  => tg('Spine2', [x, 0.04 + y, 0.15], [s * -1, 0.35, 0]);
-const BELLY  = (s, x = 0, y = 0)  => tg('Spine1', [x, -0.02 + y, 0.16], [s * -1, -0.15, 0]);
-const MOUTH  = (s, x = 0, y = 0)  => tg('Head', [x, -0.015 + y, 0.13], [s * -0.85, 0.5, 0]);
-const FIST   = (s, x = 0, y = 0)  => tg('Head', [x, -0.02 + y, 0.16], [s * -0.6, 0.8, 0], IN, { thick: 0.032, open: 0 });
-const BROW   = (s, x = 0, y = 0)  => tg('Head', [x, 0.12 + y, 0.11], [s * -1, 0.15, 0]);
-const EYES   = (s, x = 0, y = 0)  => tg('Head', [s * 0.045 + x, 0.07 + y, 0.13], [s * -0.25, 1, 0]);
-const TEMPLE = (s, y = 0, z = 0)  => tg('Head', [s * 0.085, 0.08 + y, 0.05 + z], [0, 1, 0.25], [s * -1, 0, 0]);
-const NECK   = (s, y = 0)         => tg('Neck', [s * 0.035, 0.0 + y, 0.05], [s * 0.6, 0.45, -0.6], [s * -0.7, 0, -0.7]); // fingers follow the neck towards the back
-const SHOULDER = (s, y = 0)       => tg('Spine2', [s * 0.07, 0.06 + y, 0.085], [s * 0.85, 0.55, -0.25]); // upper chest below the shoulder, other hand
-const PALMS  = (s, y = 0)         => tg('Spine2', [s * 0.012, -0.05 + y, 0.3], [s * -0.1, 0.55, 0.8], [s * -1, 0, 0], { ray: false });
-const L = 1, R = -1;
+// s = +1 for the left hand, -1 for the right hand.
+const CHEST    = (s, x = 0, y = 0) => tg('Spine2', [x, 0.04 + y, 0.15], [s * -1, 0.35, 0]);
+const BELLY    = (s, x = 0, y = 0) => tg('Spine1', [x, -0.02 + y, 0.16], [s * -1, -0.15, 0]);
+const MOUTH    = (s)               => tg('Head', [0, -0.015, 0.13], [s * -0.85, 0.5, 0]);
+const FIST     = (s)               => tg('Head', [0, -0.02, 0.16], [s * -0.6, 0.8, 0], IN, { thick: 0.032, open: 0 });
+const BROW     = (s, x = 0, y = 0) => tg('Head', [x, 0.12 + y, 0.11], [s * -1, 0.15, 0]);
+const EYES     = (s)               => tg('Head', [s * 0.05, 0.07, 0.13], [s * -0.12, 1, 0]);
+const TEMPLE   = (s)               => tg('Head', [s * 0.085, 0.08, 0.05], [0, 1, 0.25], [s * -1, 0, 0]);
+const NECK     = (s)               => tg('Neck', [s * 0.03, 0.0, 0.06], [s * 0.45, 0.85, -0.25], [s * -0.4, 0, -0.92]);
+const CRADLE   = (s)               => tg('Spine', [s * -0.07, 0.04, 0.18], [s * -1, 0.1, 0.15]);     // forearm across the belly
+const GRIP     = (s)               => tg(s > 0 ? 'LeftForeArm' : 'RightForeArm', [0, 0.03, 0.02], [s * 0.6, -0.2, -0.75], [0.05, -1, -0.25],
+                                         { b2: s > 0 ? 'LeftHand' : 'RightHand', t: 0.45, thick: 0.02 }); // other hand grips this forearm
+const PALMS    = (s)               => tg('Spine2', [s * 0.012, -0.05, 0.3], [s * -0.1, 0.55, 0.8], [s * -1, 0, 0], { ray: false });
 
-/** Small circular (or vertical) rub around a base target. */
-function rub(side, make, t0, n, period, amp = 0.025, vertical = false) {
-  const steps = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 4;
-    const dx = vertical ? 0 : Math.cos(a) * amp, dy = vertical ? Math.cos(a) * amp : Math.sin(a) * amp * 0.6;
-    steps.push([t0 + i * period, { [side]: make(dx, dy), ms: period }]);
-  }
-  return steps;
-}
 const tremor = (n, ms, vs) => {
   const dt = Array(n).fill(ms), o = {};
   for (const [k, a] of Object.entries(vs)) o[k] = Array.from({ length: n }, (_, i) => i === n - 1 ? 0 : (i % 2 ? -a : a));
@@ -131,23 +131,23 @@ export const HAND_ANIMS = {
 
   // Levine sign: clenched fist pressed on the sternum, leans forward, grimaces (classic ACS).
   chestClutch: {
-    face: { dt: [400, 2800, 900], vs: {
+    face: { dt: [500, 2800, 1000], vs: {
       handFistRight: [1, 1, 0], bodyRotateX: [0.12, 0.14, 0],
       browDownLeft: [0.8, 0.8, 0], browDownRight: [0.8, 0.8, 0], browInnerUp: [0.5, 0.5, 0],
       eyeSquintLeft: [0.8, 0.8, 0], eyeSquintRight: [0.8, 0.8, 0],
       mouthPressLeft: [0.6, 0.6, 0], mouthPressRight: [0.6, 0.6, 0], mouthFrownLeft: [0.4, 0.4, 0], mouthFrownRight: [0.4, 0.4, 0],
       headRotateX: [0.06, 0.06, 0]
     }},
-    steps: [[0, { R: { ...CHEST(R, 0.01, -0.01), thick: 0.032, open: 0 }, ms: 500 }], [3300, { R: null, ms: 900 }]]
+    steps: [[0, { R: { ...CHEST(R, 0.01, -0.01), thick: 0.032, open: 0 }, ms: 700 }], [3300, { R: null, ms: 1000 }]]
   },
 
   // Rubbing the chest with an open hand (discomfort, pressure).
   chestRub: {
-    face: { dt: [500, 3000, 800], vs: {
+    face: { dt: [500, 3000, 900], vs: {
       browInnerUp: [0.5, 0.5, 0], browDownLeft: [0.3, 0.3, 0], browDownRight: [0.3, 0.3, 0],
       mouthFrownLeft: [0.3, 0.3, 0], mouthFrownRight: [0.3, 0.3, 0], eyesRotateX: [0.2, 0.2, 0]
     }},
-    steps: [[0, { R: CHEST(R), ms: 600 }], ...rub('R', (x, y) => CHEST(R, x, y), 600, 10, 300), [3800, { R: null, ms: 900 }]]
+    steps: [[0, { R: { ...CHEST(R), rub: { x: 0.025, y: 0.015, hz: 1.1 } }, ms: 750 }], [3700, { R: null, ms: 1000 }]]
   },
 
   // Shortness of breath: hand flat on the chest, mouth open, fast shallow breaths.
@@ -159,12 +159,12 @@ export const HAND_ANIMS = {
       eyeWideLeft: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0], eyeWideRight: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0],
       bodyRotateX: [0.05, 0.02, 0.06, 0.02, 0.06, 0.02, 0.06, 0.02, 0.05, 0]
     }},
-    steps: [[0, { R: CHEST(R, -0.01, 0.03), ms: 500 }], [3200, { R: null, ms: 900 }]]
+    steps: [[0, { R: CHEST(R, -0.01, 0.03), ms: 700 }], [3200, { R: null, ms: 1000 }]]
   },
 
   // Cough into a fist: three jerks forward.
   cough: {
-    face: { dt: [350, 150, 250, 150, 250, 150, 300, 600], vs: {
+    face: { dt: [450, 150, 250, 150, 250, 150, 300, 700], vs: {
       handFistRight: [1, 1, 1, 1, 1, 1, 1, 0],
       bodyRotateX: [0.03, 0.14, 0.04, 0.14, 0.04, 0.12, 0.03, 0],
       jawOpen: [0, 0.35, 0.05, 0.35, 0.05, 0.3, 0, 0],
@@ -172,111 +172,101 @@ export const HAND_ANIMS = {
       eyeBlinkLeft: [0, 0.8, 0.3, 0.8, 0.3, 0.8, 0, 0], eyeBlinkRight: [0, 0.8, 0.3, 0.8, 0.3, 0.8, 0, 0],
       browDownLeft: [0.3, 0.8, 0.5, 0.8, 0.5, 0.8, 0.3, 0], browDownRight: [0.3, 0.8, 0.5, 0.8, 0.5, 0.8, 0.3, 0]
     }},
-    steps: [[0, { R: FIST(R), ms: 350 }], [1900, { R: null, ms: 700 }]]
+    steps: [[0, { R: FIST(R), ms: 550 }], [2000, { R: null, ms: 900 }]]
   },
 
-  // Radiating pain: right hand rubs the left chest towards the left shoulder.
+  // Radiating pain: holds the aching left arm against the belly and rubs the forearm.
   leftArmPain: {
-    face: { dt: [400, 2600, 900], vs: {
+    face: { dt: [500, 2600, 1000], vs: {
       bodyRotateX: [0.06, 0.08, 0], bodyRotateY: [0.08, 0.08, 0], headRotateY: [0.1, 0.1, 0], eyesRotateY: [0.3, 0.3, 0], eyesRotateX: [0.2, 0.2, 0],
       browDownLeft: [0.6, 0.6, 0], browDownRight: [0.6, 0.6, 0], browInnerUp: [0.4, 0.4, 0],
       eyeSquintLeft: [0.6, 0.6, 0], eyeSquintRight: [0.6, 0.6, 0], mouthStretchLeft: [0.3, 0.3, 0], mouthStretchRight: [0.3, 0.3, 0]
     }},
-    steps: [[0, { R: SHOULDER(L), ms: 600 }], ...rub('R', (x, y) => SHOULDER(L, y), 900, 7, 300, 0.025, true), [3100, { R: null, ms: 900 }]]
+    steps: [[0, { L: CRADLE(L), ms: 800 }], [650, { R: { ...GRIP(L), rub: { x: 0.03, y: 0, hz: 1.1 } }, ms: 750 }],
+      [3100, { L: null, R: null, ms: 1000 }]]
   },
 
   // Epigastric pain / nausea: both hands on the upper belly, leaning forward.
   stomachHold: {
-    face: { dt: [600, 2800, 900], vs: {
+    face: { dt: [600, 2800, 1000], vs: {
       bodyRotateX: [0.18, 0.2, 0], headRotateX: [0.05, 0.05, 0],
       browInnerUp: [0.6, 0.6, 0], browDownLeft: [0.3, 0.3, 0], browDownRight: [0.3, 0.3, 0],
       mouthFrownLeft: [0.5, 0.5, 0], mouthFrownRight: [0.5, 0.5, 0], mouthRollLower: [0.3, 0.3, 0], eyesRotateX: [0.3, 0.3, 0]
     }},
-    steps: [[0, { L: BELLY(L, 0.07), R: BELLY(R, -0.07, 0.03), ms: 700 }], [3400, { L: null, R: null, ms: 1000 }]]
+    steps: [[0, { L: BELLY(L, 0.07), R: BELLY(R, -0.07, 0.03), ms: 800 }], [3400, { L: null, R: null, ms: 1000 }]]
   },
 
   // Nausea: hand over the mouth, swallowing.
   handOverMouth: {
-    face: { dt: [400, 700, 300, 700, 300, 900, 700], vs: {
+    face: { dt: [500, 700, 300, 700, 300, 900, 800], vs: {
       eyeWideLeft: [0.3, 0.3, 0.2, 0.3, 0.2, 0.2, 0], eyeWideRight: [0.3, 0.3, 0.2, 0.3, 0.2, 0.2, 0],
       browInnerUp: [0.7, 0.7, 0.7, 0.7, 0.7, 0.6, 0], cheekPuff: [0.3, 0.4, 0.1, 0.4, 0.1, 0.2, 0],
       bodyRotateX: [0.05, 0.08, 0.04, 0.08, 0.04, 0.05, 0], eyesRotateX: [0.2, 0.3, 0.3, 0.3, 0.3, 0.3, 0]
     }},
-    steps: [[0, { R: MOUTH(R), ms: 400 }], [3100, { R: null, ms: 800 }]]
+    steps: [[0, { R: MOUTH(R), ms: 650 }], [3100, { R: null, ms: 1000 }]]
   },
 
-  // Sweating (diaphoresis): wipes the forehead.
+  // Sweating (diaphoresis): wipes the forehead from one side to the other.
   wipeSweat: {
-    face: { dt: [500, 1300, 800], vs: {
+    face: { dt: [600, 1500, 900], vs: {
       eyeSquintLeft: [0.5, 0.5, 0], eyeSquintRight: [0.5, 0.5, 0], eyeBlinkLeft: [0.3, 0.5, 0], eyeBlinkRight: [0.3, 0.5, 0],
       headRotateX: [-0.04, 0.03, 0], mouthPressLeft: [0.3, 0.3, 0], mouthPressRight: [0.3, 0.3, 0]
     }},
-    steps: [[0, { R: BROW(R, -0.07), ms: 600 }], [700, { R: BROW(R, 0.05, 0.01), ms: 700 }], [1450, { R: BROW(R, -0.05), ms: 500 }], [2000, { R: null, ms: 800 }]]
+    steps: [[0, { R: BROW(R, -0.06), ms: 750 }], [850, { R: BROW(R, 0.05, 0.01), ms: 750 }], [1750, { R: null, ms: 1000 }]]
   },
 
   // Face in hands: palms over the eyes, head down (migraine, despair).
   headInHands: {
-    face: { dt: [700, 2800, 1000], vs: {
+    face: { dt: [800, 2800, 1100], vs: {
       bodyRotateX: [0.15, 0.18, 0], headRotateX: [0.12, 0.14, 0],
       eyeBlinkLeft: [1, 1, 0], eyeBlinkRight: [1, 1, 0], browInnerUp: [0.8, 0.8, 0],
       mouthFrownLeft: [0.5, 0.5, 0], mouthFrownRight: [0.5, 0.5, 0]
     }},
-    steps: [[0, { L: EYES(L), R: EYES(R), ms: 800 }], [3500, { L: null, R: null, ms: 1000 }]]
+    steps: [[0, { L: EYES(L), R: EYES(R), ms: 1000 }], [3500, { L: null, R: null, ms: 1100 }]]
   },
 
   // Rubbing both temples with fingertips, eyes closed (headache).
   templeRub: {
-    face: { dt: [600, 3000, 800], vs: {
+    face: { dt: [700, 3000, 900], vs: {
       eyeBlinkLeft: [1, 1, 0], eyeBlinkRight: [1, 1, 0], browDownLeft: [0.6, 0.6, 0], browDownRight: [0.6, 0.6, 0],
       browInnerUp: [0.4, 0.4, 0], headRotateX: [0.05, 0.05, 0], mouthPressLeft: [0.3, 0.3, 0], mouthPressRight: [0.3, 0.3, 0]
     }},
-    steps: [[0, { L: TEMPLE(L), R: TEMPLE(R), ms: 700 }],
-      ...rub('L', (x, y) => TEMPLE(L, y, x), 700, 10, 280, 0.012), ...rub('R', (x, y) => TEMPLE(R, y, x), 700, 10, 280, 0.012),
-      [3600, { L: null, R: null, ms: 900 }]]
+    steps: [[0, { L: { ...TEMPLE(L), rub: { x: 0, y: 0.01, z: 0.01, hz: 1.4 } }, R: { ...TEMPLE(R), rub: { x: 0, y: 0.01, z: 0.01, hz: 1.4, phase: Math.PI } }, ms: 1000 }],
+      [3600, { L: null, R: null, ms: 1000 }]]
   },
 
-  // Sore / stiff neck or throat: rubs the front-side of the neck, stretches the head.
+  // Sore / stiff neck or throat: rubs the front-side of the neck, stretches the head away.
   neckRub: {
-    face: { dt: [600, 1400, 1400, 800], vs: {
-      headRotateZ: [-0.08, -0.12, -0.06, 0], headRotateX: [-0.04, -0.06, 0.02, 0],
+    face: { dt: [700, 1400, 1400, 900], vs: {
+      headRotateZ: [-0.04, -0.06, -0.03, 0], headRotateX: [-0.03, -0.04, 0.01, 0],
       eyeSquintLeft: [0.4, 0.5, 0.4, 0], eyeSquintRight: [0.4, 0.5, 0.4, 0], browDownLeft: [0.3, 0.4, 0.3, 0], browDownRight: [0.3, 0.4, 0.3, 0]
     }},
-    steps: [[0, { R: NECK(R), ms: 700 }], ...rub('R', (x, y) => NECK(R, y), 700, 8, 320, 0.02, true), [3400, { R: null, ms: 900 }]]
+    steps: [[0, { R: { ...NECK(R), rub: { x: 0, y: 0.018, hz: 1.2 } }, ms: 800 }], [3400, { R: null, ms: 1000 }]]
   },
 
   // Chills / fever: rubs the hands together in front of the chest, trembling, teeth chattering.
   shiver: {
     face: tremor(28, 110, { bodyRotateZ: 0.012, bodyRotateY: 0.01, jawOpen: 0.04, browInnerUp: 0.5 }),
-    steps: [[0, { L: PALMS(L), R: PALMS(R), ms: 700 }],
-      ...rub('L', (x, y) => PALMS(L, y), 700, 10, 220, 0.03, true), ...rub('R', (x, y) => PALMS(R, -y), 700, 10, 220, 0.03, true),
-      [3000, { L: null, R: null, ms: 900 }]]
+    steps: [[0, { L: { ...PALMS(L), rub: { x: 0, y: 0.025, hz: 2.5 } }, R: { ...PALMS(R), rub: { x: 0, y: 0.025, hz: 2.5, phase: Math.PI } }, ms: 800 }],
+      [3000, { L: null, R: null, ms: 1000 }]]
   }
 };
 
-// IK chains: the wrist (Hand bone) is the effector; the hand rotation is set separately.
-const IK = {
-  L: () => ({ iterations: 25, root: 'LeftShoulder', effector: 'LeftHand', links: [
-    { link: 'LeftForeArm', minx: -0.5, maxx: 1.5, miny: -1.5, maxy: 1.5, minz: -0.5, maxz: 3, maxAngle: 0.25 },
-    { link: 'LeftArm', minx: -1.5, maxx: 1.5, miny: -1.5, maxy: 1.5, minz: -1, maxz: 3 }
-  ]}),
-  R: () => ({ iterations: 25, root: 'RightShoulder', effector: 'RightHand', links: [
-    { link: 'RightForeArm', minx: -0.5, maxx: 1.5, miny: -1.5, maxy: 1.5, minz: -3, maxz: 0.5, maxAngle: 0.25 },
-    { link: 'RightArm', minx: -1.5, maxx: 1.5, miny: -1.5, maxy: 1.5, minz: -3, maxz: 1 }
-  ]})
-};
-const BONES = { L: ['LeftArm', 'LeftForeArm', 'LeftHand'], R: ['RightArm', 'RightForeArm', 'RightHand'] };
-const FINGERS = Object.fromEntries(['L', 'R'].map(s => [s, ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']
-  .flatMap(f => [1, 2, 3].map(i => (s === 'L' ? 'Left' : 'Right') + 'Hand' + f + i))]));
+// --- Small math helpers -------------------------------------------------------
+const V3 = () => new THREE.Vector3();
+const Qt = () => new THREE.Quaternion();
+const smoother = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (x * 6 - 15) + 10));
+const SIDE = { L: 'Left', R: 'Right' };
 const IDENTITY = new THREE.Quaternion();
+const FINGERS = Object.fromEntries(['L', 'R'].map(s => [s, ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']
+  .flatMap(f => [1, 2, 3].map(i => SIDE[s] + 'Hand' + f + i))]));
 const TORSO_BONE = /^(Spine|Neck|Head|Hips)/;
-const DEG = Math.PI / 180;
-const SWIVEL = [0, ...Array.from({ length: 12 }, (_, i) => [(i + 1) * 10, -(i + 1) * 10]).flat(), 150, -150, 180]; // elbow swivel candidates (deg)
-const lastElbow = { L: null, R: null }; // previous elbow position: keeps the swivel choice stable
+const RUB_STEPS = 12;
+const SURFACE_ALIGN = 0.7; // how much the palm follows the body surface normal (0..1)
 
-// --- Body geometry helpers (cached per avatar) ------------------------------
+// --- Body geometry (cached per avatar) ----------------------------------------
 const bodyCache = new WeakMap();
 
-/** Dominant bone index of every vertex. */
 function dominantBones(mesh) {
   const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
   const dom = new Int16Array(si.count);
@@ -299,41 +289,40 @@ function bodyInfo(head) {
     if (!o.isSkinnedMesh && a !== avatar) return; // chair etc.
     const dom = o.isSkinnedMesh ? dominantBones(o) : null;
     ray.push({ mesh: o, dom });
-    // Sample torso/neck/head vertices (not hair/glasses) for elbow-swivel collision checks.
     if (dom && !/hair|glass/i.test(o.name)) {
       const idx = [];
       for (let i = 0; i < dom.length; i += 2) if (TORSO_BONE.test(o.skeleton.bones[dom[i]].name)) idx.push(i);
       torso.push({ mesh: o, idx });
     }
   });
-  // Rest orientation of the anchor bones (seated, upright): targets follow these bones when
-  // the patient leans or turns the head.
+  // Rest orientation of the anchor bones (seated, upright) to map avatar-frame directions.
   const rest = {};
   for (const n of ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head']) {
     const b = avatar.getObjectByName(n);
-    if (b) rest[n] = b.getWorldQuaternion(new THREE.Quaternion()).invert();
+    if (b) rest[n] = b.getWorldQuaternion(Qt()).invert();
   }
   c = { ray, torso, rest, meshes: ray.map(r => r.mesh), raycaster: new THREE.Raycaster() };
   bodyCache.set(avatar, c);
   return c;
 }
 
-/** First body surface point along the ray (ignores the moving arm/hand itself). */
+/** First body surface point along the ray, ignoring the moving arm itself. */
 function bodySurface(head, origin, dir, side, far = 0.6) {
-  const own = new RegExp('^' + (side === 'L' ? 'Left' : 'Right') + '(Arm|ForeArm|Hand)');
   const info = bodyInfo(head);
+  const own = new RegExp('^' + SIDE[side] + '(Arm|ForeArm|Hand)');
   info.raycaster.set(origin, dir); info.raycaster.far = far;
   for (const hit of info.raycaster.intersectObjects(info.meshes, false)) {
     const r = info.ray.find(r => r.mesh === hit.object);
     if (r?.dom && hit.face && own.test(hit.object.skeleton.bones[r.dom[hit.face.a]].name)) continue;
-    return hit.point;
+    const n = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : dir.clone().negate();
+    if (n.dot(dir) > 0) n.negate(); // outward, towards the hand
+    return { point: hit.point, normal: n };
   }
   return null;
 }
 
-/** World positions of the sampled torso/head vertices in the current pose. */
 function torsoPoints(head) {
-  const out = [], v = new THREE.Vector3();
+  const out = [], v = V3();
   for (const { mesh, idx } of bodyInfo(head).torso) {
     mesh.updateMatrixWorld();
     for (const i of idx) { mesh.getVertexPosition(i, v); out.push(v.clone().applyMatrix4(mesh.matrixWorld)); }
@@ -341,175 +330,396 @@ function torsoPoints(head) {
   return out;
 }
 
-const _seg = new THREE.Vector3(), _cp = new THREE.Vector3();
+const _seg = V3(), _cp = V3();
 function segDist(p, a, b) {
   _seg.subVectors(b, a);
   const t = Math.max(0, Math.min(1, _cp.subVectors(p, a).dot(_seg) / _seg.lengthSq()));
   return _cp.copy(a).addScaledVector(_seg, t).distanceTo(p);
 }
 
-// --- Reaching -----------------------------------------------------------------
+// --- Two-bone IK -------------------------------------------------------------
 /**
- * Move one hand to a target: snap the palm onto the real body surface (raycast),
- * solve the arm with IK, swivel the elbow around the shoulder–wrist axis to keep the
- * arm out of the body, then orient the hand. out > 0 stops that far in front of the target.
+ * Elbow position for shoulder S, wrist W, segment lengths a, b and pole direction.
+ * When the pole is nearly parallel to the arm axis the bend direction is ill-defined, so it is
+ * blended with the previous one (memo.pp) to keep the elbow from jumping.
  */
-function reach(head, side, t, ms, out = 0) {
-  const arm = head.armature;
-  arm.updateMatrixWorld(true);
-  const anchor = arm.getObjectByName(t.b), info = bodyInfo(head);
-  // Avatar frame, rotated with the anchor bone since rest (leaning, head turns).
-  const aq = arm.quaternion.clone();
-  if (info.rest[t.b]) aq.premultiply(anchor.getWorldQuaternion(new THREE.Quaternion()).multiply(info.rest[t.b]));
-  const dir = v => new THREE.Vector3(...v).applyQuaternion(aq).normalize();
-  const [hand, fore, upper] = BONES[side].slice().reverse();
-
-  // Hand basis: local +y = fingers, local +z = palm normal (verified on brunette + mpfb rigs).
-  const f = dir(t.f), p = dir(t.p);
-  p.sub(f.clone().multiplyScalar(p.dot(f))).normalize();
-  const qWorld = new THREE.Quaternion().setFromRotationMatrix(
-    new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(f, p), f, p));
-
-  // Guessed contact point from the bone + offset ...
-  const c = anchor.getWorldPosition(new THREE.Vector3());
-  if (t.b2) c.lerp(arm.getObjectByName(t.b2).getWorldPosition(new THREE.Vector3()), t.t ?? 0.5);
-  c.add(new THREE.Vector3(...t.o).applyQuaternion(aq));
-  // ... snapped onto the real surface along the palm direction.
-  if (t.ray !== false) {
-    const s = bodySurface(head, c.clone().addScaledVector(p, -0.25), p, side);
-    if (s) c.copy(s).addScaledVector(p, -0.006);
+function elbowFor(S, W, a, b, pole, memo = null) {
+  const d = V3().subVectors(W, S);
+  const L = Math.min(Math.max(d.length(), Math.abs(a - b) + 1e-4), a + b - 1e-4);
+  d.normalize();
+  const x = (a * a - b * b + L * L) / (2 * L), h = Math.sqrt(Math.max(0, a * a - x * x));
+  const pp = pole.clone().normalize().addScaledVector(d, -pole.clone().normalize().dot(d));
+  const k = Math.min(1, pp.length() / 0.35);
+  if (memo?.pp) {
+    const prev = memo.pp.clone().addScaledVector(d, -memo.pp.dot(d));
+    if (prev.lengthSq() > 1e-6) pp.normalize().multiplyScalar(k).addScaledVector(prev.normalize(), 1 - k);
   }
-  if (out) c.addScaledVector(p, -out);
+  if (pp.lengthSq() < 1e-8) pp.set(0, -1, 0).addScaledVector(d, -d.y);
+  pp.normalize();
+  if (memo) memo.pp = pp.clone();
+  return S.clone().addScaledVector(d, x).addScaledVector(pp, h);
+}
 
-  // Wrist = contact - half a hand along the fingers - hand thickness.
-  const len = arm.getObjectByName(hand + 'Middle1').getWorldPosition(new THREE.Vector3())
-    .distanceTo(arm.getObjectByName(hand).getWorldPosition(new THREE.Vector3())) || 0.09;
-  const wrist = c.clone().addScaledVector(f, -0.55 * len).addScaledVector(p, -(t.thick ?? 0.022));
+/** Rotate a bone (in world space) so that its child moves from `from` to `to` direction. */
+function aimBone(bone, from, to) {
+  const rot = Qt().setFromUnitVectors(from.normalize(), to.normalize());
+  const world = bone.getWorldQuaternion(Qt()).premultiply(rot);
+  const parent = bone.parent.getWorldQuaternion(Qt());
+  bone.quaternion.copy(parent.invert().multiply(world));
+  bone.updateMatrixWorld(true);
+}
 
-  // IK into the helper skeleton only (d = null), then pick the best elbow swivel.
-  head.ikSolve(IK[side](), wrist, false, null);
-  const ik = head.ikMesh, bU = ik.getObjectByName(upper), bF = ik.getObjectByName(fore), bH = ik.getObjectByName(hand);
-  ik.updateMatrixWorld(true);
-  const S = bU.getWorldPosition(new THREE.Vector3()), W = bH.getWorldPosition(new THREE.Vector3());
-  const axis = W.clone().sub(S).normalize();
-  const q0 = bU.quaternion.clone(), qParent = bU.parent.getWorldQuaternion(new THREE.Quaternion());
-  const qParentInv = qParent.clone().invert();
+// --- Per-arm state -------------------------------------------------------------
+function newArm(side) {
+  const s = SIDE[side];
+  return { side, names: { U: s + 'Arm', F: s + 'ForeArm', H: s + 'Hand', M: s + 'HandMiddle1' },
+    e: 0, dir: 0, dur: 1, cur: null, from: null, move: 1, moveDur: 1, t: 0 };
+}
+
+/**
+ * Resolve a target spec into anchor-local contact data: raycast the real body surface once,
+ * then store everything relative to the anchor bone so it follows the body for free.
+ */
+function resolveTarget(head, arm, spec) {
+  const A = head.armature, info = bodyInfo(head);
+  A.updateMatrixWorld(true);
+  const anchor = A.getObjectByName(spec.b);
+  const qa = anchor.getWorldQuaternion(Qt());
+  const aq = A.quaternion.clone();
+  if (info.rest[spec.b]) aq.premultiply(qa.clone().multiply(info.rest[spec.b]));
+  const dirW = v => new THREE.Vector3(...v).applyQuaternion(aq).normalize();
+  const f = dirW(spec.f), p = dirW(spec.p);
+  p.addScaledVector(f, -p.dot(f)).normalize();
+
+  const c = anchor.getWorldPosition(V3());
+  if (spec.b2) c.lerp(A.getObjectByName(spec.b2).getWorldPosition(V3()), spec.t ?? 0.5);
+  c.add(new THREE.Vector3(...spec.o).applyQuaternion(aq));
+  const qaInv = qa.clone().invert();
+  const toLocalDir = v => v.clone().applyQuaternion(qaInv);
+  // Snap a guessed point onto the surface; the palm leans towards the surface normal so a flat
+  // hand does not dig its edge or thumb into curved areas.
+  const snap = g => {
+    if (spec.ray === false) return { c: g, p: p.clone() };
+    const hit = bodySurface(head, g.clone().addScaledVector(p, -0.25), p, arm.side);
+    if (!hit) return { c: g, p: p.clone() };
+    // Trust the surface normal only when it roughly agrees with the intended palm direction
+    // (thin parts like glasses frames have sideways normals).
+    const agree = Math.max(0, Math.min(1, (-hit.normal.dot(p) - 0.5) / 0.3));
+    const pn = p.clone().lerp(hit.normal.clone().negate(), SURFACE_ALIGN * agree);
+    pn.addScaledVector(f, -pn.dot(f)).normalize();
+    return { c: hit.point.clone().addScaledVector(p, -0.006), p: pn };
+  };
+  const base = snap(c);
+  // Rubbing: precompute the rub loop on the real surface (12 points), so the hand slides over
+  // the body instead of cutting into curved areas (upper chest, neck, temples).
+  let rub = null;
+  if (spec.rub) {
+    const r = spec.rub, ring = [], pring = [];
+    for (let k = 0; k < RUB_STEPS; k++) {
+      const ang = 2 * Math.PI * k / RUB_STEPS;
+      const g = c.clone()
+        .addScaledVector(dirW([1, 0, 0]), (r.x || 0) * Math.cos(ang))
+        .addScaledVector(dirW([0, 1, 0]), (r.y || 0) * Math.sin(ang))
+        .addScaledVector(dirW([0, 0, 1]), (r.z || 0) * Math.cos(ang));
+      const sn = snap(g);
+      ring.push(anchor.worldToLocal(sn.c)); pring.push(toLocalDir(sn.p));
+    }
+    rub = { ring, pring, w: 2 * Math.PI * (r.hz || 1), ph: r.phase || 0 };
+  }
+  return { spec, anchor, local: anchor.worldToLocal(base.c.clone()), f: toLocalDir(f), p: toLocalDir(base.p),
+    thick: spec.thick ?? 0.022, open: spec.open ?? 0.8, rub };
+}
+
+/** World-space contact, finger and palm directions of a resolved target (incl. rubbing). */
+function targetWorld(t, time, rubGain) {
+  const qa = t.anchor.getWorldQuaternion(Qt());
+  const local = t.local.clone(), pl = t.p.clone();
+  if (t.rub && rubGain > 0) {
+    const u = ((((t.rub.w * time + t.rub.ph) / (2 * Math.PI)) % 1) + 1) % 1 * RUB_STEPS;
+    const i = Math.floor(u), k = u - i, ring = t.rub.ring;
+    // Smooth (Catmull-Rom) interpolation around the loop.
+    const P = j => ring[(i + j + RUB_STEPS) % RUB_STEPS];
+    const k2 = k * k, k3 = k2 * k;
+    const pt = V3()
+      .addScaledVector(P(-1), -0.5 * k3 + k2 - 0.5 * k)
+      .addScaledVector(P(0), 1.5 * k3 - 2.5 * k2 + 1)
+      .addScaledVector(P(1), -1.5 * k3 + 2 * k2 + 0.5 * k)
+      .addScaledVector(P(2), 0.5 * k3 - 0.5 * k2);
+    local.lerp(pt, rubGain);
+    pl.lerp(t.rub.pring[i].clone().lerp(t.rub.pring[(i + 1) % RUB_STEPS], k), rubGain).normalize();
+  }
+  const f = t.f.clone().applyQuaternion(qa).normalize(), p = pl.applyQuaternion(qa);
+  p.addScaledVector(f, -p.dot(f)).normalize();
+  return { c: t.anchor.localToWorld(local), f, p };
+}
+
+/** Pick the elbow pole for a wrist target: least arm/body penetration, elbow low, close to `prefer`. */
+function choosePole(head, arm, W, contact, prefer) {
+  const A = head.armature;
+  const outward = new THREE.Vector3(arm.side === 'L' ? 1 : -1, 0, 0).applyQuaternion(A.quaternion);
+  const S = A.getObjectByName(arm.names.U).getWorldPosition(V3());
+  const E0 = A.getObjectByName(arm.names.F).getWorldPosition(V3());
+  const H0 = A.getObjectByName(arm.names.H).getWorldPosition(V3());
+  const a = S.distanceTo(E0), b = E0.distanceTo(H0);
   const pts = torsoPoints(head).filter(q => q.distanceTo(S) > 0.12);
-  const spine = arm.getObjectByName('Spine2').getWorldPosition(new THREE.Vector3());
-  const back = new THREE.Vector3(0, 0, -1).applyQuaternion(arm.quaternion);
+  const spine = A.getObjectByName('Spine2').getWorldPosition(V3());
+  const back = new THREE.Vector3(0, 0, -1).applyQuaternion(A.quaternion);
+  const axis = V3().subVectors(W, S).normalize();
+  const base = prefer.clone().addScaledVector(axis, -prefer.dot(axis));
+  if (base.lengthSq() < 1e-6) base.set(0, -1, 0);
+  base.normalize();
   let best = null;
-  for (const deg of SWIVEL) {
-    const R = new THREE.Quaternion().setFromAxisAngle(axis, deg * DEG);
-    bU.quaternion.copy(qParentInv).multiply(R).multiply(qParent).multiply(q0);
-    bU.updateMatrixWorld(true);
-    const E = bF.getWorldPosition(new THREE.Vector3()), Wn = bH.getWorldPosition(new THREE.Vector3());
-    const Wf = E.clone().lerp(Wn, 0.8);
+  for (let deg = -180; deg < 180; deg += 15) {
+    const pole = base.clone().applyAxisAngle(axis, deg * Math.PI / 180);
+    const E = elbowFor(S, W, a, b, pole), Wf = E.clone().lerp(W, 0.8);
     let pen = 0;
     for (const q of pts) {
-      pen += Math.max(0, 0.05 - segDist(q, S, E));
-      if (q.distanceTo(c) > 0.07) pen += Math.max(0, 0.032 - segDist(q, E, Wf)); // forearm may rest on the body
+      pen += Math.max(0, 0.055 - segDist(q, S, E));                         // upper arm (sleeve)
+      if (q.distanceTo(contact) > 0.08) pen += Math.max(0, 0.045 - segDist(q, E, Wf)); // forearm
     }
+    const rise = E.y - S.y, side = V3().subVectors(E, S).dot(outward);
     const score = pen
-      + 0.0006 * Math.abs(deg)                                   // prefer the IK solution
-      + (lastElbow[side] ? 0.4 * E.distanceTo(lastElbow[side]) : 0) // no elbow jumps between solves
-      + 1.5 * Math.max(0, E.y - S.y + 0.08)                      // a raised elbow looks odd: keep it well below the shoulder
-      + 0.6 * Math.max(0, E.clone().sub(spine).dot(back) - 0.05); // elbow behind the back
-    if (!best || score < best.score) best = { score, q: bU.quaternion.clone(), E };
+      + 0.0004 * Math.abs(deg)                                    // stay close to the preferred side
+      + 1.5 * Math.max(0, rise + 0.04)                            // elbow not above the shoulder
+      + 2.0 * Math.max(0, rise + 0.15) * Math.max(0, side - 0.06) // a raised elbow must not stick out sideways
+      + 0.6 * Math.max(0, V3().subVectors(E, spine).dot(back) - 0.05); // not behind the back
+    if (!best || score < best.score) best = { score, pole };
   }
-  bU.quaternion.copy(best.q);
-  bU.updateMatrixWorld(true);
-  lastElbow[side] = best.E;
+  // Store relative to the chest so the elbow follows the torso.
+  const qc = A.getObjectByName('Spine2').getWorldQuaternion(Qt()).invert();
+  return best.pole.applyQuaternion(qc);
+}
 
-  // Apply arm + forearm from the helper skeleton, hand relative to the solved forearm.
-  const set = (name, q) => {
-    const prop = head.poseTarget.props[name + '.quaternion'];
-    prop.copy(q); prop.t = head.animClock; prop.d = ms;
+function poleWorld(head, local) {
+  return local.clone().applyQuaternion(head.armature.getObjectByName('Spine2').getWorldQuaternion(Qt()));
+}
+
+/** Hand basis: local +y = fingers, local +z = palm normal (verified on brunette + mpfb rigs). */
+function handQuat(f, p) {
+  const x = V3().crossVectors(f, p);
+  return Qt().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, f, p));
+}
+
+/** Cubic Bezier point. */
+const bezier = (p0, p1, p2, p3, u) => {
+  const v = 1 - u;
+  return p0.clone().multiplyScalar(v * v * v).addScaledVector(p1, 3 * v * v * u)
+    .addScaledVector(p2, 3 * v * u * u).addScaledVector(p3, u * u * u);
+};
+
+/**
+ * Lap <-> target path: leaves the lap bowing forward/outward, and arrives at (or leaves) the
+ * body along the palm normal, so the hand lifts off the surface instead of sliding through it.
+ */
+function handPath(W0, Wt, out, bow, palm) {
+  const p1 = W0.clone().lerp(Wt, 0.33).addScaledVector(out, bow);
+  const p2 = Wt.clone().addScaledVector(palm, -Math.max(0.08, 0.6 * bow)).addScaledVector(out, 0.4 * bow);
+  return u => bezier(W0, p1, p2, Wt, u);
+}
+
+/**
+ * Direction the hand path bows towards: forward and out to the arm's own side (follows the
+ * chest when leaning), so hands go up and down along the sides, not across the chest.
+ */
+function bowDir(head, side) {
+  const A = head.armature, sp = A.getObjectByName('Spine2'), rest = bodyInfo(head).rest.Spine2;
+  const q = A.quaternion.clone();
+  if (rest) q.premultiply(sp.getWorldQuaternion(Qt()).multiply(rest));
+  return new THREE.Vector3(side === 'L' ? 0.55 : -0.55, 0, 1).applyQuaternion(q).normalize();
+}
+
+/**
+ * Smallest forward bow (m) for the lap <-> target path so the hand stays >= 7 cm from the torso
+ * and head along the way (the end near the target is allowed to touch).
+ */
+function pathClearance(head, side, W0, Wt, contact, palm) {
+  const fw = bowDir(head, side);
+  const pts = torsoPoints(head);
+  for (let bow = 0.06; bow <= 0.4; bow += 0.03) {
+    const path = handPath(W0, Wt, fw, bow, palm);
+    let ok = true;
+    for (let u = 0.1; u < 0.91 && ok; u += 0.08) {
+      const P = path(u);
+      for (const q of pts) {
+        if (q.distanceTo(contact) < 0.1 && u > 0.6) continue;
+        if (q.distanceTo(P) < 0.07) { ok = false; break; }
+      }
+    }
+    if (ok) return bow;
+  }
+  return 0.4;
+}
+
+/** Wrist position for a contact point. */
+function wristFor(head, arm, w, thick) {
+  const A = head.armature;
+  const len = A.getObjectByName(arm.names.M).getWorldPosition(V3())
+    .distanceTo(A.getObjectByName(arm.names.H).getWorldPosition(V3())) || 0.09;
+  return w.c.clone().addScaledVector(w.f, -0.55 * len).addScaledVector(w.p, -thick);
+}
+
+/** Two-bone IK: place the wrist (Hand bone) at W with the elbow bent towards `pole`. */
+function solveArm(U, F, H, S, W, a, b, pole, memo = null) {
+  const E = elbowFor(S, W, a, b, pole, memo);
+  aimBone(U, F.getWorldPosition(V3()).sub(S), V3().subVectors(E, S));
+  const E1 = F.getWorldPosition(V3());
+  aimBone(F, H.getWorldPosition(V3()).sub(E1), V3().subVectors(W, E1));
+}
+
+// --- Per-frame update -------------------------------------------------------------
+function driveArm(head, arm, dt) {
+  if (arm.e <= 0 && arm.dir <= 0) { arm.e = 0; arm.dir = 0; return; }
+  arm.t += dt / 1000;
+  arm.e = Math.min(1, Math.max(0, arm.e + arm.dir * dt / arm.dur));
+  if (arm.move < 1) arm.move = Math.min(1, arm.move + dt / arm.moveDur);
+  const s = smoother(arm.e), m = smoother(arm.move);
+
+  const A = head.armature;
+  const U = A.getObjectByName(arm.names.U), F = A.getObjectByName(arm.names.F), H = A.getObjectByName(arm.names.H);
+  U.updateMatrixWorld(true);
+
+  // Pose (lap) state this frame, as TalkingHead left it.
+  const S = U.getWorldPosition(V3()), E0 = F.getWorldPosition(V3()), W0 = H.getWorldPosition(V3());
+  const qH0 = H.getWorldQuaternion(Qt());
+  const a = S.distanceTo(E0), b = E0.distanceTo(W0);
+
+  // Target: current contact (blending from the previous one while moving along the body).
+  const rubBase = arm.dir >= 0 ? smoother((arm.e - 0.85) / 0.15) : s * s;
+  let w = targetWorld(arm.cur, arm.t, rubBase * m);
+  let poleT = poleWorld(head, arm.cur.pole);
+  if (arm.from && m < 1) {
+    const w0 = targetWorld(arm.from, arm.t, rubBase * (1 - m));
+    const c = w0.c.clone().lerp(w.c, m);
+    // Keep the moving contact on (or just outside) the surface: bulge out along the palm normal.
+    const n = w0.p.clone().lerp(w.p, m).normalize();
+    c.addScaledVector(n, -arm.moveBulge * Math.sin(Math.PI * m));
+    w = { c, f: w0.f.clone().lerp(w.f, m).normalize(), p: n };
+    poleT = poleWorld(head, arm.from.pole).lerp(poleT, m).normalize();
+  }
+  const thick = arm.from && m < 1 ? arm.from.thick + (arm.cur.thick - arm.from.thick) * m : arm.cur.thick;
+  const Wt = wristFor(head, arm, w, thick);
+
+  // Path from the lap to the target: a curve that bows out in front of the body far enough to
+  // keep the hand clear of it (bow size chosen per movement, see pathClearance).
+  const Wp = handPath(W0, Wt, bowDir(head, arm.side), arm.bow ?? 0.12, w.p)(s);
+
+  // Elbow direction: take it from a joint-space blend between the lap pose and the arm solved
+  // on the target. That blend is continuous by construction, so the elbow never flips.
+  const q0U = U.quaternion.clone(), q0F = F.quaternion.clone();
+  solveArm(U, F, H, S, Wt, a, b, poleT);
+  const qtU = U.quaternion.clone(), qtF = F.quaternion.clone();
+  U.quaternion.copy(q0U).slerp(qtU, s); F.quaternion.copy(q0F).slerp(qtF, s);
+  U.updateMatrixWorld(true);
+  // Bend direction of the blended arm relative to its own shoulder-wrist line (well defined
+  // because that arm is always bent).
+  const Ejs = F.getWorldPosition(V3()).sub(S), axJs = H.getWorldPosition(V3()).sub(S).normalize();
+  const pole = Ejs.addScaledVector(axJs, -Ejs.dot(axJs));
+  U.quaternion.copy(q0U); F.quaternion.copy(q0F); U.updateMatrixWorld(true);
+
+  // Solve and apply (minimal rotations keep the pose's twist).
+  solveArm(U, F, H, S, Wp, a, b, pole, arm);
+  const qH = qH0.clone().slerp(handQuat(w.f, w.p), smoother(Math.min(1, s * 1.25)));
+  H.quaternion.copy(F.getWorldQuaternion(Qt()).invert().multiply(qH));
+  H.updateMatrixWorld(true);
+
+  // Open the fingers on contact (fist deltas from handFist* are kept when open = 0).
+  const open = (arm.from && m < 1 ? arm.from.open + (arm.cur.open - arm.from.open) * m : arm.cur.open) * s;
+  if (open > 0) for (const n of FINGERS[arm.side]) {
+    const bone = A.getObjectByName(n);
+    if (bone) bone.quaternion.slerp(IDENTITY, open);
+  }
+
+  if (arm.move >= 1) arm.from = null;
+  if (arm.dir < 0 && arm.e <= 0) { arm.dir = 0; arm.cur = arm.from = null; arm.pp = null; arm.move = 1; }
+}
+
+// --- Driver / API -------------------------------------------------------------------
+const drivers = new WeakMap();
+
+function getDriver(head) {
+  let d = drivers.get(head);
+  if (d) return d;
+  d = { arms: { L: newArm('L'), R: newArm('R') }, timers: [] };
+  const prev = head.opt.update;
+  head.opt.update = dt => {
+    prev?.(dt);
+    if (!head.armature) return;
+    for (const arm of Object.values(d.arms)) if (arm.cur) driveArm(head, arm, dt);
   };
-  set(upper, bU.quaternion);
-  set(fore, bF.quaternion);
-  set(hand, bF.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(qWorld));
-
-  // Open (straighten) the fingers so curled fingertips don't sink into the body.
-  // Fists still work: handFistLeft/Right is applied as a delta on top of this.
-  const open = t.open ?? 0.8;
-  for (const b of FINGERS[side]) {
-    if (!head.poseTarget.props[b + '.quaternion']) continue;
-    set(b, head.getPoseTemplateProp(b + '.quaternion').clone().slerp(IDENTITY, open));
-  }
+  drivers.set(head, d);
+  return d;
 }
 
-function release(head, side, ms) {
-  lastElbow[side] = null;
-  for (const b of [...BONES[side], ...FINGERS[side]]) {
-    const k = b + '.quaternion', p = head.poseTarget.props[k];
-    if (!p) continue;
-    p.copy(head.getPoseTemplateProp(k));
-    p.t = head.animClock;
-    p.d = ms;
-  }
+/** The current in-between target of a slide, frozen in the new anchor's space (no rubbing). */
+function frozenBlend(head, arm) {
+  const m = smoother(arm.move), a = arm.from, b = arm.cur;
+  const wa = targetWorld(a, arm.t, 0), wb = targetWorld(b, arm.t, 0);
+  const c = wa.c.lerp(wb.c, m), f = wa.f.lerp(wb.f, m).normalize(), p = wa.p.lerp(wb.p, m).normalize();
+  const qi = b.anchor.getWorldQuaternion(Qt()).invert();
+  const pa = poleWorld(head, a.pole), pb = poleWorld(head, b.pole);
+  const qc = head.armature.getObjectByName('Spine2').getWorldQuaternion(Qt()).invert();
+  return { spec: b.spec, anchor: b.anchor, local: b.anchor.worldToLocal(c), f: f.applyQuaternion(qi), p: p.applyQuaternion(qi),
+    thick: a.thick + (b.thick - a.thick) * m, open: a.open + (b.open - a.open) * m, rub: null,
+    pole: pa.lerp(pb, m).normalize().applyQuaternion(qc) };
 }
 
-let handRun = null;
+/** Send one arm to a target spec (or release it with null). */
+function command(head, arm, spec, ms) {
+  if (spec === null) {
+    if (!arm.cur || arm.dir < 0) return;
+    // Re-plan the way back only when the hand is on the body (the path shape at s = 1 does not
+    // depend on the bow); mid-way it would make the hand jump. A slide in progress continues.
+    if (arm.e >= 1 && arm.move >= 1) {
+      const A = head.armature, w = targetWorld(arm.cur, arm.t, 1);
+      arm.bow = pathClearance(head, arm.side, A.getObjectByName(arm.names.H).getWorldPosition(V3()), wristFor(head, arm, w, arm.cur.thick), w.c, w.p);
+    }
+    arm.dir = -1; arm.dur = ms * (arm.e || 1);
+    return;
+  }
+  const t = resolveTarget(head, arm, spec);
+  const w = targetWorld(t, 0, 0);
+  const Wt = wristFor(head, arm, w, t.thick);
+  if (arm.cur && arm.e > 0) {
+    // Already out of the lap (holding, reaching or leaving): slide smoothly to the new contact.
+    const prefer = arm.cur.pole ? poleWorld(head, arm.cur.pole) : V3().set(0, -1, 0);
+    t.pole = choosePole(head, arm, Wt, w.c, prefer);
+    const from = arm.from && arm.move < 1 ? frozenBlend(head, arm) : arm.cur;
+    const w0 = targetWorld(from, arm.t, 1);
+    arm.moveBulge = Math.min(0.03, 0.25 * w0.c.distanceTo(w.c));
+    arm.from = from; arm.cur = t; arm.move = 0; arm.moveDur = ms;
+    if (arm.dir <= 0) { arm.dir = 1; arm.dur = ms; }
+  } else {
+    // From the lap (or while leaving): reach out.
+    const A = head.armature;
+    const S = A.getObjectByName(arm.names.U).getWorldPosition(V3());
+    const E0 = A.getObjectByName(arm.names.F).getWorldPosition(V3());
+    t.pole = choosePole(head, arm, Wt, w.c, E0.sub(S));
+    if (!arm.e) arm.bow = pathClearance(head, arm.side, A.getObjectByName(arm.names.H).getWorldPosition(V3()), Wt, w.c, w.p);
+    arm.cur = t; arm.from = null; arm.move = 1; arm.dir = 1; arm.dur = ms; if (!arm.e) arm.t = 0;
+  }
+}
 
 /** Stop the running hand animation (hands go back to the pose). */
-export function stopHandAnim(head, ms = 800) {
-  if (!handRun) return;
-  handRun.timers.forEach(clearTimeout);
-  clearInterval(handRun.tick);
-  for (const s of ['L', 'R']) if (handRun.hold[s]) release(head, s, ms);
-  handRun = null;
+export function stopHandAnim(head, ms = 900) {
+  const d = drivers.get(head);
+  if (!d) return;
+  d.timers.forEach(clearTimeout); d.timers = [];
+  for (const arm of Object.values(d.arms)) command(head, arm, null, ms);
 }
-
-const VIA = 0.12; // approach / leave via a point this far in front of the target (m)
 
 function playHandAnim(head, name, { intensity = 1, speed = 1 } = {}) {
   const a = HAND_ANIMS[name];
-  stopHandAnim(head, 500);
+  const d = getDriver(head);
+  d.timers.forEach(clearTimeout); d.timers = [];
+  // Hands that are not used by the new animation go back to the lap.
+  const used = new Set(a.steps.flatMap(([, s]) => ['L', 'R'].filter(k => s[k])));
+  for (const k of ['L', 'R']) if (!used.has(k)) command(head, d.arms[k], null, 800 / speed);
   if (a.face) pushFaceAnim(head, name, a.face, intensity, speed);
-  const k = 1 / speed;
-  const run = handRun = { hold: { L: null, R: null }, busy: { L: 0, R: 0 }, timers: [], tick: null };
-  const later = (ms, fn) => run.timers.push(setTimeout(fn, ms));
-  const apply = s => {
-    const ms = (s.ms ?? 600) * k;
-    for (const side of ['L', 'R']) {
-      const next = s[side], prev = run.hold[side];
-      if (next === undefined) continue;
-      if (next === null) {
-        // Leave: back off from the body first, then return to the pose.
-        run.hold[side] = null;
-        if (prev) { reach(head, side, prev, 0.4 * ms, VIA); later(0.4 * ms, () => release(head, side, 0.6 * ms)); }
-        else release(head, side, ms);
-      } else if (!prev) {
-        // Arrive: first to a point in front of the target, then onto it.
-        run.hold[side] = next;
-        reach(head, side, next, 0.55 * ms, VIA);
-        later(0.55 * ms, () => { if (run.hold[side] === next) reach(head, side, next, 0.45 * ms); });
-      } else {
-        // Move along the body: long moves are split so each step is snapped onto the surface
-        // (a straight line between two points on a convex head would cut through it).
-        run.hold[side] = next;
-        const d = prev.b === next.b ? Math.hypot(...next.o.map((v, i) => v - prev.o[i])) : 0;
-        const n = Math.min(6, Math.ceil(d / 0.025));
-        if (n > 1) {
-          for (let i = 1; i <= n; i++) {
-            const u = i / n, mix = (a, b) => a.map((v, j) => v + (b[j] - v) * u);
-            const step = i === n ? next : { ...next, o: mix(prev.o, next.o), f: mix(prev.f, next.f), p: mix(prev.p, next.p) };
-            later((i - 1) * ms / n, () => { if (run.hold[side] === next) reach(head, side, step, ms / n); });
-          }
-        } else reach(head, side, next, ms);
-      }
-      run.busy[side] = performance.now() + ms;
-    }
-  };
-  for (const [t, s] of a.steps) later(t * k, () => apply(s));
-  // Keep held hands on their (moving) targets.
-  run.tick = setInterval(() => {
-    const now = performance.now();
-    for (const side of ['L', 'R'])
-      if (run.hold[side] && now >= run.busy[side]) reach(head, side, run.hold[side], 220);
-  }, 200);
-  const end = Math.max(...a.steps.map(([t, s]) => t + (s.ms ?? 600))) * k;
-  later(end + 50, () => { if (handRun === run) { clearInterval(run.tick); handRun = null; } });
+  for (const [t, s] of a.steps) {
+    d.timers.push(setTimeout(() => {
+      for (const k of ['L', 'R']) if (s[k] !== undefined) command(head, d.arms[k], s[k], (s.ms ?? 700) / speed);
+    }, t / speed));
+  }
   return true;
 }
 
