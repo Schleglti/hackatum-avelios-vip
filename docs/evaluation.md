@@ -34,7 +34,7 @@ the case (truth), the conversation (event log: which facts were disclosed, signs
 | Never asked, field empty | not disclosed | empty | **Not asked** (e.g. red flags) |
 | Never asked, but filled in | not disclosed | filled | **Invented** |
 
-A field also counts as elicited if a linked sign or emotion was **observed** (`observed` in the template), e.g. light sensitivity seen, fear expressed.
+A field also counts as elicited if a linked sign or emotion was **observed** (`observed` in the template), e.g. light sensitivity seen, fear expressed, the left temple rubbed (A15 side of the pain), nausea shown (A04).
 
 Also scored from the form:
 - **Assessment field** (A14): names the critical link (stroke risk with the pill and an aura) = **prioritised**

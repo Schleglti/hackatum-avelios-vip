@@ -1,5 +1,6 @@
 {"sample_data": true, "fields": [
  {"label": "Complaint", "status": "documented", "critical": true},
+ {"label": "Side", "status": "documented", "critical": false},
  {"label": "Aura", "status": "not_documented", "critical": true},
  {"label": "Pain score", "status": "not_asked", "critical": false},
  {"label": "Symptoms", "status": "documented", "critical": false},

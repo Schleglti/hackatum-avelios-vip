@@ -34,9 +34,10 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 | 0 | *(silence)* | "Hi. Can we make this quick? It's my sinuses. I just need antibiotics." (squints, shields her eyes, eye roll) | Character, a sign to recognise, her own theory |
 | 1 | "You look like the light is really bothering you. Let me **dim** it for you." | "...Yes. Thank you. That's better." (squint fades, relief) | **Recognition + empathy + action** |
 | 2 | "What does the pain **feel like**?" | "Pounding. Like someone's hammering behind my eye. Here." (points) | Analogy, no jargon |
-| 3 | "Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." | Facts when asked |
+| 3 | "Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." (on "Then this" rubs **only her left temple**) | Facts when asked; **one sided pain** (a migraine feature) goes in the notes |
 | 6 | "Do you take any **medication**?" | "Ibuprofen. Obviously." | Hidden fact stays hidden |
-| | *(pause, about 2 s: look at her, let the jury notice she left out the pill)* | *(silent, eye roll fades)* | The gap makes the hidden fact visible |
+| | *(pause, about 2 s: just watch her)* | *(silent: swallows hard, hand to her mouth, eyes closed for a moment)* | A sign to recognise: **nausea** |
+| 6.5 | "You look a bit **sick**. Are you nauseous?" | "...Yes. I threw up once this morning." (hand comes down) | Recognised, asked, vomiting disclosed; goes in the notes |
 | 7 | "Any contraception, like the **pill**?" | "...The pill. Does that count?" | Rephrasing |
 | 8 | "Do you **smoke**? Roughly how many a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
 | 9 | "Because you get symptoms before the headache, what we call an **aura**, the pill together with smoking increases your risk of a stroke." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |

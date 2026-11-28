@@ -364,25 +364,25 @@ feedback_ok = "Noticed light sensitivity: offered to dim the light"
 feedback_missed = "Did not react to her light sensitivity"
 [[signs]]
 id = "S02"
-sign = "Hand pressed to the left temple, slow careful head movements"
-when = "Throughout"
-meaning = "Unilateral pain, worse with movement"
-noticed_if = "asks about location and movement; reports unilateral pain worse with movement"
+sign = "Rubs her left temple (only the left), slow careful head movements"
+when = "Throughout; in the demo once, on 'Then this.' (step 3)"
+meaning = "One sided (unilateral) pain: a typical migraine feature (ICHD-3 1.1 criterion C1); tension type headache is typically on both sides (ICHD-3 2.1 criterion C1)"
+noticed_if = "asks which side, or documents one sided / left sided pain (anamnesis A15)"
 at_turn = 0
 critical = false
-feedback_ok = "Noticed the one sided pain"
-feedback_missed = "Did not notice her hand pressed to the temple"
+feedback_ok = "Noticed the one sided pain: she rubbed only her left temple"
+feedback_missed = "She rubbed only her left temple: one sided pain points to migraine, and it is not in your notes"
 [[signs]]
 id = "S03"
 sign = "Nausea: swallowing, pauses, hand to mouth, pale face"
-when = "From the 6th question if no antiemetic is offered"
-meaning = "Migraine associated nausea"
-noticed_if = "asks about nausea or offers an antiemetic; reports nausea / vomiting"
+when = "From the 6th question if no antiemetic is offered; in the demo right after 'Ibuprofen. Obviously.' (step 6)"
+meaning = "Migraine associated nausea (ICHD-3 1.1 criterion D1: nausea and/or vomiting)"
+noticed_if = "asks about nausea or vomiting, or offers an antiemetic; documents nausea / vomiting (anamnesis A04)"
 at_turn = 6
 unless = "antiemetic"
 critical = false
-feedback_ok = "Noticed her nausea: offered something"
-feedback_missed = "Did not notice her nausea"
+feedback_ok = "Noticed her nausea and asked: she vomited this morning"
+feedback_missed = "She swallowed hard, hand to her mouth: nausea not asked"
 [[signs]]
 id = "S04"
 sign = "Winces and closes eyes when the student speaks loudly"
@@ -659,6 +659,18 @@ expected = "Left sided throbbing headache since this morning"
 match = ["headache", "migraine", "left", "throbbing", "pounding"]
 critical = true
 
+# A15 sits here on purpose (form order = file order); id kept at the end of the numbering.
+[[anamnesis]]
+id = "A15"
+section = "History of present illness"
+field = "pain_side"
+refs = ["M02"]
+expected = "One sided, left (she rubbed only her left temple)"
+match = ["left", "one sided", "one-sided", "unilateral"]
+wrong = ["right", "both sides", "bilateral"]
+observed = ["S02"]
+critical = false
+
 [[anamnesis]]
 id = "A02"
 section = "History of present illness"
@@ -683,7 +695,7 @@ section = "History of present illness"
 field = "accompanying_symptoms"
 refs = ["M06", "M07", "M08"]
 expected = "Nausea, vomited once, light and noise sensitivity, worse with movement"
-match = ["nausea", "vomit", "light", "photophob", "noise"]
+match = ["nausea", "vomit", "sick", "threw up", "light", "photophob", "noise"]
 observed = ["S01", "S03", "S04"]
 critical = false
 
