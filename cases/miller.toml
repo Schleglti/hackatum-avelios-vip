@@ -371,6 +371,16 @@ conditions = []
 lay.downplayer = "Bit of a busy time. The wife had her hip done last month, I'm doing the running about."
 lay.worrier = "It's been a terrible month. My wife had her hip operation, I've been looking after her, I've hardly slept. Maybe it's just stress?"
 
+# Spoken interventions: in a voice conversation the student announces actions; the router (ticket #14) detects them
+# from these example phrases and they stop or prevent signs (`unless`).
+[interventions.ecg]
+meaning = "Student orders or performs an ECG / heart tracing or puts him on a monitor"
+examples = ["Let's do an ECG", "I'll get a heart tracing", "I'm going to put you on the monitor", "We'll check your heart rhythm now"]
+
+[interventions.escalate]
+meaning = "Student treats it as a possible heart attack: calls a senior, gives aspirin, arranges urgent treatment"
+examples = ["I'll call my senior", "I'm going to give you an aspirin", "We need to treat this as a possible heart attack", "I'll get the team now"]
+
 # Nonverbal signs over time (differentiator 1, USP "failed to notice"). Driven by the clinical state; every sign is logged.
 # at_turn: student turn after which it starts (the clinical clock advances one step per student question, not by wall time,
 #          so it works in short recorded snapshots) · unless: student action that prevents or ends it · personas: only for these (default all)

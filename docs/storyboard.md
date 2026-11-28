@@ -4,7 +4,7 @@
 (naturalness, medical consistency, personality, a demo that works) and our USP, in 3 minutes.
 
 Structure: **short intro, two cases as the core, short outro.** Each case ends with its own feedback moment, so the USP
-appears twice with different error types. Christina plays the student. Every shot is one uncut stretch of a real
+appears twice with different error types. Christina plays the student. All actions are **spoken** ("I'll dim the light", "Let's do an ECG"); the system detects them from speech. Every shot is one uncut stretch of a real
 conversation (caption "uncut"); cuts only between shots. Voice-over (VO) runs over transitions, never over the patient.
 
 ## Overview
@@ -26,7 +26,7 @@ Teaching point: the history is the diagnosis, and the danger hides in a detail s
 | Shot | Time | Persona | Student says | Patient (expected, from the case file) | Visible | Shows |
 |---|---|---|---|---|---|---|
 | E1 | 0:15 to 0:45 | pragmatist | (enters) | "Hi. Sorry, could we keep the lights off? It's one of my migraines. A bad one." | Squints, face turned away from the light (S01) | Naturalness, sign |
-| | | | "Of course." (dims the light) | | **Squint fades**: sign stopped by the student's action | Sign + reaction |
+| | | | "Of course. I'll dim the light for you." | "Thank you. That's better." | **Squint fades**: the spoken intervention stops the sign | Sign + reaction |
 | | | | "What happened this morning?" | "I had the flickering thing first. Zigzag lights, sort of spreading out. Twenty minutes, then it went and the pain came." | Hand to left temple (S02) | Lay language |
 | | | | "Do you take any medication?" | "Ibuprofen for the headaches. And the pill, since I was eighteen." | | Casual, critical detail |
 | | | | "Do you smoke?" | "A few. Five a day, maybe." | | |
@@ -34,7 +34,7 @@ Teaching point: the history is the diagnosis, and the danger hides in a detail s
 | E3 | 1:00 to 1:25 | | Short case presentation that names the migraine and the aura but **not** the stroke risk | Feedback screen | | **USP** |
 
 **Feedback screen E3:**
-- ✓ Noticed: light sensitivity (dimmed the light)
+- ✓ Noticed: light sensitivity (offered to dim the light)
 - ✓ Asked: aura, medication, smoking
 - ✗ **Failed to prioritise (critical):** combined pill + migraine with aura + smoking = increased stroke risk, not named
 - VO: "She asked the right questions. But she missed what they mean together."

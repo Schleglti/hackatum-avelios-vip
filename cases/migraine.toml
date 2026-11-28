@@ -309,6 +309,16 @@ style = "Anxious, asks questions back ('Was it a stroke?'), sometimes on the ver
 voice_description = "Soft, shaky voice of a frightened 28 year old British woman in pain, close to tears, quiet but speeding up when anxious"
 first_message = "Thank you for seeing me so quickly. My head is killing me, and something really strange happened with my eyes this morning."
 
+# Spoken interventions: in a voice conversation the student announces actions; the router (ticket #14) detects them
+# from these example phrases and they stop or prevent signs (`unless`).
+[interventions."dim light"]
+meaning = "Student dims the light or closes the blinds"
+examples = ["I'll dim the light for you", "Let me turn the lights down", "I'll close the blinds", "Is that better with the lights off?"]
+
+[interventions.antiemetic]
+meaning = "Student offers medicine against the nausea"
+examples = ["I'll give you something for the nausea", "Would you like an anti-sickness tablet?", "We can give you something to stop you feeling sick"]
+
 # Nonverbal signs over time (differentiator 1, USP "failed to notice"). Driven by the clinical state; every sign is logged.
 # at_turn / unless / personas as in cases/miller.toml. Interventions: "dim light", "antiemetic"
 [[signs]]
