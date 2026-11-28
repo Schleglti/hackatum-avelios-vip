@@ -389,6 +389,7 @@
       clearTimeout(afterTimer);
       mic.pause();                           // do not listen while Emma talks (her voice comes back via the speakers)
       clearTimeout(playLine.resume);
+      if (window.__silenced) return;          // the pitch moved on: she says nothing more (window.silence)
       await head.audioCtx.resume();          // browsers start audio only after a click
       const audio = await loadAudio(line.audio);
       if (version !== lineVersion) return;
@@ -889,7 +890,18 @@
       refreshAsr();
       setInterval(() => { if (asrInstall.disabled) refreshAsr(); }, 3000);
 
+      // The pitch leaves the conversation: Emma stops mid word, the mic goes off, nothing queued or late (an off-script
+      // reply still loading) can play. window.unsilence() lets her speak again (going back to the talk).
+      window.silence = () => {
+        window.__silenced = true;
+        try { head.stopSpeaking(); } catch (e) {}
+        if (listener.on) { listener.stop(); vad.stop(); micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF'; }
+        head.audioCtx.suspend().catch(() => {});
+      };
+      window.unsilence = () => { window.__silenced = false; head.audioCtx.resume().catch(() => {}); };
+
       micBtn.addEventListener('click', async () => {
+        if (window.__silenced) return;
         await head.audioCtx.resume();
         if (listener.on) { listener.stop(); vad.stop(); micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF'; }
         else {
