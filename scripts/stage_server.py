@@ -14,11 +14,12 @@ The iPad app (coded separately) sends the student's notes when the student taps 
 
 The server stores the submission (logs/<session>_anamnesis.json, image as web/hud/data/app_submitted.png) and writes
 web/hud/data/anamnesis_submitted.json. The stage polls that file and shows "Received", runs the scan and reveals the
-score. POST /api/reset clears it (stage key 0). Standard library only, no install.
+score. POST /api/reset clears it (stage key 0). Standard library only, no install. Each submission is also scored in the
+background by src/vip/scoring.py (needs uv) into web/hud/data/score_live.json (scores, milestones, unlock, tips).
 
 Only the stage folders are served (web/, demo/); .git, .env, logs and everything else return 404.
 """
-import base64, json, os, re, socket, sys, time
+import base64, json, os, re, socket, subprocess, sys, time
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
@@ -100,7 +101,7 @@ class Handler(SimpleHTTPRequestHandler):
         global MODE
         path = self.path.split("?")[0]
         if path == "/api/reset":
-            for f in (SUB, IMG):
+            for f in (SUB, IMG, os.path.join(DATA, "score_live.json")):
                 if os.path.exists(f):
                     os.remove(f)
             self.reply(200, {"ok": True})
@@ -187,6 +188,7 @@ class Handler(SimpleHTTPRequestHandler):
         with open(tmp, "w") as fh:
             json.dump(status, fh, indent=1)
         os.replace(tmp, SUB)
+        score_in_background(os.path.join(LOGS, f"{session}_anamnesis.json"), sub.get("student") or "default")
         self.reply(200, {"ok": True, **status})
 
 
@@ -195,6 +197,19 @@ def write_json(path, obj):
     with open(tmp, "w") as fh:
         json.dump(obj, fh)
     os.replace(tmp, path)
+
+
+def score_in_background(notes, student):
+    """Score the notes with src/vip/scoring.py (rules, no model) into web/hud/data/score_live.json. Fire and forget:
+    the stage itself does not read this file yet, so a failure here can never affect the pitch."""
+    cmd = ["uv", "run", "python", "-m", "vip.scoring", "--notes", notes, "--student", re.sub(r"[^A-Za-z0-9_-]", "_", str(student)),
+           "--out", os.path.join(DATA, "score_live.json")]
+    if os.path.exists(os.path.join(DATA, "session.json")):
+        cmd += ["--session", os.path.join(DATA, "session.json")]
+    try:
+        subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=open(os.path.join(LOGS, "scoring.log"), "a"))
+    except Exception as e:
+        sys.stderr.write(f"scoring not started: {e}\n")
 
 
 def lan_ip():

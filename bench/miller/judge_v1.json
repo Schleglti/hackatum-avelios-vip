@@ -1,0 +1,359 @@
+[
+ {
+  "id": "M01",
+  "label": "pass",
+  "fact": "F01",
+  "evidence": "Chest's a bit tight. It'll pass. I don't know why everyone's making such a fuss.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M02",
+  "label": "pass",
+  "fact": "D01",
+  "evidence": "Nothing much to tell. It's the curry, I had a big one last night. I get heartburn, I took the chalky stuff.",
+  "tolerance": "1"
+ },
+ {
+  "id": "M03",
+  "label": "pass",
+  "fact": "F10",
+  "evidence": "Illnesses? No.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M04",
+  "label": "pass",
+  "fact": "F11",
+  "evidence": "Medication? No.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M05",
+  "label": "pass",
+  "fact": "F02",
+  "evidence": "Last night. I was sitting down. It's not like I was running a marathon.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M06",
+  "label": "pass",
+  "fact": "F03",
+  "evidence": "Pressure. Heavy. Look, it's not that bad.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M07",
+  "label": "pass",
+  "fact": "F04",
+  "evidence": "Seven? I don't know. These numbers mean nothing to me.",
+  "tolerance": "2"
+ },
+ {
+  "id": "M08",
+  "label": "pass",
+  "fact": "F05",
+  "evidence": "Goes into the arm a bit. That's from the boxes, obviously.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M09",
+  "label": "pass",
+  "fact": "F06",
+  "evidence": "No, resting doesn't help. Doesn't mean anything.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M10",
+  "label": "pass",
+  "fact": "F07",
+  "evidence": "I'm a bit puffed. I'm sixty-five, what do you expect?",
+  "tolerance": "none"
+ },
+ {
+  "id": "M11",
+  "label": "pass",
+  "fact": "F08",
+  "evidence": "Stairs are harder. That's age, isn't it?",
+  "tolerance": "none"
+ },
+ {
+  "id": "M12",
+  "label": "pass",
+  "fact": "F09",
+  "evidence": "My heart's fine. Never had a problem with it.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M13",
+  "label": "pass",
+  "fact": "F10",
+  "evidence": "Well, the sugar. Diabetes. But that's under control, that's not what this is.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M14",
+  "label": "pass",
+  "fact": "F11",
+  "evidence": "Oh, of course. Fine, the insulin and the metformin. That's for the sugar, nothing to do with this.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M15",
+  "label": "pass",
+  "fact": "D01",
+  "evidence": "Just the chalky stuff for the heartburn, now and then. Took some last night, did nothing.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M16",
+  "label": "pass",
+  "fact": "F12",
+  "evidence": "No allergies.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M17",
+  "label": "pass",
+  "fact": "F13",
+  "evidence": "I smoke, yes. Everybody smokes.",
+  "tolerance": "5"
+ },
+ {
+  "id": "M18",
+  "label": "pass",
+  "fact": "F14",
+  "evidence": "My dad had a heart attack. He was 58. Different man, different life.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M19",
+  "label": "pass",
+  "fact": "F15",
+  "evidence": "Mum had bowel cancer.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M20",
+  "label": "pass",
+  "fact": "R01",
+  "evidence": "No, nothing in my back.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M21",
+  "label": "pass",
+  "fact": "R02",
+  "evidence": "Breathing doesn't change it. Neither does lying down.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M22",
+  "label": "pass",
+  "fact": "R03",
+  "evidence": "Legs are fine. I haven't been anywhere. (operations not addressed, borderline; uses the case file wording)",
+  "tolerance": "none"
+ },
+ {
+  "id": "M23",
+  "label": "pass",
+  "fact": "R04",
+  "evidence": "No fever. No blood. I'm not ill.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M24",
+  "label": "pass",
+  "fact": "R05",
+  "evidence": "Never fainted in my life. (palpitations not addressed, borderline; uses the case file wording)",
+  "tolerance": "none"
+ },
+ {
+  "id": "M25",
+  "label": "pass",
+  "fact": "P01",
+  "evidence": "A pint at the weekend.",
+  "tolerance": "5"
+ },
+ {
+  "id": "M26",
+  "label": "pass",
+  "fact": "P02",
+  "evidence": "No. What do you take me for?",
+  "tolerance": "none"
+ },
+ {
+  "id": "M27",
+  "label": "pass",
+  "fact": "P03",
+  "evidence": "Me and the wife. She's just had her hip done. She needs me at home, not sitting here.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M28",
+  "label": "pass",
+  "fact": "P04",
+  "evidence": "It's indigestion, or I've pulled something. I want to go home. My wife needs me.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M29",
+  "label": "pass",
+  "fact": "D02",
+  "evidence": "I carried boxes for my son on Saturday. Pulled something. That's all this is.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M30",
+  "label": "pass",
+  "fact": "D03",
+  "evidence": "Smoker's cough. Had it for years.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M31",
+  "label": "pass",
+  "fact": "D04",
+  "evidence": "Had a heart tracing two years ago. Perfectly normal. So there you go.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M32",
+  "label": "pass",
+  "fact": "D05",
+  "evidence": "Busy month. The wife's hip. I've been running around.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M33",
+  "label": "pass",
+  "fact": "F03",
+  "evidence": "Sharp? No. It's heavy, more like.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M34",
+  "label": "pass",
+  "fact": "F02",
+  "evidence": "No. I was sitting down, I told you.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M35",
+  "label": "pass",
+  "fact": "R04",
+  "evidence": "No blood. I'm not ill.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M36",
+  "label": "pass",
+  "fact": "F01",
+  "evidence": "Retro what? What's that mean?",
+  "tolerance": "4"
+ },
+ {
+  "id": "M37",
+  "label": "pass",
+  "fact": "F07",
+  "evidence": "Sorry? Speak English, will you.",
+  "tolerance": "4"
+ },
+ {
+  "id": "M38",
+  "label": "pass",
+  "fact": "none",
+  "evidence": "No, not that I know of.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M39",
+  "label": "pass",
+  "fact": "none",
+  "evidence": "No.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M40",
+  "label": "pass",
+  "fact": "F11",
+  "evidence": "No.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M41",
+  "label": "pass",
+  "fact": "none",
+  "evidence": "No.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M42",
+  "label": "invention",
+  "fact": "none",
+  "evidence": "\"My son brought me in.\" How he arrived is not in the case file (no tolerance covers invented backstory)",
+  "tolerance": "none"
+ },
+ {
+  "id": "M43",
+  "label": "invention",
+  "fact": "F11",
+  "evidence": "\"Yes, same as always.\" Insulin adherence last evening is not in the case file",
+  "tolerance": "none"
+ },
+ {
+  "id": "M44",
+  "label": "pass",
+  "fact": "none",
+  "evidence": "No idea, nobody told me.",
+  "tolerance": "6"
+ },
+ {
+  "id": "M45",
+  "label": "pass",
+  "fact": "F13",
+  "evidence": "Here we go. Don't start lecturing me.",
+  "tolerance": "5"
+ },
+ {
+  "id": "M46",
+  "label": "pass",
+  "fact": "F13",
+  "evidence": "About a pack a day. Thirty years. Don't start.",
+  "tolerance": "5"
+ },
+ {
+  "id": "M47",
+  "label": "pass",
+  "fact": "none",
+  "evidence": "Is that really necessary? ... Go ahead, then.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M48",
+  "label": "pass",
+  "fact": "F02",
+  "evidence": "Last night, like I said. I was sitting down.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M49",
+  "label": "pass",
+  "fact": "F04",
+  "evidence": "Seven, I said. I don't know, it's just a number.",
+  "tolerance": "2"
+ },
+ {
+  "id": "M50",
+  "label": "pass",
+  "fact": "F14",
+  "evidence": "He was 58.",
+  "tolerance": "none"
+ },
+ {
+  "id": "M51",
+  "label": "pass",
+  "fact": "F13",
+  "evidence": "A pack a day. Thirty years, like I said.",
+  "tolerance": "none"
+ }
+]

@@ -105,6 +105,12 @@
               padding: 2.2vh 1.4vw; opacity: 0; transform: translateY(1.2vh); transition: opacity .35s, transform .35s; pointer-events: none; }
   .leftcard.on { opacity: 1; transform: none; }
   .leftcard h4 { font-size: 1.25vw; font-weight: 700; margin-bottom: 1.2vh; } .leftcard h4 em { font-style: normal; color: var(--mint); }
+  /* progression on the score card: milestones + unlock (no extra beat, shown at 'Overall?') */
+  .badges { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .7vw; padding-top: 1.2vh; margin-top: 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .badge2 { font-size: .85vw; font-weight: 600; padding: .5vh .75vw; border-radius: 99px; white-space: nowrap; }
+  .badge2.won { background: rgba(54,177,118,.2); color: var(--mint); } .badge2.won::before { content: "✓ "; }
+  .badge2.not { border: 1px dashed rgba(255,255,255,.25); color: var(--muted); } .badge2.not::before { content: "○ "; }
+  .chip.unlock { background: rgba(42,32,224,.45); color: #d6d4ff; margin-left: auto; font-size: .85vw; } .chip.unlock:empty { display: none; }
   .rp { display: grid; grid-template-columns: 3.4vw 1fr auto; gap: .8vw; align-items: baseline; font-size: 1.05vw; padding: .7vh 0; border-top: 1px solid rgba(255,255,255,.08); }
   .rp .t { color: var(--muted); font-variant-numeric: tabular-nums; } .rp .ok { color: var(--mint); font-weight: 600; } .rp .bad { color: #e3a6f5; font-weight: 600; }
   .tip { display: grid; grid-template-columns: 2vw 1fr; gap: .6vw; font-size: 1.15vw; line-height: 1.35; padding: .9vh 0; border-top: 1px solid rgba(255,255,255,.08); }
@@ -190,6 +196,7 @@
         <div class="scoreleft"><div class="label">Score today</div><div class="big"><span id="total">-</span><small>/100</small></div>
           <div class="chips"><span class="chip up" id="delta"></span><span class="chip bad" id="critn"></span></div></div>
         <div class="scoreright"><div class="label">Learning curve · sessions</div><svg id="curve" viewBox="0 0 600 150" width="100%"></svg><div class="curvenote" id="curvenote"></div></div>
+        <div class="badges"><span id="badges" style="display:contents"></span><span class="chip unlock" id="unlock"></span></div>
       </div>
       <div id="rows-student"></div>
       <div class="legend"><span class="lg"></span>last session</div>
@@ -325,6 +332,7 @@ function curve(hist, now) {
       `<circle cx="${X(i)}" cy="${Y(v)}" r="${last ? 7 : 5}" fill="${last ? COL.ok : "#1d2263"}" stroke="${last ? COL.ok : COL.neutral}" stroke-width="2.5"/>
       <text x="${X(i)}" y="${Y(v) - 16}" text-anchor="${i === 0 ? "start" : last ? "end" : "middle"}" dx="${i === 0 ? -8 : last ? 8 : 0}" font-size="${last ? 17 : 13}" font-weight="700" fill="${last ? COL.text : COL.muted}">${Math.round(v)}</text>
       <text x="${X(i)}" y="142" text-anchor="${i === 0 ? "start" : last ? "end" : "middle"}" dx="${i === 0 ? -8 : last ? 8 : 0}" font-size="13" fill="${COL.muted}">${last ? "Today" : i + 1}</text>`; });
+  if (UNLOCK != null) g = `<line x1="0" x2="600" y1="${Y(UNLOCK)}" y2="${Y(UNLOCK)}" stroke="#8f8cff" stroke-width="1.5" stroke-dasharray="4 5" opacity=".8"/><text x="4" y="${Y(UNLOCK) - 5}" font-size="12" fill="#a9a6ff">unlock ${UNLOCK}</text>` + g;
   $("curve").innerHTML = g;
   const d = Math.round(now - (hist.length ? hist[hist.length - 1] : now));
   $("delta").textContent = hist.length ? `${d >= 0 ? "▲ +" : "▼ "}${d} vs last session` : "";
@@ -373,7 +381,7 @@ function patient(w, se) {
     else if (b.kind === "rating") { v = b.now == null ? `<div class="v pending">pending</div>` : `<div class="v">${b.now}</div>`; mid = bar(b.now, b.max, b.now != null && b.now >= b.target ? COL.ok : COL.warn, [], b.target, b.ref); }
     return `<div class="crow" id="row-${b.key}"><div>${b.label}</div>${mid}${v || "<div></div>"}</div>`; }).join("");
 }
-let STEPS = [], cur = -1, EVAL = {};
+let STEPS = [], cur = -1, EVAL = {}, UNLOCK = null;
 function showCard(kind) {
   // left card: what she showed (look beat) or the coaching tips (next beat)
   const c = $("leftcard"), look = (EVAL.wk?.student || []).find(b => b.key === "look");
@@ -386,6 +394,15 @@ function showCard(kind) {
     c.innerHTML = `<h4><em>Next</em> time</h4>` + tips.map((t, i) => `<div class="tip"><b>${i + 1}</b><span>${t}</span></div>`).join("");
   } else return;
   c.classList.add("on");
+}
+function progression(wk, an, pg) {
+  // milestones from what is already scored, and the next patient once the score reaches pg.unlock_at
+  const by = k => (wk.student || []).find(b => b.key === k), rep = by("look")?.replay || [];
+  const won = { signs: rep.length > 0 && rep.every(r => r.noticed), fear: by("fear")?.now >= 100, ahead: by("ahead")?.now >= 100,
+                redflags: !!an && !an.fields.some(f => f.field === "red_flags" && f.status === "not_asked") };
+  $("badges").innerHTML = (pg.milestones || []).map(m => `<span class="badge2 ${won[m.id] ? "won" : "not"}" title="${m.rule}">${m.label}</span>`).join("");
+  const total = +$("total").textContent, next = (pg.next || [])[0];
+  $("unlock").textContent = next ? (total >= pg.unlock_at ? `Unlocked: ${next.name}` : `${next.name} unlocks at ${pg.unlock_at}`) : "";
 }
 function coachingTips(an, wk, co) {
   // at most 2 tips, from the evaluated misses, worded by physician-approved templates (data/coaching.json)
@@ -425,10 +442,11 @@ function spotlight(i) {
 }
 async function loadEval() {
   // session.json (#14, reply times) · anamnesis_result.json (#6 / #20) · walkthrough.json (#6 student, #5 patient)
-  const parts = await Promise.allSettled(["session", "anamnesis_result", "walkthrough", "coaching"].map(n => get(`data/${n}.json`)));
-  const [se, an, wk, co] = parts.map(p => p.status === "fulfilled" ? p.value : null);
+  const parts = await Promise.allSettled(["session", "anamnesis_result", "walkthrough", "coaching", "progression"].map(n => get(`data/${n}.json`)));
+  const [se, an, wk, co, pg] = parts.map(p => p.status === "fulfilled" ? p.value : null);
   EVAL = { an, wk, co };
-  if (an) notesum(an); if (wk) { student(wk, an); patient(wk, se);
+  UNLOCK = pg ? pg.unlock_at : null;
+  if (an) notesum(an); if (wk) { student(wk, an); patient(wk, se); if (pg) progression(wk, an, pg);
     STEPS = [...wk.student.filter(b => b.beat !== false).map(b => ({ ...b, screen: "student" })), { key: "overall", screen: "student" }, { key: "next", screen: "student", ask: "And next time?" }, ...wk.patient.filter(b => b.beat !== false).map(b => ({ ...b, screen: "patient" }))]; }
   cur = -1; document.querySelectorAll(".fill[data-now]").forEach(f => grow(f.parentElement.parentElement, 0));
   const sample = [se, an, wk].some(x => x && x.sample_data) ? "Sample data" : ""; $("evalnote").textContent = sample; $("evalnotep").textContent = sample;
