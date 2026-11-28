@@ -182,7 +182,7 @@ async function newSession() { await session(true); REACHED = 0; $("startover").h
 // --- the live patient: the avatar app (frontend/patient_sit.html); its test controls stay behind the magic wand ---
 function patientPane() {
   let saved = null; try { if (q.get("app")) localStorage.setItem("vipApp", q.get("app")); saved = localStorage.getItem("vipApp"); } catch (e) {}
-  const src = q.get("app") || saved || "../../frontend/patient_sit.html?room=hospital" + (LIVE ? "&mode=live" : "");
+  const src = q.get("app") || saved || "../../frontend/patient_sit.html?room=hospital&hair=dark" + (LIVE ? "&mode=live" : "");
   $("patientpane").innerHTML = `<iframe src="${esc(src)}" allow="microphone; autoplay" title="Emma Clarke, the virtual patient"></iframe>`;
   $("patientpane").querySelector("iframe").onload = () => controls(SHOW_CONTROLS);   // keep what the settings button shows
   if (new URL(src, location.href).origin !== location.origin) return;  // another server: no CORS for a check, trust the URL
@@ -205,8 +205,11 @@ function controls(show) {
 // settings (the sliders button): Emma's test controls as before, plus Demo (off by default: you talk to Emma; tick it for
 // her lines on the arrow keys and the prepared evaluation)
 $("wand").onclick = (e) => {
-  e.stopPropagation(); const open = $("wand").getAttribute("aria-expanded") !== "true";
+  // open/closed from what is on screen, not the attribute: a click elsewhere closes the popup without telling the button
+  e.stopPropagation(); const open = !$("wand").parentElement.querySelector(".pop");
   controls(open);
+  $("wand").setAttribute("aria-expanded", "false");
+  if (!open) { document.querySelectorAll(".pop").forEach((p) => p.remove()); return; }
   pop($("wand"), `<label class="chk"><input type="checkbox" id="demoChk" ${LIVE ? "" : "checked"}> Demo · arrow keys</label>
     <p class="hint">Off: talk to Emma, real notes from the iPad</p>`, (p) => { p.querySelector("#demoChk").onchange = (ev) => setMode(!ev.target.checked); });
 };
@@ -438,7 +441,7 @@ function pop(btn, html, bind) {
   const p = document.createElement("div"); p.className = "pop"; p.innerHTML = html; btn.parentElement.append(p);
   p.style.left = btn.offsetLeft + "px"; bind(p);
 }
-document.addEventListener("click", (e) => { if (!e.target.closest(".pop, .pchip")) { document.querySelectorAll(".pop").forEach((p) => p.remove()); document.querySelectorAll(".pchip").forEach((b) => b.setAttribute("aria-expanded", "false")); } });
+document.addEventListener("click", (e) => { if (!e.target.closest(".pop, .pchip")) { document.querySelectorAll(".pop").forEach((p) => p.remove()); document.querySelectorAll(".pchip, #wand").forEach((b) => b.setAttribute("aria-expanded", "false")); } });
 $("pDate").onclick = (e) => pop(e.currentTarget, `<p class="pt">When</p><div class="seg">${Object.entries(DATES).map(([k, v]) => `<button data-v="${k}" class="${F.dt === k ? "on" : ""}">${v}</button>`).join("")}</div>
   <div class="range" ${F.dt === "range" ? "" : "hidden"}><label>From<input type="date" id="pFrom" value="${F.from}"></label><label>To<input type="date" id="pTo" value="${F.to}"></label></div>`, (p) => {
   p.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { F.dt = b.dataset.v; p.querySelectorAll(".seg button").forEach((x) => x.classList.toggle("on", x === b));
