@@ -1,0 +1,22 @@
+{"t": 0, "type": "session_start", "turn": 0, "case": "miller", "persona": "downplayer", "conversation_id": null, "variant": "plain"}
+{"t": 5000, "type": "student", "turn": 1, "text": "Do you smoke?"}
+{"t": 5300, "type": "router", "turn": 1, "router_ms": 300, "output": {"fact_ids": ["F13"], "topics": [], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": [], "empathic_response": false}}
+{"t": 5301, "type": "revealed", "turn": 1, "facts": {"F13": "vague"}}
+{"t": 7000, "type": "patient", "turn": 1, "text": "Now and then."}
+{"t": 10000, "type": "student", "turn": 2, "text": "Roughly how many a day?"}
+{"t": 10300, "type": "router", "turn": 2, "router_ms": 300, "output": {"fact_ids": ["F13"], "topics": [], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": [], "empathic_response": false}}
+{"t": 10301, "type": "revealed", "turn": 2, "facts": {"F13": "full"}}
+{"t": 12000, "type": "patient", "turn": 2, "text": "About a pack a day, since my twenties."}
+{"t": 65000, "type": "student", "turn": 3, "text": "So how many cigarettes a day again?"}
+{"t": 65300, "type": "router", "turn": 3, "router_ms": 300, "output": {"fact_ids": ["F13"], "topics": [], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": [], "empathic_response": false}}
+{"t": 67000, "type": "patient", "turn": 3, "text": "A pack. I told you."}
+{"t": 70000, "type": "student", "turn": 4, "text": "You really need to stop smoking."}
+{"t": 70300, "type": "router", "turn": 4, "router_ms": 300, "output": {"fact_ids": [], "topics": [], "cues_met": [], "judgmental": true, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": [], "empathic_response": false}}
+{"t": 72000, "type": "patient", "turn": 4, "text": "Yeah, yeah."}
+{"t": 80000, "type": "student", "turn": 5, "text": "Let's do an ECG."}
+{"t": 80300, "type": "router", "turn": 5, "router_ms": 300, "output": {"fact_ids": [], "topics": [], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": ["ecg"], "emotion_trigger": [], "empathic_response": false}}
+{"t": 80301, "type": "intervention", "turn": 5, "name": "ecg"}
+{"t": 82000, "type": "patient", "turn": 5, "text": "If you must."}
+{"t": 90000, "type": "student", "turn": 6, "text": "Any pain in your arm?"}
+{"t": 90600, "type": "router_fallback", "turn": 6, "reason": "timeout", "router_ms": 600}
+{"t": 92000, "type": "patient", "turn": 6, "text": "Bit sore. The boxes."}
