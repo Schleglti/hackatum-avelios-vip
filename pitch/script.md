@@ -49,15 +49,24 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 **Live in the pitch:** speech recognition, avatar, audio. **Simulated:** the iPad link (clicker →). **Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · stage page broken: the PowerPoint backup (pitch/VIP_pitch.pptx) · everything down: "Let me show you a run from this morning" and play the backup recording.
 **Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
-### Your notes on the iPad (write them before the pitch, tap Send in step 11)
-Write exactly this, so the screen matches what you say and write (the sample evaluation is built on it):
-- L-sided throbbing headache since this morning · left
-- light-sensitive, nausea, vomited 1x
-- ibuprofen · combined pill · 5/day
-- gran: stroke · afraid of a stroke
-- migraine, stroke risk up (pill + smoking)
+### Your notes on the iPad (write them before the pitch; the screenshot becomes `web/hud/data/app_screenshot.png`)
+Field by field, so the screen matches what you say and write (the sample evaluation is built on it):
 
-Leave out on purpose: **aura** (asked, not written: critical), and nothing about pain score, past headaches, allergies, alcohol / work, **red flags** (never asked in the demo; red flags critical).
+| App field | Write |
+|---|---|
+| Complaint | L-sided throbbing headache since this morning |
+| Side | left |
+| Aura | *empty* (asked, not written: critical miss, on purpose) |
+| Pain score, History, Allergies, Social, Red flags | *empty* (never asked; red flags critical, on purpose) |
+| Symptoms | light-sensitive, nausea, vomited 1x |
+| Medication | ibuprofen |
+| Contraception | combined pill |
+| Smoking | 5/day |
+| Family | gran: stroke |
+| Concerns | afraid of a stroke |
+| Assessment | migraine; stroke risk ↑ with combined pill + smoking |
+
+**Never write "aura"**, not even in the assessment: you say it aloud in step 9, the point is that it never made it into the notes. Result on screen: Documentation 89% (8 of 9), Questioning 64% (9 of 14), 2 critical missing.
 
 ## 3. Evaluation (the Oberarzt)
 *(press 4, then tap **Send** on the iPad together with the first → on the clicker: "Waiting for your notes" turns into "Received", the scan reads the page, the score appears. The iPad is not connected in the pitch (no wifi risk); the stage shows the prepared page `web/hud/data/app_screenshot.png`. **Screen 1, you:** left the anamnesis app as it is (your handwritten notes), a scan line reads it. Right: your score with the learning curve on top, five criteria below. A teammate steps in as the **Oberarzt** (senior physician). Each question = one press of → (or the clicker): that line lights up and its bar grows from the earlier sessions to today; under Asked and Wrote it down the missing items are named. After "Overall?" the next → slides in **screen 2, the patient**: split screen, image of the avatar on the left, the model's checks and four lines on the right. The Oberarzt only asks; the screen answers. About 2 s per beat.)*

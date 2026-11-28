@@ -13,5 +13,5 @@
  {"field": "family_history", "label": "Family", "status": "documented", "critical": false, "text": "gran: stroke"},
  {"field": "red_flags", "label": "Red flags", "status": "not_asked", "critical": true, "text": ""},
  {"field": "ice", "label": "Concerns", "status": "documented", "critical": false, "text": "afraid of a stroke"},
- {"field": "assessment", "label": "Assessment", "status": "documented", "critical": true, "text": "migraine, stroke risk up (pill + smoking)", "short": "Stroke risk named"}
+ {"field": "assessment", "label": "Assessment", "status": "documented", "critical": true, "text": "migraine; stroke risk up with combined pill + smoking", "short": "Stroke risk named"}
 ]}
