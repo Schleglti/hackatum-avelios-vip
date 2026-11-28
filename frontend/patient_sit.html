@@ -748,8 +748,14 @@
         goFlat();
         const line = byId('cold_open');
         if (!line) return log('cold open', 'audio/emma/cold_open.mp3 missing');
+        // Only the first sentences (?coldsentences=N, default 3: "...this morning. I saw flickering lights."), 0 = the whole clip.
+        const n = +(P.get('coldsentences') ?? 3);
+        let last = line.words.length - 1;
+        if (n > 0) { let seen = 0; last = line.words.findIndex(w => /[.!?]$/.test(w) && ++seen === n); if (last < 0) last = line.words.length - 1; }
         await playLine(line, { events: false });
-        await sleep(line.wtimes.at(-1) + line.wdurations.at(-1) + 1000);   // hold the last frame a moment...
+        await sleep(line.wtimes[last] + line.wdurations[last] + 150);
+        if (run === coldRun && last < line.words.length - 1) { try { head.stopSpeaking(); } catch (e) {} }   // she stops after that sentence
+        await sleep(900);   // hold the last frame a moment...
         if (run === coldRun && flatState) { head.stop(); frozen = window.__frozen = true; log('cold open', 'frozen'); }   // ...then freeze
       }
       function comeAlive() {
