@@ -394,3 +394,8 @@ h1 em { font-style: normal; color: var(--mint); }
 @media (max-width: 700px) { .cdetail { margin-left: 0; } }
 
 .logcoach { margin-top: 16px; } .logcoach .verdict { display: none; }
+
+/* diagnoses back as compact pills */
+.dxlist { display: flex; flex-wrap: wrap; gap: 6px; max-width: 860px; margin-bottom: 8px; }
+.dxpill.on { background: #2a5bff; border-color: #2a5bff; color: #fff; box-shadow: 0 6px 16px -10px rgba(42,91,255,.7); }
+.dxpill:disabled { opacity: .5; cursor: default; background: var(--white); }

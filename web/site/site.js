@@ -34,14 +34,11 @@ const DX_LOCKED = "Migraine with aura";
 let DX = DX_LOCKED;
 const playable = () => CASE.ready && DX === "Migraine with aura";
 function cases() {
-  // diagnoses like the patient cards: the demo one first and selected, the others below, faded; the search filters them
-  const qy = $("cSearch").value.trim().toLowerCase(), searching = qy && qy !== DX.toLowerCase();
-  const area = (d) => (CASES.find((c) => c.ddx[0] === d) || CASES.find((c) => c.ddx.includes(d)) || {}).area || "";
-  const rest = DIAGNOSES.filter((d) => d !== DX && (!searching || d.toLowerCase().includes(qy)));
-  const list = [...(!searching || DX.toLowerCase().includes(qy) ? [DX] : []), ...rest.slice(0, searching ? 8 : 4)];
-  $("dxlist").innerHTML = list.map((d) => `<button class="casecard dxrow ${d === DX ? "picked" : ""}" data-dx="${esc(d)}" ${DX_LOCKED && d !== DX_LOCKED ? "disabled" : ""}>
-      <div class="who"><b>${esc(d)}</b><span>${esc(area(d))}</span></div><span class="state">${d === DX ? "Selected" : "Coming soon"}</span></button>`).join("");
-  document.querySelectorAll("[data-dx]").forEach((b) => (b.onclick = () => { DX = b.dataset.dx; $("cSearch").value = ""; cases(); }));
+  // compact pills: only the chosen one until the search is used, then all of them; the demo one is the only one that can be picked
+  const qy = $("cSearch").value.trim().toLowerCase(), open = DXOPEN || !!qy;
+  const list = open ? [DX, ...DIAGNOSES.filter((d) => d !== DX)].filter((d) => !qy || d.toLowerCase().includes(qy)) : [DX];
+  $("dxlist").innerHTML = list.map((d) => `<button class="dxpill ${d === DX ? "on" : ""}" data-dx="${esc(d)}" ${DX_LOCKED && d !== DX_LOCKED ? "disabled" : ""}>${esc(d)}</button>`).join("");
+  document.querySelectorAll("[data-dx]").forEach((b) => (b.onclick = () => { DX = b.dataset.dx; DXOPEN = false; $("cSearch").value = ""; cases(); }));
   $("cCount").textContent = "";
   // shown: Emma, and one patient below as "Avatar coming" (the rest of the library stays for the evaluations log)
   const SHOWN = CASES.filter((c) => c.ready).concat(CASES.filter((c) => !c.ready).slice(0, 1));
@@ -57,7 +54,9 @@ function cases() {
   document.querySelectorAll('.actions [data-go="interview"]').forEach((b) => b.toggleAttribute("data-noavatar", !playable()));
 }
 $("cSearch").addEventListener("input", cases);
-$("cSearch").addEventListener("focus", () => $("cSearch").select());
+let DXOPEN = false;
+$("cSearch").addEventListener("focus", () => { DXOPEN = true; cases(); });
+document.addEventListener("pointerdown", (e) => { if (DXOPEN && !e.target.closest("#dxfield, #dxlist")) { DXOPEN = false; $("cSearch").value = ""; cases(); } });
 $("random").onclick = () => { const r = CASES.filter((c) => c.ready); CASE = r[Math.floor(Math.random() * r.length)]; cases(); };   // a random patient for this diagnosis
 
 // --- the hero text follows the step ---
