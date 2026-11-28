@@ -2,6 +2,8 @@
 
 Derived from the Avelios challenge slides (VIP – Virtual Interview Patient) and our [plan](plan.md). We build from the hardest part outwards: **a patient you talk to without noticing the machine — low latency, voice and face in sync, interruptible.** Everything else (case logic, signs, feedback) sits on top of that pipeline and must not slow it down.
 
+**Demo scope: exactly two cases, built deep rather than wide.** Mr. Miller (ACS, `cases/miller.toml`) and Emma Clarke (migraine with aura, `cases/migraine.toml`), each with two personas. No third case, no case creator UI, no other markets before the submission. Section 3.0 says what "really realistic" means for these two.
+
 Priorities: **MUST** = demo fails without it · **SHOULD** = judged, plan for it · **COULD** = only if the MUSTs are green. Every requirement has a measurable acceptance check; the test that proves it is named in the last column.
 
 ---
@@ -102,6 +104,22 @@ The face carries two kinds of signal: **speech** (mouth matches the audio) and *
 
 ## 3. What runs on top of the core
 
+### 3.0 Two realistic cases (the only cases in the demo)
+
+Realism comes from the details a doctor would recognise, not from the number of cases. Each of the two cases must pass all of these before the final recording; Christina signs off.
+
+| ID | Pri | A case is realistic when… | Check |
+|---|---|---|---|
+| REAL-01 | MUST | The timeline is concrete and fixed: when it started, what the patient was doing, what happened since (no "a while ago" the model can reinterpret) | every time-related fact has a date or duration |
+| REAL-02 | MUST | Pertinent negatives exist for every red flag a student should ask about, so "no" is a fact, not an improvisation | each red flag has a negative fact |
+| REAL-03 | MUST | The patient has a life: job, who they live with, why they came today, who sent them; it shapes what they worry about | social + ICE facts present |
+| REAL-04 | MUST | Lay wording per persona for every fact, in that persona's voice (Miller: "I thought I'd slept funny"; Emma: "zigzag lights") | no fact without lay wording |
+| REAL-05 | MUST | Something the patient does not count as relevant (Emma's pill is "not medication", Miller does not count the heartburn stuff from the chemist): realistic hidden facts that only the right question finds | ≥ 2 specific-disclosure key facts per case |
+| REAL-06 | MUST | The body matches the story on the clinical clock: signs (pain face, Levine fist, photophobia squint, pallor, sweating) start when the case says, and react to what the student does (dimming the light, offering help) | signs list with start + trigger |
+| REAL-07 | MUST | Vital signs and exam findings are plausible for the diagnosis and available when the student asks for them, never spoken by the patient | `[findings]` present and consistent with the summary |
+| REAL-08 | SHOULD | One realistic distractor per case (indigestion, sinuses) that a minimiser offers as their own theory | distractor fact with relevance "distractor" |
+| REAL-09 | MUST | Medical review: a clinician has read the full case and the expected presentation and found nothing a doctor would call wrong or unlikely | sign-off line in `cases/review/*.md` |
+
 ### 3.1 Case and consistency
 
 | ID | Pri | Requirement | Acceptance | Proof |
@@ -118,7 +136,7 @@ The face carries two kinds of signal: **speech** (mouth matches the audio) and *
 |---|---|---|---|---|
 | PERS-01 | MUST | Two personas per case with identical facts and clearly different behaviour (downplayer vs worrier, pragmatist vs frightened) | judges/testers identify which persona from a transcript ≥ 90 % | blind test |
 | PERS-02 | MUST | Personality changes disclosure style, not facts (a minimiser needs more specific questions; a talker volunteers in a jumble) | facts identical, disclosure turn differs | TEST-05 |
-| PERS-03 | SHOULD | Six numeric traits generate behaviour, voice style and expression intensity | new persona from numbers only | demo |
+| PERS-03 | COULD | Six numeric traits generate behaviour, voice style and expression intensity | new persona from numbers only | demo |
 
 ### 3.3 Evaluation (student feedback — our USP)
 
@@ -141,7 +159,7 @@ The face carries two kinds of signal: **speech** (mouth matches the audio) and *
 
 All in **text mode first** (no voice credits), then a smaller voice run for latency.
 
-### 3.5 Language and markets
+### 3.5 Language and markets (after the challenge, not in the demo)
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
