@@ -63,15 +63,12 @@
               <div class="kpi"><p class="cap" data-t="Sessions">Sessions</p><b>7</b></div>
               <div class="kpi"><p class="cap" data-t="Last score">Last score</p><b id="kLast">–</b></div>
             </div>
-            <p class="cap head"><span data-t="Patients">Patients</span> <span class="sample" id="cCount"></span></p>
+            <p class="cap head"><span data-t="What do you want to practise?">What do you want to practise?</span> <span class="sample" id="cCount"></span></p>
             <div class="filters">
-              <input id="cSearch" type="search" placeholder="Search: name, complaint, diagnosis …" aria-label="Search patients">
-              <label class="chip-sel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/></svg><select id="cSex" aria-label="Sex"><option value="">Any sex</option><option value="F">Female</option><option value="M">Male</option></select></label>
-              <label class="chip-sel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><select id="cAge" aria-label="Age"><option value="">Any age</option><option value="0-29">Under 30</option><option value="30-59">30–59</option><option value="60-200">60 and over</option></select></label>
-              <label class="chip-sel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><select id="cArea" aria-label="Specialty"><option value="">Any specialty</option></select></label>
-              <label class="chip-sel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/></svg><select id="cDx" aria-label="Diagnosis"><option value="">Any diagnosis</option></select></label>
+              <input id="cSearch" type="search" placeholder="Search a diagnosis, symptom or specialty …" aria-label="Search diagnoses">
             </div>
-            <div class="cases" id="cases"></div>
+            <div class="cases dxgrid" id="cases"></div>
+            <p class="note left soonnote" id="avatarNote" hidden>This patient's avatar is coming. For the demo, choose Migraine with aura (Emma Clarke).</p>
             <div class="actions">
               <button class="btn dark" data-go="interview">Start interview <span aria-hidden="true">›</span></button>
               <button class="btn line" id="random" title="For now one of the prepared cases; later a new case from the dataset" data-t="Random patient">Random patient</button>
@@ -131,10 +128,9 @@
           <section class="step" id="step-evaluations">
             <div class="filters">
               <input id="fSearch" type="search" placeholder="Search: patient, persona, verdict …" aria-label="Search evaluations">
-              <label class="chip-sel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><select id="fDate" aria-label="Date"><option value="">Any date</option><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="range">From … to …</option></select></label>
-              <span id="fRange" hidden><input id="fFrom" type="date" aria-label="From"> – <input id="fTo" type="date" aria-label="To"></span>
-              <label class="chip-sel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><select id="fScore" aria-label="Score"><option value="">Any score</option><option value="0-54">&lt; 55 %</option><option value="55-74">55–74 %</option><option value="75-100">≥ 75 %</option><option value="90-100">≥ 90 %</option></select></label>
-              <label class="chip-sel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg><select id="fSort" aria-label="Sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="best">Best</option><option value="worst">Weakest</option></select></label>
+              <button class="pchip" id="pDate" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Any date</span></button>
+              <button class="pchip" id="pScore" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>Any score</span></button>
+              <button class="pchip" id="pSort" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg><span>Newest first</span></button>
             </div>
             <p class="cap head first"><span data-t="All evaluations">All evaluations</span> <span class="sample" id="histnote"></span></p>
             <div id="history"></div>
