@@ -38,7 +38,7 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
 sees the frozen patient come alive without a cut). **C** (or ❄ Cold open): every idle animation, gaze shift, blink and
 micro expression off; head, gaze, lids, brows and breathing pinned to 0 at once (robot still and upright, only the
 mouth moves for lip sync) and a robot posture on top of the seated pose (spine and head dead straight, upper arms
-spread straight out to the sides like a T-pose, palms down, symmetric); she reads all facts at once in Emma's voice with no emotion, slightly robotic
+hanging straight down, a little away from the body like a mannequin, symmetric); she reads all facts at once in Emma's voice with no emotion, slightly robotic
 (`audio/emma/cold_open.mp3`: eleven_multilingual_v2, full stability, then ffmpeg robotization 80 %, see
 `robotize()` in `scripts/gen_emma_voice.py`) and freezes on the last frame. **A** (or ✨ Come alive, or Start demo): everything comes
 back with a blink and a breath. `?cold=1` opens the page already flat. From the stage / website iframe:

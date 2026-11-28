@@ -600,12 +600,13 @@
         for (const n of ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head']) aim(n, _v(0, 1, 0));
         for (const [side, x] of [['Left', 1], ['Right', -1]]) {
           aim(side + 'Shoulder', _v(x, 0.05, 0));
-          aim(side + 'Arm', _v(x, 0, 0));                  // T-pose: arms spread straight out to the sides
-          aim(side + 'ForeArm', _v(x, 0, 0));
-          aim(side + 'Hand', _v(x, 0, 0), side + 'HandMiddle1');   // flat, no wrist bend
-          // Palms down: twist the forearm until the index knuckle points forward, level with the little finger.
+          const down = _v(x * 0.32, -1, 0);                // mannequin: arms straight down, a little away from the body
+          aim(side + 'Arm', down);
+          aim(side + 'ForeArm', down);
+          aim(side + 'Hand', down, side + 'HandMiddle1');  // straight wrist
+          // Palms towards the body: twist the forearm until the index knuckle points forward.
           twist(side + 'ForeArm', side + 'HandPinky1', side + 'HandIndex1', _v(0, 0, 1));
-          aim(side + 'Hand', _v(x, 0, 0), side + 'HandMiddle1');
+          aim(side + 'Hand', down, side + 'HandMiddle1');
         }
       }
       function goFlat() {
