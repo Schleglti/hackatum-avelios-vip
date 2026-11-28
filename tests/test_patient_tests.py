@@ -97,9 +97,14 @@ def test_prompt_only_agent_builds_history_and_system_prompt():
     assert seen[0][-1] == {"role": "user", "content": "Hello?"}
 
 
-def test_gated_variant_is_a_stub_until_issue_14():
-    with pytest.raises(NotImplementedError):
-        VARIANTS["gated"](MILLER, P, lambda m: "")
+def test_gated_variant_needs_vip_server_from_issue_14():
+    try:
+        import vip.server  # noqa: F401
+    except ImportError:
+        with pytest.raises(RuntimeError, match="issue #14"):
+            VARIANTS["gated"](MILLER, P, None)
+    else:
+        pytest.skip("vip.server present: gated variant is exercised by the offline harness run")
 
 
 def test_real_emma_bank_loads_and_oracle_passes_content_checks():

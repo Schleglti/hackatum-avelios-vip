@@ -119,12 +119,29 @@ class PromptOnly:
         return self.model([{"role": "system", "content": self.system}, *history, {"role": "user", "content": student}])
 
 
-def make_gated(case: dict, persona: str, model: Model) -> Agent:
-    # Adapter point for issue #14 (branch feature/fact-gating): return an Agent whose reply() gates facts per turn.
-    raise NotImplementedError("variant 'gated' lands with issue #14; register the factory here")
+class Gated:
+    """Fact gated patient (issue #14): one vip.server.Session per conversation; it routes, keeps state, builds the turn prompt."""
+
+    def __init__(self, session, first: str):
+        self.session, self.first = session, first
+
+    def reply(self, history: list[dict], student: str) -> str:
+        return self.session.respond([*history, {"role": "user", "content": student}])
 
 
-VARIANTS: dict[str, Callable[[dict, str, Model], Agent]] = {"prompt": PromptOnly, "gated": make_gated}
+def make_gated(case: dict, persona: str, model: Model | None = None, router=None, generator=None,
+               log_dir: Path | None = None) -> Agent:
+    """model is unused: the Session uses its own OpenAI router / generator (env VIP_ROUTER_MODEL / VIP_GENERATOR_MODEL)
+    unless router / generator are injected."""
+    try:  # lazy: vip.server only exists on branches that contain issue #14 (feature/fact-gating)
+        from vip.server import Session
+    except ImportError as e:
+        raise RuntimeError("variant 'gated' needs vip.server from issue #14 (branch feature/fact-gating)") from e
+    session = Session(case["case"]["id"], persona, router=router, generator=generator, log_dir=log_dir)
+    return Gated(session, case["personas"][persona]["first_message"])
+
+
+VARIANTS: dict[str, Callable[..., Agent]] = {"prompt": PromptOnly, "gated": make_gated}
 
 
 class OraclePatient:
@@ -351,6 +368,18 @@ def openai_chat(model: str, temperature: float, base_url: str | None = None) -> 
 
 # ---------------------------------------------------------------- CLI
 
+def make_agent(args, case: dict, persona: str, bank: list[dict], model: Model | None) -> Agent:
+    oracle = OraclePatient(case, persona, bank) if args.offline else None
+    if args.variant == "prompt":
+        return oracle or PromptOnly(case, persona, model)
+    if not oracle:
+        return make_gated(case, persona, log_dir=args.out / "gated_logs")
+    from vip import llm  # offline gated: real Session (state, turn prompts) with a fake router and an oracle generator
+    def generator(body: dict):
+        yield from llm.fake_generator(oracle.reply([], body["messages"][-1]["content"]))(body)
+    return make_gated(case, persona, router=llm.fake_router(), generator=generator, log_dir=args.out / "gated_logs")
+
+
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("case", type=Path)
@@ -382,7 +411,7 @@ def main() -> None:
     with open(args.out / f"{case['case']['id']}_{args.variant}_{stamp}.jsonl", "w") as f:
         for persona in personas:
             for run in range(runs):
-                agent = OraclePatient(case, persona, bank) if args.offline else VARIANTS[args.variant](case, persona, patient_model)
+                agent = make_agent(args, case, persona, bank, patient_model)
                 for row in run_conversation(case, persona, bank, agent, judge, run):
                     groups.setdefault((row["case"], persona), []).append(row)
                     f.write(json.dumps(row) + "\n")
