@@ -317,19 +317,21 @@ struct FieldEditor: View {
     var body: some View {
         switch field.kind {
         case .line:
-            VStack(alignment: .trailing, spacing: 6) {
-            HStack(spacing: 10) {
-                Text(field.label).foregroundStyle(Theme.ink)
+            // label above, text below and left-aligned (like the longer fields), so long entries wrap cleanly
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(field.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                    Spacer()
+                    accessories
+                }
                 // Writing with the Apple Pencil straight into the field turns it into text (Scribble).
-                TextField(field.hint.isEmpty ? "" : field.hint, text: text, axis: .vertical)
-                    .multilineTextAlignment(.trailing)
+                TextField(field.hint.isEmpty ? field.label : field.hint, text: text, axis: .vertical)
                     .foregroundStyle(Theme.ink)
                     .focused($focused)
                     .onChange(of: focused) { _, f in typeDemoNote(f) }
-                accessories
+                fromNotes
             }
-            fromNotes
-            }
+            .padding(.vertical, 2)
             if pen { pad }
         case .text:
             VStack(alignment: .leading, spacing: 6) {
