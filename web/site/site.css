@@ -338,3 +338,5 @@ h1 em { font-style: normal; color: var(--mint); }
 .dxlist:empty { display: none; }
 
 .appbar .mark.cap { width: auto; height: 26px; }
+
+.brand .brandcap { height: 24px; width: auto; }
