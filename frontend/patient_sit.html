@@ -521,8 +521,8 @@
       };
       window.replayLine = () => { if (cue > 0) playCue(CUES[cue - 1]); };
       window.resetLines = () => { cue = -1; };
-      document.addEventListener('keydown', e => {
-        if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+      document.addEventListener('keydown', e => {   // ?mode=live (the website's live mode): she only reacts to speech
+        if (P.get('mode') === 'live' || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
         if ([' ', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); window.nextLine(); }
         if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); window.replayLine(); }
       });

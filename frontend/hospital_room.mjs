@@ -1,7 +1,8 @@
 // A hospital examination room around the seated patient (patient_sit.html?room=hospital).
 // Plain three.js primitives, no extra assets: light walls and floor, a padded hospital chair, a bed with a curtain,
 // a bright window, a wall cabinet and an IV stand.
-// The patient sits at the origin facing +z (towards the camera); everything else is placed behind her (−z).
+// The patient sits at the origin facing +z (towards the camera). The camera circles her at up to 2.6 m
+// (orbitAroundPatient): everything in the room stands at least 2.8 m from her, so nothing comes between camera and her.
 
 export function addHospitalRoom(head, THREE, chair) {
   const scene = head.scene;
@@ -23,6 +24,16 @@ export function addHospitalRoom(head, THREE, chair) {
   plane(14, 3.2, 0, 1.6, -3.6, 0, wall);                        // back wall
   plane(14, 3.2, -5.5, 1.6, 0, Math.PI / 2, wall);              // left wall
   plane(14, 3.2, 5.5, 1.6, 0, -Math.PI / 2, wall);              // right wall
+  plane(14, 3.2, 0, 1.6, 3.6, Math.PI, wall);                   // front wall: seen when the camera is behind her
+  box(1.0, 2.1, 0.04, 2.4, 1.05, 3.58, mat(0xc9d6df));          // door
+  box(0.05, 0.05, 0.18, 2.05, 1.0, 3.5, mat(0x9aa3ab, { metalness: 0.6, roughness: 0.3 }));  // door handle
+  box(9, 0.12, 0.02, 0, 1.0, 3.54, trim);                       // handrail stripe on the front wall too
+
+  // --- doctor's desk on the right: desk, monitor, keyboard ---
+  box(1.4, 0.05, 0.7, 4.3, 0.75, -1.2, mat(0xe9ecef, { roughness: 0.5 }));
+  for (const [x, z] of [[3.65, -1.5], [4.95, -1.5], [3.65, -0.9], [4.95, -0.9]]) cyl(0.02, 0.75, x, 0.37, z, mat(0x9aa3ab, { metalness: 0.6 }));
+  box(0.05, 0.4, 0.6, 4.75, 1.05, -1.2, mat(0x2b3540, { roughness: 0.4 }));   // monitor
+  box(0.2, 0.02, 0.45, 4.3, 0.785, -1.2, mat(0xdde1e5));                       // keyboard
   box(9, 0.12, 0.02, 0, 1.0, -3.54, trim);                      // handrail stripe, typical of wards
   box(9, 0.1, 0.02, 0, 0.05, -3.54, mat(0x7d8a96));             // skirting
 
@@ -41,7 +52,7 @@ export function addHospitalRoom(head, THREE, chair) {
   box(0.12, 0.25, 0.08, -1.1, 1.35, -3.5, mat(0xffffff));       // disinfectant dispenser
 
   // --- hospital bed with mattress, pillow and a curtain rail ---
-  const bed = new THREE.Group(); bed.position.set(-2.1, 0, -1.9); bed.rotation.y = Math.PI / 2;
+  const bed = new THREE.Group(); bed.position.set(-4.2, 0, -1.9); bed.rotation.y = Math.PI / 2;
   const steel = mat(0xb8bec5, { metalness: 0.7, roughness: 0.35 });
   box(2.0, 0.08, 0.9, 0, 0.55, 0, steel, bed);
   box(1.95, 0.16, 0.88, 0, 0.67, 0, mat(0xdfe8ef), bed);        // mattress
@@ -51,18 +62,18 @@ export function addHospitalRoom(head, THREE, chair) {
   for (const [x, z] of [[-0.9, -0.38], [0.9, -0.38], [-0.9, 0.38], [0.9, 0.38]]) cyl(0.025, 0.55, x, 0.27, z, steel, bed);
   room.add(bed);
   const curtain = mat(0xa9c8d6, { side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
-  const folds = new THREE.Group(); folds.position.set(-1.05, 0, -2.4);
+  const folds = new THREE.Group(); folds.position.set(-3.1, 0, -2.4);
   for (let i = 0; i < 14; i++) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 2.2), curtain);
     p.position.set(0, 1.25, i * 0.12); p.rotation.y = Math.PI / 2 + (i % 2 ? 0.35 : -0.35); folds.add(p);
   }
   room.add(folds);
-  box(0.03, 0.03, 2.2, -1.05, 2.4, -1.75, steel);               // curtain rail
+  box(0.03, 0.03, 2.2, -3.1, 2.4, -1.75, steel);                // curtain rail
 
   // --- IV stand next to the bed ---
-  cyl(0.015, 1.9, -1.05, 0.95, -0.9, steel);
-  cyl(0.22, 0.03, -1.05, 0.03, -0.9, steel);
-  box(0.12, 0.2, 0.04, -1.05, 1.75, -0.9, mat(0xeaf4ff, { transparent: true, opacity: 0.7 }));
+  cyl(0.015, 1.9, -3.4, 0.95, 0.2, steel);
+  cyl(0.22, 0.03, -3.4, 0.03, 0.2, steel);
+  box(0.12, 0.2, 0.04, -3.4, 1.75, 0.2, mat(0xeaf4ff, { transparent: true, opacity: 0.7 }));
 
   // --- the chair: hospital visitor chair instead of the wooden box (vinyl seat and back, steel frame) ---
   if (chair) chair.traverse((o) => {
@@ -81,7 +92,9 @@ export function addHospitalRoom(head, THREE, chair) {
   return room;
 }
 
-/** Drag to look around her: orbit around Emma herself (she sits behind the default orbit point), keeping the framing. */
+/** Drag to look around her, all the way round: orbit around Emma herself (she sits behind the default orbit point).
+ *  TalkingHead frames her from 4.5 m with a 10° lens; the same framing from 1.85 m with a 24° lens keeps the camera
+ *  inside the room and clear of the furniture on every side. */
 export function orbitAroundPatient(head, done) {
   const c = head.controls; if (!c) return;
   // TalkingHead's camera glide (setView) moves the orbit point while it runs: wait until it has finished
@@ -93,10 +106,14 @@ export function orbitAroundPatient(head, done) {
   const dx = p.x - c.target.x, dz = p.z - c.target.z;
   c.target.x += dx; c.target.z += dz;
   head.camera.position.x += dx; head.camera.position.z += dz;
+  const cam = head.camera, d0 = cam.position.distanceTo(c.target), fov = 24;
+  const d = d0 * Math.tan(cam.fov * Math.PI / 360) / Math.tan(fov * Math.PI / 360);
+  cam.position.sub(c.target).setLength(d).add(c.target);
+  cam.fov = fov; cam.updateProjectionMatrix();
   c.update();
-  // stay framed while dragging: rotate around her only sideways, a little up and down
+  // stay framed while dragging: all the way round her, a little up and down, zoom only within the clear circle
   c.minPolarAngle = Math.PI / 2 - 0.35; c.maxPolarAngle = Math.PI / 2 + 0.15;
-  c.minAzimuthAngle = -1.4; c.maxAzimuthAngle = 1.4;   // from the front round to either side, not behind her
-  c.minDistance = 1.2; c.maxDistance = 5;
+  c.minAzimuthAngle = -Infinity; c.maxAzimuthAngle = Infinity;
+  c.minDistance = 1.0; c.maxDistance = 2.6;
   if (done) done();
 }
