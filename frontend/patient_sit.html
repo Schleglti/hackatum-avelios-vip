@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>VIP – sjedeći pacijent, 5 animacija</title>
+  <title>VIP – seated patient, 5 animations</title>
   <style>
     body, html { margin:0; height:100%; background:#1d1f22; color:#eee; font-family: system-ui, sans-serif; }
     #avatar { position:absolute; inset:0 0 0 0; }
@@ -23,18 +23,18 @@
 <body>
   <div id="avatar"></div>
   <div id="panel">
-    <button data-anim="confused">1 · Zbunjenost</button>
-    <button data-anim="lookAround">2 · Dezorijentacija (gleda okolo)</button>
-    <button data-anim="photophobia">3 · Fotofobija</button>
-    <button data-anim="painWince">4 · Val boli</button>
-    <button data-anim="fatigue">5 · Iscrpljenost (teški treptaj)</button>
+    <button data-anim="confused">1 · Confusion</button>
+    <button data-anim="lookAround">2 · Disorientation (looks around)</button>
+    <button data-anim="photophobia">3 · Photophobia</button>
+    <button data-anim="painWince">4 · Pain wave</button>
+    <button data-anim="fatigue">5 · Exhaustion (heavy blink)</button>
     <button class="alt" id="mood">Mood: neutral → migraine</button>
-    <button class="alt" id="auto">Auto-demo: OFF</button>
-    <label>Intenzitet <input id="intensity" type="range" min="0.3" max="1.6" step="0.1" value="1"></label>
-    <label>Brzina <input id="speed" type="range" min="0.5" max="1.5" step="0.1" value="1"></label>
-    <label>Kamera Y <input id="camy" type="range" min="-1" max="3" step="0.05" value="0"></label>
+    <button class="alt" id="auto">Auto demo: OFF</button>
+    <label>Intensity <input id="intensity" type="range" min="0.3" max="1.6" step="0.1" value="1"></label>
+    <label>Speed <input id="speed" type="range" min="0.5" max="1.5" step="0.1" value="1"></label>
+    <label>Camera Y <input id="camy" type="range" min="-1" max="3" step="0.05" value="0"></label>
   </div>
-  <div id="status">Učitavam…</div>
+  <div id="status">Loading…</div>
 
   <script type="module">
     import * as THREE from "three";
@@ -42,7 +42,7 @@
     import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView }
       from "./patient_anims.mjs";
 
-    // URL parametri: ?avatar=./avatars/mpfb.glb&body=M&sit=./animations/sitting.fbx
+    // URL parameters: ?avatar=./avatars/mpfb.glb&body=M&sit=./animations/sitting.fbx
     const P = new URLSearchParams(location.search);
     const AVATAR = P.get('avatar') || './avatars/brunette.glb';
     const BODY   = P.get('body')   || 'F';
@@ -53,23 +53,23 @@
       ttsEndpoint: "", lipsyncModules: ["en"], cameraView: "upper",
       cameraRotateEnable: true
     });
-    window.head = head; // za debug iz konzole
+    window.head = head; // for debugging from the console
 
     await head.showAvatar({ url: AVATAR, body: BODY, avatarMood: 'neutral', lipsyncLang: 'en' },
-      ev => { if (ev.lengthComputable) status.textContent = 'Učitavam ' + Math.round(ev.loaded / ev.total * 100) + '%'; });
+      ev => { if (ev.lengthComputable) status.textContent = 'Loading ' + Math.round(ev.loaded / ev.total * 100) + '%'; });
 
     addMigraineMood(head);
     disableStandingPoses(head);
 
-    // Sjedenje: Mixamo FBX ako postoji (animations/sitting.fbx), inače ugrađena poza 'chair'.
+    // Sitting: Mixamo FBX if present (animations/sitting.fbx), otherwise the built-in 'chair' pose.
     const standingY = headBoneY(head);
-    let src = 'ugrađena poza';
+    let src = 'built-in pose';
     try {
       const r = await fetch(SIT, { method: 'HEAD' });
       if (r.ok) { await sitDown(head, SIT); src = SIT; } else sitDownBuiltin(head);
     } catch (e) { sitDownBuiltin(head); }
-    status.textContent = 'Sjedi (' + src + ')';
-    // Kad se poza smjesti (~2 s), spusti kameru na glavu.
+    status.textContent = 'Seated (' + src + ')';
+    // Once the pose settles (~2 s), lower the camera to the head.
     setTimeout(() => {
       addChair(head, THREE);
       const view = P.get('view') || 'upper';             // ?view=head | upper | full
@@ -94,7 +94,7 @@
       moodBtn.textContent = 'Mood: ' + next + ' → ' + (next === 'migraine' ? 'neutral' : 'migraine');
     });
 
-    // Auto-demo: nasumična animacija svakih 3–6 s (dobro za snimanje videa).
+    // Auto demo: a random animation every 3–6 s (good for recording video).
     let timer = null;
     const autoBtn = document.getElementById('auto');
     const names = ['confused', 'lookAround', 'photophobia', 'painWince', 'fatigue'];
@@ -103,14 +103,14 @@
       timer = setTimeout(tick, 3000 + Math.random() * 3000);
     };
     autoBtn.addEventListener('click', () => {
-      if (timer) { clearTimeout(timer); timer = null; autoBtn.textContent = 'Auto-demo: OFF'; }
-      else { tick(); autoBtn.textContent = 'Auto-demo: ON'; }
+      if (timer) { clearTimeout(timer); timer = null; autoBtn.textContent = 'Auto demo: OFF'; }
+      else { tick(); autoBtn.textContent = 'Auto demo: ON'; }
     });
 
     document.getElementById('camy').addEventListener('input', e =>
       head.setView(window.__view || 'upper', { cameraY: +e.target.value }));
 
-    // Tipke 1–5 za brzo testiranje
+    // Keys 1–5 for quick testing
     document.addEventListener('keydown', e => {
       const i = '12345'.indexOf(e.key);
       if (i !== -1) playPatientAnim(head, names[i], opts());
