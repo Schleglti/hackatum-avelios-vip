@@ -340,3 +340,5 @@ h1 em { font-style: normal; color: var(--mint); }
 .appbar .mark.cap { width: auto; height: 26px; }
 
 .brand .brandcap { height: 24px; width: auto; }
+
+.dxpill:disabled { opacity: .45; cursor: default; }

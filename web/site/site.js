@@ -34,10 +34,11 @@ const DX_LOCKED = "Migraine with aura";
 let DX = DX_LOCKED;
 const playable = () => CASE.ready && DX === "Migraine with aura";
 function cases() {
-  $("cSearch").value = DX_LOCKED || $("cSearch").value; $("cSearch").disabled = !!DX_LOCKED; $("dxlock").hidden = !DX_LOCKED;
-  const qy = DX_LOCKED ? "" : $("cSearch").value.trim().toLowerCase();
-  $("dxlist").innerHTML = qy ? DIAGNOSES.filter((d) => d.toLowerCase().includes(qy)).slice(0, 8).map((d) => `<button class="dxpill ${d === DX ? "on" : ""}" data-dx="${esc(d)}">${esc(d)}</button>`).join("") : "";
-  document.querySelectorAll("[data-dx]").forEach((b) => (b.onclick = () => { DX = b.dataset.dx; $("cSearch").value = DX; cases(); }));
+  // a real search over all diagnoses; for the demo only the locked one can be picked, the rest show greyed out
+  const qy = $("cSearch").value.trim().toLowerCase(), open = document.activeElement === $("cSearch");
+  const hits = DIAGNOSES.filter((d) => !qy || d.toLowerCase().includes(qy) || qy === DX.toLowerCase()).slice(0, 12);
+  $("dxlist").innerHTML = open ? hits.map((d) => `<button class="dxpill ${d === DX ? "on" : ""}" data-dx="${esc(d)}" ${DX_LOCKED && d !== DX_LOCKED ? "disabled" : ""}>${esc(d)}</button>`).join("") : "";
+  document.querySelectorAll("[data-dx]").forEach((b) => (b.onmousedown = (e) => { e.preventDefault(); DX = b.dataset.dx; $("cSearch").value = DX; $("cSearch").blur(); cases(); }));
   $("cCount").textContent = `${CASES.length} patients · ${CASES.filter((c) => c.ready).length} with avatar`;
   $("cases").innerHTML = CASES.map((c) => `<button class="casecard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}">
       <div class="avatar" aria-hidden="true">${c.initials}</div>
@@ -49,7 +50,10 @@ function cases() {
   $("pairNote").textContent = playable() ? "" : `${CASE.name.split(", ").reverse().join(" ")}'s avatar is coming. For the demo: Emma Clarke.`;
   document.querySelectorAll('.actions [data-go="interview"]').forEach((b) => b.toggleAttribute("data-noavatar", !playable()));
 }
-$("cSearch").addEventListener("input", () => { if (!DX_LOCKED) cases(); });
+$("cSearch").value = DX;
+$("cSearch").addEventListener("input", cases);
+$("cSearch").addEventListener("focus", () => { $("cSearch").select(); cases(); });
+$("cSearch").addEventListener("blur", () => { $("cSearch").value = DX; setTimeout(cases, 0); });   // back to the chosen diagnosis
 $("random").onclick = () => { CASE = CASES[Math.floor(Math.random() * CASES.length)]; cases(); };   // a random patient for this diagnosis
 
 // --- the hero text follows the step ---
