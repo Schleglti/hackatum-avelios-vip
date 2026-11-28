@@ -10,7 +10,7 @@ Speaker: Christina (also plays the student). About 2.3 words per second. **Bold*
 | Why | **2** | Banner over the frozen patient: 80% · neurology · face, posture, voice · "Nobody teaches them to look." | 0:20 to 0:40 |
 | Demo | **3** | The same patient, alive; live ticker for the patient (reply time, consistency) | 0:40 to 2:10 |
 | Evaluation | **4**, then → per question | Screen 1: the anamnesis app + your score and learning curve. Screen 2: the patient. The Oberarzt asks, the screen answers | 2:10 to 2:40 |
-| Tech + close | **5** | Panel: how it works + closing line | 2:40 to 3:00 |
+| Tech + close | **5** | Four cards in the challenge's own words: medical background story · distinct personality · conversation that flows · feedback, + closing line | 2:40 to 3:00 |
 
 ## 0. Cold open
 *(walk in with the cover on screen; press 1: the cover "VIP · Virtual Interview Patient" slides away, the same avatar with all animations off reads everything at once in a flat voice, then freezes; see demo/cold_open.md)*
@@ -79,7 +79,7 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 
 ## 4. Tech + close
 *(press 5)*
-> Under the hood: medical speech recognition, a patient engine that releases facts only when asked, and a face built from validated pain action units.
+> You asked for three things. A **medical background story**: written by a physician, released only when asked. A **distinct personality**: in her words, her voice and her face. A **conversation that flows**: live speech, at conversation speed. And **feedback**, for the student and for the patient.
 > A patient who talks like a patient, shows what a doctor must see, and tells the student what they missed. Thank you.
 
 ## Q&A one-liners (if asked)
