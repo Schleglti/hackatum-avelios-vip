@@ -68,6 +68,8 @@ Relevance: **key** · supporting · pertinent negative · *distractor* (drives t
 | R05 | pertinent negative | pregnancy | Not pregnant; on the pill, period due in about 3 days | S | No. I'm on the pill. Period's due in a few days. | No, I'm on the pill. My period's due in a few days. | - |
 | P01 | supporting | work and impact | Junior lawyer, missed 3 days of work this month, afraid of losing her job | G | I'm a lawyer. Junior. I've already missed three days this month. I can't keep doing this. | I've missed so much work already. If this goes on I'll lose my job. | - |
 | P02 | **key** | ideas, concerns, expectations | Pragmatist: wants stronger painkillers and a note for work. Frightened: afraid the aura was a stroke or a brain tumour | G | Honestly, I just want something stronger so I can work. And maybe a note for today. | I keep thinking it might be a stroke. Or something in my brain. Please tell me it isn't. | - |
+| P03 | supporting | living situation | Lives with her partner, no children | S | With my boyfriend. No kids. | With my partner. He's at work, he doesn't even know I'm here. | - |
+| P04 | supporting | drugs | No recreational drugs | S | No. Nothing like that. | No, never. | - |
 | D01 | *distractor* | sinuses | Had a cold with a blocked nose last week, now resolved | G | I had a cold last week, blocked nose. Maybe it's my sinuses. | I had a really bad cold last week. Could it be an infection in my sinuses? | - |
 | D02 | *distractor* | screens and eyes | Works 10 to 12 hours a day at a screen; got new glasses two months ago | G | I stare at a screen twelve hours a day. And I got new glasses a couple of months ago. Could be my eyes. | I got new glasses two months ago, maybe the prescription is wrong? I'm on the computer all day. | - |
 | D03 | *distractor* | neck tension | Stiff, tense neck and shoulders from desk work, no fever, full range of movement | S | My neck's always stiff. Desk job. That's not new. | My shoulders are always so tense from work. Is that connected? | - |
@@ -79,13 +81,32 @@ Relevance: **key** · supporting · pertinent negative · *distractor* (drives t
 
 Start = clinical minute · Stopped by = student action that prevents or ends it
 
-| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning |
-|---|---|---|---|---|---|---|
-| S01 | Photophobia: squints, shields eyes with a hand, turns face away from the light (gaze aversion) | Throughout; stronger if the light is not dimmed | 0 | dim light | all | Migraine (photophobia) |
-| S02 | Hand pressed to the left temple, slow careful head movements | Throughout | 0 | - | all | Unilateral pain, worse with movement |
-| S03 | Nausea: swallowing, pauses, hand to mouth, pale face | Peaks around minute 5 to 8 if no antiemetic is offered | 5 | antiemetic | all | Migraine associated nausea |
-| S04 | Winces and closes eyes when the student speaks loudly | On loud speech | 0 | - | all | Phonophobia |
-| S05 | Persona B: trembling voice, eyes welling up when talking about the aura | When the aura or stroke comes up | 0 | - | frightened | Health anxiety, unaddressed concern (ICE) |
+| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student |
+|---|---|---|---|---|---|---|---|
+| S01 | Photophobia: squints, shields eyes with a hand, turns face away from the light (gaze aversion) | Throughout; stronger if the light is not dimmed | 0 | dim light | all | Migraine (photophobia) | dims the light or asks about light sensitivity; reports photophobia |
+| S02 | Hand pressed to the left temple, slow careful head movements | Throughout | 0 | - | all | Unilateral pain, worse with movement | asks about location and movement; reports unilateral pain worse with movement |
+| S03 | Nausea: swallowing, pauses, hand to mouth, pale face | Peaks around minute 5 to 8 if no antiemetic is offered | 5 | antiemetic | all | Migraine associated nausea | asks about nausea or offers an antiemetic; reports nausea / vomiting |
+| S04 | Winces and closes eyes when the student speaks loudly | On loud speech | 0 | - | all | Phonophobia | lowers the voice or asks about noise sensitivity; reports phonophobia |
+| S05 | Persona B: trembling voice, eyes welling up when talking about the aura | When the aura or stroke comes up | 0 | - | frightened | Health anxiety, unaddressed concern (ICE) | explores and addresses her fear of a stroke (ICE) |
+
+## Expected case presentation (USP check)
+
+What a good Arztvorstellung contains, in priority order. Critical items missing = error.
+
+| # | Priority | Item | Refs |
+|---|---|---|---|
+| P1 | **critical** | Identification and main problem: 28 year old woman, severe left sided throbbing headache since this morning | M01, M02 |
+| P2 | **critical** | Preceded by about 20 minutes of spreading zigzag visual disturbance, fully resolved before the headache (typical aura) | M03, M04 |
+| P3 | **critical** | Accompanying: nausea with one vomit, light and noise sensitivity, worse with movement | M06, M07, M08 |
+| P4 | **critical** | Known migraine since her teens, now 3 to 4 attacks a month, aura with some | M09 |
+| P5 | **critical** | Red flags negative: gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant | R01, R02, R03, R04, R05 |
+| P6 | **critical** | Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk, combined pill contraindicated, contraception needs changing | M12, M13 |
+| P7 | important | Ibuprofen on about 15 days a month for 3 months: risk of medication overuse headache | M11 |
+| P8 | important | Observed signs: photophobia, nausea, noise sensitivity | S01, S03, S04 |
+| P9 | important | Triggers: work stress, little sleep, skipped meals, before her period; caffeine 5 cups a day, none today | M10, D04 |
+| P10 | important | Working diagnosis: migraine with aura, current attack. Plan: acute treatment with antiemetic, stop the combined pill and counsel on alternatives, headache diary, consider prophylaxis, safety netting | assessment |
+| P11 | optional | Distractors explored and deprioritised: recent cold, screen work and new glasses, neck tension, wine, grandmother's stroke at 82 | D01, D02, D03, D05, D06 |
+| P12 | optional | Context and ICE: wants to get back to work (pragmatist) or fears a stroke (frightened) | P01, P02 |
 
 ## Review notes
 
@@ -95,4 +116,5 @@ Start = clinical minute · Stopped by = student action that prevents or ends it
 - [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)
 - [ ] Disclosure levels realistic
 - [ ] Signs clinically right, timing and triggers realistic
+- [ ] Expected presentation: items, order and priorities right
 - [ ] Personas and traits feel right

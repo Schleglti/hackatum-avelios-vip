@@ -304,6 +304,7 @@ id = "S01"
 sign = "Photophobia: squints, shields eyes with a hand, turns face away from the light (gaze aversion)"
 when = "Throughout; stronger if the light is not dimmed"
 meaning = "Migraine (photophobia)"
+noticed_if = "dims the light or asks about light sensitivity; reports photophobia"
 at_min = 0
 unless = "dim light"
 
@@ -312,6 +313,7 @@ id = "S02"
 sign = "Hand pressed to the left temple, slow careful head movements"
 when = "Throughout"
 meaning = "Unilateral pain, worse with movement"
+noticed_if = "asks about location and movement; reports unilateral pain worse with movement"
 at_min = 0
 
 [[signs]]
@@ -319,6 +321,7 @@ id = "S03"
 sign = "Nausea: swallowing, pauses, hand to mouth, pale face"
 when = "Peaks around minute 5 to 8 if no antiemetic is offered"
 meaning = "Migraine associated nausea"
+noticed_if = "asks about nausea or offers an antiemetic; reports nausea / vomiting"
 at_min = 5
 unless = "antiemetic"
 
@@ -327,6 +330,7 @@ id = "S04"
 sign = "Winces and closes eyes when the student speaks loudly"
 when = "On loud speech"
 meaning = "Phonophobia"
+noticed_if = "lowers the voice or asks about noise sensitivity; reports phonophobia"
 at_min = 0
 
 [[signs]]
@@ -334,8 +338,29 @@ id = "S05"
 sign = "Persona B: trembling voice, eyes welling up when talking about the aura"
 when = "When the aura or stroke comes up"
 meaning = "Health anxiety, unaddressed concern (ICE)"
+noticed_if = "explores and addresses her fear of a stroke (ICE)"
 at_min = 0
 personas = ["frightened"]
+
+[[facts]]
+id = "P03"
+topic = "living situation"
+fact = "Lives with her partner, no children"
+disclosure = "specific"
+relevance = "supporting"
+conditions = []
+lay.pragmatist = "With my boyfriend. No kids."
+lay.frightened = "With my partner. He's at work, he doesn't even know I'm here."
+
+[[facts]]
+id = "P04"
+topic = "drugs"
+fact = "No recreational drugs"
+disclosure = "specific"
+relevance = "supporting"
+conditions = []
+lay.pragmatist = "No. Nothing like that."
+lay.frightened = "No, never."
 
 # Distractors: plausible but misleading. The student must explore and then correctly deprioritise them.
 
@@ -398,3 +423,78 @@ relevance = "distractor"
 conditions = []
 lay.pragmatist = "My gran had a stroke. She was in her eighties, though."
 lay.frightened = "My grandmother had a stroke. That's why I'm so scared it's a stroke."
+
+# Expected case presentation (Arztvorstellung) for the USP check: what a good presentation contains, in priority order.
+# priority: critical (missing = error) | important | optional. refs: fact / sign IDs, 'findings' or 'assessment'.
+
+[[presentation]]
+id = "P1"
+priority = "critical"
+item = "Identification and main problem: 28 year old woman, severe left sided throbbing headache since this morning"
+refs = ["M01", "M02"]
+
+[[presentation]]
+id = "P2"
+priority = "critical"
+item = "Preceded by about 20 minutes of spreading zigzag visual disturbance, fully resolved before the headache (typical aura)"
+refs = ["M03", "M04"]
+
+[[presentation]]
+id = "P3"
+priority = "critical"
+item = "Accompanying: nausea with one vomit, light and noise sensitivity, worse with movement"
+refs = ["M06", "M07", "M08"]
+
+[[presentation]]
+id = "P4"
+priority = "critical"
+item = "Known migraine since her teens, now 3 to 4 attacks a month, aura with some"
+refs = ["M09"]
+
+[[presentation]]
+id = "P5"
+priority = "critical"
+item = "Red flags negative: gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant"
+refs = ["R01", "R02", "R03", "R04", "R05"]
+
+[[presentation]]
+id = "P6"
+priority = "critical"
+item = "Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk, combined pill contraindicated, contraception needs changing"
+refs = ["M12", "M13"]
+
+[[presentation]]
+id = "P7"
+priority = "important"
+item = "Ibuprofen on about 15 days a month for 3 months: risk of medication overuse headache"
+refs = ["M11"]
+
+[[presentation]]
+id = "P8"
+priority = "important"
+item = "Observed signs: photophobia, nausea, noise sensitivity"
+refs = ["S01", "S03", "S04"]
+
+[[presentation]]
+id = "P9"
+priority = "important"
+item = "Triggers: work stress, little sleep, skipped meals, before her period; caffeine 5 cups a day, none today"
+refs = ["M10", "D04"]
+
+[[presentation]]
+id = "P10"
+priority = "important"
+item = "Working diagnosis: migraine with aura, current attack. Plan: acute treatment with antiemetic, stop the combined pill and counsel on alternatives, headache diary, consider prophylaxis, safety netting"
+refs = ["assessment"]
+
+[[presentation]]
+id = "P11"
+priority = "optional"
+item = "Distractors explored and deprioritised: recent cold, screen work and new glasses, neck tension, wine, grandmother's stroke at 82"
+refs = ["D01", "D02", "D03", "D05", "D06"]
+
+[[presentation]]
+id = "P12"
+priority = "optional"
+item = "Context and ICE: wants to get back to work (pragmatist) or fears a stroke (frightened)"
+refs = ["P01", "P02"]

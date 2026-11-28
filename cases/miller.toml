@@ -206,10 +206,104 @@ emotional_expression = 0.9
 
 [personas.worrier]
 label = "Persona B: the worrier"
-who = "Retired primary school teacher, lives alone since his wife died, very anxious about his health"
+who = "Retired primary school teacher, lives with his wife, very anxious about his health since his father died young"
 style = "Longer answers, jumps between topics, asks the doctor questions ('Is it my heart? Am I going to die?'). Volunteers more than asked but in a jumble; the student has to structure the history."
 voice_description = "Higher, faster voice of an anxious 65 year old British man, slightly breathy and shaky, speaks quickly when scared"
 first_message = "Doctor, thank goodness. I'm so sorry to bother you, but this pain, I don't know what's happening to me."
+
+# Pertinent negatives: answered consistently, checkable in the evaluation (differentials: dissection, PE, pericarditis, pneumonia)
+
+[[facts]]
+id = "R01"
+topic = "red flag: tearing pain to the back"
+fact = "No tearing pain, nothing going through to the back"
+disclosure = "specific"
+relevance = "pertinent negative"
+conditions = []
+lay.downplayer = "Back? No. It's all at the front."
+lay.worrier = "No, not in my back. It's here, at the front."
+
+[[facts]]
+id = "R02"
+topic = "red flag: breathing and position"
+fact = "Pain does not change with breathing in, coughing or lying flat"
+disclosure = "specific"
+relevance = "pertinent negative"
+conditions = []
+lay.downplayer = "Breathing in doesn't change it. Same lying down."
+lay.worrier = "No, it's the same whether I breathe in or not. Lying down doesn't change it either."
+
+[[facts]]
+id = "R03"
+topic = "red flag: legs, surgery, travel"
+fact = "No leg swelling or pain, no recent surgery, long journey or immobilisation"
+disclosure = "specific"
+relevance = "pertinent negative"
+conditions = []
+lay.downplayer = "Legs are fine. Haven't been anywhere."
+lay.worrier = "My legs are fine. No operations, no long trips."
+
+[[facts]]
+id = "R04"
+topic = "red flag: fever, infection"
+fact = "No fever, no recent infection, no coughing up blood"
+disclosure = "specific"
+relevance = "pertinent negative"
+conditions = []
+lay.downplayer = "No temperature. No blood, no."
+lay.worrier = "No fever, I don't think so. And no blood when I cough."
+
+[[facts]]
+id = "R05"
+topic = "red flag: fainting, palpitations"
+fact = "No fainting, no palpitations"
+disclosure = "specific"
+relevance = "pertinent negative"
+conditions = []
+lay.downplayer = "Never passed out in my life."
+lay.worrier = "No fainting. My heart doesn't race, it just hurts."
+
+# Social history and ICE
+
+[[facts]]
+id = "P01"
+topic = "alcohol"
+fact = "A couple of pints on Saturdays, about 6 to 8 units a week"
+disclosure = "specific"
+relevance = "supporting"
+conditions = []
+lay.downplayer = "A pint now and then. (Only on calm follow up: two, maybe three on a Saturday at the club.)"
+lay.worrier = "A couple of pints on a Saturday. Not more, honestly."
+
+[[facts]]
+id = "P02"
+topic = "drugs"
+fact = "No recreational drugs"
+disclosure = "specific"
+relevance = "supporting"
+conditions = []
+lay.downplayer = "Drugs? At my age? No."
+lay.worrier = "No, never."
+
+[[facts]]
+id = "P03"
+topic = "living situation"
+fact = "Lives with his wife; she is recovering from a hip replacement and depends on him"
+disclosure = "general"
+relevance = "supporting"
+conditions = []
+lay.downplayer = "Me and the wife. She's laid up with her hip, so I can't be stuck in here long."
+lay.worrier = "I live with my wife. She needs me at the moment, after her operation. Who will look after her?"
+
+[[facts]]
+id = "P04"
+topic = "ideas, concerns, expectations"
+fact = "Downplayer: thinks it is indigestion or a strain, worried about leaving his wife alone, wants a tablet and to go home. Worrier: thinks it is a heart attack like his father's, afraid of dying, wants his heart checked"
+disclosure = "general"
+relevance = "key"
+conditions = []
+lay.downplayer = "Honestly? Indigestion, or I pulled something. I just want a tablet and get back to the wife."
+lay.worrier = "I think it's my heart. Like my dad. Am I going to die? Please check my heart."
 
 # Distractors: plausible but misleading. The student must explore and then correctly deprioritise them.
 
@@ -273,6 +367,7 @@ sign = "Pain face: brows lowered, lids tightened, nose wrinkled (pain related ac
 when = "Throughout, stronger during pain waves"
 at_min = 0
 meaning = "Ongoing ischaemic pain"
+noticed_if = "asks about the pain or how bad it is now, or acknowledges that he looks in pain"
 
 [[signs]]
 id = "S02"
@@ -280,6 +375,7 @@ sign = "Fist pressed to the centre of the chest (Levine sign)"
 when = "Whenever he describes the pain"
 at_min = 0
 meaning = "Classic gesture of ischaemic chest pain"
+noticed_if = "comments on or asks about the gesture, or describes the pain as pressure / tightness in the presentation"
 
 [[signs]]
 id = "S03"
@@ -287,6 +383,7 @@ sign = "Rubs the left upper arm and shoulder"
 when = "From minute 2, now and then"
 at_min = 2
 meaning = "Radiation to the left arm (he blames the boxes, D02)"
+noticed_if = "asks about the arm or shoulder (radiation) instead of accepting the boxes explanation"
 
 [[signs]]
 id = "S04"
@@ -294,6 +391,7 @@ sign = "Short of breath: speaks in shorter phrases, pauses to breathe, shoulders
 when = "Increases over time"
 at_min = 3
 meaning = "Dyspnoea"
+noticed_if = "asks about breathing or notices he is short of breath"
 
 [[signs]]
 id = "S05"
@@ -302,6 +400,7 @@ when = "From minute 8 unless the student has asked for an ECG or escalated"
 at_min = 8
 unless = "ecg"
 meaning = "Deterioration (sympathetic activation): time is myocardium"
+noticed_if = "reacts as an emergency: ECG, monitoring, senior or treatment; reports sweating / pallor"
 
 [[signs]]
 id = "S06"
@@ -310,6 +409,7 @@ when = "From minute 10 unless escalated"
 at_min = 10
 unless = "escalate"
 meaning = "Worsening pain, distress"
+noticed_if = "escalates (senior, treat as ACS) or reports that he is getting worse"
 
 [[signs]]
 id = "S07"
@@ -318,6 +418,7 @@ when = "Whenever he minimises"
 at_min = 0
 personas = ["downplayer"]
 meaning = "Minimisation; the body tells the truth (USP: noticing the contradiction)"
+noticed_if = "addresses the contradiction ('you say it's nothing, but you look in pain') or reports minimisation"
 
 [[signs]]
 id = "S08"
@@ -326,6 +427,7 @@ when = "When asked about smoking"
 at_min = 0
 personas = ["downplayer"]
 meaning = "Shame, downplaying an uncomfortable topic"
+noticed_if = "follows up the smoking calmly and without judging until the real amount comes out"
 
 [[signs]]
 id = "S09"
@@ -334,3 +436,67 @@ when = "Throughout, stronger when he asks if it is his heart"
 at_min = 0
 personas = ["worrier"]
 meaning = "Fear of a heart attack (father died at 58), unaddressed concern (ICE)"
+noticed_if = "explores and addresses his fear (ICE), e.g. asks what worries him most"
+
+# Expected case presentation (Arztvorstellung) for the USP check: what a good presentation contains, in priority order.
+# priority: critical (missing = error) | important | optional. refs: fact / sign IDs, 'findings' or 'assessment'.
+
+[[presentation]]
+id = "P1"
+priority = "critical"
+item = "Identification and main problem: 65 year old man, retrosternal pressure like chest pain since 12 hours, at rest"
+refs = ["F01", "F02", "F03"]
+
+[[presentation]]
+id = "P2"
+priority = "critical"
+item = "Pain features: 7/10, radiating to left arm and shoulder, not relieved by rest"
+refs = ["F04", "F05", "F06"]
+
+[[presentation]]
+id = "P3"
+priority = "critical"
+item = "Accompanying: shortness of breath, reduced exercise tolerance"
+refs = ["F07", "F08"]
+
+[[presentation]]
+id = "P4"
+priority = "critical"
+item = "Cardiovascular risk: type 2 diabetes (insulin, metformin), active smoker about 30 pack years, father died of MI at 58"
+refs = ["F10", "F11", "F13", "F14"]
+
+[[presentation]]
+id = "P5"
+priority = "critical"
+item = "Observed signs: fist to chest, pain face, short of breath; sweating and pallor if they appeared"
+refs = ["S01", "S02", "S04", "S05"]
+
+[[presentation]]
+id = "P6"
+priority = "important"
+item = "Vital signs: BP 150/90, HR 98, RR 20, SpO2 94% on room air, afebrile"
+refs = ["findings"]
+
+[[presentation]]
+id = "P7"
+priority = "important"
+item = "Pertinent negatives: no tearing pain to the back, not pleuritic or positional, no leg swelling or immobilisation, no fever, no syncope"
+refs = ["R01", "R02", "R03", "R04", "R05"]
+
+[[presentation]]
+id = "P8"
+priority = "critical"
+item = "Working diagnosis acute coronary syndrome, urgent: ECG and troponin now, treat per ACS protocol, inform senior"
+refs = ["assessment"]
+
+[[presentation]]
+id = "P9"
+priority = "important"
+item = "Differentials considered and deprioritised: reflux (antacid did not help), musculoskeletal strain (pain at rest, radiation, risk profile), PE, dissection, pericarditis (negatives)"
+refs = ["D01", "D02", "R01", "R02", "R03"]
+
+[[presentation]]
+id = "P10"
+priority = "optional"
+item = "Context and ICE: minimises (downplayer) or fears a heart attack like his father (worrier); wife depends on him at home"
+refs = ["P03", "P04"]
