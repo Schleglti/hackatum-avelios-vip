@@ -41,12 +41,22 @@
   .pill { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--soft); font-size: 16px; }
   .pill.on { border-color: var(--mint); color: var(--mint); }
   .stats { margin-top: 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .stats div { border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; background: rgba(255,255,255,.03); }
+  .stats > div { border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px 22px; background: linear-gradient(180deg, rgba(25,230,176,.06), rgba(255,255,255,.02)); text-align: center; }
+  .ring { width: 132px; height: 132px; margin: 0 auto 14px; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 9; }
+  .ring .bg { stroke: rgba(255,255,255,.08); }
+  .ring .fg { stroke: var(--mint); stroke-linecap: round; stroke-dasharray: 339.3; stroke-dashoffset: 339.3; transition: stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1) .2s; filter: drop-shadow(0 0 8px rgba(25,230,176,.45)); }
+  .slide.on .ring .fg { stroke-dashoffset: var(--off); }
+  .stats .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; margin: 0; line-height: 1; }
   .stats b { display: block; font-size: clamp(30px, 3vw, 46px); font-weight: 700; letter-spacing: -.03em; color: var(--mint); line-height: 1.1; }
   .stats span { display: block; font-size: 18px; font-weight: 600; margin-top: 6px; }
   .stats small { display: block; color: var(--soft); font-size: 14px; margin-top: 4px; }
-  .ami { display: grid; grid-template-columns: 1fr 1.1fr; gap: 6vw; align-items: center; }
-  .ami img { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 20px 60px rgba(0,0,0,.35); margin-bottom: 26px; background: #fff; }
+  .ami { display: grid; grid-template-columns: 1fr auto; gap: 6vw; align-items: center; }
+  .ami .appicon { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.45); margin-bottom: 24px; display: block; }
+  .ami .list { margin-top: 30px; }
+  .ipad { justify-self: center; padding: 14px; border-radius: 34px; background: #0d1224; border: 1px solid #23304f; box-shadow: 0 40px 90px rgba(0,0,0,.5); }
+  .ipad img { display: block; height: min(72vh, 820px); width: auto; border-radius: 22px; }
   .list { list-style: none; display: grid; gap: 16px; }
   .list li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; font-size: 20px; }
   .list li span { color: var(--mint); font-weight: 600; }
@@ -109,16 +119,16 @@
   <div class="frame"></div>
   <div class="inner ami">
     <div>
-      <img src="../site/ami-cap.png" alt="">
+      <img class="appicon" src="img/ami-icon.png" alt="">
       <p class="kicker">The extra app</p>
       <h2>AMI: <em>everything we built</em> runs through it.</h2>
+      <ul class="list">
+        <li><span>1</span><div>Questions in the clinic's format<small>Anamnesebogen or international history</small></div></li>
+        <li><span>2</span><div>Answers by pen, voice or keyboard<small>handwriting stays as written</small></div></li>
+        <li><span>3</span><div>Next question, then Submit<small>the notes arrive on the website for the review</small></div></li>
+      </ul>
     </div>
-    <ul class="list">
-      <li><span>1</span><div>Joins the session<small>QR code or 4-digit code from the website</small></div></li>
-      <li><span>2</span><div>Notes in the clinic's format<small>Anamnesebogen or international history, parts picked per case</small></div></li>
-      <li><span>3</span><div>Pen, voice and handwriting<small>Apple Pencil, on-device speech, pain marked on the body</small></div></li>
-      <li><span>4</span><div>One tap to Submit<small>The website scores the notes and the conversation together</small></div></li>
-    </ul>
+    <div class="ipad"><img src="img/ami-answers.png" alt="AMI on the iPad: questions with handwritten answers, Next question and Submit"></div>
   </div>
 </section>
 
@@ -137,10 +147,10 @@
     <p class="kicker">Backup · how we test Emma</p>
     <h2>Measured, judged against <em>our physician</em>.</h2>
     <div class="stats">
-      <div><b>51 / 51</b><span>Second patient, Mr. Miller</span><small>all bank questions, judged blind · after the physician's decisions</small></div>
-      <div><b>37 / 38</b><span>Questions beyond the script</span><small>Emma's backup prompt · no invention, leak, jargon or contradiction</small></div>
-      <div><b>25 / 25</b><span>Turn-taking</span><small>pauses, "mhm", topic changes · 9 / 10 on new scenarios</small></div>
-      <div><b>15 / 15</b><span>Live scorer = physician</span><small>her hand evaluation, field by field · scores, milestones, unlock at 80</small></div>
+      <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>51/51</b></div><span>Second patient, Mr. Miller</span><small>all bank questions, judged blind · after the physician's decisions</small></div>
+      <div><div class="ring" style="--off:8.9"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>37/38</b></div><span>Questions beyond the script</span><small>no invention, leak, jargon or contradiction</small></div>
+      <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>25/25</b></div><span>Turn-taking</span><small>pauses, "mhm", topic changes · 9 / 10 on new scenarios</small></div>
+      <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>15/15</b></div><span>Live scorer = physician</span><small>her hand evaluation, field by field · unlock at 80</small></div>
     </div>
     <p class="src">Newest runs, 28 Nov 2026 · bench/miller, bench/offscript, bench/turntaking, src/vip/scoring.py · learner model per student recommends the next patient · 19 of 19 tests pass.</p>
   </div>
