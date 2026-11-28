@@ -464,6 +464,7 @@ meaning = "Distrust, wants to leave; the student must build rapport and explain 
 noticed_if = "acknowledges his reluctance or his worry about his wife, and explains why the questions matter"
 
 # Expected case presentation (Arztvorstellung) for the USP check: what a good presentation contains, in priority order.
+# History only (no examination, vital signs or plan): the student presents what the conversation revealed.
 # priority: critical (missing = error) | important | optional. refs: fact / sign IDs, 'findings' or 'assessment'.
 
 [[presentation]]
@@ -497,22 +498,10 @@ item = "Observed signs: fist to chest, pain face, short of breath; sweating and 
 refs = ["S01", "S02", "S04", "S05"]
 
 [[presentation]]
-id = "P6"
-priority = "important"
-item = "Vital signs: BP 150/90, HR 98, RR 20, SpO2 94% on room air, afebrile"
-refs = ["findings"]
-
-[[presentation]]
 id = "P7"
-priority = "important"
+priority = "critical"
 item = "Pertinent negatives: no tearing pain to the back, not pleuritic or positional, no leg swelling or immobilisation, no fever, no syncope"
 refs = ["R01", "R02", "R03", "R04", "R05"]
-
-[[presentation]]
-id = "P8"
-priority = "critical"
-item = "Working diagnosis acute coronary syndrome, urgent: ECG and troponin now, treat per ACS protocol, inform senior"
-refs = ["assessment"]
 
 [[presentation]]
 id = "P9"

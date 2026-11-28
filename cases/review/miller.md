@@ -102,9 +102,7 @@ What a good Arztvorstellung contains, in priority order. Critical items missing 
 | P3 | **critical** | Accompanying: shortness of breath, reduced exercise tolerance | F07, F08 |
 | P4 | **critical** | Cardiovascular risk: type 2 diabetes (insulin, metformin), active smoker about 30 pack years, father died of MI at 58 | F10, F11, F13, F14 |
 | P5 | **critical** | Observed signs: fist to chest, pain face, short of breath; sweating and pallor if they appeared | S01, S02, S04, S05 |
-| P6 | important | Vital signs: BP 150/90, HR 98, RR 20, SpO2 94% on room air, afebrile | findings |
-| P7 | important | Pertinent negatives: no tearing pain to the back, not pleuritic or positional, no leg swelling or immobilisation, no fever, no syncope | R01, R02, R03, R04, R05 |
-| P8 | **critical** | Working diagnosis acute coronary syndrome, urgent: ECG and troponin now, treat per ACS protocol, inform senior | assessment |
+| P7 | **critical** | Pertinent negatives: no tearing pain to the back, not pleuritic or positional, no leg swelling or immobilisation, no fever, no syncope | R01, R02, R03, R04, R05 |
 | P9 | important | Differentials considered and deprioritised: reflux (antacid did not help), musculoskeletal strain (pain at rest, radiation, risk profile), PE, dissection, pericarditis (negatives) | D01, D02, R01, R02, R03 |
 | P10 | optional | Context and ICE: minimises with humour (downplayer) or disbelieves and wants to leave (sceptic); wife depends on him at home | P03, P04 |
 
