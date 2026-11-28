@@ -46,20 +46,31 @@ def render(case: dict) -> str:
     if case.get("signs"):
         out += ["", "## Nonverbal signs over time", "",
                 "Start = after this many student questions (clinical clock runs per question, not per minute) · Stopped by = student action that prevents or ends it", "",
-                "| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student |", "|---|---|---|---|---|---|---|---|"]
+                "| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student | Critical | Feedback if noticed | Feedback if missed |", "|---|---|---|---|---|---|---|---|---|---|---|"]
         out += [f"| {s.get('id', '-')} | {cell(s['sign'])} | {cell(s['when'])} | {s.get('at_turn', '-')} | "
-                f"{s.get('unless', '-')} | {', '.join(s.get('personas', ['all']))} | {cell(s['meaning'])} | {cell(s.get('noticed_if', '-'))} |" for s in case["signs"]]
+                f"{s.get('unless', '-')} | {', '.join(s.get('personas', ['all']))} | {cell(s['meaning'])} | {cell(s.get('noticed_if', '-'))} | "
+                f"{'**yes**' if s.get('critical') else 'no'} | {cell(s.get('feedback_ok', '-'))} | {cell(s.get('feedback_missed', '-'))} |" for s in case["signs"]]
     else:
         out += ["", "## Nonverbal signs over time", "", "_Not defined yet (ticket #9)._"]
     if case.get("emotions"):
         out += ["", "## Emotional moments (empathic opportunities)", "", "| ID | Personas | Trigger | Expression | Resolves if | If not |", "|---|---|---|---|---|---|"]
         out += [f"| {e['id']} | {', '.join(e.get('personas', ['all']))} | {cell(e['trigger'])} | {cell(e['expression'])} | {cell(e['resolves_if'])} | {cell(e['unresolved'])} |" for e in case["emotions"]]
+    for e in case.get("emotions", []):
+        nurse = [(k[6:].capitalize(), e[k]) for k in ("nurse_name", "nurse_understand", "nurse_respect", "nurse_support", "nurse_explore") if k in e]
+        if nurse:
+            out += ["", f"### Empathy examples for {e['id']} (NURSE, Back et al. 2005)", "", "| Element | Example student phrases |", "|---|---|"]
+            out += [f"| {k} | {' / '.join(v)} |" for k, v in nurse]
+            if e.get("explanation_examples"): out.append(f"| Explanation | {' / '.join(e['explanation_examples'])} |")
+            if e.get("terminator_examples"): out.append(f"| **Terminator (not empathic)** | {' / '.join(e['terminator_examples'])} |")
     if case.get("presentation"):
         out += ["", "## Expected case presentation (USP check)", "",
                 "What a good Arztvorstellung contains, in priority order. Critical items missing = error.", "",
-                "| # | Priority | Item | Refs |", "|---|---|---|---|"]
-        out += [f"| {x['id']} | {'**critical**' if x['priority'] == 'critical' else x['priority']} | {cell(x['item'])} | {', '.join(x['refs'])} |"
-                for x in case["presentation"]]
+                "| # | Priority | Item | Refs | Feedback if present | Feedback if missing |", "|---|---|---|---|---|---|"]
+        out += [f"| {x['id']} | {'**critical**' if x['priority'] == 'critical' else x['priority']} | {cell(x['item'])} | {', '.join(x['refs'])} | "
+                f"{cell(x.get('feedback_ok', '-'))} | {cell(x.get('feedback_missing', '-'))} |" for x in case["presentation"]]
+    if case.get("anamnesis"):
+        out += ["", "## Written anamnesis template (iPad form)", "", "| ID | Section | Field | Expected | Facts | Observed | Critical |", "|---|---|---|---|---|---|---|"]
+        out += [f"| {a['id']} | {a['section']} | {a['field']} | {cell(a['expected'])} | {', '.join(a['refs'])} | {', '.join(a.get('observed', [])) or '-'} | {'**yes**' if a['critical'] else 'no'} |" for a in case["anamnesis"]]
     out += ["", "## Review notes", "", "- [ ] Facts medically correct and complete",
             "- [ ] Missing red flag / negative facts", "- [ ] Distractors plausible, relevance labels right", "- [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)",
             "- [ ] Disclosure levels realistic", "- [ ] Signs clinically right, timing and triggers realistic", "- [ ] Expected presentation: items, order and priorities right", "- [ ] Personas and traits feel right", ""]

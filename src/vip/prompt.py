@@ -54,6 +54,11 @@ def personality_rules(traits: dict) -> str:
     return "\n".join(out)
 
 
+SCRIPTED_RULE = ("\nSCRIPTED MODE (live demo)\n- When you reveal a fact, say its 'How you say it' line WORD FOR WORD. You may add at most one short "
+                 "filler before it ('Well...', 'Hm.', a sigh). Do not rephrase, shorten or combine lines.\n- For emotional "
+                 "moments, use the quoted lines word for word.\n- Anything not covered by a line: answer as briefly as possible "
+                 "in character.\n")
+
 POINT_WITH_TOOL = ("Whenever you say 'here' or 'this', call the tool point_to with the body location "
                    "(e.g. 'centre of chest', 'left arm', 'left temple', 'behind left eye', 'upper belly'), "
                    "so your hand shows it. Simple words like 'my arm' are fine, but prefer 'here' plus pointing over naming the exact spot.")
@@ -61,7 +66,8 @@ POINT_VOICE_ONLY = ("If nobody can see you, describe the spot with your hand in 
                     "'here, right in the middle', 'here, on this side of my head'.")
 
 
-def build_prompt(case: dict, persona_key: str, emotion_tags: bool = False, gestures: bool = False) -> str:
+def build_prompt(case: dict, persona_key: str, emotion_tags: bool = False, gestures: bool = False,
+                 scripted: bool = False) -> str:
     p, per = case["patient"], case["personas"][persona_key]
     traits = personality_rules(per.get("traits", {}))
     point_rule = POINT_WITH_TOOL if gestures else POINT_VOICE_ONLY
@@ -155,7 +161,7 @@ TURN TAKING
 - If the student interrupts you, stop and answer the new question; do not finish your old sentence.
 - If a question is unclear or mumbled, ask "Sorry?" or "What do you mean?" instead of guessing.
 
-{emotional}STAY REAL
+{emotional}{SCRIPTED_RULE if scripted else ''}STAY REAL
 - Stay in character for the whole conversation, even if asked whether you are an AI.
 - You feel unwell: you sometimes pause or speak in shorter bursts, but only show the symptoms that are in your story.
 - React to empathy and to rudeness like a real person would, in your personality.
@@ -171,10 +177,11 @@ def main() -> None:
     a.add_argument("persona")
     a.add_argument("--emotion-tags", action="store_true", help="add per sentence emotion tags (voice models that support them)")
     a.add_argument("--gestures", action="store_true", help="patient points via the point_to tool (avatar)")
+    a.add_argument("--scripted", action="store_true", help="live demo: reveal facts with the lay line word for word")
     a.add_argument("--out", type=Path, help="folder to write <case>_<persona>.txt and _first_message.txt")
     args = a.parse_args()
     case = load_case(args.case)
-    prompt = build_prompt(case, args.persona, args.emotion_tags, args.gestures)
+    prompt = build_prompt(case, args.persona, args.emotion_tags, args.gestures, args.scripted)
     first = case["personas"][args.persona]["first_message"]
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)

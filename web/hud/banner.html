@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>VIP banner</title>
+<link rel="stylesheet" href="hud.css">
+<style>
+  /* Transparent overlay: a band at the top naming the function shown in this shot. ?shot=E1 (from data/banners.json). */
+  .band { position: fixed; top: 0; left: 0; right: 0; background: rgba(11,19,36,.9); border-bottom: 3px solid var(--teal);
+          padding: 18px 48px 16px; display: flex; align-items: baseline; gap: 28px; }
+  .tag { font-size: 20px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); white-space: nowrap; }
+  .title { font-size: 38px; font-weight: 800; }
+  .sub { font-size: 24px; color: var(--muted); margin-top: 4px; }
+</style></head>
+<body class="transparent">
+  <div class="band"><div class="tag" id="tag"></div><div><div class="title" id="title"></div><div class="sub" id="sub"></div></div></div>
+<script>
+const q = new URLSearchParams(location.search);
+(async () => {
+  const shot = q.get("shot") || "E1";
+  const all = await (await fetch("data/banners.json?t=" + Date.now())).json();
+  const b = all[shot] || { tag: shot, title: q.get("title") || "", sub: q.get("sub") || "" };
+  document.getElementById("tag").textContent = b.tag;
+  document.getElementById("title").textContent = b.title;
+  document.getElementById("sub").textContent = b.sub;
+})();
+</script>
+</body></html>

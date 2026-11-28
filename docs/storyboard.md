@@ -48,6 +48,24 @@ Voice-over (VO) runs over transitions, never over the patient.
 | 2:40 to 2:50 | **Proof** *(cut second)* | | | | One line of benchmark numbers from our runs (invention rate, leaks, judge vs physician). VO: "Not one lucky run." |
 | 2:50 to 3:00 | **Closing line** | P7 | | | Both patients side by side, repo link. VO: "A patient who talks like a patient, shows what a doctor must see, and tells the student what they missed. Always ready to talk." |
 
+## Banners (top of each shot)
+Every shot carries a banner naming the function it shows (`web/hud/banner.html?shot=<ID>`, texts in `web/hud/data/banners.json`).
+Banners name the function, not the answer, so the feedback at the end stays the payoff. The live ticker sits bottom right.
+
+| Shot | Tag | Title | Subtitle |
+|---|---|---|---|
+| E1 | Emma · annoyed | A clinical sign that reacts to the student | Light sensitivity, until the student says what they will do |
+| E2 | Emma | Symptoms the way patients describe them | Comparisons and pointing, never medical terms |
+| E3 | Emma | Confounding information | Patients bring their own theories |
+| E4 | Emma | Facts only when asked | A casual answer with a critical detail |
+| E5 | Emma · exhausted | Same case, different personality | And a brief emotional moment: does the student respond with empathy? |
+| M1 | Mr. Miller · downplayer | Words versus body | What he says and what he shows |
+| M2 | Mr. Miller | Asking again, more specifically | Older patients forget things until the right cue |
+| M3 | Mr. Miller | Uncomfortable topics | The true answer only after a calm follow-up |
+| M4 | Mr. Miller | The patient changes over time | Eight questions later, no ECG yet |
+| F1 | Feedback | What the student missed | Asked · noticed · prioritised · invented · empathy |
+| PROOF | Benchmark | Does the patient behave? | Automated conversations, judge checked against a physician |
+
 ## Cut order if over 3:00
 1. M3 smoking (P1 is already shown in M1)
 2. Proof reduced to one caption over the closing line

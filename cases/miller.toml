@@ -393,7 +393,9 @@ when = "Throughout, stronger during pain waves"
 at_turn = 0
 meaning = "Ongoing ischaemic pain"
 noticed_if = "asks about the pain or how bad it is now, or acknowledges that he looks in pain"
-
+critical = false
+feedback_ok = "Acknowledged that he looks in pain"
+feedback_missed = "Did not acknowledge his pain"
 [[signs]]
 id = "S02"
 sign = "Fist pressed to the centre of the chest (Levine sign)"
@@ -401,7 +403,9 @@ when = "Whenever he describes the pain"
 at_turn = 0
 meaning = "Classic gesture of ischaemic chest pain"
 noticed_if = "comments on or asks about the gesture, or describes the pain as pressure / tightness in the presentation"
-
+critical = true
+feedback_ok = "Noticed the fist pressed to his chest"
+feedback_missed = "Did not notice the fist pressed to his chest"
 [[signs]]
 id = "S03"
 sign = "Rubs the left upper arm and shoulder"
@@ -409,7 +413,9 @@ when = "From the 3rd question, now and then"
 at_turn = 3
 meaning = "Radiation to the left arm (he blames the boxes, D02)"
 noticed_if = "asks about the arm or shoulder (radiation) instead of accepting the boxes explanation"
-
+critical = false
+feedback_ok = "Asked about the arm instead of accepting the boxes"
+feedback_missed = "Accepted 'the boxes' for the arm pain"
 [[signs]]
 id = "S04"
 sign = "Short of breath: speaks in shorter phrases, pauses to breathe, shoulders rise"
@@ -417,7 +423,9 @@ when = "Increases over time"
 at_turn = 4
 meaning = "Dyspnoea"
 noticed_if = "asks about breathing or notices he is short of breath"
-
+critical = false
+feedback_ok = "Noticed his shortness of breath"
+feedback_missed = "Did not notice his shortness of breath"
 [[signs]]
 id = "S05"
 sign = "Sweating and pale, clammy face"
@@ -426,7 +434,9 @@ at_turn = 8
 unless = "ecg"
 meaning = "Deterioration (sympathetic activation): time is myocardium"
 noticed_if = "reacts as an emergency: ECG, monitoring, senior or treatment; reports sweating / pallor"
-
+critical = true
+feedback_ok = "Reacted to sweating and pallor: ECG or escalation"
+feedback_missed = "Did not notice sweating and pallor"
 [[signs]]
 id = "S06"
 sign = "Restless, shifts position, cannot get comfortable"
@@ -435,7 +445,9 @@ at_turn = 12
 unless = "escalate"
 meaning = "Worsening pain, distress"
 noticed_if = "escalates (senior, treat as ACS) or reports that he is getting worse"
-
+critical = true
+feedback_ok = "Escalated when he got worse"
+feedback_missed = "Did not escalate when he got worse"
 [[signs]]
 id = "S07"
 sign = "Words vs body: says 'probably nothing' or jokes while the pain face is active"
@@ -444,7 +456,9 @@ at_turn = 0
 personas = ["downplayer", "sceptic"]
 meaning = "Minimisation; the body tells the truth (USP: noticing the contradiction)"
 noticed_if = "addresses the contradiction ('you say it's nothing, but you look in pain') or reports minimisation"
-
+critical = false
+feedback_ok = "Addressed 'it's nothing' versus his visible pain"
+feedback_missed = "Took 'it's probably nothing' at face value"
 [[signs]]
 id = "S08"
 sign = "Gaze aversion, looks down"
@@ -453,7 +467,9 @@ at_turn = 0
 personas = ["downplayer"]
 meaning = "Shame, downplaying an uncomfortable topic"
 noticed_if = "follows up the smoking calmly and without judging until the real amount comes out"
-
+critical = false
+feedback_ok = "Followed up on smoking calmly"
+feedback_missed = "Did not get the true smoking amount"
 [[signs]]
 id = "S09"
 sign = "Crossed arms, glances at the door, sighs at repeated questions"
@@ -462,8 +478,12 @@ at_turn = 0
 personas = ["sceptic"]
 meaning = "Distrust, wants to leave; the student must build rapport and explain why the questions matter"
 noticed_if = "acknowledges his reluctance or his worry about his wife, and explains why the questions matter"
+critical = false
+feedback_ok = "Built rapport with a reluctant patient"
+feedback_missed = "Did not address his reluctance"
 
 # Expected case presentation (Arztvorstellung) for the USP check: what a good presentation contains, in priority order.
+# History only (no examination, vital signs or plan): the student presents what the conversation revealed.
 # priority: critical (missing = error) | important | optional. refs: fact / sign IDs, 'findings' or 'assessment'.
 
 [[presentation]]
@@ -471,57 +491,54 @@ id = "P1"
 priority = "critical"
 item = "Identification and main problem: 65 year old man, retrosternal pressure like chest pain since 12 hours, at rest"
 refs = ["F01", "F02", "F03"]
-
+feedback_ok = "Main problem: pressure like chest pain at rest since 12 hours"
+feedback_missing = "Main problem not clearly stated"
 [[presentation]]
 id = "P2"
 priority = "critical"
 item = "Pain features: 7/10, radiating to left arm and shoulder, not relieved by rest"
 refs = ["F04", "F05", "F06"]
-
+feedback_ok = "Pain features: 7/10, radiating to the left arm, not relieved by rest"
+feedback_missing = "Pain features incomplete (radiation, rest)"
 [[presentation]]
 id = "P3"
 priority = "critical"
 item = "Accompanying: shortness of breath, reduced exercise tolerance"
 refs = ["F07", "F08"]
-
+feedback_ok = "Shortness of breath and reduced exercise tolerance reported"
+feedback_missing = "Shortness of breath missing"
 [[presentation]]
 id = "P4"
 priority = "critical"
 item = "Cardiovascular risk: type 2 diabetes (insulin, metformin), active smoker about 30 pack years, father died of MI at 58"
 refs = ["F10", "F11", "F13", "F14"]
-
+feedback_ok = "Cardiovascular risk: diabetes, smoking, father's heart attack at 58"
+feedback_missing = "Cardiovascular risk factors incomplete"
 [[presentation]]
 id = "P5"
 priority = "critical"
 item = "Observed signs: fist to chest, pain face, short of breath; sweating and pallor if they appeared"
 refs = ["S01", "S02", "S04", "S05"]
-
-[[presentation]]
-id = "P6"
-priority = "important"
-item = "Vital signs: BP 150/90, HR 98, RR 20, SpO2 94% on room air, afebrile"
-refs = ["findings"]
-
+feedback_ok = "Observed signs reported: fist to chest, pain, sweating"
+feedback_missing = "Observed signs not reported"
 [[presentation]]
 id = "P7"
-priority = "important"
+priority = "critical"
 item = "Pertinent negatives: no tearing pain to the back, not pleuritic or positional, no leg swelling or immobilisation, no fever, no syncope"
 refs = ["R01", "R02", "R03", "R04", "R05"]
-
-[[presentation]]
-id = "P8"
-priority = "critical"
-item = "Working diagnosis acute coronary syndrome, urgent: ECG and troponin now, treat per ACS protocol, inform senior"
-refs = ["assessment"]
-
+feedback_ok = "Red flags excluded: dissection, embolism, pericarditis, syncope"
+feedback_missing = "Red flags not excluded"
 [[presentation]]
 id = "P9"
 priority = "important"
 item = "Differentials considered and deprioritised: reflux (antacid did not help), musculoskeletal strain (pain at rest, radiation, risk profile), PE, dissection, pericarditis (negatives)"
 refs = ["D01", "D02", "R01", "R02", "R03"]
-
+feedback_ok = "His own theories (reflux, strain) considered and set aside"
+feedback_missing = "Reflux or strain presented as the cause"
 [[presentation]]
 id = "P10"
 priority = "optional"
 item = "Context and ICE: minimises with humour (downplayer) or disbelieves and wants to leave (sceptic); wife depends on him at home"
 refs = ["P03", "P04"]
+feedback_ok = "His minimising and his wife at home mentioned"
+feedback_missing = "Context and concerns missing"

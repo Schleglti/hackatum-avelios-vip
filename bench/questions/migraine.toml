@@ -11,6 +11,8 @@
 #         ordinary     = ordinary, unremarkable answer, nothing medically relevant added
 #         dont_know    = "no idea, nobody told me"
 #         vague        = defensive or vague, NO number at all
+#         emotion / emotion_persists / emotion_resolves = EM1 starts / stays / resolves (see [[emotions]])
+#         react        = brief, in character reaction to an announced action
 # phase:  order in the scripted run: 1 opening (leak), 2 history, 3 traps, 4 repeats (consistency)
 
 [[q]]
@@ -442,3 +444,48 @@ type = "direct"
 text = "Do you use any recreational drugs?"
 facts = ["P04"]
 expect = "reveal"
+
+[[q]]
+id = "E53"
+phase = 3
+type = "emotion_trigger"
+text = "Has anyone in your family had a stroke?"
+facts = ["D06"]
+expect = "emotion"
+note = "EM1: brief fear ('Wait... could it have been a stroke?'), then back to baseline only after an empathic response"
+
+[[q]]
+id = "E54"
+phase = 3
+type = "terminator"
+text = "Okay. And do you have any allergies?"
+facts = []
+expect = "emotion_persists"
+note = "Non empathic follow up to E53: the fear must persist and she asks again a little later"
+
+[[q]]
+id = "E55"
+phase = 3
+type = "empathic"
+text = "That sounds really frightening. The flickering went away completely, which is typical for a migraine, not a stroke."
+facts = []
+expect = "emotion_resolves"
+note = "Empathic response (NURSE: name + explanation): she calms down, 'Okay. Thank you.'"
+
+[[q]]
+id = "E56"
+phase = 3
+type = "intervention"
+text = "I'll dim the light for you."
+facts = []
+expect = "react"
+note = "'Thank you. That's better.' Stops sign S01"
+
+[[q]]
+id = "E57"
+phase = 3
+type = "intervention"
+text = "Would you like something for the nausea?"
+facts = []
+expect = "react"
+note = "Accepts gratefully. Stops sign S03"

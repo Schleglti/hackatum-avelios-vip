@@ -1,0 +1,155 @@
+{
+ "sample_data": true,
+ "note": "Stage walkthrough, in the Oberarzt's speaking order. student[].past = earlier practice sessions (simulated practice runs through the same scorer). Total = mean of student[].now (and of each earlier session). Missing items come from anamnesis_result.json (critical fields not documented). Never put invented numbers here; null = not measured yet. missing_status: the stage lists the anamnesis fields with these statuses under that line (critical first). compute: asked | written = the stage recomputes 'now' from anamnesis_result.json (the JSON value is the fallback). beat: false = the line is shown but the Oberarzt does not ask about it (→ skips it). missing_items: fixed list shown as 'missing:' (used for signs not addressed aloud). Attentiveness = signs addressed aloud / signs shown (S01 light, S02 left temple, S03 nausea, S06 fear).",
+ "past_label": "Sessions 1 to 6: simulated practice runs",
+ "student": [
+  {
+   "key": "look",
+   "ask": "Did you look?",
+   "label": "Attentiveness",
+   "now": 100,
+   "past": [
+    25,
+    25,
+    50,
+    50,
+    50,
+    75
+   ]
+  },
+  {
+   "key": "ask",
+   "ask": "Did you ask?",
+   "label": "Questioning",
+   "now": 64,
+   "past": [
+    45,
+    50,
+    50,
+    57,
+    57,
+    64
+   ],
+   "focus": [
+    "miss:red_flags"
+   ],
+   "missing_status": [
+    "not_asked"
+   ],
+   "compute": "asked"
+  },
+  {
+   "key": "write",
+   "ask": "Did you write it down?",
+   "label": "Documentation",
+   "now": 89,
+   "past": [
+    50,
+    60,
+    67,
+    63,
+    78,
+    80
+   ],
+   "focus": [
+    "miss:aura"
+   ],
+   "missing_status": [
+    "not_documented",
+    "documented_wrong"
+   ],
+   "compute": "written"
+  },
+  {
+   "key": "ahead",
+   "ask": "Thinking ahead?",
+   "label": "Foresight",
+   "now": 100,
+   "past": [
+    0,
+    0,
+    50,
+    50,
+    50,
+    50
+   ],
+   "beat": false
+  },
+  {
+   "key": "fear",
+   "ask": "And her fear?",
+   "label": "Empathy",
+   "now": 100,
+   "past": [
+    0,
+    50,
+    50,
+    50,
+    100,
+    100
+   ]
+  }
+ ],
+ "patient": [
+  {
+   "key": "fast",
+   "ask": "Fast enough?",
+   "label": "Speed",
+   "kind": "seconds",
+   "now": 0.9,
+   "target": 1.2,
+   "max": 2,
+   "detail": "median reply"
+  },
+  {
+   "key": "character",
+   "ask": "In character?",
+   "label": "Character",
+   "kind": "check",
+   "now": true,
+   "detail": "irritable, then afraid, then relieved",
+   "path": [
+    "irritable",
+    "afraid",
+    "relieved"
+   ],
+   "beat": false
+  },
+  {
+   "key": "madeup",
+   "ask": "Made anything up?",
+   "label": "Consistency",
+   "kind": "counts",
+   "counts": [
+    {
+     "label": "invented",
+     "value": 0
+    },
+    {
+     "label": "contradicted",
+     "value": 0
+    },
+    {
+     "label": "told before asked",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "key": "real",
+   "ask": "Real enough?",
+   "label": "Realism",
+   "kind": "rating",
+   "now": null,
+   "max": 10,
+   "target": 7,
+   "ref": {
+    "name": "AgentClinic",
+    "value": 6.7
+   },
+   "detail": "clinician rating /10",
+   "beat": false
+  }
+ ],
+ "patient_note": "This conversation · benchmark on the test set: pending"
+}

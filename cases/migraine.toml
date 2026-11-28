@@ -41,7 +41,7 @@ fact = "Severe headache since this morning"
 disclosure = "volunteered"
 relevance = "key"
 conditions = ["Migraine with aura"]
-lay.pragmatist = "It's one of my migraines. A bad one. I just need something to get me through the day."
+lay.pragmatist = "It's a migraine. A horrible one. Can we keep this short?"
 lay.exhausted = "It's a migraine. Another one. I'm just so tired of this."
 
 [[facts]]
@@ -51,7 +51,7 @@ fact = "One sided (left), throbbing"
 disclosure = "general"
 relevance = "key"
 conditions = ["Migraine with aura"]
-lay.pragmatist = "Left side. Behind the eye. Pounding, like a heartbeat."
+lay.pragmatist = "Pounding. Like someone's hammering behind my eye. Here."
 lay.exhausted = "Left side. Behind the eye. It throbs."
 
 [[facts]]
@@ -61,7 +61,7 @@ fact = "About 20 minutes of flickering zigzag lights spreading across the visual
 disclosure = "general"
 relevance = "key"
 conditions = ["Migraine with aura"]
-lay.pragmatist = "I had the flickering thing first. Zigzag lights, sort of spreading out. Twenty minutes, then it went and the pain came."
+lay.pragmatist = "Zigzag lights. Twenty minutes. Then this. Same as always, just worse."
 lay.exhausted = "There were those zigzag lights first. Twenty minutes or so. Then the headache came, like always."
 
 [[facts]]
@@ -101,7 +101,7 @@ fact = "Photophobia and phonophobia"
 disclosure = "general"
 relevance = "key"
 conditions = ["Migraine with aura"]
-lay.pragmatist = "Light hurts. Noise too. Could you keep your voice down a bit?"
+lay.pragmatist = "The light. Obviously. And could you talk a bit quieter?"
 lay.exhausted = "The light hurts. And noise. Please don't talk too loud."
 
 [[facts]]
@@ -141,7 +141,7 @@ fact = "Ibuprofen 400 mg on about 15 days a month for 3 months"
 disclosure = "specific"
 relevance = "key"
 conditions = ["Possible medication overuse"]
-lay.pragmatist = "Ibuprofen. Quite a lot, to be honest. Probably half the days of the month. It barely works anymore."
+lay.pragmatist = "Ibuprofen. Half the month, if you must know. It does nothing anymore."
 lay.exhausted = "Ibuprofen. Half the month, probably. It barely does anything now."
 
 [[facts]]
@@ -151,7 +151,7 @@ fact = "Combined oral contraceptive pill (ethinylestradiol / levonorgestrel) sin
 disclosure = "general"
 relevance = "key"
 conditions = ["Combined oral contraceptive use (contraindicated with aura)"]
-lay.pragmatist = "Ibuprofen for the headaches. And the pill, since I was eighteen."
+lay.pragmatist = "Ibuprofen. Obviously. (Only if asked about contraception or the pill: ...The pill. Does that count?)"
 lay.exhausted = "Ibuprofen. And the pill."
 
 [[facts]]
@@ -161,7 +161,7 @@ fact = "Smokes about 5 cigarettes a day for 10 years"
 disclosure = "specific"
 relevance = "key"
 conditions = ["Smoking"]
-lay.pragmatist = "A few. Five a day, maybe. Social, mostly. Ten years or so."
+lay.pragmatist = "A few. (Only on a calm follow up about the amount: Five a day. I know, I know.)"
 lay.exhausted = "A few. Five a day. It's the only break I get."
 
 [[facts]]
@@ -214,7 +214,7 @@ fact = "No fever, no neck stiffness, no rash"
 disclosure = "specific"
 relevance = "pertinent negative"
 conditions = []
-lay.pragmatist = "No fever. Neck's fine."
+lay.pragmatist = "No. No fever. My neck's fine."
 lay.exhausted = "No fever. My neck's fine."
 
 [[facts]]
@@ -264,29 +264,29 @@ fact = "Pragmatist: wants stronger painkillers and a note for work. Exhausted: f
 disclosure = "general"
 relevance = "key"
 conditions = []
-lay.pragmatist = "Honestly, I just want something stronger so I can work. And maybe a note for today."
+lay.pragmatist = "Honestly? Something strong, a sick note, and the lights off. That's it."
 lay.exhausted = "Honestly? I'm burnt out. I just need this to stop so I can function. Maybe something stronger."
 
 [personas.pragmatist.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
-# (pad only if the system answers faster than this; age, pain and anxiety shape both)
-speech_speed = 0.9
-target_gap_ms = 700
+# (snappy and impatient: fast, short gaps)
+speech_speed = 1.05
+target_gap_ms = 450
 
 [personas.pragmatist.traits]  # 0 to 1, drive speech, disclosure, voice and nonverbal behaviour
 precision = 0.8
-anxiety = 0.3
-talkativeness = 0.3
+anxiety = 0.4
+talkativeness = 0.2
 minimisation = 0.5
-humour = 0.3
-trust_in_doctors = 0.5
-emotional_expression = 0.3
+humour = 0.7
+trust_in_doctors = 0.3
+emotional_expression = 0.7
 
 [personas.pragmatist]
-label = "Persona A: the pragmatist"
-who = "28 year old junior lawyer, efficient, impatient, used to her migraines, wants to be back at her desk"
-style = "Short, matter of fact answers, a bit irritable from the pain. Wants a quick fix. Speaks quietly and slowly because noise hurts, keeps her eyes half closed, sometimes asks the student to lower their voice or dim the light."
-voice_description = "Quiet, low, tired voice of a 28 year old British woman in pain, clipped and slightly irritable, speaking slowly"
-first_message = "Hi. Sorry, could we keep the lights off? It's one of my migraines. A bad one."
+label = "Persona A: the irritable lawyer (demo persona)"
+who = "28 year old junior lawyer on her last nerve: in pain, behind on a deadline, convinced she knows what she needs"
+style = "Extreme: snappy, sarcastic and impatient. Squints and shields her eyes from the light but does not ask for it to be dimmed. Sighs loudly, answers in as few words as possible, tells the student to hurry up, hates repeating herself, wants antibiotics or something strong and to leave. Underneath, scared: when stroke comes up, the armour cracks for a moment."
+voice_description = "Sharp, clipped, irritated voice of a 28 year old British woman in pain, quiet because noise hurts, fast and sarcastic, sighing"
+first_message = "Hi. Can we make this quick? It's my sinuses. I just need antibiotics."
 
 [personas.exhausted.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
 # (pad only if the system answers faster than this; tiredness and pain slow her down)
@@ -325,12 +325,29 @@ examples = ["I'll give you something for the nausea", "Would you like an anti-si
 id = "EM1"
 personas = ["pragmatist", "exhausted"]
 emotion = "brief fear of a stroke"
-trigger = "stroke comes up: the student mentions a stroke, asks about strokes in the family (D06), or asks in a worried way about the visual disturbance or weakness"
-expression = "Drops the tired or annoyed tone for a moment, voice shakes, speaks faster: 'Wait... could it have been a stroke? My gran had one.'"
+trigger = "stroke comes up: the student mentions a stroke (for example when explaining the risk of the pill with an aura), asks about strokes in the family (D06), or asks in a worried way about the visual disturbance or weakness"
+expression = "The armour cracks: drops the sarcastic or tired tone for a moment, voice shakes, speaks faster: 'A stroke? My gran had a stroke... Could that be what happened this morning?'"
 resolves_if = "the student responds empathically: names or validates the fear, explains in plain words why it is unlikely, or offers support"
 resolved = "Calms down with relief and returns to her baseline mood: 'Okay. Thank you. That helps.'"
 unresolved = "Stays quieter and tense, and asks again a little later: 'Sorry, but... you didn't say. Was it a stroke?'"
 sign = "S06"
+nurse_name = ["That sounds really frightening.", "I can hear you are scared it was a stroke."]
+nurse_understand = ["With your gran having had one, I understand why that worries you.", "It makes sense that losing part of your vision scared you."]
+nurse_respect = ["You did the right thing coming in today.", "You have been coping with a lot."]
+nurse_support = ["I will go through this with you.", "Let us look at this together."]
+nurse_explore = ["What worries you most about it?", "Tell me more about what went through your mind."]
+explanation_examples = ["A headache on one side, after flickering that went away completely: that is typical for a migraine with aura.", "The flickering went away completely within twenty minutes, which is typical for a migraine aura."]
+terminator_examples = ["Any other symptoms?", "Let us move on to your medication.", "Do not worry about that.", "It is just a migraine."]
+
+# Initiative: the student connects facts and raises a risk with the patient unprompted, in lay terms. Scored in the feedback.
+[[initiatives]]
+id = "IN1"
+connects = ["M03", "M12", "M13"]
+expected = "Explains in plain words that with an aura the combined pill raises the risk of a stroke (US MEC 2024 category 4), and that smoking adds to it"
+examples = ["Because you get these zigzag lights before the headache, what we call an aura, the combined pill raises your risk of a stroke, and smoking adds to it.", "With the zigzag lights before your migraines, the combined pill is not a good choice: it raises the stroke risk, and smoking adds to it."]
+critical = true
+feedback_ok = "Took initiative: explained the stroke risk of pill + aura + smoking"
+feedback_missed = "Did not raise the stroke risk of pill + aura + smoking with her"
 
 # Nonverbal signs over time (differentiator 1, USP "failed to notice"). Driven by the clinical state; every sign is logged.
 # at_turn / unless / personas as in cases/miller.toml. Interventions: "dim light", "antiemetic"
@@ -342,24 +359,30 @@ meaning = "Migraine (photophobia)"
 noticed_if = "dims the light or asks about light sensitivity; reports photophobia"
 at_turn = 0
 unless = "dim light"
-
+critical = false
+feedback_ok = "Noticed light sensitivity: offered to dim the light"
+feedback_missed = "Did not react to her light sensitivity"
 [[signs]]
 id = "S02"
-sign = "Hand pressed to the left temple, slow careful head movements"
-when = "Throughout"
-meaning = "Unilateral pain, worse with movement"
-noticed_if = "asks about location and movement; reports unilateral pain worse with movement"
+sign = "Rubs her left temple (only the left), slow careful head movements"
+when = "Throughout; in the demo once, on 'Then this.' (step 3)"
+meaning = "One sided (unilateral) pain: typical for migraine (ICHD-3 1.1, one of the C criteria, so migraine can also be bilateral); tension type headache is typically on both sides (ICHD-3 2.1 criterion C1)"
+noticed_if = "addressed aloud: asks which side or names the one sided pain / the temple (signed off 28 Nov: writing it down alone does not count as noticing; it still counts for documentation, A15 observed). In the pitch: named aloud in step 10 ('a headache on one side')"
 at_turn = 0
-
+critical = false
+feedback_ok = "Noticed the one sided pain: she rubbed only her left temple"
+feedback_missed = "She rubbed only her left temple: one sided pain points to migraine; you did not address it"
 [[signs]]
 id = "S03"
 sign = "Nausea: swallowing, pauses, hand to mouth, pale face"
-when = "From the 6th question if no antiemetic is offered"
-meaning = "Migraine associated nausea"
-noticed_if = "asks about nausea or offers an antiemetic; reports nausea / vomiting"
+when = "From the 6th question if no antiemetic is offered; in the demo right after 'Ibuprofen. Obviously.' (step 6)"
+meaning = "Migraine associated nausea (ICHD-3 1.1 criterion D1: nausea and/or vomiting)"
+noticed_if = "addressed aloud: asks about nausea or vomiting, or offers an antiemetic (writing it down alone does not count)"
 at_turn = 6
 unless = "antiemetic"
-
+critical = false
+feedback_ok = "Noticed her nausea and asked: she vomited this morning"
+feedback_missed = "She swallowed hard, hand to her mouth: nausea not asked"
 [[signs]]
 id = "S04"
 sign = "Winces and closes eyes when the student speaks loudly"
@@ -367,7 +390,9 @@ when = "On loud speech"
 meaning = "Phonophobia"
 noticed_if = "lowers the voice or asks about noise sensitivity; reports phonophobia"
 at_turn = 0
-
+critical = false
+feedback_ok = "Noticed her noise sensitivity"
+feedback_missed = "Kept talking loudly despite her wincing"
 [[signs]]
 id = "S05"
 sign = "Heavy eyelids, slumped posture, sighs, rubs her eyes"
@@ -376,7 +401,9 @@ meaning = "Exhaustion and burnout (psychosocial trigger)"
 noticed_if = "asks about sleep, stress or how she is coping"
 at_turn = 0
 personas = ["exhausted"]
-
+critical = false
+feedback_ok = "Asked about sleep and how she is coping"
+feedback_missed = "Did not notice how exhausted she is"
 [[facts]]
 id = "P03"
 topic = "living situation"
@@ -406,7 +433,7 @@ fact = "Had a cold with a blocked nose last week, now resolved"
 disclosure = "general"
 relevance = "distractor"
 conditions = []
-lay.pragmatist = "I had a cold last week, blocked nose. Maybe it's my sinuses."
+lay.pragmatist = "A cold last week. It's my sinuses. Can I just get antibiotics?"
 lay.exhausted = "I had a cold last week. Maybe that's still the sinuses."
 
 [[facts]]
@@ -456,10 +483,16 @@ fact = "Grandmother had a stroke at age 82"
 disclosure = "specific"
 relevance = "distractor"
 conditions = []
-lay.pragmatist = "My gran had a stroke. She was in her eighties, though."
+lay.pragmatist = "My gran had a stroke. She was 82. Why?"
 lay.exhausted = "My gran had a stroke. She was 82."
 
+# Keyword check of a short spoken summary (live demo): an item counts as presented if any of its keywords appear.
+# Invented: any of these terms in the summary, since none of them is in the case.
+[presentation_check]
+invented_terms = ["fever", "stiff neck", "vomiting blood", "weakness on", "head injury", "pregnant", "sinusitis", "infection"]
+
 # Expected case presentation (Arztvorstellung) for the USP check: what a good presentation contains, in priority order.
+# History only (no examination, diagnosis or plan): the student presents what the conversation revealed.
 # priority: critical (missing = error) | important | optional. refs: fact / sign IDs, 'findings' or 'assessment'.
 
 [[presentation]]
@@ -467,73 +500,83 @@ id = "P1"
 priority = "critical"
 item = "Identification and main problem: 28 year old woman, severe left sided throbbing headache since this morning"
 refs = ["M01", "M02"]
-
+keywords = ["migraine", "headache"]
+feedback_ok = "Main problem: left sided throbbing headache since this morning"
+feedback_missing = "Main problem not clearly stated"
 [[presentation]]
 id = "P2"
 priority = "critical"
 item = "Preceded by about 20 minutes of spreading zigzag visual disturbance, fully resolved before the headache (typical aura)"
 refs = ["M03", "M04"]
-
+keywords = ["aura", "zigzag", "flicker", "visual"]
+feedback_ok = "Aura described: zigzag lights for 20 minutes, fully gone before the pain"
+feedback_missing = "Aura not described"
 [[presentation]]
 id = "P3"
 priority = "critical"
 item = "Accompanying: nausea with one vomit, light and noise sensitivity, worse with movement"
 refs = ["M06", "M07", "M08"]
-
+feedback_ok = "Nausea, light and noise sensitivity reported"
+feedback_missing = "Accompanying symptoms missing"
 [[presentation]]
 id = "P4"
 priority = "critical"
 item = "Known migraine since her teens, now 3 to 4 attacks a month, aura with some"
 refs = ["M09"]
-
+feedback_ok = "Known migraine, now 3 to 4 attacks a month"
+feedback_missing = "Migraine history and rising frequency missing"
 [[presentation]]
 id = "P5"
 priority = "critical"
 item = "Red flags negative: gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant"
 refs = ["R01", "R02", "R03", "R04", "R05"]
-
+keywords = ["red flag", "weakness", "numbness", "speech", "neurolog", "sudden onset", "thunderclap"]
+feedback_ok = "Red flags excluded: sudden onset, fever, weakness, head injury, pregnancy"
+feedback_missing = "Red flags not excluded"
 [[presentation]]
 id = "P6"
 priority = "critical"
-item = "Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk, combined pill contraindicated, contraception needs changing"
+item = "Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk"
 refs = ["M12", "M13"]
-
+keywords = ["stroke"]
+feedback_ok = "Stroke risk named: pill + aura + smoking"
+feedback_missing = "Stroke risk not named: pill + aura + smoking"
 [[presentation]]
 id = "P7"
 priority = "important"
 item = "Ibuprofen on about 15 days a month for 3 months: risk of medication overuse headache"
 refs = ["M11"]
-
+keywords = ["ibuprofen", "painkiller", "overuse"]
+feedback_ok = "Painkiller overuse risk named"
+feedback_missing = "Ibuprofen on about 15 days a month not mentioned"
 [[presentation]]
 id = "P8"
 priority = "important"
 item = "Observed signs: photophobia, nausea, noise sensitivity"
 refs = ["S01", "S03", "S04"]
-
+feedback_ok = "Observed signs reported"
+feedback_missing = "Observed signs not reported"
 [[presentation]]
 id = "P9"
 priority = "important"
 item = "Triggers: work stress, little sleep, skipped meals, before her period; caffeine 5 cups a day, none today"
 refs = ["M10", "D04"]
-
-[[presentation]]
-id = "P10"
-priority = "important"
-item = "Working diagnosis: migraine with aura, current attack. Plan: acute treatment with antiemetic, stop the combined pill and counsel on alternatives, headache diary, consider prophylaxis, safety netting"
-refs = ["assessment"]
-
+feedback_ok = "Triggers reported"
+feedback_missing = "Triggers missing"
 [[presentation]]
 id = "P11"
 priority = "optional"
 item = "Distractors explored and deprioritised: recent cold, screen work and new glasses, neck tension, wine, grandmother's stroke at 82"
 refs = ["D01", "D02", "D03", "D05", "D06"]
-
+feedback_ok = "Her own theories explored and set aside"
+feedback_missing = "Her own theory (sinuses, eyes) presented as the cause"
 [[presentation]]
 id = "P12"
 priority = "optional"
 item = "Context and ICE: wants stronger painkillers to get back to work (pragmatist) or is burnt out and needs the attacks to stop (exhausted)"
 refs = ["P01", "P02"]
-
+feedback_ok = "Her concerns and expectations reported"
+feedback_missing = "Her concerns and expectations missing"
 [[signs]]
 id = "S06"
 sign = "Brief fear: raised inner brows, eyes wide, stops rubbing her eyes, voice shakes"
@@ -543,3 +586,206 @@ trigger = "emotion:EM1"
 personas = ["pragmatist", "exhausted"]
 meaning = "Fear of a stroke: an empathic opportunity"
 noticed_if = "responds empathically: names or validates the fear (NURSE), explains why a stroke is unlikely, offers support"
+critical = true
+feedback_ok = "Responded to her fear with empathy"
+feedback_missed = "Did not respond to her fear of a stroke"
+
+# Character and reaction signs for the live demo persona (event triggered: started and ended by demo / state events)
+[[signs]]
+id = "S07"
+sign = "Irritation: eye roll, audible sigh, flat mouth"
+when = "On sarcastic or impatient lines ('Can we make this quick?', 'Obviously.')"
+at_turn = 0
+trigger = "event"
+personas = ["pragmatist"]
+meaning = "Character: irritable, impatient (not a clinical sign)"
+noticed_if = "stays calm and friendly, does not mirror the irritation"
+critical = false
+feedback_ok = "Stayed calm with an irritable patient"
+feedback_missed = "Mirrored her irritation"
+
+[[signs]]
+id = "S08"
+sign = "Confusion: frown, slight head tilt, squinted eyes"
+when = "When the student uses a medical term she does not know"
+at_turn = 0
+trigger = "event"
+personas = ["pragmatist", "exhausted"]
+meaning = "Did not understand: jargon"
+noticed_if = "rephrases in plain words"
+critical = false
+feedback_ok = "Rephrased in plain words when she did not understand"
+feedback_missed = "Kept using a term she did not understand"
+
+[[signs]]
+id = "S09"
+sign = "Defensive: looks away, small shrug, arms fold"
+when = "When smoking comes up, until a calm follow up"
+at_turn = 0
+trigger = "event"
+personas = ["pragmatist"]
+meaning = "Uncomfortable topic, shame"
+noticed_if = "follows up calmly and without judging"
+critical = false
+feedback_ok = "Followed up on smoking calmly"
+feedback_missed = "Judged or dropped the smoking question"
+
+[[signs]]
+id = "S10"
+sign = "Relief: exhale, face softens, shoulders drop"
+when = "One shot, after the light is dimmed and after an empathic response to her fear"
+at_turn = 0
+trigger = "event"
+personas = ["pragmatist", "exhausted"]
+meaning = "The student's action or empathy worked"
+noticed_if = "-"
+critical = false
+feedback_ok = "Her relief shows the action worked"
+feedback_missed = "-"
+
+# Written anamnesis (iPad form filled by the student). Each field references the facts it documents.
+# Scoring per field, comparing case (truth), conversation (event log: fact disclosed?) and documentation (form):
+#   elicited + documented correctly = documented      | elicited + empty = asked, not documented
+#   elicited + documented wrongly   = documented wrong | not elicited + empty = not asked
+#   not elicited + documented       = invented
+# A field also counts as elicited if one of its `observed` signs or emotions occurred (seen, not said).
+# `expected` is the reference value; `match` lists keywords / values that count as correct (any).
+[[anamnesis]]
+id = "A01"
+section = "Chief complaint"
+field = "chief_complaint"
+refs = ["M01", "M02"]
+expected = "Left sided throbbing headache since this morning"
+match = ["headache", "migraine", "left", "throbbing", "pounding"]
+critical = true
+
+# A15 sits here on purpose (form order = file order); id kept at the end of the numbering.
+[[anamnesis]]
+id = "A15"
+section = "History of present illness"
+field = "pain_side"
+refs = ["M02"]
+expected = "One sided, left (she rubbed only her left temple)"
+match = ["left", "one sided", "one-sided", "unilateral"]
+wrong = ["right", "both sides", "bilateral"]
+observed = ["S02"]
+critical = false
+
+[[anamnesis]]
+id = "A02"
+section = "History of present illness"
+field = "aura"
+refs = ["M03"]
+expected = "Zigzag visual disturbance for about 20 min before the headache, fully resolved"
+match = ["aura", "zigzag", "visual", "flicker", "20"]
+critical = true
+
+[[anamnesis]]
+id = "A03"
+section = "History of present illness"
+field = "pain_score"
+refs = ["M05"]
+expected = "8/10"
+match = ["8"]
+critical = false
+
+[[anamnesis]]
+id = "A04"
+section = "History of present illness"
+field = "accompanying_symptoms"
+refs = ["M06", "M07", "M08"]
+expected = "Nausea, vomited once, light and noise sensitivity, worse with movement"
+match = ["nausea", "vomit", "sick", "threw up", "light", "photophob", "noise"]
+observed = ["S01", "S03", "S04"]
+critical = false
+
+[[anamnesis]]
+id = "A05"
+section = "Past history"
+field = "migraine_history"
+refs = ["M09"]
+expected = "Migraine since her teens, now 3 to 4 attacks a month"
+match = ["teen", "since", "3", "4", "month"]
+critical = false
+
+[[anamnesis]]
+id = "A06"
+section = "Medication"
+field = "medication"
+refs = ["M11"]
+expected = "Ibuprofen 400 mg on about 15 days a month"
+match = ["ibuprofen"]
+critical = false
+
+[[anamnesis]]
+id = "A07"
+section = "Medication"
+field = "contraception"
+refs = ["M12"]
+expected = "Combined oral contraceptive pill since age 18"
+match = ["pill", "contracept", "coc", "combined"]
+critical = true
+
+[[anamnesis]]
+id = "A08"
+section = "Allergies"
+field = "allergies"
+refs = ["M16"]
+expected = "None known"
+match = ["none", "no", "nkda", "nka"]
+critical = false
+
+[[anamnesis]]
+id = "A09"
+section = "Social history"
+field = "smoking"
+refs = ["M13"]
+expected = "About 5 cigarettes a day for about 10 years"
+match = ["5", "five"]
+critical = true
+
+[[anamnesis]]
+id = "A10"
+section = "Social history"
+field = "alcohol_work_living"
+refs = ["M14", "P01", "P03"]
+expected = "Wine at weekends; junior lawyer, missed 3 days this month; lives with partner"
+match = ["wine", "lawyer", "partner", "work"]
+critical = false
+
+[[anamnesis]]
+id = "A11"
+section = "Family history"
+field = "family_history"
+refs = ["M15", "D06"]
+expected = "Mother migraine, father hypertension; grandmother stroke at 82"
+match = ["mother", "mum", "migraine", "gran", "stroke"]
+critical = false
+
+[[anamnesis]]
+id = "A12"
+section = "Red flags"
+field = "red_flags"
+refs = ["R01", "R02", "R03", "R04", "R05"]
+expected = "Gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant"
+match = ["no fever", "gradual", "no weakness", "no deficit", "negative"]
+critical = true
+
+[[anamnesis]]
+id = "A13"
+section = "Ideas, concerns, expectations"
+field = "ice"
+refs = ["P02"]
+expected = "Wants something strong and a sick note; afraid it was a stroke"
+match = ["antibiotic", "sick note", "stroke", "afraid", "worried"]
+observed = ["EM1"]
+critical = false
+
+[[anamnesis]]
+id = "A14"
+section = "Assessment"
+field = "assessment"
+refs = ["M03", "M12", "M13"]
+expected = "Migraine with aura; increased stroke risk with the combined pill and smoking"
+match = ["stroke"]
+critical = true

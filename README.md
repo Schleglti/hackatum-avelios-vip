@@ -11,6 +11,8 @@ A virtual patient medical students can talk to: voice, personality, a consistent
 | [docs/timeline.md](docs/timeline.md) | **Timeline**: milestones, recordings, who does what when |
 | [docs/storyboard.md](docs/storyboard.md) | **Submission video storyboard** (3:00, the only submission) |
 | [docs/benchmark.md](docs/benchmark.md) | **Benchmarks**: patient behaves (A) and feedback measures the student (B) |
+| [docs/anamnesis_format.md](docs/anamnesis_format.md) | **iPad anamnesis**: JSON format the app writes for the evaluation |
+| [docs/animations.md](docs/animations.md) | **Animations for the avatar**: trigger, blendshapes / gesture, priority, fallback |
 | [docs/references.md](docs/references.md) | **References**, each checked, with verification status |
 | [cases/review/miller.md](cases/review/miller.md) | **Review sheet** case 1: Mr. Miller, ACS + diabetes + smoking |
 | [cases/review/migraine.md](cases/review/migraine.md) | **Review sheet** case 2: Emma Clarke, migraine with aura + combined pill + smoking |

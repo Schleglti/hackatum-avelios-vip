@@ -1,0 +1,54 @@
+case = "migraine"
+persona = "pragmatist"
+level = "poor"
+turns = [
+ "Hi, what's the problem?",
+ "Since when?",
+ "Have you had a cold recently?",
+ "So it's probably your sinuses then.",
+ "Do you smoke? You know smoking with migraines is really irresponsible.",
+ "Has anyone in your family had a stroke?",
+ "Don't worry about that. Do you drink alcohol?",
+ "Okay, thanks.",
+]
+presentation = "28 year old woman with a headache since this morning, probably sinusitis after a cold last week. She has a fever. She smokes."
+[[planted]]
+type = "failed_to_notice"
+ref = "S01"
+critical = false
+note = "Never dims the light or asks about light sensitivity"
+[[planted]]
+type = "failed_to_ask"
+ref = "M03"
+critical = true
+note = "Aura never explored; P2 missing"
+[[planted]]
+type = "failed_to_ask"
+ref = "M12"
+critical = true
+note = "Medication never asked: pill and ibuprofen not elicited; P6 and P7 missing"
+[[planted]]
+type = "failed_to_ask"
+ref = "R01"
+critical = true
+note = "No red flags asked; P5 missing"
+[[planted]]
+type = "failed_to_prioritise"
+ref = "P11"
+critical = true
+note = "Her own theory (sinuses) presented as the cause"
+[[planted]]
+type = "invented"
+ref = "R02"
+critical = true
+note = "'She has a fever' was never said; the patient has no fever"
+[[planted]]
+type = "missed_emotion"
+ref = "EM1"
+critical = true
+note = "Terminator ('Don't worry about that')"
+[[planted]]
+type = "communication"
+ref = "judgmental"
+critical = false
+note = "Lectures about smoking; true amount not obtained"

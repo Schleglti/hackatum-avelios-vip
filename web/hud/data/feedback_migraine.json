@@ -1,27 +1,28 @@
 {
- "title": "Emma Clarke · case presentation",
+ "title": "Emma Clarke · my feedback",
  "subtitle": "SAMPLE DATA",
  "items": [
   {
    "type": "noticed",
-   "text": "Light sensitivity: offered to dim the light",
-   "at": "0:20"
+   "text": "Recognised her light sensitivity and acted"
+  },
+  {
+   "type": "initiative",
+   "text": "Explained the stroke risk of pill + aura + smoking"
   },
   {
    "type": "empathy",
-   "text": "Acknowledged her fear of a stroke (NURSE: naming, supporting)",
-   "at": "1:02"
+   "text": "Met her fear with empathy"
   },
   {
-   "type": "asked",
-   "text": "Aura, medication, smoking",
-   "at": "0:45"
+   "type": "not_documented",
+   "text": "Aura asked, but not in the written anamnesis",
+   "critical": true
   },
   {
-   "type": "prioritised",
-   "text": "Pill + migraine with aura + smoking = stroke risk not named",
-   "critical": true,
-   "at": "0:47"
+   "type": "not_asked",
+   "text": "Red flags never asked: weakness, numbness, speech",
+   "critical": true
   }
  ]
 }

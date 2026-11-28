@@ -1,0 +1,18 @@
+metformin
+insulin
+angina
+myocardial infarction
+troponin
+ECG
+pack years
+retrosternal
+radiating
+dyspnoea
+exertional
+diabetes
+antacid
+Gaviscon
+aspirin
+nitroglycerin
+SOCRATES
+Levine sign

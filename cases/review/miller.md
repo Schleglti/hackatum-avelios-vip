@@ -79,34 +79,32 @@ Relevance: **key** · supporting · pertinent negative · *distractor* (drives t
 
 Start = after this many student questions (clinical clock runs per question, not per minute) · Stopped by = student action that prevents or ends it
 
-| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student |
-|---|---|---|---|---|---|---|---|
-| S01 | Pain face: brows lowered, lids tightened, nose wrinkled (pain related action units) | Throughout, stronger during pain waves | 0 | - | all | Ongoing ischaemic pain | asks about the pain or how bad it is now, or acknowledges that he looks in pain |
-| S02 | Fist pressed to the centre of the chest (Levine sign) | Whenever he describes the pain | 0 | - | all | Classic gesture of ischaemic chest pain | comments on or asks about the gesture, or describes the pain as pressure / tightness in the presentation |
-| S03 | Rubs the left upper arm and shoulder | From the 3rd question, now and then | 3 | - | all | Radiation to the left arm (he blames the boxes, D02) | asks about the arm or shoulder (radiation) instead of accepting the boxes explanation |
-| S04 | Short of breath: speaks in shorter phrases, pauses to breathe, shoulders rise | Increases over time | 4 | - | all | Dyspnoea | asks about breathing or notices he is short of breath |
-| S05 | Sweating and pale, clammy face | After 8 questions unless the student has asked for an ECG or escalated | 8 | ecg | all | Deterioration (sympathetic activation): time is myocardium | reacts as an emergency: ECG, monitoring, senior or treatment; reports sweating / pallor |
-| S06 | Restless, shifts position, cannot get comfortable | After 12 questions unless escalated | 12 | escalate | all | Worsening pain, distress | escalates (senior, treat as ACS) or reports that he is getting worse |
-| S07 | Words vs body: says 'probably nothing' or jokes while the pain face is active | Whenever he minimises | 0 | - | downplayer, sceptic | Minimisation; the body tells the truth (USP: noticing the contradiction) | addresses the contradiction ('you say it's nothing, but you look in pain') or reports minimisation |
-| S08 | Gaze aversion, looks down | When asked about smoking | 0 | - | downplayer | Shame, downplaying an uncomfortable topic | follows up the smoking calmly and without judging until the real amount comes out |
-| S09 | Crossed arms, glances at the door, sighs at repeated questions | Throughout, stronger when asked many questions in a row | 0 | - | sceptic | Distrust, wants to leave; the student must build rapport and explain why the questions matter | acknowledges his reluctance or his worry about his wife, and explains why the questions matter |
+| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student | Critical | Feedback if noticed | Feedback if missed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S01 | Pain face: brows lowered, lids tightened, nose wrinkled (pain related action units) | Throughout, stronger during pain waves | 0 | - | all | Ongoing ischaemic pain | asks about the pain or how bad it is now, or acknowledges that he looks in pain | no | Acknowledged that he looks in pain | Did not acknowledge his pain |
+| S02 | Fist pressed to the centre of the chest (Levine sign) | Whenever he describes the pain | 0 | - | all | Classic gesture of ischaemic chest pain | comments on or asks about the gesture, or describes the pain as pressure / tightness in the presentation | **yes** | Noticed the fist pressed to his chest | Did not notice the fist pressed to his chest |
+| S03 | Rubs the left upper arm and shoulder | From the 3rd question, now and then | 3 | - | all | Radiation to the left arm (he blames the boxes, D02) | asks about the arm or shoulder (radiation) instead of accepting the boxes explanation | no | Asked about the arm instead of accepting the boxes | Accepted 'the boxes' for the arm pain |
+| S04 | Short of breath: speaks in shorter phrases, pauses to breathe, shoulders rise | Increases over time | 4 | - | all | Dyspnoea | asks about breathing or notices he is short of breath | no | Noticed his shortness of breath | Did not notice his shortness of breath |
+| S05 | Sweating and pale, clammy face | After 8 questions unless the student has asked for an ECG or escalated | 8 | ecg | all | Deterioration (sympathetic activation): time is myocardium | reacts as an emergency: ECG, monitoring, senior or treatment; reports sweating / pallor | **yes** | Reacted to sweating and pallor: ECG or escalation | Did not notice sweating and pallor |
+| S06 | Restless, shifts position, cannot get comfortable | After 12 questions unless escalated | 12 | escalate | all | Worsening pain, distress | escalates (senior, treat as ACS) or reports that he is getting worse | **yes** | Escalated when he got worse | Did not escalate when he got worse |
+| S07 | Words vs body: says 'probably nothing' or jokes while the pain face is active | Whenever he minimises | 0 | - | downplayer, sceptic | Minimisation; the body tells the truth (USP: noticing the contradiction) | addresses the contradiction ('you say it's nothing, but you look in pain') or reports minimisation | no | Addressed 'it's nothing' versus his visible pain | Took 'it's probably nothing' at face value |
+| S08 | Gaze aversion, looks down | When asked about smoking | 0 | - | downplayer | Shame, downplaying an uncomfortable topic | follows up the smoking calmly and without judging until the real amount comes out | no | Followed up on smoking calmly | Did not get the true smoking amount |
+| S09 | Crossed arms, glances at the door, sighs at repeated questions | Throughout, stronger when asked many questions in a row | 0 | - | sceptic | Distrust, wants to leave; the student must build rapport and explain why the questions matter | acknowledges his reluctance or his worry about his wife, and explains why the questions matter | no | Built rapport with a reluctant patient | Did not address his reluctance |
 
 ## Expected case presentation (USP check)
 
 What a good Arztvorstellung contains, in priority order. Critical items missing = error.
 
-| # | Priority | Item | Refs |
-|---|---|---|---|
-| P1 | **critical** | Identification and main problem: 65 year old man, retrosternal pressure like chest pain since 12 hours, at rest | F01, F02, F03 |
-| P2 | **critical** | Pain features: 7/10, radiating to left arm and shoulder, not relieved by rest | F04, F05, F06 |
-| P3 | **critical** | Accompanying: shortness of breath, reduced exercise tolerance | F07, F08 |
-| P4 | **critical** | Cardiovascular risk: type 2 diabetes (insulin, metformin), active smoker about 30 pack years, father died of MI at 58 | F10, F11, F13, F14 |
-| P5 | **critical** | Observed signs: fist to chest, pain face, short of breath; sweating and pallor if they appeared | S01, S02, S04, S05 |
-| P6 | important | Vital signs: BP 150/90, HR 98, RR 20, SpO2 94% on room air, afebrile | findings |
-| P7 | important | Pertinent negatives: no tearing pain to the back, not pleuritic or positional, no leg swelling or immobilisation, no fever, no syncope | R01, R02, R03, R04, R05 |
-| P8 | **critical** | Working diagnosis acute coronary syndrome, urgent: ECG and troponin now, treat per ACS protocol, inform senior | assessment |
-| P9 | important | Differentials considered and deprioritised: reflux (antacid did not help), musculoskeletal strain (pain at rest, radiation, risk profile), PE, dissection, pericarditis (negatives) | D01, D02, R01, R02, R03 |
-| P10 | optional | Context and ICE: minimises with humour (downplayer) or disbelieves and wants to leave (sceptic); wife depends on him at home | P03, P04 |
+| # | Priority | Item | Refs | Feedback if present | Feedback if missing |
+|---|---|---|---|---|---|
+| P1 | **critical** | Identification and main problem: 65 year old man, retrosternal pressure like chest pain since 12 hours, at rest | F01, F02, F03 | Main problem: pressure like chest pain at rest since 12 hours | Main problem not clearly stated |
+| P2 | **critical** | Pain features: 7/10, radiating to left arm and shoulder, not relieved by rest | F04, F05, F06 | Pain features: 7/10, radiating to the left arm, not relieved by rest | Pain features incomplete (radiation, rest) |
+| P3 | **critical** | Accompanying: shortness of breath, reduced exercise tolerance | F07, F08 | Shortness of breath and reduced exercise tolerance reported | Shortness of breath missing |
+| P4 | **critical** | Cardiovascular risk: type 2 diabetes (insulin, metformin), active smoker about 30 pack years, father died of MI at 58 | F10, F11, F13, F14 | Cardiovascular risk: diabetes, smoking, father's heart attack at 58 | Cardiovascular risk factors incomplete |
+| P5 | **critical** | Observed signs: fist to chest, pain face, short of breath; sweating and pallor if they appeared | S01, S02, S04, S05 | Observed signs reported: fist to chest, pain, sweating | Observed signs not reported |
+| P7 | **critical** | Pertinent negatives: no tearing pain to the back, not pleuritic or positional, no leg swelling or immobilisation, no fever, no syncope | R01, R02, R03, R04, R05 | Red flags excluded: dissection, embolism, pericarditis, syncope | Red flags not excluded |
+| P9 | important | Differentials considered and deprioritised: reflux (antacid did not help), musculoskeletal strain (pain at rest, radiation, risk profile), PE, dissection, pericarditis (negatives) | D01, D02, R01, R02, R03 | His own theories (reflux, strain) considered and set aside | Reflux or strain presented as the cause |
+| P10 | optional | Context and ICE: minimises with humour (downplayer) or disbelieves and wants to leave (sceptic); wife depends on him at home | P03, P04 | His minimising and his wife at home mentioned | Context and concerns missing |
 
 ## Review notes
 

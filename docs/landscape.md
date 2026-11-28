@@ -22,7 +22,7 @@ Avelios' jury has likely seen this. A voice patient + checklist alone will not s
 ## 3. Gaps we found
 - **Clinical reasoning beyond coverage:** a 2026 JMIR Med Educ paper states there is no straightforward approach yet to identify students' clinical reasoning in GenAI history taking. Tools grade what was *asked*, not how the student *prioritised* it.
 - **Nonverbal signs with clinical meaning in a conversational patient:** pain face research and conversational AI patients exist separately; avatars in AI patients show generic emotion, and the 2022 Sci Rep work notes most simulators cannot display facial expressions at all.
-- **Patients with more than one condition:** case libraries are organised by single diagnosis.
+- **Patients with more than one condition:** case libraries are organised by single diagnosis (we only allude to this; out of scope).
 
 ## 4. Our USP, ranked by strength and feasibility in 24 h
 
@@ -32,7 +32,7 @@ Avelios' jury has likely seen this. A voice patient + checklist alone will not s
 |---|---|---|---|---|
 | 1 | **Conversation → case presentation (Arztvorstellung): failed to ask vs failed to prioritise vs invented** | Strong, no product found doing this | High: text pipeline on transcript + case file | Clinical reasoning gap named in the literature; robust in a live demo |
 | 2 | **Clinically meaningful nonverbal signs from a changing clinical state, logged, and scored whether the student reacts** (adds "failed to notice") | Strong, visually impressive | Medium: depends on avatar; fallback without lip sync | Pain face research exists, never combined with conversation and measurement |
-| 3 | **Multimorbid cases with attribution check** | Medium alone, strong combined with USP 1 | High: content (Christina) | Competitors could add cases, but not the attribution check |
+| 3 | Multimorbid cases | Alluded only (decision 28 Nov) | | Realistic comorbidities in the cases, no separate feature |
 | + | **Proof the patient behaves** (leak, consistency, invention tests) | Medium | High | Avelios named evaluation as a hard part; most apps show one demo run |
 
 ## 5. Angle for Avelios specifically
