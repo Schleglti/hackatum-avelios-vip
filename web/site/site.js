@@ -182,9 +182,9 @@ async function newSession() { await session(true); REACHED = 0; $("startover").h
 // --- the live patient: the avatar app (frontend/patient_sit.html); its test controls stay behind the magic wand ---
 function patientPane() {
   let saved = null; try { if (q.get("app")) localStorage.setItem("vipApp", q.get("app")); saved = localStorage.getItem("vipApp"); } catch (e) {}
-  const src = q.get("app") || saved || "../../frontend/patient_sit.html?room=hospital";
+  const src = q.get("app") || saved || "../../frontend/patient_sit.html?room=hospital" + (LIVE ? "&mode=live" : "");
   $("patientpane").innerHTML = `<iframe src="${esc(src)}" allow="microphone; autoplay" title="Emma Clarke, the virtual patient"></iframe>`;
-  $("patientpane").querySelector("iframe").onload = () => controls(false);
+  $("patientpane").querySelector("iframe").onload = () => controls(SHOW_CONTROLS);   // keep what the settings button shows
   if (new URL(src, location.href).origin !== location.origin) return;  // another server: no CORS for a check, trust the URL
   // shortcut: a 404 inside an iframe looks like a page; check with HEAD until the avatar branch is merged
   fetch(src, { method: "HEAD" }).then((r) => { if (!r.ok) throw 0; }).catch(() => {
@@ -194,21 +194,36 @@ function patientPane() {
 let SHOW_CONTROLS = false;
 function controls(show) {
   // hide or show the avatar page's test panels; only possible when it is served from the same address (stage_server /frontend/)
-  SHOW_CONTROLS = show; $("wand").setAttribute("aria-pressed", show);
+  SHOW_CONTROLS = show;
   try {
     const d = $("patientpane").querySelector("iframe").contentDocument;
     let st = d.getElementById("vip-hide"); if (!st) { st = d.createElement("style"); st.id = "vip-hide"; d.head.append(st); }
     st.textContent = show ? "" : "#panel, #log, #status { display: none !important; }";
   } catch (e) { $("wand").title = "Test controls: only when the avatar page is served by the stage server"; }
 }
-$("wand").onclick = () => controls(!SHOW_CONTROLS);
+// settings (the sliders button): demo = Emma's lines on the arrow keys, prepared evaluation; live = microphone, real notes
+// settings (the sliders button): Emma's test controls as before, plus Demo (ticked by default: lines on the arrow keys,
+// prepared evaluation); untick it for live (microphone, real notes from the iPad, evaluation from them)
+$("wand").onclick = (e) => {
+  e.stopPropagation(); const open = $("wand").getAttribute("aria-expanded") !== "true";
+  controls(open);
+  pop($("wand"), `<label class="chk"><input type="checkbox" id="demoChk" ${LIVE ? "" : "checked"}> Demo · arrow keys</label>
+    <p class="hint">Untick for live: microphone and real notes</p>`, (p) => { p.querySelector("#demoChk").onchange = (ev) => setMode(!ev.target.checked); });
+};
+async function setMode(live) {
+  if (live === LIVE) return;
+  await fetch("/api/mode", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: live ? "live" : "demo" }) }).catch(() => {});
+  LIVE = live;
+  $("startover").hidden = false; $("micBtn").hidden = true; patientPane();   // Emma again from the start, in the new mode
+  load();
+}
 
 // --- the conversation: start Emma and the microphone from here (the avatar page's own Start demo / Mic buttons) ---
 const avatar = () => { try { return $("patientpane").querySelector("iframe").contentDocument; } catch (e) { return null; } };
 $("startConvo").onclick = () => {
   const d = avatar(); if (!d || !d.getElementById("startDemo")) { $("heardText").textContent = "Emma is still loading, try again in a moment."; return; }
   const w = $("patientpane").querySelector("iframe").contentWindow;
-  if (w.nextLine) w.nextLine(); else d.getElementById("startDemo").click();   // presenter cue 0: her opening line
+  if (w.nextLine && !LIVE) w.nextLine(); else d.getElementById("startDemo").click();   // her opening line (demo: presenter cue 0)
   if (!d.getElementById("mic").classList.contains("on")) d.getElementById("mic").click();   // she listens
   $("startover").hidden = true; $("micBtn").hidden = false;
 };
@@ -230,7 +245,7 @@ async function mockSubmit() {
 
 // presenter keys on the interview step: Space / → / PageDown = Emma's next line, ← / PageUp = again
 document.addEventListener("keydown", (e) => {
-  if (!$("step-interview").classList.contains("on") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (LIVE || !$("step-interview").classList.contains("on") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
   const w = (() => { try { return $("patientpane").querySelector("iframe").contentWindow; } catch (_) { return null; } })();
   if (!w || !w.nextLine) return;
   if ([" ", "ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); if (!$("startover").hidden) $("startConvo").click(); else if (w.nextLine() === "end") mockSubmit(); }
@@ -475,7 +490,7 @@ function patient(w, se) {
     return `<div class="crow"><div>${esc(b.label)}</div>${mid}${v || "<div></div>"}</div>`; }).join("");
 }
 
-function coach(c) { if (c) $("coach").innerHTML = coachHTML(c); }
+function coach(c) { $("coach").innerHTML = c ? coachHTML(c) : ""; $("coach-h").hidden = !c; }
 function coachHTML(c) {
   const li = (arr, cls) => arr.map((x) => `<li class="${cls} ${x.critical ? "crit" : ""}"><span>${esc(x.text || x)}</span>${x.critical ? '<span class="tag">CRITICAL</span>' : ""}</li>`).join("");
   return `
@@ -492,7 +507,7 @@ function coachHTML(c) {
 
 async function load() {
   const [se, an0, wk, hi, co] = (await Promise.allSettled(["session.json", "anamnesis_result.json", "walkthrough.json", "history.json", "coach_migraine.json"].map(get))).map((p) => p.status === "fulfilled" ? p.value : null);
-  COACH = co; coach(co);
+  COACH = LIVE ? null : co; coach(COACH);   // live: no prepared evaluation, the bars come from what was written
   const an = evaluateSubmission(an0);
   if (wk) { student(wk, an); patient(wk, se); renderHistory(wk, hi); }
   parts(an);
@@ -536,6 +551,9 @@ async function poll() {
   if (changed && !first) evaluate();  // a new Submit while the page is open
 }
 
+// demo (default) or live: chosen when the server starts (scripts/stage_server.py --live), no switch on the page
+let LIVE = false;
 cases(); applyLang();
-session().then(ipad).then(() => go(location.hash.slice(1) || "case"));
+fetch("/api/mode").then((r) => r.json()).then((m) => { LIVE = m.mode === "live"; }).catch(() => {})
+  .then(session).then(ipad).then(() => go(location.hash.slice(1) || "case"));
 poll(); setInterval(poll, 700); setInterval(() => ipad().then(status), 3000);

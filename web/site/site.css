@@ -413,3 +413,7 @@ h1 em { font-style: normal; color: var(--mint); }
 .sidehead .cap.live { margin: 0 !important; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 600; letter-spacing: .08em; color: var(--ink); }
 .sidehead .cap.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(18,146,90,.15); }
 .appbody.collapsed .sidehead .cap.live { display: none; }
+#coach-h[hidden] { display: none; }
+.dock { position: relative; } .dock .pop { top: auto; bottom: 52px; right: 0; left: auto !important; width: 300px; }
+.dock .pop .chk { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); cursor: pointer; }
+.dock .pop .chk input { width: 18px; height: 18px; accent-color: #2a5bff; } .dock .pop .hint { margin: 6px 0 0 28px; font-size: 13px; color: var(--ink2); }

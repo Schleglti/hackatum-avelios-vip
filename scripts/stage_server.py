@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Stage server for the pitch laptop: serves the stage page and receives the anamnesis from the iPad app.
 
-    python3 scripts/stage_server.py            # port 8000, reachable from the iPad on the same network
+    python3 scripts/stage_server.py            # demo: port 8000, presenter keys, prepared evaluation (mocked)
+    python3 scripts/stage_server.py --live     # live: real conversation, real notes from the iPad, evaluation from them
     open http://localhost:8000/web/hud/stage.html
 
 The iPad app (coded separately) sends the student's notes when the student taps Send:
@@ -32,6 +33,22 @@ SERVER = os.path.join(DATA, "server.json")
 SESSION = os.path.join(DATA, "session_code.json")  # the practice session the website shows; the iPad joins it with this code  # the address the iPad app needs (shown on the website for the first setup)
 SERVED = ("/web/", "/demo/", "/frontend/")  # frontend/: the avatar page the website embeds
 MAX_BYTES = 15 * 1024 * 1024
+MODE = "live" if "--live" in sys.argv else "demo"   # the website and the iPad ask for it (GET /api/mode, check-in reply)
+_offscript = None
+
+
+def offscript(body):
+    """Live: what the student said off script goes to the avatar's own server code (scripts/demo_server.py next to
+    frontend/): OpenAI answers as Emma, ElevenLabs speaks it; without keys in that repo's .env, canned replies."""
+    global _offscript
+    if _offscript is None:
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.realpath(os.path.join(ROOT, "frontend"))), "scripts", "demo_server.py")
+        spec = importlib.util.spec_from_file_location("demo_server", path)
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        m.load_env(); m.SYSTEM, m.SYSTEM_SOURCE = m.build_system()
+        _offscript = m
+    return _offscript.offscript_shared(body)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -62,6 +79,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path == "/api/mode":
+            self.reply(200, {"mode": MODE})
+            return
         if path in ("/", ""):
             self.send_response(302)
             self.send_header("Location", "/web/hud/stage.html")
@@ -76,6 +96,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.do_GET()
 
     def do_POST(self):
+        global MODE
         path = self.path.split("?")[0]
         if path == "/api/reset":
             for f in (SUB, IMG):
@@ -99,7 +120,25 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception:
                 body = {}
             write_json(IPAD, {"last_seen": time.time(), "device": str(body.get("device") or "iPad")[:60], "code": str(body.get("code") or "")[:8]})
-            self.reply(200, {"ok": True})
+            self.reply(200, {"ok": True, "mode": MODE})   # the iPad: live = an empty headache note, no prepared answers
+            return
+        if path == "/api/mode":  # the settings button on the website: demo (arrow keys) or live; the iPad follows at its next check-in
+            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                m = json.loads(self.rfile.read(n) or b"{}").get("mode") if 0 <= n <= 1024 else None
+            except Exception:
+                m = None
+            if m in ("demo", "live"):
+                MODE = m
+            self.reply(200, {"mode": MODE})
+            return
+        if path == "/api/offscript":
+            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                body = json.loads(self.rfile.read(n) or b"{}") if 0 <= n <= 65536 else {}
+                self.reply(200, offscript(body))
+            except Exception as e:  # noqa: BLE001 - the page falls back to a canned reply
+                self.reply(500, {"error": str(e)[:200]})
             return
         if path != "/api/anamnesis":
             self.reply(404, {"error": "unknown endpoint"})
@@ -160,10 +199,12 @@ def lan_ip():
 
 
 if __name__ == "__main__":
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    port = int(args[0]) if args else 8000
     srv = ThreadingHTTPServer(("0.0.0.0", port), partial(Handler, directory=ROOT))
     write_json(SERVER, {"ipad_address": f"http://{lan_ip()}:{port}"})
-    print(f"Stage:  http://localhost:{port}/web/hud/stage.html")
+    print(f"Mode:   {MODE}")
+    print(f"Site:   http://localhost:{port}/web/site/")
     print(f"iPad:   POST http://{lan_ip()}:{port}/api/anamnesis")
     try:
         srv.serve_forever()
