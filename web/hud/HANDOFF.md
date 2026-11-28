@@ -73,7 +73,7 @@ Every iPad **Send** to `scripts/stage_server.py` is also scored in the backgroun
 
 ### Learner model per student (no login): `src/vip/learner.py` (in `score_live.json` under `learning`)
 
-Rules, no training needed, works from the first session. No login or user management (out of scope in the Avelios brief): the student is just a name sent with the notes (`"student"` in the POST body, default `default`); state in `logs/progress_<name>.json` (key `learner`).
+Rules, no training needed, works from the first session. No login or user management (out of scope in the Avelios brief): for now **one shared history** (`logs/progress_default.json`); separate students later just send a name (`"student"` in the POST body); state in `logs/progress_<name>.json` (key `learner`).
 - `mastery`: running average per skill (recent sessions weigh more, alpha 0.4); `readiness` = mean of them; `weakest` + a goal.
 - `focus`: up to 3 notes fields not yet mastered (critical first, most often missed); a field is `mastered` after 3 documented
   sessions in a row, so a missed field keeps coming back until it sticks.
