@@ -193,7 +193,12 @@
       // A little further away than the default framing (?zoomout=0 for the old one); fitView accounts for it.
       head.opt.cameraDistance = +(P.get('zoomout') ?? 0.8);
       if (view === 'full') head.setView('full');
-      else document.getElementById('camy').value = fitView(head, standingY, view);
+      else {
+        // Camera Y 25 % higher than the fitted value (?camy=1 for the fitted one).
+        const y = fitView(head, standingY, view) * +(P.get('camy') ?? 1.25);
+        head.setView(view, { cameraY: y });
+        document.getElementById('camy').value = y;
+      }
       window.__standingY = standingY; window.__view = view;
       window.__ready = true;
       if (ROOM) {   // after the camera glide: rotate around her, then fade in (at the latest after 4 s)
