@@ -190,6 +190,8 @@
       const chair = addChair(head, THREE);
       if (ROOM === 'hospital') addHospitalRoom(head, THREE, chair);   // ?room=hospital: examination room around her
       const view = P.get('view') || 'upper';             // ?view=head | upper | full
+      // A little further away than the default framing (?zoomout=0 for the old one); fitView accounts for it.
+      head.opt.cameraDistance = +(P.get('zoomout') ?? 0.8);
       if (view === 'full') head.setView('full');
       else document.getElementById('camy').value = fitView(head, standingY, view);
       window.__standingY = standingY; window.__view = view;
