@@ -64,16 +64,8 @@
   #heard i { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); flex: none; animation: pulse 1.2s infinite; }
   @keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
   /* a caption over the live site (self-check) */
-  #cap { position: absolute; bottom: 24px; left: 24px; transform: translateY(10px); padding: 10px 18px; border-radius: 999px; background: var(--navy0);
-         color: #fff; font-size: 16px; opacity: 0; transition: .35s; pointer-events: none; white-space: nowrap; }
-  #cap.on { opacity: 1; transform: none; }
-  #cap b { color: var(--mint); font-weight: 600; }
 
-  .dots { position: fixed; right: 26px; bottom: 22px; display: flex; gap: 6px; z-index: 5; }
-  .dots i { width: 7px; height: 7px; border-radius: 4px; background: #ffffff40; transition: .3s; }
-  .dots i.on { width: 22px; background: var(--mint); }
-  body.lit .dots i { background: #0b143026; } body.lit .dots i.on { background: var(--blue); }
-  @media (prefers-reduced-motion: reduce) { .slide, #live, #heard, #cap { transition: none; } #heard i { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .slide, #live, #heard { transition: none; } #heard i { animation: none; } }
 </style>
 </head>
 <body>
@@ -166,10 +158,8 @@
 </section>
 
 <div id="live"><iframe id="site" src="../site/index.html#case" allow="microphone; autoplay; fullscreen" title="The AMI website"></iframe>
-  <div id="cap"></div>
   <div id="heard"><i></i><span id="heardTxt"></span></div>
 </div>
-<div class="dots" id="dots"></div>
 
 <script>
 // Beats: each click goes one step. Slides, then the live website in its real steps, then slides again.
@@ -181,7 +171,19 @@ const click = (id) => { try { site().document.getElementById(id)?.click(); } cat
 let heardTimer = null;
 
 function live(on) { $("live").classList.toggle("on", on); document.body.classList.toggle("lit", on); }
-function cap(html) { $("cap").innerHTML = html || ""; $("cap").classList.toggle("on", !!html); }
+// scroll the website so the part that matters fills the screen (the app card, Emma, the review)
+function scrollSite(sel, block = "start") {
+  const go = (n) => { try { const el = site().document.querySelector(sel); if (el && el.offsetParent !== null) el.scrollIntoView({ behavior: "smooth", block }); else if (n) setTimeout(() => go(n - 1), 250); } catch (e) {} };
+  setTimeout(() => go(12), 150);
+}
+// Emma's page loads in its own frame: wait for it, then start the conversation (mic on) once
+function startEmma(tries = 60) {
+  try {
+    const d = site().document, a = d.querySelector("#patientpane iframe")?.contentDocument;
+    if (a && a.getElementById("startDemo")) { d.getElementById("startConvo")?.click(); return; }
+  } catch (e) {}
+  if (tries) setTimeout(() => startEmma(tries - 1), 250);
+}
 function heard(on) {
   clearInterval(heardTimer); $("heard").classList.remove("on");
   if (!on) return;
@@ -196,13 +198,12 @@ const BEATS = [
   { slide: "title" },
   { slide: "why" },
   { slide: "what" },
-  { live: () => run("go('case')"), cap: "The website · pick the case" },
-  { live: () => run("IPAD.skip = true; go('interview')"), cap: "The interview" },
-  { live: () => { click("startConvo"); click("full"); }, voice: true },                 // mic on, Emma full screen: talk until the next click
-  { live: () => { run("focusMode(false)"); run("go(SUB ? 'result' : 'evaluating')"); }, cap: "Notes from the iPad → the senior's review" },
+  { live: () => { run("go('case')"); scrollSite(".app"); } },                                          // the website: the case
+  { live: () => { run("IPAD.skip = true; go('interview')"); scrollSite(".app"); } },                  // the interview: Emma loads
+  { live: () => { click("full"); startEmma(); }, voice: true },                                         // full screen, mic on: talk until the next click
+  { live: () => { run("focusMode(false)"); run("go(SUB ? 'result' : 'evaluating')"); scrollSite(".app"); } },   // the review of the iPad's notes
   { slide: "selfcheck-intro" },
-  { live: () => { run("go('dashboard')"); setTimeout(() => { try { site().document.getElementById("dash-model")?.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 400); },
-    cap: "<b>New</b> · the patient model checks itself" },
+  { live: () => { run("go('dashboard')"); scrollSite("#dash-model"); } },                               // the patient model's self-check
   { slide: "ami" },
   { slide: "end" },
   { slide: "bench" },   // backup for questions: one more click after "Thank you"
@@ -212,9 +213,8 @@ function show(i) {
   i = Math.max(0, Math.min(BEATS.length - 1, i)); if (i === at) return;
   at = i; const b = BEATS[i];
   document.querySelectorAll(".slide").forEach((s) => s.classList.toggle("on", !b.live && s.dataset.k === b.slide));
-  live(!!b.live); cap(b.cap); heard(!!b.voice);
+  live(!!b.live); heard(!!b.voice);
   if (b.live) b.live();
-  $("dots").innerHTML = BEATS.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("");
 }
 const next = () => show(at + 1), back = () => show(at - 1);
 
