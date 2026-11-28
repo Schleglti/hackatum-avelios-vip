@@ -364,6 +364,30 @@
         }
       });
       window.dialog = dialog;
+
+      // --- presenter mode: Space / → / PageDown plays Emma's next scripted line, ← replays the current one ---
+      // (exactly the order of demo.json, with the same reactions and events as when the line is triggered by speech)
+      // cues: the lines Emma speaks, in step order (demo.json lists rules by priority, not by step)
+      const CUES = demo.lines.map((l, i) => ({ l, i })).filter(x => x.l.audio).sort((a, b) => a.l.step - b.l.step).map(x => x.i);
+      let cue = -1;
+      const playCue = i => {
+        const line = demo.lines[i]; if (!line) return;
+        dialog.used.add(i);
+        dialog.onReply(line, '', 'presenter key'); dialog.fire(line.events || []);
+        log('presenter', `line ${i} (step ${line.step ?? '–'})`);
+      };
+      window.nextLine = () => {
+        if (cue < 0) { document.getElementById('startDemo').click(); cue = 0; return 'opening'; }   // her opening line
+        if (cue >= CUES.length) return 'end';
+        playCue(CUES[cue]); cue += 1; return demo.lines[CUES[cue - 1]].step;
+      };
+      window.replayLine = () => { if (cue > 0) playCue(CUES[cue - 1]); };
+      window.resetLines = () => { cue = -1; };
+      document.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if ([' ', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); window.nextLine(); }
+        if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); window.replayLine(); }
+      });
       document.getElementById('startDemo').addEventListener('click', () => {
         logEl.innerHTML = ''; heard.textContent = '';
         log('demo', 'start');
