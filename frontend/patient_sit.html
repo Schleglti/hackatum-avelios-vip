@@ -569,7 +569,8 @@
         }
       });
       mic.pause = () => listener.pause();
-      mic.resume = () => listener.resume();
+      // During an off-script turn the mic stays off from the thinking sound until her answer has finished.
+      mic.resume = () => { if (!offBusy) listener.resume(); };
       if (!StudentListener.supported()) { micBtn.disabled = true; micBtn.textContent = '🎤 not supported (use Chrome)'; }
       if (navigator.brave) heard.innerHTML = '<span class="miss">Brave cannot do speech recognition: open this page in Google Chrome</span> (typing below still works)';
       micBtn.addEventListener('click', async () => {
