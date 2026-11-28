@@ -4,30 +4,25 @@
  "items": [
   {
    "type": "noticed",
-   "text": "Recognised her light sensitivity and acted",
-   "at": "0:12"
+   "text": "Recognised her light sensitivity and acted"
   },
   {
    "type": "initiative",
-   "text": "Explained the stroke risk of pill + aura + smoking",
-   "at": "1:05"
+   "text": "Explained the stroke risk of pill + aura + smoking"
   },
   {
    "type": "empathy",
-   "text": "Met her fear with empathy (naming, support)",
-   "at": "1:15"
+   "text": "Met her fear with empathy"
   },
   {
    "type": "not_documented",
-   "text": "Aura asked, but not written in the anamnesis",
-   "critical": true,
-   "at": "0:30"
+   "text": "Aura asked, but not in the written anamnesis",
+   "critical": true
   },
   {
    "type": "not_asked",
-   "text": "Red flags not excluded: weakness, numbness, speech",
-   "critical": true,
-   "at": "-"
+   "text": "Red flags never asked: weakness, numbness, speech",
+   "critical": true
   }
  ]
 }

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP Stage</title>
+<link rel="stylesheet" href="hud.css">
+<style>
+  /* One screen for the whole pitch: the patient is always the base, overlays slide over it.
+     Keys: 1 reveal + cold open · 2 why banner · 3 live patient · 4 evaluation panel · 5 tech panel · Esc hide panel · 0 reset
+     URL params: ?app=<avatar app url> (live patient, e.g. http://localhost:8000/index.html) · ?clip=<cold open video> */
+  html, body { width: 100vw; height: 100vh; overflow: hidden; background: #000; }
+  .layer { position: fixed; inset: 0; }
+  #clip, #app { width: 100%; height: 100%; object-fit: cover; border: 0; }
+  #app { display: none; background: var(--bg); }
+  #placeholder { display: none; color: var(--muted); font-size: 2.2vw; place-items: center; }
+  /* cover */
+  #cover { background: var(--bg); display: grid; place-items: center; transition: transform .6s cubic-bezier(.7,0,.3,1); z-index: 50; }
+  #cover.gone { transform: translateY(-100%); }
+  #cover h1 { font-size: 6vw; letter-spacing: .02em; } #cover p { font-size: 1.6vw; color: var(--teal); margin-top: 1vw; text-align: center; }
+  /* why banner (lower third) */
+  #why { top: auto; bottom: 0; height: 30vh; background: linear-gradient(transparent, rgba(11,19,36,.96) 35%); display: flex; align-items: flex-end;
+         padding: 0 5vw 4vh; gap: 3vw; transform: translateY(100%); transition: transform .5s ease; z-index: 30; }
+  #why.on { transform: none; }
+  #why .item { flex: 1; border-top: 4px solid var(--teal); padding-top: 1.2vh; opacity: 0; transform: translateY(2vh); transition: all .5s ease; }
+  #why.on .item { opacity: 1; transform: none; } #why.on .item:nth-child(2) { transition-delay: .4s; } #why.on .item:nth-child(3) { transition-delay: .8s; } #why.on .item:nth-child(4) { transition-delay: 1.2s; }
+  #why .big { font-size: 3vw; font-weight: 800; } #why .small { font-size: 1.2vw; color: var(--muted); margin-top: .4vh; }
+  #why .item.punch { border-color: var(--magenta); } #why .item.punch .big { font-size: 2.2vw; }
+  /* live ticker (patient, this conversation) */
+  #ticker { top: auto; left: auto; right: 1.5vw; bottom: 2vh; width: auto; height: auto; background: rgba(11,19,36,.88); border: 1px solid var(--line);
+            border-radius: 12px; padding: 1vh 1.2vw; font-size: 1.1vw; display: none; z-index: 20; }
+  #ticker b { color: var(--teal); }
+  /* side panels */
+  .panel { left: auto; width: 62vw; background: rgba(11,19,36,.97); border-left: 4px solid var(--teal); transform: translateX(100%);
+           transition: transform .6s cubic-bezier(.7,0,.3,1); z-index: 40; padding: 5vh 3vw; overflow: hidden; }
+  .panel.on { transform: none; }
+  .panel h2 { font-size: 2.6vw; margin-bottom: 3vh; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5vw; }
+  .col h3 { font-size: 1.2vw; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.5vh; }
+  .row { display: grid; grid-template-columns: 2.6vw 1fr; gap: .8vw; align-items: start; padding: 1.1vh 0; border-top: 1px solid var(--line); font-size: 1.25vw; line-height: 1.3; }
+  .ic { font-size: 1.6vw; text-align: center; }
+  .ok .ic { color: var(--teal); } .bad .ic, .bad .crit { color: var(--magenta); } .warn .ic { color: var(--gold); }
+  .crit { font-size: .85vw; font-weight: 800; border: 1px solid var(--magenta); border-radius: 6px; padding: 0 .4vw; margin-left: .5vw; }
+  .sub { font-size: 1vw; color: var(--muted); margin: 2vh 0 .5vh; letter-spacing: .08em; text-transform: uppercase; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1vw; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.4vh 1vw; }
+  .tile .v { font-size: 2.2vw; font-weight: 800; color: var(--teal); } .tile .l { font-size: 1vw; color: var(--muted); }
+  /* tech panel */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; margin-bottom: 5vh; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-top: 5px solid var(--teal); border-radius: 12px; padding: 2vh 1vw; opacity: 0; transform: translateY(2vh); transition: all .5s ease; }
+  .panel.on .box { opacity: 1; transform: none; } .panel.on .box:nth-child(2) { transition-delay: .3s; } .panel.on .box:nth-child(3) { transition-delay: .6s; } .panel.on .box:nth-child(4) { transition-delay: .9s; }
+  .box b { display: block; font-size: 1.4vw; margin-bottom: 1vh; } .box span { font-size: 1.05vw; color: var(--muted); line-height: 1.35; }
+  .box.g { border-top-color: var(--gold); } .box.m { border-top-color: var(--magenta); }
+  .close { font-size: 2.6vw; font-weight: 800; line-height: 1.25; } .close em { color: var(--teal); font-style: normal; }
+  #help { position: fixed; left: 1vw; bottom: 1vh; font-size: .8vw; color: #333; z-index: 60; }
+</style></head>
+<body>
+  <video id="clip" class="layer" playsinline></video>
+  <iframe id="app" class="layer" allow="microphone; autoplay"></iframe>
+  <div id="placeholder" class="layer">Live patient (pass ?app=&lt;avatar app url&gt;)</div>
+
+  <div id="cover" class="layer"><div><h1>VIP</h1><p>Virtual Interview Patient</p></div></div>
+
+  <div id="why" class="layer">
+    <div class="item"><div class="big">~80%</div><div class="small">of diagnoses come from the history</div></div>
+    <div class="item"><div class="big">Neurology</div><div class="small">the history is the diagnosis</div></div>
+    <div class="item"><div class="big">Face · posture · voice</div><div class="small">patients show, not only tell</div></div>
+    <div class="item punch"><div class="big">Nobody teaches them to look.</div></div>
+  </div>
+
+  <div id="ticker" class="layer"></div>
+
+  <div id="eval" class="layer panel">
+    <h2>Both sides are scored</h2>
+    <div class="cols">
+      <div class="col"><h3>The student</h3><div id="student"></div></div>
+      <div class="col"><h3>The patient</h3><div id="patient"></div></div>
+    </div>
+  </div>
+
+  <div id="tech" class="layer panel">
+    <h2>How it works</h2>
+    <div class="flow">
+      <div class="box"><b>Listen</b><span>medical speech recognition, turn taking</span></div>
+      <div class="box g"><b>Patient engine</b><span>case written by a physician; facts released only when asked</span></div>
+      <div class="box m"><b>Voice + face</b><span>emotion in the voice; signs from validated pain action units</span></div>
+      <div class="box"><b>Evaluate</b><span>conversation + written anamnesis, scored against the case</span></div>
+    </div>
+    <div class="close">A patient who talks like a patient,<br><em>shows what a doctor must see,</em><br>and tells the student what they missed.</div>
+  </div>
+
+  <div id="help">1 reveal · 2 why · 3 live · 4 evaluation · 5 tech · Esc hide · 0 reset</div>
+<script>
+const q = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const clip = $("clip"), app = $("app");
+clip.src = q.get("clip") || "../../demo/cold_open.mp4";
+const ICON = { ok: "✓", initiative: "★", empathy: "♥", documented: "✎", not_documented: "✎", documented_wrong: "✎",
+               not_asked: "✗", not_noticed: "👁", invented: "✱", noticed: "✓", prioritised_ok: "↕", jargon: "Aa", missed_emotion: "♡" };
+const TONE = { noticed: "ok", initiative: "ok", empathy: "ok", documented: "ok", prioritised_ok: "ok",
+               not_documented: "warn", documented_wrong: "warn", jargon: "warn", not_asked: "bad", not_noticed: "bad", invented: "bad", missed_emotion: "bad" };
+const row = (tone, icon, text, crit) => `<div class="row ${tone}"><div class="ic">${icon}</div><div>${text}${crit ? '<span class="crit">CRITICAL</span>' : ""}</div></div>`;
+const get = async (u) => (await fetch(u + "?t=" + Date.now())).json();
+
+async function loadEval() {
+  // Student: data/feedback_migraine.json (#6). Patient: data/patient_session.json (this conversation, #14) + data/results.json (benchmark, #5)
+  try {
+    const f = await get("data/feedback_migraine.json");
+    $("student").innerHTML = f.items.map(i => row(TONE[i.type] || "ok", ICON[i.type] || "•", i.text, i.critical)).join("");
+  } catch (e) { $("student").innerHTML = row("warn", "?", "feedback_migraine.json missing"); }
+  try {
+    const s = await get("data/patient_session.json"), b = await get("data/results.json");
+    $("patient").innerHTML = s.items.map(i => row(i.ok ? "ok" : "bad", i.ok ? "✓" : "✗", i.text)).join("") +
+      `<div class="sub">Across ${b.runs} test conversations${b.sample_data ? " (targets)" : ""}</div>` +
+      `<div class="tiles">${b.tiles.map(t => `<div class="tile"><div class="v">${t.value}</div><div class="l">${t.label}</div></div>`).join("")}</div>`;
+  } catch (e) { $("patient").innerHTML = row("warn", "?", "patient_session.json / results.json missing"); }
+}
+async function tick() {
+  try { const s = await get("data/state.json");
+    $("ticker").innerHTML = `Patient · reply <b>${s.last_latency_s ?? "-"} s</b> · consistency <b>${(s.invented || 0) + (s.contradicted || 0) ? "flagged" : "✓"}</b> · in character <b>✓</b>`;
+  } catch (e) {}
+}
+function live() {
+  clip.style.display = "none";
+  if (q.get("app")) { if (!app.src) app.src = q.get("app"); app.style.display = "block"; } else { $("placeholder").style.display = "grid"; }
+  $("why").classList.remove("on"); $("ticker").style.display = "block";
+}
+function hidePanels() { $("eval").classList.remove("on"); $("tech").classList.remove("on"); }
+function reset() { $("cover").classList.remove("gone"); clip.pause(); clip.currentTime = 0; clip.style.display = "block";
+  app.style.display = "none"; $("placeholder").style.display = "none"; $("why").classList.remove("on"); $("ticker").style.display = "none"; hidePanels(); }
+document.addEventListener("keydown", (e) => {
+  if (e.key === "1") { $("cover").classList.add("gone"); clip.play().catch(() => {}); }
+  if (e.key === "2") { $("why").classList.add("on"); }
+  if (e.key === "3") { hidePanels(); live(); }
+  if (e.key === "4") { loadEval(); $("tech").classList.remove("on"); $("eval").classList.add("on"); }
+  if (e.key === "5") { $("eval").classList.remove("on"); $("tech").classList.add("on"); }
+  if (e.key === "Escape") { hidePanels(); $("why").classList.remove("on"); }
+  if (e.key === "0") { reset(); }
+  if (e.key === "h") { $("help").style.display = $("help").style.display === "none" ? "block" : "none"; }
+});
+setInterval(tick, 500);
+</script>
+</body></html>

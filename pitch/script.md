@@ -1,22 +1,23 @@
 # Pitch script (live, hard limit 3:00)
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / trigger word.
-Slides: `pitch/VIP_pitch.pptx` (slide 0 = cold open clip, slides 1 to 4; script in the speaker notes). Demo: `demo/demo_lines.toml` (step numbers below match that file).
+**One screen, no slide switching:** `web/hud/stage.html?app=<avatar app url>` shows the patient all the time; overlays slide over it (keys below). The PowerPoint deck is only a backup. Demo: `demo/demo_lines.toml` (step numbers below match that file).
 
-| Part | Slide | Time |
-|---|---|---|
-| Cold open (walk in, cover, reveal, flat patient) | clip (slide 0) | 0:00 to 0:20 |
-| Why | 1 | 0:20 to 0:40 |
-| Demo | 2 + live app | 0:40 to 2:10 |
-| Evaluation | 3 (or the live feedback screen) | 2:10 to 2:40 |
-| Tech + close | 4 | 2:40 to 3:00 |
+| Part | Stage key | What the jury sees | Time |
+|---|---|---|---|
+| Walk in | (start) | Cover "VIP · Virtual Interview Patient" over the patient | |
+| Cold open | **1** | Cover slides away, flat patient, freezes | 0:00 to 0:20 |
+| Why | **2** | Banner over the frozen patient: 80% · neurology · face, posture, voice · "Nobody teaches them to look." | 0:20 to 0:40 |
+| Demo | **3** | The same patient, alive; live ticker for the patient (reply time, consistency) | 0:40 to 2:10 |
+| Evaluation | **4** | Panel slides over the patient: **the student** and **the patient**, both scored | 2:10 to 2:40 |
+| Tech + close | **5** | Panel: how it works + closing line | 2:40 to 3:00 |
 
 ## 0. Cold open
-*(press play as you walk in: a cover "VIP · Virtual Interview Patient" slides away, the same avatar with all animations off reads everything at once in a flat voice, then freezes; see demo/cold_open.md)*
+*(walk in with the cover on screen; press 1: the cover "VIP · Virtual Interview Patient" slides away, the same avatar with all animations off reads everything at once in a flat voice, then freezes; see demo/cold_open.md)*
 
 Clip: "I have a headache. It started this morning. I saw flickering lights. I take ibuprofen and the contraceptive pill. I smoke five cigarettes a day."
 
-*(pause one beat after the clip)*
+*(pause one beat after the clip, then press 2 as you start section 1)*
 > Patients don't **talk** like this. They don't **act** like this. **This is not who people are.**
 
 ## 1. Why
@@ -25,6 +26,7 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 > Students learn to listen. **Nobody teaches them to look.**
 
 ## 2. Demo
+*(press 3)*
 > Now meet the same patient, alive. This is Emma. A lawyer, a headache, and on her last nerve. I'm the student. **Watch her face.**
 
 | # | Christina says (keep the **bold** word) | Emma | Shows |
@@ -38,21 +40,23 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 | 8 | "Do you **smoke**? Roughly how many a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
 | 9 | "Because you get symptoms before the headache, what we call an **aura**, the pill together with smoking increases your risk of a stroke." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
 | 10 | "That sounds really **frightening**. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy** |
-| 11 | *(to the audience)* "**To summarise**: a migraine with aura, on the pill and smoking five a day, so her stroke risk is increased." | *(silent)* | **Prioritised**: the summary is checked against the expected presentation |
+| 11 | *(taps Submit on the iPad anamnesis)* | *(silent)* | **Documentation**: the written anamnesis goes into the evaluation |
 
-*(show the feedback screen)*
+*(press 4)*
 
-**Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · everything down: "Let me show you a run from this morning" and play the backup recording.
+**Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · stage page broken: the PowerPoint backup (pitch/VIP_pitch.pptx) · everything down: "Let me show you a run from this morning" and play the backup recording.
 **Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
 ## 3. Evaluation
-> Here's my feedback. I recognised her light sensitivity and acted. I took the **initiative** on her stroke risk and met her fear with **empathy**.
-> My summary named the stroke risk, so that's prioritised right. But I never ruled out the **red flags**: weakness, numbness, speech. That one is critical.
-> And the patient? We test her automatically with leading questions, jargon and repeats: nothing **invented**, nothing **leaked**, checked against a **physician**.
+*(press 4: the panel shows both sides; read the headlines, the panel does the rest)*
+> The system scores **both of us**.
+> The student: recognised the light, took the **initiative** on the stroke risk, met her fear with **empathy**. But the aura never made it into the **notes**, and the **red flags** were never asked. That one is critical.
+> The patient: answered in under a second, stayed in **character**, revealed the pill only when asked, and invented **nothing**. Across our test conversations too.
 
-*(only say numbers that were actually measured; otherwise "these are our targets")*
+*(only say numbers that were actually measured; otherwise the panel shows "targets")*
 
 ## 4. Tech + close
+*(press 5)*
 > Under the hood: medical speech recognition, a patient engine that releases facts only when asked, and a face built from validated pain action units.
 > A patient who talks like a patient, shows what a doctor must see, and tells the student what they missed. Thank you.
 

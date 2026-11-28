@@ -1,0 +1,7 @@
+{"sample_data": true, "items": [
+ {"ok": true, "text": "Answered in 0.9 s on average (target 1.2 s)"},
+ {"ok": true, "text": "Stayed in character: irritable, then afraid"},
+ {"ok": true, "text": "Revealed the pill only when asked directly"},
+ {"ok": true, "text": "Plain language: no medical terms"},
+ {"ok": true, "text": "Nothing invented, nothing contradicted"}
+]}
