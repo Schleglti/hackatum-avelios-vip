@@ -1,0 +1,175 @@
+import Foundation
+import Observation
+
+/// One Anamnese: the notes for one patient, from first question to the Oberarzt's evaluation.
+struct NoteSession: Identifiable, Codable, Hashable {
+    enum Status: String, Codable { case draft, submitted, evaluated }
+
+    var id = UUID()
+    var created = Date()
+    var patientLabel: String
+    var templateIDs: [String]
+    var hiddenSections: Set<String> = []
+    var values: [String: String] = [:]
+    var medications: [Medication] = []
+    var redFlags: [String: RedFlagAnswer] = [:]
+    var questions: [AskedQuestion] = []
+    var status = Status.draft
+    var serverCode: String?
+    var submitted: Date?
+    var evaluation: Evaluation?
+    var isSample: Bool?  // optional so notes saved before this field still decode
+    var isDemo: Bool?
+    /// Handwriting per field (PencilKit drawing data), kept next to the typed text.
+    var drawings: [String: Data]?
+
+    var problem: Leitproblem?
+
+    /// `parts`: the sections to show; nil = the format's standard parts plus the problem's.
+    init(patientLabel: String, templateIDs: [String], problem: Leitproblem = .general, parts: Set<String>? = nil) {
+        self.patientLabel = patientLabel
+        self.templateIDs = templateIDs
+        self.problem = problem
+        let all = templateIDs.compactMap(Templates.byID).flatMap(\.sections)
+        let shown = parts ?? Set(all.filter { !$0.optional }.map(\.id)).union(problem.sections)
+        hiddenSections = Set(all.map(\.id)).subtracting(shown)
+    }
+
+    var templates: [Template] { templateIDs.compactMap(Templates.byID) }
+    var sections: [TemplateSection] { templates.flatMap(\.sections).filter { !hiddenSections.contains($0.id) } }
+    /// Speech and handwriting follow the interface language, not the format.
+    var language: String { AppSettings.shared.speechLocale }
+
+    func filled(_ section: TemplateSection) -> Double {
+        guard !section.fields.isEmpty else { return 0 }
+        let done = section.fields.filter { isFilled($0) }.count
+        return Double(done) / Double(section.fields.count)
+    }
+
+    func isFilled(_ field: Field) -> Bool {
+        switch field.kind {
+        case .medications: medications.contains { !$0.wirkstoff.trimmingCharacters(in: .whitespaces).isEmpty }
+        case .redFlag: (redFlags[field.id] ?? .notAsked) != .notAsked
+        case .packYears: packYears != nil
+        case .bodyMap: !markedFigures.isEmpty
+        default: !(values[field.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+    }
+
+    /// The body figures with pen marks on them.
+    var markedFigures: [BodyFigure] { BodyFigure.allCases.filter { drawings?[$0.drawingKey] != nil } }
+
+    /// Packungen pro Tag × Raucherjahre, from whichever template's fields are present.
+    var packYears: Double? {
+        let packs = number(values["packungen"] ?? values["packs"])
+        let years = number(values["raucherjahre"] ?? values["years"])
+        guard let packs, let years else { return nil }
+        return packs * years
+    }
+
+    private func number(_ s: String?) -> Double? {
+        s.flatMap { Double($0.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)) }
+    }
+}
+
+struct Medication: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var wirkstoff = ""
+    var dosis = ""
+    var schema = ""        // x-x-x
+    var darreichung = ""
+    var seit = ""
+
+    var line: String { [wirkstoff, dosis, schema, darreichung, seit.isEmpty ? "" : "seit \(seit)"].filter { !$0.isEmpty }.joined(separator: " ") }
+}
+
+enum RedFlagAnswer: String, Codable, CaseIterable {
+    case notAsked, absent, present
+    var label: String { switch self { case .notAsked: tr("nicht gefragt", "not asked"); case .absent: tr("verneint", "denied"); case .present: tr("vorhanden", "present") } }
+}
+
+/// A question the student asked and the patient's answer, recorded by speech and edited.
+struct AskedQuestion: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var question = ""
+    var answer = ""
+    var asked = Date()
+}
+
+/// What came back from the web application (`GET /api/sessions/<code>/result`).
+/// Computed by the web application (review.py `scorecard`): five bars, what was left out, what each answer means.
+struct Scorecard: Codable, Hashable {
+    struct Bar: Codable, Hashable { var id: String; var label: String; var value: Int; var missing: [String]?; var critical: [String]? }
+    struct Finding: Codable, Hashable { var topic: String; var meaning: String; var written: Bool }
+    struct Answer: Codable, Hashable { var question: String; var answer: String; var findings: [Finding] }
+    struct RedFlag: Codable, Hashable { var ask: String; var why: String; var cite: String }
+    var score: Int
+    var critical: Int
+    var bars: [Bar]
+    var answers: [Answer]
+    var red_flags_open: [RedFlag]
+}
+
+struct Evaluation: Codable, Hashable {
+    struct FollowUp: Codable, Hashable { var question: String; var why: String?; var source: String? }
+    struct PlanGap: Codable, Hashable { var ask: String; var cite: String? }
+    struct Diagnosis: Codable, Hashable { var expected: String?; var named: Bool?; var comment: String? }
+    var score: Int?
+    var verdict: String?
+    var diagnosis: Diagnosis?
+    var follow_up: [FollowUp]?
+    var plan_gaps: [PlanGap]?
+    var teaching_point: String?
+    var presentationScore: Int?
+    var scorecard: Scorecard?
+    var presentationFeedback: String?
+    var received: Date?  // set on fetch; the server does not send it
+}
+
+// MARK: - Store
+
+@Observable
+final class Store {
+    var sessions: [NoteSession] = [] { didSet { save() } }
+    var serverURL = UserDefaults.standard.string(forKey: "serverURL") ?? "http://192.168.0.10:8800" {
+        didSet { UserDefaults.standard.set(serverURL, forKey: "serverURL") }
+    }
+    var examiner = UserDefaults.standard.string(forKey: "examiner") ?? "" {
+        didSet { UserDefaults.standard.set(examiner, forKey: "examiner") }
+    }
+
+    private let file = URL.documentsDirectory.appending(path: "sessions.json")
+
+    init() {
+        if let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode([NoteSession].self, from: data) {
+            sessions = saved
+        }
+        // First launch: show example evaluations until real ones arrive.
+        if !UserDefaults.standard.bool(forKey: "seededSamples") {
+            UserDefaults.standard.set(true, forKey: "seededSamples")
+            sessions += Samples.make()
+        }
+    }
+
+    var hasSamples: Bool { sessions.contains { $0.isSample == true } }
+    func setSamples(_ on: Bool) {
+        sessions.removeAll { $0.isSample == true }
+        if on { sessions += Samples.make() }
+    }
+
+    var drafts: [NoteSession] { sessions.filter { $0.status == .draft }.sorted { $0.created > $1.created } }
+    var submitted: [NoteSession] { sessions.filter { $0.status != .draft }.sorted { ($0.submitted ?? $0.created) > ($1.submitted ?? $1.created) } }
+
+    func binding(for id: NoteSession.ID) -> NoteSession? { sessions.first { $0.id == id } }
+
+    func update(_ s: NoteSession) {
+        if let i = sessions.firstIndex(where: { $0.id == s.id }) { sessions[i] = s }
+    }
+
+    func delete(_ id: NoteSession.ID) { sessions.removeAll { $0.id == id } }
+
+    private func save() {
+        // Notes are the user's work: write atomically so a crash never leaves a half file.
+        try? JSONEncoder().encode(sessions).write(to: file, options: [.atomic, .completeFileProtection])
+    }
+}
