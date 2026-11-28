@@ -16,7 +16,7 @@ python3 scripts/stage_server.py
 | Screen | Left | Right |
 |---|---|---|
 | 1 · You (key 4) | The anamnesis app page the iPad sent (image), label "Anamnesis app (iPad) · your handwritten notes", status waiting / received hh:mm:ss / read | Score card (score today /100, delta vs last session, critical missing, learning curve) + 5 criteria: Attentiveness, Questioning, Documentation, Foresight, Empathy. Under Questioning and Documentation: "missing: ..." (critical first, max 3, +N) |
-| 2 · The patient (key 6, or → after "Overall?") | The avatar stays visible | Checks passed x/4 (+ pending) + 4 rows: Speed (reply time per turn vs target), Character (emotion path), Consistency (invented / contradicted / told before asked), Realism (rating vs AgentClinic 6.7 reference, pending until rated) |
+| 2 · The patient (key 6, or → after "Overall?") | Image of the avatar (`data/avatar.png`), label "The patient · Emma Clarke, 28 · persona: irritable lawyer" | Checks passed x/4 (+ pending) + 4 rows: Speed (reply time per turn vs target), Character (emotion path), Consistency (invented / contradicted / told before asked), Realism (rating vs AgentClinic 6.7 reference, pending until rated) |
 
 ## Flow (live demo)
 1. Key 4: "Waiting for your notes · tap Send on the iPad", score hidden.

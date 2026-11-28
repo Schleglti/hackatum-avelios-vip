@@ -88,7 +88,8 @@
   .reflabel { position: absolute; top: 1.8vh; font-size: .8vw; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
   .legend { font-size: .85vw; color: var(--muted); margin-top: 1vh; display: flex; align-items: center; gap: .5vw; } .lg { display: inline-block; width: 3px; height: 1.8vh; background: var(--neutral); }
   .counts { display: flex; gap: 2vw; justify-content: flex-end; } .counts span { font-size: .95vw; color: var(--muted); } .counts b { font-size: 1.3vw; font-weight: 600; color: var(--ok); margin-right: .3vw; } .counts b.bad { color: var(--crit); }
-  #evalp { width: 60vw; padding: 5vh 2.6vw; }
+  #evalp { left: 0; width: 100vw; padding: 4vh 2.5vw; display: grid; grid-template-columns: 34vw minmax(0, 1fr); gap: 3vw; }
+  #avatarpane img { object-fit: cover; }
   .pscore .scoreleft { border-right: 1px solid rgba(255,255,255,.08); }
   .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vh 1.4vw; margin-top: 1.2vh; }
   .checks div { font-size: 1.15vw; display: flex; align-items: center; gap: .6vw; } .checks i { font-style: normal; font-weight: 800; width: 1.6vw; height: 1.6vw; border-radius: 50%; display: inline-grid; place-items: center; font-size: .85vw; }
@@ -182,6 +183,11 @@
   </div>
 
   <div id="evalp" class="layer panel">
+    <div class="leftcol">
+      <div class="label">The patient · Emma Clarke, 28 · persona: irritable lawyer</div>
+      <div class="device" id="avatarpane"><img src="data/avatar.png" alt="" onerror="this.outerHTML='<div class=ph>Avatar image<br><small>web/hud/data/avatar.png</small></div>'"></div>
+    </div>
+    <div class="rightcol">
     <div class="label" id="evalnotep"></div><h2>The patient is <em>scored</em> too.</h2>
     <div class="scorebox pscore" id="pscore">
       <div class="scoreleft"><div class="label">Checks passed</div><div class="big"><span id="ptotal">-</span><small id="pof"></small></div>
@@ -189,6 +195,7 @@
       <div class="scoreright"><div class="label">The model</div><div class="checks" id="pchecks"></div><div class="curvenote" id="pnote"></div></div>
     </div>
     <div id="rows-patient"></div>
+    </div>
   </div>
 
   <div id="tech" class="layer panel">
