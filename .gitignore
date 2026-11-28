@@ -4,3 +4,7 @@ node_modules/
 __pycache__/
 .DS_Store
 recordings/
+web/vendor/
+captures/*.mp4
+captures/*.mov
+models/

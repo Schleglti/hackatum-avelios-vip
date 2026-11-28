@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIP Patient</title>
+  <style>
+    :root { --bg: #0b1324; --panel: #13203a; --text: #e8eef8; --muted: #8fa3c0; --accent: #14d3a6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+    #avatar { width: 100%; height: 100vh; }
+    #side { background: var(--panel); padding: 16px; overflow-y: auto; }
+    h2 { font-size: 15px; margin: 16px 0 8px; color: var(--accent); }
+    button { background: #1f3358; color: var(--text); border: 1px solid #2c4675; border-radius: 6px; padding: 6px 10px; margin: 0 6px 6px 0; cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    #log div { border-bottom: 1px solid #1f3358; padding: 3px 0; color: var(--muted); }
+    #log b { color: var(--text); }
+    #status { color: var(--muted); }
+    @media (max-width: 800px) { body { grid-template-columns: 1fr; } #avatar { height: 60vh; } }
+  </style>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js/+esm",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+      "talkinghead": "./vendor/talkinghead/modules/talkinghead.mjs"
+  } }
+  </script>
+</head>
+<body>
+  <div id="avatar"></div>
+  <div id="side">
+    <div id="status">Loading avatar...</div>
+    <h2>Clinical state (migraine, demo speed 1 min = 10 s)</h2>
+    <button id="start">Start session</button>
+    <button id="antiemetic">Student offers antiemetic</button>
+    <button id="dim">Student dims the light</button>
+    <h2>Signs (manual test)</h2>
+    <div id="signs"></div>
+    <button id="clear">Clear all</button>
+    <h2>Recorded expression (capture JSON)</h2>
+    <input type="file" id="capfile" accept=".json">
+    <h2>Signs log</h2>
+    <div id="log"></div>
+  </div>
+  <script type="module">
+    import { TalkingHead } from "talkinghead";
+    import { PRESETS, SignEngine, StateTimeline, MIGRAINE_SCHEDULE } from "./signs.js";
+
+    const q = new URLSearchParams(location.search);
+    const avatarUrl = q.get("avatar") ?? "./vendor/talkinghead/avatars/mpfb.glb";
+    const status = document.getElementById("status");
+    const head = new TalkingHead(document.getElementById("avatar"), {
+      lipsyncModules: ["en"], cameraView: "upper", modelFPS: 30,
+    });
+    try {
+      await head.showAvatar({ url: avatarUrl, body: q.get("body") ?? "F", avatarMood: "neutral", lipsyncLang: "en" },
+        (ev) => { if (ev.lengthComputable) status.textContent = `Loading ${Math.round(ev.loaded / ev.total * 100)}%`; });
+      status.textContent = "Emma Clarke, 28 · migraine with aura";
+    } catch (e) { status.textContent = "Avatar failed: " + e; throw e; }
+
+    const engine = new SignEngine(head, document.getElementById("log"));
+    window.vip = { head, engine };  // for the console and later the voice bridge
+
+    const box = document.getElementById("signs");
+    for (const [id, p] of Object.entries(PRESETS)) {
+      const b = document.createElement("button");
+      b.textContent = p.label; b.title = p.meaning;
+      b.onclick = () => engine.active.has(id) ? engine.hide(id) : engine.show(id);
+      box.appendChild(b);
+    }
+    document.getElementById("clear").onclick = () => engine.clear();
+
+    const timeline = new StateTimeline(engine, MIGRAINE_SCHEDULE, 10);
+    document.getElementById("start").onclick = () => timeline.begin();
+    document.getElementById("antiemetic").onclick = () => { timeline.flag("antiemetic"); engine.hide("nausea"); };
+    document.getElementById("dim").onclick = () => { timeline.flag("light dimmed"); engine.hide("photophobia"); };
+
+    document.getElementById("capfile").onchange = async (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      engine.playCapture(JSON.parse(await f.text()), f.name, true);
+    };
+    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" ? head.start() : head.stop());
+  </script>
+</body>
+</html>
