@@ -33,6 +33,15 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
    `events_after_audio` fire after her line (nausea after "Ibuprofen. Obviously.").
    The main animations live in `frontend/patient_anims.mjs`.
 
+## Cold open (flat patient, then alive)
+`demo/cold_open.md`, live in the same page instead of a video (same avatar, camera and room for sure, and the jury
+sees the frozen patient come alive without a cut). **C** (or ❄ Cold open): every idle animation, gaze shift, blink and
+micro expression off, eyes straight ahead, no pain face; she reads all facts at once in Emma's voice with no emotion
+(`audio/emma/cold_open.mp3`) and freezes on the last frame. **A** (or ✨ Come alive, or Start demo): everything comes
+back with a blink and a breath. `?cold=1` opens the page already flat. From the stage / website iframe:
+`postMessage({type: 'vip', cmd: 'flat' | 'cold' | 'alive' | 'start' | 'next'})` (e.g. stage key 1 = `cold`,
+key 3 = `alive`). Backup video: record this with QuickTime as `demo/cold_open.mp4`.
+
 ## Off script (AI native)
 If the student says something that matches no signal word (and it is more than one word), the page sends it with
 the whole conversation so far to `scripts/demo_server.py`. A small OpenAI model (`gpt-5.4-nano`, falls back to `gpt-4.1-mini`; `VIP_OFFSCRIPT_MODEL` in `.env`) answers as Emma with

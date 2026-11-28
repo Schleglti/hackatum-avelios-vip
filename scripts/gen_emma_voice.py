@@ -78,6 +78,12 @@ EXTRA_LINES = [
     {"id": "filler_mm", "step": "-", "text": "Mm...", "events": []},
     {"id": "filler_well", "step": "-", "text": "Well...", "events": []},
     {"id": "filler_uh", "step": "-", "text": "Uh...", "events": [], "voice": "fear"},
+    # Cold open (demo/cold_open.md): the SAME voice, flat on purpose: no emotion tags, older model, full stability.
+    {"id": "cold_open", "step": "0-", "events": [],
+     "text": "I have a headache. It started this morning. I saw flickering lights. I take ibuprofen and the "
+             "contraceptive pill. I smoke five cigarettes a day.",
+     "model": "eleven_multilingual_v2",
+     "settings": {"stability": 1.0, "similarity_boost": 0.8, "style": 0.0, "use_speaker_boost": False, "speed": 1.0}},
 ]
 
 # Emma always speaks with ONE voice (the default voice). Soft / fear below only set the pace and the mood label;
@@ -272,12 +278,13 @@ def lines(key: str, args):
                 "soft" if base in SOFT_LINES and "soft" in voice_ids else "default")
         item["voice"] = vkey   # the mood (pace and logging); the voice itself is always Emma's default voice
         text, speed = DELIVERY.get(item["id"], (item["text"], VOICES[vkey]["settings"]["speed"]))
-        settings = {**VOICES[vkey]["settings"], "speed": speed}
+        settings = item.get("settings") or {**VOICES[vkey]["settings"], "speed": speed}
+        model = item.get("model", TTS_MODEL)
         # eleven_v3 sometimes adds or repeats audio after the text. The mp3 is CBR 128 kbit/s, so its length
         # is bytes * 8 / 128000; if it runs well past the last aligned character, generate again.
         for attempt in range(4):
             r = post(key, f"/v1/text-to-speech/{voice_ids['default']}/with-timestamps",
-                     {"text": text, "model_id": TTS_MODEL, "voice_settings": settings},
+                     {"text": text, "model_id": model, "voice_settings": settings},
                      "?output_format=mp3_44100_128")
             audio = base64.b64decode(r["audio_base64"])
             al = r.get("normalized_alignment") or r["alignment"]
@@ -289,7 +296,8 @@ def lines(key: str, args):
         f = OUT / f"{item['id']}.mp3"
         f.write_bytes(audio)
         timing = words_from_alignment(al)
-        manifest["lines"].append({**item, "audio": f"audio/emma/{f.name}", **timing})
+        manifest["lines"].append({**{k: v for k, v in item.items() if k not in ("model", "settings")},
+                                  "audio": f"audio/emma/{f.name}", **timing})
         print(f"{item['id']:<22} {vkey:<7} {len(timing['words']):>2} words  {item['text']}")
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
     print(f"-> {(OUT / 'manifest.json').relative_to(ROOT)}")
