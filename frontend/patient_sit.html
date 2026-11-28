@@ -768,11 +768,10 @@
         lang: P.get('lang') || 'en-GB',
         isMuted: () => head.isSpeaking || performance.now() < muteUntil,
         onInterim: t => { if (t) { heard.textContent = '… ' + t; preReact(t); } },
-        // Turn end. A scripted line: 0.45 s of silence. Off script: 1.3 s, so a pause mid sentence (thinking,
-        // speaking slowly) is not taken as the end and answered with "Can we stick to this, please?".
-        // Tunable: ?quick=450&offwait=1300&silence=1300 (ms).
-        quickMs: +(P.get('quick') || 450), silenceMs: +(P.get('silence') || 1300),
-        isComplete: t => (dialog.match(t) ? true : nWords(t) >= 3 ? +(P.get('offwait') || 1300) : false),
+        // Turn end. A scripted line: 0.35 s of silence. Off script: 0.9 s, so a short pause mid sentence is not taken
+        // as the end (0.4 s was too quick, 1.3 s felt slow). Tunable: ?quick=350&offwait=900&silence=1000 (ms).
+        quickMs: +(P.get('quick') || 350), silenceMs: +(P.get('silence') || 1000),
+        isComplete: t => (dialog.match(t) ? true : nWords(t) >= 3 ? +(P.get('offwait') || 900) : false),
         onPause: (t, final) => maybePrefetch(t, final),
         onUtterance: (t, meta = {}) => {
           if (isEcho(t, lastPatient)) { log('mic', `ignored (Emma's own voice): "${t}"`); early = null; return; }
