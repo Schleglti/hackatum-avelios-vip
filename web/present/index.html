@@ -40,6 +40,11 @@
   .pills { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
   .pill { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--soft); font-size: 16px; }
   .pill.on { border-color: var(--mint); color: var(--mint); }
+  .stats { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .stats div { border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; background: rgba(255,255,255,.03); }
+  .stats b { display: block; font-size: clamp(30px, 3vw, 46px); font-weight: 700; letter-spacing: -.03em; color: var(--mint); line-height: 1.1; }
+  .stats span { display: block; font-size: 18px; font-weight: 600; margin-top: 6px; }
+  .stats small { display: block; color: var(--soft); font-size: 14px; margin-top: 4px; }
   .ami { display: grid; grid-template-columns: 1fr 1.1fr; gap: 6vw; align-items: center; }
   .ami img { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 20px 60px rgba(0,0,0,.35); margin-bottom: 26px; background: #fff; }
   .list { list-style: none; display: grid; gap: 16px; }
@@ -143,6 +148,23 @@
   </div>
 </section>
 
+<section class="slide" data-k="bench">
+  <div class="frame"></div>
+  <div class="inner">
+    <p class="kicker">Backup · how we test Emma</p>
+    <h2>Measured, judged against <em>our physician</em>.</h2>
+    <div class="stats">
+      <div><b>0.62 s</b><span>System delay, median</span><small>end of speech → Emma's voice · 90th percentile 1.72 s · live, 19 replies</small></div>
+      <div><b>43 / 46</b><span>Judge agrees with the physician</span><small>leaks, inventions, contradictions, jargon · 93%</small></div>
+      <div><b>37 / 38</b><span>Questions beyond the script</span><small>no invention, leak, jargon or contradiction</small></div>
+      <div><b>51 / 51</b><span>Second patient, Mr. Miller</span><small>all bank questions, judged blind</small></div>
+      <div><b>25 / 25</b><span>Turn-taking</span><small>pauses, "mhm", topic changes · 9 / 10 on new scenarios</small></div>
+      <div><b>76%</b><span>Paraphrased or misheard lines</span><small>matched right · 3% wrong · 90 lines</small></div>
+    </div>
+    <p class="src">All benchmarks and reports in the repository under bench/ · physician-labelled gold set · held-out scenarios reported separately.</p>
+  </div>
+</section>
+
 <div id="live"><iframe id="site" src="../site/index.html#case" allow="microphone; autoplay; fullscreen" title="The AMI website"></iframe>
   <div id="cap"></div>
   <div id="heard"><i></i><span id="heardTxt"></span></div>
@@ -183,6 +205,7 @@ const BEATS = [
     cap: "<b>New</b> · the patient model checks itself" },
   { slide: "ami" },
   { slide: "end" },
+  { slide: "bench" },   // backup for questions: one more click after "Thank you"
 ];
 let at = -1;
 function show(i) {
