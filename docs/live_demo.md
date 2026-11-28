@@ -105,4 +105,7 @@ Needs `ELEVENLABS_API_KEY` in `.env` (git-ignored). Hard reload the page afterwa
 ## Troubleshooting
 - `Mic error: network` → you are not in Google Chrome (or no internet: Chrome's recogniser is online).
 - Avatar stuck on "Loading…" → the error is shown bottom left; check `chrome://gpu` (WebGL) or try incognito.
+- Off-script lines always get the same canned "Can we stick to this, please?" → the AI server is not reachable (the
+  panel shows "⚠ AI not reachable"). Start `python3 scripts/demo_server.py`. The page finds it on its own server or on
+  port 8770, also when it is opened from another local server (`?api=<url>` to point elsewhere).
 - A line is not recognised → check the log (top right) for what was heard, and say one of its bold words.

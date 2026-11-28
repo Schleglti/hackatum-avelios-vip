@@ -499,9 +499,26 @@
       const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
       const nWords = t => norm(t).split(' ').filter(Boolean).length;
       const prefetches = new Map();           // normalised text -> { text, promise, at }
+      // Where the AI lives: this page's own server if it has the API (scripts/demo_server.py), else the demo server on
+      // port 8770 (the page may be opened from a plain file server, e.g. :18380), or ?api=<url>. If none answers, the
+      // panel says so instead of quietly playing the canned "Can we stick to this, please?" every time.
+      let API = null;
+      const apiReady = (async () => {
+        for (const base of [P.get('api'), '', 'http://127.0.0.1:8770'].filter(b => b != null)) {
+          try { const r = await fetch(base + '/api/usage', { cache: 'no-store' }); if (r.ok) { API = base; break; } } catch (_) {}
+        }
+        const lab = offBox.closest('label');
+        let warn = document.getElementById('aiWarn');
+        if (!warn) { warn = document.createElement('div'); warn.id = 'aiWarn'; warn.style.cssText = 'font-size:12px;margin:2px 0 6px'; lab.after(warn); }
+        warn.textContent = API == null ? '⚠ AI not reachable: run python3 scripts/demo_server.py (off-script lines get a canned reply)'
+                                       : (API ? 'AI via ' + API : '');
+        warn.style.color = API == null ? '#ff8a6a' : '#8fa3c0';
+        log('off-script', API == null ? 'AI server not reachable: canned replies only' : 'AI server ' + (API || location.host));
+      })();
       function requestReply(said) {
+        if (API == null) return apiReady.then(() => (API == null ? { fallback: 'no AI server' } : requestReply(said)));
         const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 6000);
-        return fetch('/api/offscript', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+        return fetch(API + '/api/offscript', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
             body: JSON.stringify({ utterance: said, history: convo.slice(-20), fear: dialog.emotions.has('EM1') }) })
           .then(r => (r.ok ? r.json() : { fallback: 'server ' + r.status }))
           .catch(e => ({ fallback: e.name === 'AbortError' ? 'too slow' : 'no server' }))

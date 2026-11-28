@@ -358,7 +358,19 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
+        # The page may be opened from another local server (e.g. a plain http.server on another port, the stage):
+        # let local pages call the API here. Only localhost origins; keys never leave this server anyway.
+        origin = self.headers.get("Origin", "")
+        if re.match(r"^https?://(127\.0\.0\.1|localhost)(:\d+)?$", origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         super().end_headers()
+
+    def do_OPTIONS(self):  # CORS preflight for the JSON POST
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
 
     def log_message(self, fmt, *args):  # keep the console for the usage lines
         if not str(args[0]).startswith(("GET /audio", "GET /avatars")):
