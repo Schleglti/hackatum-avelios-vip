@@ -110,11 +110,11 @@ const L = 1, R = -1;   // side multipliers for x
 // s = +1 for the left hand, -1 for the right hand.
 const CHEST    = (s, x = 0, y = 0) => tg('Spine2', [x, 0.04 + y, 0.15], [s * -1, 0.35, 0]);
 const BELLY    = (s, x = 0, y = 0) => tg('Spine1', [x, -0.02 + y, 0.16], [s * -1, -0.15, 0]);
-const MOUTH    = (s)               => tg('Head', [0, -0.015, 0.13], [s * -0.85, 0.5, 0]);
+const MOUTH    = (s)               => tg('Head', [s * 0.012, 0.003, 0.115], [-s * 0.84, 0.53, -0.12], IN, { migraine: 'mouth' });
 const FIST     = (s)               => tg('Head', [0, -0.02, 0.16], [s * -0.6, 0.8, 0], IN, { thick: 0.032, open: 0 });
 const BROW     = (s, x = 0, y = 0) => tg('Head', [x, 0.12 + y, 0.11], [s * -1, 0.15, 0]);
-const EYES     = (s)               => tg('Head', [s * 0.05, 0.07, 0.13], [s * -0.12, 1, 0]);
-const TEMPLE   = (s)               => tg('Head', [s * 0.085, 0.08, 0.05], [0, 1, 0.25], [s * -1, 0, 0]);
+const EYES     = (s)               => tg('Head', [s * 0.055, 0.095, 0.13], [-s * 0.17, 0.96, -0.14], IN, { migraine: 'eyes' });
+const TEMPLE   = (s)               => tg('Head', [s * 0.079, s > 0 ? 0.110 : 0.117, s > 0 ? 0.057 : 0.062], [-s * 0.18, 0.78, -0.58], [-s * 0.91, -0.06, -0.40], { migraine: 'temple' });
 const NECK     = (s)               => tg('Neck', [s * 0.03, 0.0, 0.06], [s * 0.45, 0.85, -0.25], [s * -0.4, 0, -0.92]);
 const CRADLE   = (s)               => tg('Spine', [s * -0.07, 0.04, 0.18], [s * -1, 0.1, 0.15]);     // forearm across the belly
 const GRIP     = (s)               => tg(s > 0 ? 'LeftForeArm' : 'RightForeArm', [0, 0.03, 0.02], [s * 0.6, -0.2, -0.75], [0.05, -1, -0.25],
@@ -203,7 +203,7 @@ export const HAND_ANIMS = {
       browInnerUp: [0.7, 0.7, 0.7, 0.7, 0.7, 0.6, 0], cheekPuff: [0.3, 0.4, 0.1, 0.4, 0.1, 0.2, 0],
       bodyRotateX: [0.05, 0.08, 0.04, 0.08, 0.04, 0.05, 0], eyesRotateX: [0.2, 0.3, 0.3, 0.3, 0.3, 0.3, 0]
     }},
-    steps: [[0, { R: MOUTH(R), ms: 650 }], [3100, { R: null, ms: 1000 }]]
+    steps: [[0, { R: MOUTH(R), ms: 880 }], [3100, { R: null, ms: 1000 }]]
   },
 
   // Sweating (diaphoresis): wipes the forehead from one side to the other.
@@ -222,17 +222,17 @@ export const HAND_ANIMS = {
       eyeBlinkLeft: [1, 1, 0], eyeBlinkRight: [1, 1, 0], browInnerUp: [0.8, 0.8, 0],
       mouthFrownLeft: [0.5, 0.5, 0], mouthFrownRight: [0.5, 0.5, 0]
     }},
-    steps: [[0, { L: EYES(L), R: EYES(R), ms: 1000 }], [3500, { L: null, R: null, ms: 1100 }]]
+    steps: [[0, { R: EYES(R), ms: 940 }], [140, { L: EYES(L), ms: 1030 }], [3290, { L: null, ms: 1000 }], [3530, { R: null, ms: 1110 }]]
   },
 
-  // Rubbing both temples with fingertips, eyes closed (headache).
+  // Rubbing the right temple with fingertips, eyes closed (headache).
   templeRub: {
     face: { dt: [700, 3000, 900], vs: {
       eyeBlinkLeft: [1, 1, 0], eyeBlinkRight: [1, 1, 0], browDownLeft: [0.6, 0.6, 0], browDownRight: [0.6, 0.6, 0],
       browInnerUp: [0.4, 0.4, 0], headRotateX: [0.05, 0.05, 0], mouthPressLeft: [0.3, 0.3, 0], mouthPressRight: [0.3, 0.3, 0]
     }},
-    steps: [[0, { L: { ...TEMPLE(L), rub: { x: 0, y: 0.01, z: 0.01, hz: 1.4 } }, R: { ...TEMPLE(R), rub: { x: 0, y: 0.01, z: 0.01, hz: 1.4, phase: Math.PI } }, ms: 1000 }],
-      [3600, { L: null, R: null, ms: 1000 }]]
+    steps: [[0, { R: { ...TEMPLE(R), rub: { y: 0.006, z: 0.004, hz: 0.84 } }, ms: 1050 }],
+      [3730, { R: null, ms: 1020 }]]
   },
 
   // Sore / stiff neck or throat: rubs the front-side of the neck, stretches the head away.
@@ -282,13 +282,28 @@ function bodyInfo(head) {
   const avatar = head.armature;
   let c = bodyCache.get(avatar);
   if (c) return c;
-  const ray = [], torso = [];
+  const ray = [], torso = [], headMeshes = [];
   head.scene.traverse(o => {
     if (!o.isMesh || /eye|teeth|tongue/i.test(o.name)) return;
     let a = o; while (a && a !== avatar && a !== head.scene) a = a.parent;
     if (!o.isSkinnedMesh && a !== avatar) return; // chair etc.
     const dom = o.isSkinnedMesh ? dominantBones(o) : null;
     ray.push({ mesh: o, dom });
+    if (dom) {
+      const headIndex = o.skeleton.bones.findIndex(b => b.name === 'Head');
+      if (headIndex >= 0 && dom.includes(headIndex)) {
+        // Raycast the same posed vertices for every finger instead of
+        // re-skinning every triangle for every one of the fifteen probes.
+        const geometry = new THREE.BufferGeometry();
+        const xyz = new Float32Array(o.geometry.attributes.position.count * 3);
+        geometry.setAttribute('position', new THREE.BufferAttribute(xyz, 3));
+        geometry.setIndex(o.geometry.index);
+        geometry.groups = o.geometry.groups;
+        const surface = new THREE.Mesh(geometry, o.material);
+        surface.userData.source = o;
+        headMeshes.push(surface);
+      }
+    }
     if (dom && !/hair|glass/i.test(o.name)) {
       const idx = [];
       for (let i = 0; i < dom.length; i += 2) if (TORSO_BONE.test(o.skeleton.bones[dom[i]].name)) idx.push(i);
@@ -301,19 +316,23 @@ function bodyInfo(head) {
     const b = avatar.getObjectByName(n);
     if (b) rest[n] = b.getWorldQuaternion(Qt()).invert();
   }
-  c = { ray, torso, rest, meshes: ray.map(r => r.mesh), raycaster: new THREE.Raycaster() };
+  c = { ray, torso, headMeshes, rest, meshes: ray.map(r => r.mesh), raycaster: new THREE.Raycaster() };
   bodyCache.set(avatar, c);
   return c;
 }
 
 /** First body surface point along the ray, ignoring the moving arm itself. */
-function bodySurface(head, origin, dir, side, far = 0.6) {
+function bodySurface(head, origin, dir, side, far = 0.6, headOnly = false) {
   const info = bodyInfo(head);
   const own = new RegExp('^' + SIDE[side] + '(Arm|ForeArm|Hand)');
   info.raycaster.set(origin, dir); info.raycaster.far = far;
-  for (const hit of info.raycaster.intersectObjects(info.meshes, false)) {
-    const r = info.ray.find(r => r.mesh === hit.object);
-    if (r?.dom && hit.face && own.test(hit.object.skeleton.bones[r.dom[hit.face.a]].name)) continue;
+  const meshes = headOnly ? info.headMeshes : info.meshes;
+  for (const hit of info.raycaster.intersectObjects(meshes, false)) {
+    const mesh = headOnly ? hit.object.userData.source : hit.object;
+    const r = info.ray.find(r => r.mesh === mesh);
+    if (r?.dom && hit.face && own.test(mesh.skeleton.bones[r.dom[hit.face.a]].name)) continue;
+    if (headOnly && r?.dom && hit.face &&
+        !/^Head$/.test(mesh.skeleton.bones[r.dom[hit.face.a]].name)) continue;
     const n = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : dir.clone().negate();
     if (n.dot(dir) > 0) n.negate(); // outward, towards the hand
     return { point: hit.point, normal: n };
@@ -380,13 +399,47 @@ function newArm(side) {
  * Resolve a target spec into anchor-local contact data: raycast the real body surface once,
  * then store everything relative to the anchor bone so it follows the body for free.
  */
+// Build the seated patient's anatomical frame independently of the imported rig's root axes.
+function seatedFrame(A) {
+  const pos = name => A.getObjectByName(name).getWorldPosition(V3());
+  const left = pos('LeftArm').sub(pos('RightArm')).normalize();
+  const up = pos('Spine2').sub(pos('Hips')).normalize();
+  const front = V3().crossVectors(left, up).normalize();
+  up.crossVectors(front, left);
+  return Qt().setFromRotationMatrix(new THREE.Matrix4().makeBasis(left, up, front));
+}
+
 function resolveTarget(head, arm, spec) {
   const A = head.armature, info = bodyInfo(head);
   A.updateMatrixWorld(true);
+  if (spec.migraine) {
+    // A skinned mesh may still have its standing bind-pose bounds.
+    const v = V3();
+    for (const surface of info.headMeshes) {
+      const mesh = surface.userData.source;
+      const xyz = surface.geometry.attributes.position;
+      for (let i = 0; i < xyz.count; i++) {
+        mesh.getVertexPosition(i, v);
+        xyz.setXYZ(i, v.x, v.y, v.z);
+      }
+      surface.matrixWorld.copy(mesh.matrixWorld);
+      surface.geometry.computeBoundingSphere();
+      surface.geometry.computeBoundingBox();
+    }
+  }
   const anchor = A.getObjectByName(spec.b);
   const qa = anchor.getWorldQuaternion(Qt());
-  const aq = A.quaternion.clone();
-  if (info.rest[spec.b]) aq.premultiply(qa.clone().multiply(info.rest[spec.b]));
+  // Align the lateral axis with the eyes when the patient is looking away.
+  // Bone origins stay fixed while the eyeballs rotate.
+  const aq = spec.migraine ? seatedFrame(A) : A.quaternion.clone();
+  const eyeL = spec.migraine && A.getObjectByName('LeftEye');
+  const eyeR = spec.migraine && A.getObjectByName('RightEye');
+  if (eyeL && eyeR) {
+    const x = eyeL.getWorldPosition(V3()).sub(eyeR.getWorldPosition(V3())).normalize();
+    const z = V3().crossVectors(x, V3().set(0, 1, 0).applyQuaternion(qa)).normalize();
+    aq.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, V3().crossVectors(z, x), z));
+  }
+  if (!spec.migraine && info.rest[spec.b]) aq.premultiply(qa.clone().multiply(info.rest[spec.b]));
   const dirW = v => new THREE.Vector3(...v).applyQuaternion(aq).normalize();
   const f = dirW(spec.f), p = dirW(spec.p);
   p.addScaledVector(f, -p.dot(f)).normalize();
@@ -400,20 +453,20 @@ function resolveTarget(head, arm, spec) {
   // hand does not dig its edge or thumb into curved areas.
   const snap = g => {
     if (spec.ray === false) return { c: g, p: p.clone() };
-    const hit = bodySurface(head, g.clone().addScaledVector(p, -0.25), p, arm.side);
+    const hit = bodySurface(head, g.clone().addScaledVector(p, -0.25), p, arm.side, spec.migraine ? 0.31 : 0.6, spec.migraine);
     if (!hit) return { c: g, p: p.clone() };
     // Trust the surface normal only when it roughly agrees with the intended palm direction
     // (thin parts like glasses frames have sideways normals).
     const agree = Math.max(0, Math.min(1, (-hit.normal.dot(p) - 0.5) / 0.3));
     const pn = p.clone().lerp(hit.normal.clone().negate(), SURFACE_ALIGN * agree);
     pn.addScaledVector(f, -pn.dot(f)).normalize();
-    return { c: hit.point.clone().addScaledVector(p, -0.006), p: pn };
+    return { c: hit.point.clone().addScaledVector(p, spec.migraine ? -0.002 : -0.006), p: pn };
   };
   const base = snap(c);
   // Rubbing: precompute the rub loop on the real surface (12 points), so the hand slides over
   // the body instead of cutting into curved areas (upper chest, neck, temples).
   let rub = null;
-  if (spec.rub) {
+  if (spec.rub && spec.migraine !== 'temple') {
     const r = spec.rub, ring = [], pring = [];
     for (let k = 0; k < RUB_STEPS; k++) {
       const ang = 2 * Math.PI * k / RUB_STEPS;
@@ -427,13 +480,24 @@ function resolveTarget(head, arm, spec) {
     rub = { ring, pring, w: 2 * Math.PI * (r.hz || 1), ph: r.phase || 0 };
   }
   return { spec, anchor, local: anchor.worldToLocal(base.c.clone()), f: toLocalDir(f), p: toLocalDir(base.p),
-    thick: spec.thick ?? 0.022, open: spec.open ?? 0.8, rub };
+    templeStroke: spec.migraine === 'temple' ? spec.rub : null, thick: spec.thick ?? 0.022, open: spec.open ?? 0.8, rub };
 }
 
 /** World-space contact, finger and palm directions of a resolved target (incl. rubbing). */
 function targetWorld(t, time, rubGain) {
   const qa = t.anchor.getWorldQuaternion(Qt());
   const local = t.local.clone(), pl = t.p.clone();
+  if (t.templeStroke && rubGain > 0) {
+    // A weighted oval traced in the tangent plane. The pressure stroke takes
+    // longer than the recovery, and the wrist rocks slightly around the finger pads.
+    const phase = time * t.templeStroke.hz * 2 * Math.PI;
+    const stroke = phase + 0.28 * Math.sin(phase);
+    const across = V3().crossVectors(t.f, t.p).normalize();
+    const toLocalLength = 1 / t.anchor.getWorldScale(V3()).y;
+    local.addScaledVector(t.f, rubGain * toLocalLength * t.templeStroke.y * Math.sin(stroke));
+    local.addScaledVector(across, rubGain * toLocalLength * t.templeStroke.z * Math.cos(stroke));
+    pl.applyAxisAngle(across, rubGain * 0.045 * Math.sin(stroke));
+  }
   if (t.rub && rubGain > 0) {
     const u = ((((t.rub.w * time + t.rub.ph) / (2 * Math.PI)) % 1) + 1) % 1 * RUB_STEPS;
     const i = Math.floor(u), k = u - i, ring = t.rub.ring;
@@ -449,21 +513,30 @@ function targetWorld(t, time, rubGain) {
     pl.lerp(t.rub.pring[i].clone().lerp(t.rub.pring[(i + 1) % RUB_STEPS], k), rubGain).normalize();
   }
   const f = t.f.clone().applyQuaternion(qa).normalize(), p = pl.applyQuaternion(qa);
-  p.addScaledVector(f, -p.dot(f)).normalize();
+  if (t.templeStroke) {
+    p.normalize();
+    f.addScaledVector(p, -p.dot(f)).normalize();
+  } else {
+    p.addScaledVector(f, -p.dot(f)).normalize();
+  }
   return { c: t.anchor.localToWorld(local), f, p };
 }
 
 /** Pick the elbow pole for a wrist target: least arm/body penetration, elbow low, close to `prefer`. */
-function choosePole(head, arm, W, contact, prefer) {
+function choosePole(head, arm, W, contact, prefer, migraine, points) {
   const A = head.armature;
-  const outward = new THREE.Vector3(arm.side === 'L' ? 1 : -1, 0, 0).applyQuaternion(A.quaternion);
+  const frame = migraine ? seatedFrame(A) : A.quaternion;
+  const outward = new THREE.Vector3(arm.side === 'L' ? 1 : -1, 0, 0).applyQuaternion(frame);
   const S = A.getObjectByName(arm.names.U).getWorldPosition(V3());
   const E0 = A.getObjectByName(arm.names.F).getWorldPosition(V3());
   const H0 = A.getObjectByName(arm.names.H).getWorldPosition(V3());
   const a = S.distanceTo(E0), b = E0.distanceTo(H0);
-  const pts = torsoPoints(head).filter(q => q.distanceTo(S) > 0.12);
+  const pts = points.filter(q => {
+    const d = q.distanceToSquared(S);
+    return d > 0.12 ** 2 && d < (a + b + 0.055) ** 2;
+  });
   const spine = A.getObjectByName('Spine2').getWorldPosition(V3());
-  const back = new THREE.Vector3(0, 0, -1).applyQuaternion(A.quaternion);
+  const back = new THREE.Vector3(0, 0, -1).applyQuaternion(frame);
   const axis = V3().subVectors(W, S).normalize();
   const base = prefer.clone().addScaledVector(axis, -prefer.dot(axis));
   if (base.lengthSq() < 1e-6) base.set(0, -1, 0);
@@ -483,7 +556,8 @@ function choosePole(head, arm, W, contact, prefer) {
       + 1.5 * Math.max(0, rise + 0.04)                            // elbow not above the shoulder
       + 2.0 * Math.max(0, rise + 0.15) * Math.max(0, side - 0.06) // a raised elbow must not stick out sideways
       + 0.6 * Math.max(0, V3().subVectors(E, spine).dot(back) - 0.05); // not behind the back
-    if (!best || score < best.score) best = { score, pole };
+    const behind = migraine ? Math.max(0, V3().subVectors(E, S).dot(back)) : 0;
+    if (!best || behind < best.behind || (behind === best.behind && score < best.score)) best = { score, pole, behind };
   }
   // Store relative to the chest so the elbow follows the torso.
   const qc = A.getObjectByName('Spine2').getWorldQuaternion(Qt()).invert();
@@ -521,7 +595,9 @@ function handPath(W0, Wt, out, bow, palm) {
  * Direction the hand path bows towards: forward and out to the arm's own side (follows the
  * chest when leaning), so hands go up and down along the sides, not across the chest.
  */
-function bowDir(head, side) {
+function bowDir(head, side, migraine) {
+  if (migraine) return new THREE.Vector3(side === 'L' ? 0.55 : -0.55, 0, 1)
+    .applyQuaternion(seatedFrame(head.armature)).normalize();
   const A = head.armature, sp = A.getObjectByName('Spine2'), rest = bodyInfo(head).rest.Spine2;
   const q = A.quaternion.clone();
   if (rest) q.premultiply(sp.getWorldQuaternion(Qt()).multiply(rest));
@@ -532,9 +608,8 @@ function bowDir(head, side) {
  * Smallest forward bow (m) for the lap <-> target path so the hand stays >= 7 cm from the torso
  * and head along the way (the end near the target is allowed to touch).
  */
-function pathClearance(head, side, W0, Wt, contact, palm) {
-  const fw = bowDir(head, side);
-  const pts = torsoPoints(head);
+function pathClearance(head, side, W0, Wt, contact, palm, migraine, pts = torsoPoints(head)) {
+  const fw = bowDir(head, side, migraine);
   for (let bow = 0.06; bow <= 0.4; bow += 0.03) {
     const path = handPath(W0, Wt, fw, bow, palm);
     let ok = true;
@@ -550,12 +625,110 @@ function pathClearance(head, side, W0, Wt, contact, palm) {
   return 0.4;
 }
 
+// Local flexion is about +X on the TalkingHead finger chains. Keep the two
+// contact fingers soft and the unused fingers successively more folded.
+const fingerFlex = {
+  temple: [[0.20, 0.27, 0.16], [0.16, 0.30, 0.18], [0.34, 0.54, 0.30], [0.48, 0.69, 0.38]],
+  eyes:   [[0.08, 0.14, 0.10], [0.10, 0.18, 0.12], [0.15, 0.22, 0.16], [0.22, 0.32, 0.20]],
+  mouth:  [[0.20, 0.34, 0.18], [0.22, 0.36, 0.20], [0.28, 0.42, 0.24], [0.34, 0.49, 0.30]]
+};
+
+const handRigs = new WeakMap();
+
+function handRig(hand) {
+  let rig = handRigs.get(hand);
+  if (rig) return rig;
+  const joints = [], probes = [];
+  const mirror = hand.name.startsWith('Left') ? 1 : -1;
+  ['Index', 'Middle', 'Ring', 'Pinky'].forEach((name, i) => {
+    for (let j = 0; j < 3; j++) {
+      const bone = hand.getObjectByName(hand.name + name + (j + 1));
+      if (!bone) continue;
+      const spread = j === 0 ? (1.1 - i) * 0.045 * mirror : 0;
+      const poses = {};
+      for (const [kind, angles] of Object.entries(fingerFlex)) {
+        poses[kind] = Qt().setFromEuler(new THREE.Euler(angles[i][j], 0, spread));
+      }
+      joints.push({ bone, poses });
+    }
+  });
+  for (const finger of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) {
+    for (const joint of [2, 3, 4]) {
+      const bone = hand.getObjectByName(hand.name + finger + joint);
+      if (bone) probes.push({ bone, radius: joint === 4 ? 0.003 : 0.007 });
+    }
+  }
+  rig = { joints, probes, index: hand.getObjectByName(hand.name + 'Index4'), middle: hand.getObjectByName(hand.name + 'Middle4') };
+  handRigs.set(hand, rig);
+  return rig;
+}
+
+function shapeFingers(hand, kind, amount, previous, mix) {
+  for (const { bone, poses } of handRig(hand).joints) {
+    const target = previous && mix < 1 ? poses[previous].clone().slerp(poses[kind], mix) : poses[kind];
+    bone.quaternion.slerp(target, amount);
+  }
+  hand.updateMatrixWorld(true);
+}
+
+// Measure the pad position in the posed hand before IK. Targeting the tips
+// lets the wrist move as the fingers curl without pushing the palm into the skull.
+function contactOffset(A, arm, kind) {
+  const H = A.getObjectByName(arm.names.H);
+  const { index, middle } = handRig(H);
+  if (!index || !middle) return null;
+  const origin = H.getWorldPosition(V3()), inverse = H.getWorldQuaternion(Qt()).invert();
+  const a = index.getWorldPosition(V3()).sub(origin).applyQuaternion(inverse);
+  const b = middle.getWorldPosition(V3()).sub(origin).applyQuaternion(inverse);
+  const depth = Math.max(a.z, b.z);
+  const offset = a.lerp(b, 0.5);
+  offset.z = depth;
+  // For covering gestures the pads extend past the contact point; the
+  // middle phalanges support the brow or rest in front of the lips.
+  if (kind !== 'temple') offset.y *= kind === 'eyes' ? 0.77 : 0.74;
+  return offset;
+}
+
 /** Wrist position for a contact point. */
-function wristFor(head, arm, w, thick) {
+function wristFor(head, arm, w, thick, kind, fromKind, mix = 1) {
   const A = head.armature;
+  if (kind) {
+    const offset = contactOffset(A, arm, kind);
+    if (offset) {
+      if (fromKind && mix < 1) offset.lerp(contactOffset(A, arm, fromKind), 1 - mix);
+      const clearance = kind === 'eyes' ? 0.014 : 0.003;
+      return w.c.clone().sub(offset.applyQuaternion(handQuat(w.f, w.p))).addScaledVector(w.p, -clearance);
+    }
+  }
   const len = A.getObjectByName(arm.names.M).getWorldPosition(V3())
     .distanceTo(A.getObjectByName(arm.names.H).getWorldPosition(V3())) || 0.09;
   return w.c.clone().addScaledVector(w.f, -0.55 * len).addScaledVector(w.p, -thick);
+}
+
+// Fit the whole hand to the current face, including the frames of the glasses.
+// Probe once when starting the gesture; follow the resulting head-local contact
+// during playback without raycasting the skinned character on every frame.
+function fingerClearance(head, arm, target, world) {
+  const H = head.armature.getObjectByName(arm.names.H), rig = handRig(H);
+  const saved = rig.joints.map(j => j.bone.quaternion.clone());
+  const kind = target.spec.migraine;
+  let lift = 0;
+  try {
+    shapeFingers(H, kind, 1, null, 1);
+    const wrist = wristFor(head, arm, world, target.thick, kind);
+    const rotation = handQuat(world.f, world.p).multiply(H.getWorldQuaternion(Qt()).invert());
+    const origin = H.getWorldPosition(V3());
+    for (const { bone, radius } of rig.probes) {
+      const point = bone.getWorldPosition(V3()).sub(origin).applyQuaternion(rotation).add(wrist);
+      const rayStart = point.clone().addScaledVector(world.p, -0.10);
+      const hit = bodySurface(head, rayStart, world.p, arm.side, 0.15, true);
+      if (hit) lift = Math.max(lift, radius - hit.point.sub(point).dot(world.p));
+    }
+  } finally {
+    rig.joints.forEach(({ bone }, i) => bone.quaternion.copy(saved[i]));
+    H.updateMatrixWorld(true);
+  }
+  return lift;
 }
 
 /** Two-bone IK: place the wrist (Hand bone) at W with the elbow bent towards `pole`. */
@@ -569,6 +742,13 @@ function solveArm(U, F, H, S, W, a, b, pole, memo = null) {
 // --- Per-frame update -------------------------------------------------------------
 function driveArm(head, arm, dt) {
   if (arm.e <= 0 && arm.dir <= 0) { arm.e = 0; arm.dir = 0; return; }
+  if (arm.cur.spec.migraine) {
+    // Gesture steps are scheduled in wall time. TalkingHead caps dt when
+    // rendering slows; using that capped value leaves the hands mid-reach.
+    const now = performance.now();
+    dt = now - arm.lastUpdate;
+    arm.lastUpdate = now;
+  }
   arm.t += dt / 1000;
   arm.e = Math.min(1, Math.max(0, arm.e + arm.dir * dt / arm.dur));
   if (arm.move < 1) arm.move = Math.min(1, arm.move + dt / arm.moveDur);
@@ -584,7 +764,9 @@ function driveArm(head, arm, dt) {
   const a = S.distanceTo(E0), b = E0.distanceTo(W0);
 
   // Target: current contact (blending from the previous one while moving along the body).
-  const rubBase = arm.dir >= 0 ? smoother((arm.e - 0.85) / 0.15) : s * s;
+  const rubBase = arm.cur.spec.migraine === 'temple'
+    ? smoother((arm.e - 0.94) / 0.06) * smoother((arm.t - arm.arrivalTime) / 0.30)
+    : arm.dir >= 0 ? smoother((arm.e - 0.85) / 0.15) : s * s;
   let w = targetWorld(arm.cur, arm.t, rubBase * m);
   let poleT = poleWorld(head, arm.cur.pole);
   if (arm.from && m < 1) {
@@ -597,11 +779,13 @@ function driveArm(head, arm, dt) {
     poleT = poleWorld(head, arm.from.pole).lerp(poleT, m).normalize();
   }
   const thick = arm.from && m < 1 ? arm.from.thick + (arm.cur.thick - arm.from.thick) * m : arm.cur.thick;
-  const Wt = wristFor(head, arm, w, thick);
+  const kind = arm.cur.spec.migraine;
+  if (kind) shapeFingers(H, kind, smoother(Math.min(1, arm.e * 1.28)), arm.from?.spec.migraine, m);
+  const Wt = wristFor(head, arm, w, thick, kind, arm.from?.spec.migraine, m);
 
   // Path from the lap to the target: a curve that bows out in front of the body far enough to
   // keep the hand clear of it (bow size chosen per movement, see pathClearance).
-  const Wp = handPath(W0, Wt, bowDir(head, arm.side), arm.bow ?? 0.12, w.p)(s);
+  const Wp = handPath(W0, Wt, bowDir(head, arm.side, arm.cur.spec.migraine), arm.bow ?? 0.12, w.p)(s);
 
   // Elbow direction: take it from a joint-space blend between the lap pose and the arm solved
   // on the target. That blend is continuous by construction, so the elbow never flips.
@@ -624,7 +808,7 @@ function driveArm(head, arm, dt) {
 
   // Open the fingers on contact (fist deltas from handFist* are kept when open = 0).
   const open = (arm.from && m < 1 ? arm.from.open + (arm.cur.open - arm.from.open) * m : arm.cur.open) * s;
-  if (open > 0) for (const n of FINGERS[arm.side]) {
+  if (!kind && open > 0) for (const n of FINGERS[arm.side]) {
     const bone = A.getObjectByName(n);
     if (bone) bone.quaternion.slerp(IDENTITY, open);
   }
@@ -636,14 +820,33 @@ function driveArm(head, arm, dt) {
 // --- Driver / API -------------------------------------------------------------------
 const drivers = new WeakMap();
 
+// The upper body inclines into the leading hand after contact and settles
+// back as it leaves. TalkingHead restores the seated base pose each frame.
+function leanIntoHands(head, driver, dt) {
+  let support = 0;
+  for (const arm of Object.values(driver.arms)) {
+    if (!arm.cur) continue;
+    const m = smoother(arm.move);
+    const weight = (arm.cur.templeStroke ? m : 0) + (arm.from?.templeStroke ? 1 - m : 0);
+    support = Math.max(support, weight * smoother((arm.e - 0.45) / 0.55));
+  }
+  driver.lean = THREE.MathUtils.damp(driver.lean, support, 5, dt / 1000);
+  if (driver.lean < 0.0001) return;
+  const spine = head.armature.getObjectByName('Spine1');
+  if (!head.poseTarget?.props['Spine1.quaternion'] || !spine) return;
+  spine.quaternion.multiply(Qt().setFromEuler(new THREE.Euler(0.105 * driver.lean, 0, 0.032 * driver.lean)));
+  spine.updateMatrixWorld(true);
+}
+
 function getDriver(head) {
   let d = drivers.get(head);
   if (d) return d;
-  d = { arms: { L: newArm('L'), R: newArm('R') }, timers: [] };
+  d = { arms: { L: newArm('L'), R: newArm('R') }, timers: [], lean: 0 };
   const prev = head.opt.update;
   head.opt.update = dt => {
     prev?.(dt);
     if (!head.armature) return;
+    leanIntoHands(head, d, dt);
     for (const arm of Object.values(d.arms)) if (arm.cur) driveArm(head, arm, dt);
   };
   drivers.set(head, d);
@@ -669,23 +872,32 @@ function command(head, arm, spec, ms) {
     if (!arm.cur || arm.dir < 0) return;
     // Re-plan the way back only when the hand is on the body (the path shape at s = 1 does not
     // depend on the bow); mid-way it would make the hand jump. A slide in progress continues.
-    if (arm.e >= 1 && arm.move >= 1) {
+    if (!arm.cur.spec.migraine && arm.e >= 1 && arm.move >= 1) {
       const A = head.armature, w = targetWorld(arm.cur, arm.t, 1);
       arm.bow = pathClearance(head, arm.side, A.getObjectByName(arm.names.H).getWorldPosition(V3()), wristFor(head, arm, w, arm.cur.thick), w.c, w.p);
     }
-    arm.dir = -1; arm.dur = ms * (arm.e || 1);
+    arm.lastUpdate = performance.now();
+    arm.dir = -1; arm.dur = arm.cur.spec.migraine ? ms : ms * (arm.e || 1);
     return;
   }
+  arm.lastUpdate = performance.now();
+  if (spec.migraine === 'temple') arm.arrivalTime = arm.e > 0 ? arm.t : ms / 1000;
   const t = resolveTarget(head, arm, spec);
+  const points = torsoPoints(head);
   const w = targetWorld(t, 0, 0);
-  const Wt = wristFor(head, arm, w, t.thick);
+  if (spec.migraine) {
+    const lift = fingerClearance(head, arm, t, w);
+    w.c.addScaledVector(w.p, -lift);
+    t.local.copy(t.anchor.worldToLocal(w.c.clone()));
+  }
+  const Wt = wristFor(head, arm, w, t.thick, spec.migraine);
   if (arm.cur && arm.e > 0) {
     // Already out of the lap (holding, reaching or leaving): slide smoothly to the new contact.
     const prefer = arm.cur.pole ? poleWorld(head, arm.cur.pole) : V3().set(0, -1, 0);
-    t.pole = choosePole(head, arm, Wt, w.c, prefer);
+    t.pole = choosePole(head, arm, Wt, w.c, prefer, spec.migraine, points);
     const from = arm.from && arm.move < 1 ? frozenBlend(head, arm) : arm.cur;
     const w0 = targetWorld(from, arm.t, 1);
-    arm.moveBulge = Math.min(0.03, 0.25 * w0.c.distanceTo(w.c));
+    arm.moveBulge = Math.min(spec.migraine ? 0.065 : 0.03, 0.25 * w0.c.distanceTo(w.c));
     arm.from = from; arm.cur = t; arm.move = 0; arm.moveDur = ms;
     if (arm.dir <= 0) { arm.dir = 1; arm.dur = ms; }
   } else {
@@ -693,8 +905,8 @@ function command(head, arm, spec, ms) {
     const A = head.armature;
     const S = A.getObjectByName(arm.names.U).getWorldPosition(V3());
     const E0 = A.getObjectByName(arm.names.F).getWorldPosition(V3());
-    t.pole = choosePole(head, arm, Wt, w.c, E0.sub(S));
-    if (!arm.e) arm.bow = pathClearance(head, arm.side, A.getObjectByName(arm.names.H).getWorldPosition(V3()), Wt, w.c, w.p);
+    t.pole = choosePole(head, arm, Wt, w.c, E0.sub(S), spec.migraine, points);
+    if (!arm.e) arm.bow = pathClearance(head, arm.side, A.getObjectByName(arm.names.H).getWorldPosition(V3()), Wt, w.c, w.p, spec.migraine, points);
     arm.cur = t; arm.from = null; arm.move = 1; arm.dir = 1; arm.dur = ms; if (!arm.e) arm.t = 0;
   }
 }

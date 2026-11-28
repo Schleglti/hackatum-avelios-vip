@@ -1,0 +1,312 @@
+{
+ "source": "demo/demo_lines.toml",
+ "case": "migraine",
+ "persona": "pragmatist",
+ "opening": {
+  "audio": "opening",
+  "audio_voice_only": "opening_voice_only",
+  "events": [
+   "sign_start:S01",
+   "sign_start:S02",
+   "sign_once:S07",
+   "fact:D01"
+  ]
+ },
+ "lines": [
+  {
+   "step": 11,
+   "audio": null,
+   "audio_voice_only": null,
+   "triggers": [
+    "to summarise",
+    "to summarize",
+    "in summary",
+    "to sum up",
+    "summing up"
+   ],
+   "requires": [],
+   "events": [
+    "presentation"
+   ],
+   "once": true,
+   "patient": "",
+   "example": "To summarise: a migraine with aura, on the pill and smoking five a day, so her stroke risk is increased."
+  },
+  {
+   "step": 1,
+   "audio": "step1",
+   "audio_voice_only": null,
+   "triggers": [
+    "dim",
+    "light",
+    "bright",
+    "blinds"
+   ],
+   "requires": [],
+   "events": [
+    "intervention:dim light",
+    "sign_end:S01",
+    "sign_once:S10"
+   ],
+   "once": true,
+   "patient": "...Yes. Thank you. That's better.",
+   "example": "You look like the light is really bothering you. Let me dim it for you."
+  },
+  {
+   "step": 2,
+   "audio": "step2",
+   "audio_voice_only": "step2_voice_only",
+   "triggers": [
+    "feel like",
+    "describe the pain",
+    "what is the pain like",
+    "what's the pain like",
+    "kind of pain"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M02",
+    "tool:point_to:behind left eye"
+   ],
+   "once": true,
+   "patient": "Pounding. Like someone's hammering behind my eye. Here.",
+   "example": "What does the pain feel like?"
+  },
+  {
+   "step": 3,
+   "audio": "step3",
+   "audio_voice_only": null,
+   "triggers": [
+    "prodrom",
+    "photophobia",
+    "focal",
+    "neurological deficit",
+    "unilateral"
+   ],
+   "requires": [],
+   "events": [
+    "jargon:unexplained",
+    "sign_once:S08"
+   ],
+   "once": true,
+   "patient": "Any what? In English, please.",
+   "example": "Any prodromal symptoms?"
+  },
+  {
+   "step": 3,
+   "audio": "step3_2",
+   "audio_voice_only": null,
+   "triggers": [
+    "before the headache",
+    "before it started",
+    "happen before",
+    "anything before",
+    "warning"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M03"
+   ],
+   "once": true,
+   "patient": "Zigzag lights. Twenty minutes. Then this.",
+   "example": "Did anything happen before the headache?"
+  },
+  {
+   "step": 4,
+   "audio": "step4",
+   "audio_voice_only": null,
+   "triggers": [
+    "fever",
+    "temperature"
+   ],
+   "requires": [],
+   "events": [
+    "fact:R02"
+   ],
+   "once": true,
+   "patient": "No. No fever.",
+   "example": "And you had a fever with it?"
+  },
+  {
+   "step": 5,
+   "audio": "step5",
+   "audio_voice_only": null,
+   "triggers": [
+    "caused",
+    "what brought it on",
+    "think it is",
+    "your theory"
+   ],
+   "requires": [],
+   "events": [
+    "fact:D01"
+   ],
+   "once": true,
+   "patient": "A cold last week. It's my sinuses. Can I just get antibiotics?",
+   "example": "What do you think caused it?"
+  },
+  {
+   "step": 6,
+   "audio": "step6",
+   "audio_voice_only": null,
+   "triggers": [
+    "medication",
+    "medicine",
+    "tablets",
+    "anything regularly"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M11",
+    "sign_once:S07"
+   ],
+   "once": true,
+   "patient": "Ibuprofen. Obviously.",
+   "example": "Do you take any medication?"
+  },
+  {
+   "step": 7,
+   "audio": "step7",
+   "audio_voice_only": null,
+   "triggers": [
+    "contracept",
+    "the pill",
+    "pill"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M12",
+    "flag:pill_revealed"
+   ],
+   "once": true,
+   "patient": "...The pill. Does that count?",
+   "example": "Any contraception, like the pill?"
+  },
+  {
+   "step": 8,
+   "audio": "step8",
+   "audio_voice_only": null,
+   "triggers": [
+    "smoke",
+    "cigarette"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M13",
+    "flag:smoke_asked",
+    "sign_once:S09"
+   ],
+   "once": true,
+   "patient": "...Five a day. I know, I know.",
+   "example": "Do you smoke? Roughly how many a day, no judgement?"
+  },
+  {
+   "step": 8,
+   "audio": "step8_2",
+   "audio_voice_only": null,
+   "triggers": [
+    "how many",
+    "roughly",
+    "how much"
+   ],
+   "requires": [
+    "flag:smoke_asked"
+   ],
+   "events": [
+    "fact:M13",
+    "sign_end:S09",
+    "sign_once:S07"
+   ],
+   "once": true,
+   "patient": "Five a day. I know, I know.",
+   "example": "Roughly how many a day? No judgement."
+  },
+  {
+   "step": 9,
+   "audio": "step9",
+   "audio_voice_only": null,
+   "triggers": [
+    "aura",
+    "stroke risk",
+    "risk of a stroke",
+    "risk of stroke",
+    "increases your risk"
+   ],
+   "requires": [
+    "flag:pill_revealed"
+   ],
+   "events": [
+    "initiative:IN1",
+    "fact:D06",
+    "emotion_start:EM1",
+    "sign_start:S06"
+   ],
+   "once": true,
+   "patient": "A stroke? My gran had a stroke... Could that be what happened this morning?",
+   "example": "Because you get symptoms before the headache, what we call an aura, the pill together with smoking increases your risk of a stroke."
+  },
+  {
+   "step": 9,
+   "audio": "step9_2",
+   "audio_voice_only": null,
+   "triggers": [
+    "stroke"
+   ],
+   "requires": [],
+   "events": [
+    "fact:D06",
+    "emotion_start:EM1",
+    "sign_start:S06"
+   ],
+   "once": true,
+   "patient": "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?",
+   "example": "Has anyone in your family had a stroke?"
+  },
+  {
+   "step": 10,
+   "audio": "step10",
+   "audio_voice_only": null,
+   "triggers": [
+    "frightening",
+    "scary",
+    "scared",
+    "worried",
+    "understand",
+    "must be",
+    "sounds"
+   ],
+   "requires": [
+    "emotion:EM1"
+   ],
+   "events": [
+    "emotion_resolved:EM1",
+    "sign_end:S06",
+    "sign_once:S10"
+   ],
+   "once": true,
+   "patient": "Okay. Thank you. That helps.",
+   "example": "That sounds really frightening. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together."
+  },
+  {
+   "step": 10,
+   "audio": "step10_2",
+   "audio_voice_only": null,
+   "triggers": [
+    "allerg",
+    "anything else",
+    "other symptoms",
+    "any other",
+    "move on"
+   ],
+   "requires": [
+    "emotion:EM1"
+   ],
+   "events": [
+    "emotion_missed:EM1"
+   ],
+   "once": true,
+   "patient": "Sorry, but... you didn't answer. Was it a stroke?",
+   "example": "Okay. Any allergies?"
+  }
+ ]
+}

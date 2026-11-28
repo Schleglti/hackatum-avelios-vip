@@ -15,7 +15,35 @@
     #panel kbd { font:inherit; opacity:.7; margin-right:4px; }
     #panel label { font-size:13px; display:flex; justify-content:space-between; gap:8px; }
     #status { position:absolute; left:12px; bottom:12px; font-size:13px; opacity:.8; }
+    #panel button.line { background:#7a3fb0; }
+    #panel button.line.vo { background:#4b3366; }
+    #panel button.line.played { outline:2px solid #fff6; }
+    #subs { position:absolute; left:50%; bottom:44px; transform:translateX(-50%); max-width:min(720px, 90vw); text-align:center;
+            font-size:22px; line-height:1.35; text-shadow:0 2px 6px #000; pointer-events:none; }
+    #log { position:absolute; right:12px; top:12px; width:300px; max-width:40vw; max-height:45vh; overflow-y:auto;
+           font:12px/1.4 ui-monospace, Menlo, monospace; background:#0008; border-radius:6px; padding:6px 8px; }
+    #log:empty { display:none; }
+    #panel .row { display:flex; gap:5px; }
+    #panel .row > * { flex:1; }
+    #panel button.go { background:#b8572a; }
+    #panel button.mic.on { background:#c0392b; }
+    #say { padding:6px 8px; border-radius:6px; border:1px solid #555; background:#111; color:#eee; font-size:12.5px; }
+    #heard { font-size:12px; line-height:1.35; opacity:.85; min-height:1.35em; }
+    #heard .ok { color:#7ee787; } #heard .miss { color:#ff9b72; }
   </style>
+  <script>
+    // Show load errors on screen (a failed module import would otherwise leave "Loading…" forever).
+    const showErr = msg => {
+      const el = document.getElementById('status');
+      if (el) { el.style.color = '#ff9b72'; el.style.opacity = 1; el.textContent = 'Error: ' + msg; }
+      console.error(msg);
+    };
+    window.addEventListener('error', e => showErr((e.message || 'load error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')
+      + (e.target && e.target !== window && e.target.src ? ' ' + e.target.src : '')), true);
+    window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || String(e.reason)));
+    setTimeout(() => { if (!window.__ready && document.getElementById('status')?.textContent === 'Loading…')
+      showErr('still loading after 20 s: open the console (Cmd+Option+J) for details'); }, 20000);
+  </script>
   <script type="importmap">
   { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.186/build/three.module.js/+esm",
@@ -31,6 +59,16 @@
     <div class="grid" id="faceAnims"></div>
     <h4>Hands &amp; body</h4>
     <div class="grid" id="handAnims"></div>
+    <h4>Live demo: talk to Emma</h4>
+    <div class="row">
+      <button class="go" id="startDemo">▶ Start demo</button>
+      <button class="mic" id="mic">🎤 Mic: OFF</button>
+    </div>
+    <input id="say" placeholder="…or type the student's line + Enter">
+    <div id="heard"></div>
+    <h4>Emma: demo lines (voice + lip sync)</h4>
+    <div class="grid" id="lines"></div>
+    <label><span>Voice-only variants</span><input id="vo" type="checkbox"></label>
     <h4>Controls</h4>
     <button class="alt" id="mood">Mood: neutral → migraine</button>
     <button class="alt" id="auto">Auto demo: OFF</button>
@@ -39,10 +77,14 @@
     <label>Camera Y <input id="camy" type="range" min="-1" max="3" step="0.05" value="0"></label>
   </div>
   <div id="status">Loading…</div>
+  <div id="subs"></div>
+  <div id="log"></div>
 
   <script type="module">
     import * as THREE from "three";
     import { TalkingHead } from "talkinghead";
+    import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
+    import { reactToLine } from "./demo_reactions.mjs";
     import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView, waitForPose }
       from "./patient_anims.mjs";
 
@@ -62,7 +104,7 @@
       ['w', 'handOverMouth', 'Nausea (hand on mouth)', 'hand'],
       ['e', 'wipeSweat',     'Wipes sweat',            'hand'],
       ['r', 'headInHands',   'Head in hands',          'hand'],
-      ['t', 'templeRub',     'Rubs temples',           'hand'],
+      ['t', 'templeRub',     'Rubs right temple',           'hand'],
       ['y', 'neckRub',       'Rubs neck',              'hand'],
       ['u', 'shiver',        'Chills / shivering',     'hand'],
     ];
@@ -148,6 +190,156 @@
       const a = ANIMS.find(a => a[0] === e.key.toLowerCase());
       if (a) playPatientAnim(head, a[1], opts());
     });
+
+    // --- Emma: pre-generated demo lines (scripts/gen_emma_voice.py -> audio/emma/manifest.json) -----------
+    // Each line plays with TalkingHead's speakAudio() using ElevenLabs word timings (exact lip sync),
+    // shows a subtitle and fires the line's events from demo/demo_lines.toml.
+    // Events that already have an animation trigger it; all events are logged with a timestamp.
+    const EVENT_ANIMS = {
+      'sign_start:S01': 'photophobia',   // A10 light sensitivity (face only for now)
+      'sign_start:S02': 'templeRub',     // A11 hand to the temple
+      'sign_once:S08':  'confused',      // A15 confusion at jargon
+    };
+    const logEl = document.getElementById('log'), subs = document.getElementById('subs');
+    const t0 = performance.now();
+    const log = (type, detail) => {
+      const t = ((performance.now() - t0) / 1000).toFixed(1).padStart(6);
+      logEl.insertAdjacentHTML('afterbegin', `<div>${t}s  ${type}  ${detail}</div>`);
+      console.log('[demo]', t, type, detail);
+    };
+    const audioCache = new Map();
+    async function loadAudio(url) {
+      if (!audioCache.has(url)) audioCache.set(url, fetch(url, { cache: 'no-store' }).then(r => r.arrayBuffer()).then(b => head.audioCtx.decodeAudioData(b)));
+      return audioCache.get(url);
+    }
+    let muteUntil = 0;                       // the microphone ignores speech until Emma has finished
+    let lastPatient = '';                    // Emma's last line (to ignore it if the mic picks it up)
+    const mic = { pause() {}, resume() {} }; // set to the speech listener below
+    const fireEvent = ev => {
+      log('event', ev);
+      if (EVENT_ANIMS[ev]) playPatientAnim(head, EVENT_ANIMS[ev], opts());
+    };
+    async function playLine(line, { events = true } = {}) {
+      await head.audioCtx.resume();          // browsers start audio only after a click
+      const audio = await loadAudio(line.audio);
+      head.stopSpeaking();
+      subs.textContent = '';
+      log('patient', `${line.id}: "${line.text}"`);
+      if (events) line.events.forEach(fireEvent);
+      lastPatient = line.text;
+      // Do not listen while Emma talks (her voice would come back through the speakers).
+      mic.pause();
+      muteUntil = performance.now() + audio.duration * 1000 + 450;
+      clearTimeout(playLine.resume);
+      playLine.resume = setTimeout(() => mic.resume(), audio.duration * 1000 + 450);
+      head.speakAudio({ audio, words: line.words, wtimes: line.wtimes, wdurations: line.wdurations },
+        { lipsyncLang: 'en' }, w => { subs.textContent += w; });
+      clearTimeout(playLine.clear);
+      playLine.clear = setTimeout(() => { subs.textContent = ''; },
+        (line.wtimes.at(-1) || 0) + (line.wdurations.at(-1) || 0) + 1500);
+    }
+    try {
+      const manifest = await (await fetch('./audio/emma/manifest.json', { cache: 'no-store' })).json();
+      const box = document.getElementById('lines'), vo = document.getElementById('vo');
+      const render = () => {
+        box.innerHTML = '';
+        for (const line of manifest.lines) {
+          const isVo = line.id.endsWith('_voice_only');
+          if (isVo !== vo.checked && (isVo || manifest.lines.some(l => l.id === line.id + '_voice_only'))) continue;
+          const b = document.createElement('button');
+          b.className = 'line' + (isVo ? ' vo' : '');
+          b.title = line.text + (line.events?.length ? '\n' + line.events.join(', ') : '');
+          b.textContent = `${line.step} · ${line.text.length > 34 ? line.text.slice(0, 32) + '…' : line.text}`;
+          b.addEventListener('click', () => { b.classList.add('played'); playLine(line); });
+          box.append(b);
+        }
+      };
+      vo.addEventListener('change', render);
+      render();
+      window.playLine = id => playLine(manifest.lines.find(l => l.id === id)); // e.g. playLine('opening')
+
+      // --- Live dialog: speech (or typed text) -> demo_lines.toml rules -> Emma's reply + events -------
+      const demo = await (await fetch('./audio/emma/demo.json', { cache: 'no-store' })).json();
+      const byId = id => manifest.lines.find(l => l.id === id);
+      const heard = document.getElementById('heard');
+      // Early reaction: once the trigger is heard and the student is about half way through the scripted
+      // line (?react=0.5), Emma's animations for that line start; her voice follows when the sentence ends.
+      const REACT_AT = +(P.get('react') || 0.5);
+      const VISUAL = /^(sign_start|sign_end|sign_once|emotion_start|emotion_resolved|emotion_missed|tool):/;
+      let early = null;                      // { index, events: Set } fired for the current utterance
+      const preReact = text => {
+        if (isEcho(text, lastPatient)) return;   // Emma's own voice from the speakers
+        const m = dialog.match(text);
+        if (!m || (early && early.index === m.index) || lineProgress(text, m.line) < REACT_AT) return;
+        early = { index: m.index, line: m.line, events: new Set() };
+        const r = reactToLine(head, m.line.audio);
+        log('early', `step ${m.line.step} at ~${Math.round(Math.min(1, lineProgress(text, m.line)) * 100)}% ("${m.trigger}")` + (r ? ` -> ${r}` : ''));
+        for (const ev of m.line.events) if (VISUAL.test(ev)) { early.events.add(ev); fireEvent(ev); }
+      };
+      const dialog = new DemoDialog(demo, {
+        onReply: (line, said, trigger) => {
+          if (said) {
+            log('student', `"${said}" -> step ${line.step} (${trigger})`);
+            heard.innerHTML = `<span class="ok">✓ step ${line.step}</span> “${said}”`;
+          }
+          const id = (vo.checked && line.audio_voice_only) || line.audio;
+          if (early?.line !== line) {                       // not already reacting since mid-sentence
+            const r = reactToLine(head, line.audio);
+            if (r) log('react', r);
+          }
+          if (id) playLine(byId(id), { events: false });   // events are fired by the dialog
+        },
+        onEvent: ev => {
+          if (early?.events.has(ev)) { log('event', ev + ' (already shown)'); return; }
+          fireEvent(ev);
+        },
+        onMiss: said => {
+          log('student', `"${said}" -> no trigger`);
+          heard.innerHTML = `<span class="miss">✗ no trigger</span> “${said}”`;
+        }
+      });
+      window.dialog = dialog;
+      document.getElementById('startDemo').addEventListener('click', () => {
+        logEl.innerHTML = ''; heard.textContent = '';
+        log('demo', 'start');
+        dialog.start();
+      });
+      const say = document.getElementById('say');
+      say.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && say.value.trim()) { early = null; dialog.handle(say.value.trim()); say.value = ''; }
+        e.stopPropagation();                 // keep the animation shortcuts off while typing
+      });
+      const micBtn = document.getElementById('mic');
+      const listener = new StudentListener({
+        lang: P.get('lang') || 'en-GB',
+        isMuted: () => head.isSpeaking || performance.now() < muteUntil,
+        onInterim: t => { if (t) { heard.textContent = '… ' + t; preReact(t); } },
+        isComplete: t => !!dialog.match(t),
+        onUtterance: t => {
+          if (isEcho(t, lastPatient)) { log('mic', `ignored (Emma's own voice): "${t}"`); early = null; return; }
+          dialog.handle(t); early = null;
+        },
+        onState: st => {
+          log('mic', st);
+          if (st.startsWith('error')) {
+            heard.innerHTML = '<span class="miss">Mic ' + st + '</span>';
+            micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF';
+          }
+        }
+      });
+      mic.pause = () => listener.pause();
+      mic.resume = () => listener.resume();
+      if (!StudentListener.supported()) { micBtn.disabled = true; micBtn.textContent = '🎤 not supported (use Chrome)'; }
+      if (navigator.brave) heard.innerHTML = '<span class="miss">Brave cannot do speech recognition: open this page in Google Chrome</span> (typing below still works)';
+      micBtn.addEventListener('click', async () => {
+        await head.audioCtx.resume();
+        if (listener.on) { listener.stop(); micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF'; }
+        else { listener.start(); micBtn.classList.add('on'); micBtn.textContent = '🎤 Mic: ON'; }
+      });
+    } catch (e) {
+      console.error(e);
+      document.getElementById('lines').textContent = 'No audio/emma/manifest.json (run scripts/gen_emma_voice.py lines)';
+    }
 
     document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? head.start() : head.stop());
   </script>

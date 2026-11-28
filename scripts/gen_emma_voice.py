@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Emma's voice for the live demo: design a voice, save it, pre-generate all scripted lines.
+
+Needs ELEVENLABS_API_KEY in the environment (put it in .env; .env is git-ignored).
+Stdlib only.
+
+  python3 scripts/gen_emma_voice.py design [--voice fear]  # 3 voice previews -> frontend/audio/emma/previews[_fear]/*.mp3
+  python3 scripts/gen_emma_voice.py create --pick 1 [--voice fear]
+                                                           # save a preview as a voice -> voice.json / voice_fear.json
+  python3 scripts/gen_emma_voice.py lines --demo demo/demo_lines.toml
+                                                           # every patient line -> <id>.mp3 + manifest.json
+  python3 scripts/gen_emma_voice.py demo --demo demo/demo_lines.toml
+                                                           # dialog rules (triggers, requires, events) -> demo.json
+
+The manifest holds, per line: text, trigger events and word timings (words, wtimes, wdurations in ms)
+in the format TalkingHead's speakAudio() expects, so the avatar lip-syncs exactly.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import re
+import sys
+import tomllib
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "frontend" / "audio" / "emma"
+API = "https://api.elevenlabs.io"
+
+SPEECH_SPEED = 1.05
+# eleven_v3: most natural acting, understands audio tags like [sighs]; supports character timestamps.
+TTS_MODEL = "eleven_v3"
+
+# Delivery per line (pitch/script.md + persona "pragmatist" in cases/migraine.toml). The spoken words stay exactly
+# as in demo_lines.toml; only [audio tags] are added. Tags are removed again from the lip sync word timings.
+DELIVERY = {  # id: (text with [audio tags], speed)
+    "opening":            ("[sighs] Hi. [impatient, clipped] Can we make this quick? It's my sinuses. I just need antibiotics.", 1.1),
+    "opening_voice_only": ("[sighs] Hi. [impatient, clipped] Can we make this quick? ...Sorry, everything's so bright today. "
+                           "It's my sinuses. I just need antibiotics.", 1.08),
+    "step1":              ("[long exhale] ...Yes. [relieved, softer] Thank you. That's better.", 0.95),
+    "step2":              ("[wincing] Pounding. Like someone's hammering behind my eye. [quietly] Here.", 1.0),
+    "step2_voice_only":   ("[wincing] Pounding. Like someone's hammering behind my left eye.", 1.0),
+    "step3":              ("[irritated, confused] Any what? [snappy] In English, please.", 1.1),
+    "step3_2":            ("[matter-of-fact] Zigzag lights. Twenty minutes. Then this.", 1.05),
+    "step4":              ("[curt] No. No fever.", 1.1),
+    "step5":              ("[impatient] A cold last week. It's my sinuses. [exasperated] Can I just get antibiotics?", 1.1),
+    "step6":              ("[sighs] Ibuprofen. [deadpan, sarcastic] Obviously.", 1.05),
+    "step7":              ("[hesitant] ...The pill. [unsure] Does that count?", 0.95),
+    "step8":              ("[embarrassed, quietly] ...Five a day. [awkward little laugh] I know, I know.", 0.92),
+    "step8_2":            ("[embarrassed, defensive] Five a day. I know, I know.", 0.95),
+    "step9":              ("[scared] A stroke? My gran had a stroke... [worried, faster] Could that be what happened this morning?", 1.08),
+    "step9_2":            ("[quietly] My gran had one. She was 82... [scared] Wait. Could it have been a stroke? This morning?", 1.05),
+    "step10":             ("[relieved exhale] Okay. [softly, warmly] Thank you. That helps.", 0.93),
+    "step10_2":           ("[anxious, insistent] Sorry, but... you didn't answer. Was it a stroke?", 1.03),
+}
+
+# Two voices for Emma (persona "pragmatist", cases/migraine.toml):
+#   default: the irritable lawyer.
+#   fear:    the emotional switch EM1 ("the armour cracks: drops the sarcastic tone, voice shakes, speaks faster",
+#            pitch/script.md step 9). Used for every line that starts or keeps EM1.
+VOICES = {
+    "default": {
+        "file": "voice.json", "previews": "previews",
+        "description": ("Sharp, clipped, irritated voice of a 28 year old British woman in pain, quiet because noise hurts, "
+                        "fast and sarcastic, sighing"),
+        "sample": ("Hi. Can we make this quick? It's my sinuses. I just need antibiotics. Pounding. Like someone's hammering "
+                   "behind my eye. Ibuprofen. Obviously. A stroke? My gran had a stroke... Could that be what happened this morning?"),
+        # Calm delivery: higher stability, little style (more style made her sound close to sobbing).
+        "settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": SPEECH_SPEED},
+    },
+    "fear": {
+        "file": "voice_fear.json", "previews": "previews_fear",
+        "description": ("Young British woman, 28, suddenly frightened: the sarcasm is gone, her voice is quiet, slightly "
+                        "shaky and breathy, she speaks a little faster, worried but composed, not crying"),
+        "sample": ("A stroke? My gran had a stroke... Could that be what happened this morning? My gran had one. She was "
+                   "eighty two... Wait. Could it have been a stroke? Sorry, but... you didn't answer. Was it a stroke?"),
+        "settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": 1.08},
+    },
+}
+FEAR_EVENTS = ("emotion_start:EM1", "emotion_missed:EM1")
+
+
+def load_env():
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            m = re.match(r"\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$", line)
+            if m and not line.lstrip().startswith("#") and m.group(2):
+                os.environ.setdefault(m.group(1), m.group(2).strip("'\""))
+    key = os.environ.get("ELEVENLABS_API_KEY")
+    if not key:
+        sys.exit("ELEVENLABS_API_KEY is not set (add it to .env in the repo root).")
+    return key
+
+
+def post(key: str, path: str, body: dict, query: str = "") -> dict:
+    req = urllib.request.Request(f"{API}{path}{query}", data=json.dumps(body).encode(), method="POST",
+                                 headers={"xi-api-key": key, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        sys.exit(f"ElevenLabs {path}: HTTP {e.code}: {e.read().decode(errors='replace')[:600]}")
+
+
+def design(key: str, args):
+    v = VOICES[args.voice]
+    out = OUT / v["previews"]
+    out.mkdir(parents=True, exist_ok=True)
+    r = post(key, "/v1/text-to-voice/design",
+             {"voice_description": v["description"], "model_id": "eleven_multilingual_ttv_v2", "text": v["sample"],
+              "loudness": 0.3, "guidance_scale": 5},
+             "?output_format=mp3_44100_128")
+    previews = []
+    for i, p in enumerate(r["previews"], 1):
+        f = out / f"preview_{i}.mp3"
+        f.write_bytes(base64.b64decode(p["audio_base_64"]))
+        previews.append({"n": i, "file": str(f.relative_to(ROOT)), "generated_voice_id": p["generated_voice_id"],
+                         "duration_secs": p.get("duration_secs")})
+        print(f"preview {i}: {f.relative_to(ROOT)}  ({p.get('duration_secs')} s)")
+    (out / "previews.json").write_text(json.dumps(previews, indent=1))
+    print(f"Listen, then: python3 scripts/gen_emma_voice.py create --voice {args.voice} --pick <n>")
+
+
+def create(key: str, args):
+    v = VOICES[args.voice]
+    previews = json.loads((OUT / v["previews"] / "previews.json").read_text())
+    p = next((x for x in previews if x["n"] == args.pick), None)
+    if not p:
+        sys.exit(f"no preview {args.pick}")
+    name = "VIP Emma (migraine, pragmatist)" + ("" if args.voice == "default" else f" - {args.voice}")
+    r = post(key, "/v1/text-to-voice", {"voice_name": name, "voice_description": v["description"],
+                                        "generated_voice_id": p["generated_voice_id"]})
+    (OUT / v["file"]).write_text(json.dumps({"voice_id": r["voice_id"], "from_preview": args.pick,
+                                             "description": v["description"]}, indent=1))
+    print(f"voice_id {r['voice_id']} saved to {(OUT / v['file']).relative_to(ROOT)}")
+
+
+def words_from_alignment(al: dict) -> dict:
+    """Character timestamps -> TalkingHead word timings (ms)."""
+    words, wtimes, wdurations = [], [], []
+    cur, start, end = "", None, None
+    in_tag = False
+    for ch, s, e in zip(al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]):
+        # [audio tags] are not spoken: treat them like whitespace.
+        if ch == "[":
+            in_tag = True
+        if in_tag:
+            if ch == "]":
+                in_tag = False
+            ch = " "
+        if ch.isspace():
+            if cur:
+                words.append(cur); wtimes.append(round(start * 1000)); wdurations.append(round((end - start) * 1000))
+            cur, start = "", None
+            continue
+        if start is None:
+            start = s
+        cur += ch
+        end = e
+    if cur:
+        words.append(cur); wtimes.append(round(start * 1000)); wdurations.append(round((end - start) * 1000))
+    return {"words": words, "wtimes": wtimes, "wdurations": wdurations}
+
+
+def line_ids(demo: dict) -> list[tuple[dict, str | None]]:
+    """Every [[line]] in file order with its audio id (None when the patient stays silent)."""
+    out, seen = [], {}
+    for ln in demo.get("line", []):
+        if not ln.get("patient"):
+            out.append((ln, None))
+            continue
+        n = seen[ln["step"]] = seen.get(ln["step"], 0) + 1
+        out.append((ln, f"step{ln['step']}" + (f"_{n}" if n > 1 else "")))
+    return out
+
+
+def demo_json(args):
+    """demo_lines.toml -> frontend/audio/emma/demo.json for the in-browser dialog engine (no API calls)."""
+    demo = tomllib.loads(Path(args.demo).read_text())
+    out = {"source": "demo/demo_lines.toml", "case": demo.get("case"), "persona": demo.get("persona"),
+           "opening": {"audio": "opening", "audio_voice_only": "opening_voice_only" if demo.get("opening_voice_only") else None,
+                       "events": demo.get("opening_events", [])},
+           "lines": []}
+    for ln, lid in line_ids(demo):
+        out["lines"].append({"step": ln["step"], "audio": lid,
+                             "audio_voice_only": (lid + "_voice_only") if lid and ln.get("patient_voice_only") else None,
+                             "triggers": [t.lower() for t in ln.get("triggers", [])], "requires": ln.get("requires", []),
+                             "events": ln.get("events", []), "once": ln.get("once", False),
+                             "patient": ln.get("patient", ""), "example": ln.get("student_example", "")})
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "demo.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(f"{len(out['lines'])} lines -> {(OUT / 'demo.json').relative_to(ROOT)}")
+
+
+def lines(key: str, args):
+    voice_ids = {k: json.loads((OUT / v["file"]).read_text())["voice_id"] for k, v in VOICES.items() if (OUT / v["file"]).exists()}
+    if args.voice:
+        voice_ids["default"] = args.voice
+    demo = tomllib.loads(Path(args.demo).read_text())
+    todo = [{"id": "opening", "step": 0, "text": demo["opening"], "events": demo.get("opening_events", [])}]
+    if demo.get("opening_voice_only"):
+        todo.append({"id": "opening_voice_only", "step": 0, "text": demo["opening_voice_only"], "events": []})
+    for ln, lid in line_ids(demo):
+        if lid is None:
+            continue
+        todo.append({"id": lid, "step": ln["step"], "text": ln["patient"], "events": ln.get("events", []),
+                     "triggers": ln.get("triggers", []), "requires": ln.get("requires", [])})
+        if ln.get("patient_voice_only"):
+            todo.append({"id": lid + "_voice_only", "step": ln["step"], "text": ln["patient_voice_only"], "events": []})
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    manifest = {"voices": voice_ids, "model_id": TTS_MODEL, "lines": []}
+    for item in todo:
+        # Fear lines: the EM1 line itself and its voice only variant (same id prefix).
+        fear = any(e in FEAR_EVENTS for e in item["events"]) or any(
+            x["id"] == item["id"].removesuffix("_voice_only") and any(e in FEAR_EVENTS for e in x["events"]) for x in todo)
+        vkey = "fear" if fear and "fear" in voice_ids else "default"
+        item["voice"] = vkey
+        text, speed = DELIVERY.get(item["id"], (item["text"], VOICES[vkey]["settings"]["speed"]))
+        settings = {**VOICES[vkey]["settings"], "speed": speed}
+        # eleven_v3 sometimes adds or repeats audio after the text. The mp3 is CBR 128 kbit/s, so its length
+        # is bytes * 8 / 128000; if it runs well past the last aligned character, generate again.
+        for attempt in range(4):
+            r = post(key, f"/v1/text-to-speech/{voice_ids[vkey]}/with-timestamps",
+                     {"text": text, "model_id": TTS_MODEL, "voice_settings": settings},
+                     "?output_format=mp3_44100_128")
+            audio = base64.b64decode(r["audio_base64"])
+            al = r.get("normalized_alignment") or r["alignment"]
+            spoken_end = max(al["character_end_times_seconds"] or [0])
+            audio_len = len(audio) * 8 / 128000
+            if audio_len - spoken_end < 0.9:
+                break
+            print(f"  {item['id']}: audio {audio_len:.1f} s but text ends at {spoken_end:.1f} s -> retry")
+        f = OUT / f"{item['id']}.mp3"
+        f.write_bytes(audio)
+        timing = words_from_alignment(al)
+        manifest["lines"].append({**item, "audio": f"audio/emma/{f.name}", **timing})
+        print(f"{item['id']:<22} {vkey:<7} {len(timing['words']):>2} words  {item['text']}")
+    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
+    print(f"-> {(OUT / 'manifest.json').relative_to(ROOT)}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    d = sub.add_parser("design"); d.add_argument("--voice", choices=VOICES, default="default")
+    c = sub.add_parser("create"); c.add_argument("--pick", type=int, required=True)
+    c.add_argument("--voice", choices=VOICES, default="default")
+    l = sub.add_parser("lines"); l.add_argument("--demo", default=str(ROOT / "demo" / "demo_lines.toml")); l.add_argument("--voice")
+    j = sub.add_parser("demo"); j.add_argument("--demo", default=str(ROOT / "demo" / "demo_lines.toml"))
+    args = ap.parse_args()
+    if args.cmd == "demo":
+        return demo_json(args)
+    key = load_env()
+    {"design": design, "create": create, "lines": lines}[args.cmd](key, args)
+
+
+if __name__ == "__main__":
+    main()
