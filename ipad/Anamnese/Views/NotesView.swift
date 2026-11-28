@@ -533,6 +533,16 @@ struct QuestionsEditor: View {
                         Label(tr("Nächste Antwort notieren", "Write next answer"), systemImage: "pencil.line")
                     }
                     .disabled(playing)
+                } else if Demo.notes.keys.contains(where: { (session.values[$0] ?? "").isEmpty }) {
+                    // The homework: every part of the template written up from the interview (the aura stays out, as in the notes).
+                    Button {
+                        withAnimation(.smooth) {
+                            for (id, note) in Demo.notes where (session.values[id] ?? "").isEmpty { session.values[id] = note.value }
+                            if session.medications.allSatisfy({ $0.wirkstoff.isEmpty }) { session.medications = [Demo.medication] }
+                        }
+                    } label: {
+                        Label(tr("Alle Teile ausformulieren", "Write up all parts"), systemImage: "doc.text")
+                    }
                 }
             } else {
                 Button {
