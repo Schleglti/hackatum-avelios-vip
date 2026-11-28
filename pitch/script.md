@@ -49,24 +49,34 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 **Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · stage page broken: the PowerPoint backup (pitch/VIP_pitch.pptx) · everything down: "Let me show you a run from this morning" and play the backup recording.
 **Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
+### Your notes on the iPad (write them before the pitch, tap Send in step 11)
+Write exactly this, so the screen matches what you say and write (the sample evaluation is built on it):
+- L-sided throbbing headache since this morning · left
+- light-sensitive, nausea, vomited 1x
+- ibuprofen · combined pill · 5/day
+- gran: stroke · afraid of a stroke
+- migraine, stroke risk up (pill + smoking)
+
+Leave out on purpose: **aura** (asked, not written: critical), and nothing about pain score, past headaches, allergies, alcohol / work, **red flags** (never asked in the demo; red flags critical).
+
 ## 3. Evaluation (the Oberarzt)
 *(press 4, then tap **Send** on the iPad: "Waiting for your notes" turns into "Received", the scan reads the page, the score appears. If the link fails: press **r**. **Screen 1, you:** left the anamnesis app as it is (your handwritten notes), a scan line reads it. Right: your score with the learning curve on top, five criteria below. A teammate steps in as the **Oberarzt** (senior physician). Each question = one press of → (or the clicker): that line lights up and its bar grows from the earlier sessions to today; under Asked and Wrote it down the missing items are named. After "Overall?" the next → slides in **screen 2, the patient**: the avatar stays visible on the left, four lines on the right. The Oberarzt only asks; the screen answers. About 2 s per beat.)*
 
 | → | Oberarzt (very brief) | Screen |
 |---|---|---|
-| 1 | "Did you **look**?" | 1 · Noticed the signs |
-| 2 | "Did you **ask**?" | 1 · Asked · missing: Red flags (critical), Pain score, History +2 |
-| 3 | "Did you **write** it down?" | 1 · Wrote it down · missing: Aura (critical) |
-| 4 | "Thinking **ahead**?" | 1 · Thought ahead |
-| 5 | "And her **fear**?" | 1 · Met her fear |
-| 6 | "**Overall**?" | 1 · 87/100, curve from earlier sessions to today, 2 critical missing |
-| 7 | *(turns to the patient)* "And you. **Fast** enough?" | 2 · Reply time per turn vs 1.2 s |
-| 8 | "In **character**?" | 2 · irritable, then afraid, then relieved ✓ |
-| 9 | "Made anything **up**?" | 2 · 0 invented · 0 contradicted · 0 told before asked |
-| 10 | "**Real** enough?" | 2 · pending until rated (AgentClinic 6.7 as reference) |
+| 1 | "Did you **look**?" | 1 · Attentiveness 100% |
+| 2 | "Did you **ask**?" | 1 · Questioning 64% · missing: Red flags (critical), Pain score, History +2 |
+| 3 | "Did you **write** it down?" | 1 · Documentation 89% · missing: Aura (critical) |
+| 4 | "Thinking **ahead**?" | 1 · Foresight 100% (stroke risk) |
+| 5 | "And her **fear**?" | 1 · Empathy 100% |
+| 6 | "**Overall**?" | 1 · 91/100, +12 vs last session, learning curve over 7 sessions, 2 critical missing |
+| 7 | *(turns to the patient)* "And you. **Fast** enough?" | 2 · Speed: reply time per turn vs 1.2 s |
+| 8 | "In **character**?" | 2 · Character: irritable → afraid → relieved ✓ |
+| 9 | "Made anything **up**?" | 2 · Consistency: 0 invented · 0 contradicted · 0 told before asked |
+| 10 | "**Real** enough?" | 2 · Realism: pending until rated (AgentClinic 6.7 as reference) |
 
 *(one more → shows the patient screen without highlight; then press 5)*
-**Cut if running late:** beats 4, 8 and 10 (the lines stay visible). **Only real numbers:** the earlier sessions on the curve are simulated practice runs (scripted test students through the same scorer); anything not measured stays "pending". **App on screen:** start the stage with `?notes=<app url>` or put a screenshot at `web/hud/data/app_screenshot.png`.
+**Cut if running late:** beats 4, 8 and 10 (the lines stay visible). **Only real numbers:** sessions 1 to 6 on the curve are simulated practice runs (scripted test students through the same scorer); anything not measured stays "pending". Key **6** opens the patient screen directly. **App on screen:** start the stage with `?notes=<app url>` or put a screenshot at `web/hud/data/app_screenshot.png`.
 
 ## 4. Tech + close
 *(press 5)*

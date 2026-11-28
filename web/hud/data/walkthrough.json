@@ -1,42 +1,55 @@
 {
  "sample_data": true,
- "note": "Stage walkthrough, in the Oberarzt's speaking order. student[].past = earlier practice sessions (simulated practice runs through the same scorer). Total = mean of student[].now (and of each earlier session). Missing items come from anamnesis_result.json (critical fields not documented). Never put invented numbers here; null = not measured yet. missing_status: the stage lists the anamnesis fields with these statuses under that line (critical first).",
- "past_label": "earlier sessions (simulated practice runs)",
+ "note": "Stage walkthrough, in the Oberarzt's speaking order. student[].past = earlier practice sessions (simulated practice runs through the same scorer). Total = mean of student[].now (and of each earlier session). Missing items come from anamnesis_result.json (critical fields not documented). Never put invented numbers here; null = not measured yet. missing_status: the stage lists the anamnesis fields with these statuses under that line (critical first). compute: asked | written = the stage recomputes 'now' from anamnesis_result.json (the JSON value is the fallback).",
+ "past_label": "Sessions 1 to 6: simulated practice runs",
  "student": [
   {
    "key": "look",
    "ask": "Did you look?",
-   "label": "Noticed the signs",
+   "label": "Attentiveness",
    "now": 100,
    "past": [
-    0,
-    50
+    33,
+    33,
+    67,
+    67,
+    67,
+    100
    ]
   },
   {
    "key": "ask",
    "ask": "Did you ask?",
-   "label": "Asked",
-   "now": 70,
+   "label": "Questioning",
+   "now": 64,
    "past": [
-    25,
-    55
+    45,
+    50,
+    50,
+    57,
+    57,
+    64
    ],
    "focus": [
     "miss:red_flags"
    ],
    "missing_status": [
     "not_asked"
-   ]
+   ],
+   "compute": "asked"
   },
   {
    "key": "write",
    "ask": "Did you write it down?",
-   "label": "Wrote it down",
-   "now": 64,
+   "label": "Documentation",
+   "now": 89,
    "past": [
-    10,
-    45
+    50,
+    60,
+    67,
+    63,
+    78,
+    80
    ],
    "focus": [
     "miss:aura"
@@ -44,26 +57,35 @@
    "missing_status": [
     "not_documented",
     "documented_wrong"
-   ]
+   ],
+   "compute": "written"
   },
   {
    "key": "ahead",
    "ask": "Thinking ahead?",
-   "label": "Thought ahead",
+   "label": "Foresight",
    "now": 100,
    "past": [
     0,
-    0
+    0,
+    50,
+    50,
+    50,
+    50
    ]
   },
   {
    "key": "fear",
    "ask": "And her fear?",
-   "label": "Met her fear",
+   "label": "Empathy",
    "now": 100,
    "past": [
     0,
-    0
+    50,
+    50,
+    50,
+    100,
+    100
    ]
   }
  ],
@@ -71,24 +93,30 @@
   {
    "key": "fast",
    "ask": "Fast enough?",
-   "label": "Reply time",
+   "label": "Speed",
    "kind": "seconds",
    "now": 0.9,
    "target": 1.2,
-   "max": 2
+   "max": 2,
+   "detail": "median reply"
   },
   {
    "key": "character",
    "ask": "In character?",
-   "label": "Stayed in character",
+   "label": "Character",
    "kind": "check",
    "now": true,
-   "detail": "irritable, then afraid, then relieved"
+   "detail": "irritable, then afraid, then relieved",
+   "path": [
+    "irritable",
+    "afraid",
+    "relieved"
+   ]
   },
   {
    "key": "madeup",
    "ask": "Made anything up?",
-   "label": "Made nothing up",
+   "label": "Consistency",
    "kind": "counts",
    "counts": [
     {
@@ -108,7 +136,7 @@
   {
    "key": "real",
    "ask": "Real enough?",
-   "label": "Realism (clinicians) /10",
+   "label": "Realism",
    "kind": "rating",
    "now": null,
    "max": 10,
@@ -116,7 +144,9 @@
    "ref": {
     "name": "AgentClinic",
     "value": 6.7
-   }
+   },
+   "detail": "clinician rating /10"
   }
- ]
+ ],
+ "patient_note": "This conversation · benchmark on the test set: pending"
 }

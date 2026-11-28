@@ -64,7 +64,13 @@
   .scorebox { display: grid; grid-template-columns: auto 1fr; gap: 2.5vw; align-items: center; padding-bottom: 2.5vh; border-bottom: 1px solid var(--line); margin-bottom: 2vh; transition: opacity .35s; }
   .big { font-size: 5.6vw; font-weight: 700; line-height: .9; font-variant-numeric: tabular-nums; } .big small { font-size: 1.6vw; color: var(--muted); font-weight: 600; }
   .critn { color: var(--crit); font-weight: 600; font-size: 1vw; margin-top: 1.2vh; }
-  .curvenote { font-size: .85vw; color: var(--muted); }
+  .curvenote { font-size: .8vw; color: var(--muted); text-align: right; margin-top: .4vh; }
+  .scorebox { grid-template-columns: 15vw 1fr !important; gap: 2.4vw !important; align-items: stretch !important; }
+  .scoreleft { display: flex; flex-direction: column; justify-content: center; border-right: 1px solid rgba(255,255,255,.08); padding-right: 1.6vw; }
+  .scoreleft .big { font-size: 6vw; line-height: 1; margin: .4vh 0 1.4vh; } .scoreleft .big small { font-size: 1.5vw; margin-left: .3vw; }
+  .chips { display: flex; flex-direction: column; align-items: flex-start; gap: .8vh; }
+  .chip { font-size: .9vw; font-weight: 600; padding: .45vh .7vw; border-radius: 99px; white-space: nowrap; } .chip:empty { display: none; }
+  .chip.up { background: rgba(54,177,118,.18); color: var(--mint); } .chip.bad { background: rgba(201,90,232,.18); color: #e3a6f5; margin-top: 0 !important; font-size: .9vw !important; }
   #curve .seg { stroke-dasharray: 600; stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s ease; }
   .dimall .scorebox { opacity: .3; } .dimall .scorebox.on { opacity: 1; }
   .crow { display: grid; grid-template-columns: 13vw 1fr 5vw; align-items: center; gap: 1.2vw; padding: 1.7vh .6vw; border-radius: 8px; font-size: 1.2vw; border-bottom: 1px solid rgba(36,54,90,.6); transition: opacity .35s, background .35s; }
@@ -82,7 +88,14 @@
   .reflabel { position: absolute; top: 1.8vh; font-size: .8vw; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
   .legend { font-size: .85vw; color: var(--muted); margin-top: 1vh; display: flex; align-items: center; gap: .5vw; } .lg { display: inline-block; width: 3px; height: 1.8vh; background: var(--neutral); }
   .counts { display: flex; gap: 2vw; justify-content: flex-end; } .counts span { font-size: .95vw; color: var(--muted); } .counts b { font-size: 1.3vw; font-weight: 600; color: var(--ok); margin-right: .3vw; } .counts b.bad { color: var(--crit); }
-  #evalp { width: 58vw; padding: 6vh 3vw; }
+  #evalp { width: 60vw; padding: 5vh 2.6vw; }
+  .pscore .scoreleft { border-right: 1px solid rgba(255,255,255,.08); }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vh 1.4vw; margin-top: 1.2vh; }
+  .checks div { font-size: 1.15vw; display: flex; align-items: center; gap: .6vw; } .checks i { font-style: normal; font-weight: 800; width: 1.6vw; height: 1.6vw; border-radius: 50%; display: inline-grid; place-items: center; font-size: .85vw; }
+  .checks i.ok { background: rgba(54,177,118,.22); color: var(--mint); } .checks i.pend { background: rgba(138,143,184,.22); color: var(--muted); } .checks i.bad { background: rgba(201,90,232,.22); color: #e3a6f5; }
+  .chip.pend { background: rgba(138,143,184,.18); color: var(--muted); }
+  .path { display: flex; align-items: center; gap: .6vw; font-size: 1vw; } .path span { background: rgba(255,255,255,.07); border-radius: 99px; padding: .4vh .8vw; } .path b { color: var(--muted); font-weight: 400; }
+  .zeros { display: flex; gap: 2.2vw; } .zeros div { font-size: .9vw; color: var(--muted); } .zeros b { font-size: 1.5vw; font-weight: 700; color: var(--mint); margin-right: .35vw; } .zeros b.bad { color: var(--crit); }
   #lat { width: 100%; height: auto; display: block; margin-top: .6vh; }
   .still, .still * { transition: none !important; }
   /* Look aligned with the challenge deck: navy to indigo, indigo gradient cards without borders, bold geometric headlines
@@ -159,16 +172,22 @@
     <div class="rightcol" id="right">
       <div class="label" id="evalnote"></div><h2>Your history taking, <em>scored</em>.</h2>
       <div class="scorebox" id="score">
-        <div><div class="big"><span id="total">-</span><small> /100</small></div><div class="critn" id="critn"></div></div>
-        <div><svg id="curve" viewBox="0 0 600 170" width="100%"></svg><div class="curvenote" id="curvenote"></div></div>
+        <div class="scoreleft"><div class="label">Score today</div><div class="big"><span id="total">-</span><small>/100</small></div>
+          <div class="chips"><span class="chip up" id="delta"></span><span class="chip bad" id="critn"></span></div></div>
+        <div class="scoreright"><div class="label">Learning curve · sessions</div><svg id="curve" viewBox="0 0 600 150" width="100%"></svg><div class="curvenote" id="curvenote"></div></div>
       </div>
       <div id="rows-student"></div>
-      <div class="legend"><span class="lg"></span>earlier sessions</div>
+      <div class="legend"><span class="lg"></span>last session</div>
     </div>
   </div>
 
   <div id="evalp" class="layer panel">
     <div class="label" id="evalnotep"></div><h2>The patient is <em>scored</em> too.</h2>
+    <div class="scorebox pscore" id="pscore">
+      <div class="scoreleft"><div class="label">Checks passed</div><div class="big"><span id="ptotal">-</span><small id="pof"></small></div>
+        <div class="chips"><span class="chip pend" id="ppend"></span></div></div>
+      <div class="scoreright"><div class="label">The model</div><div class="checks" id="pchecks"></div><div class="curvenote" id="pnote"></div></div>
+    </div>
     <div id="rows-patient"></div>
   </div>
 
@@ -183,7 +202,7 @@
     <div class="close">A patient who talks like a patient,<br><em>shows what a doctor must see,</em><br>and tells the student what they missed.</div>
   </div>
 
-  <div id="help">1 reveal · 2 why · 3 live · 4 evaluation (waits for the iPad; r = received) · → next criterion · 5 tech · Esc hide · 0 reset</div>
+  <div id="help">1 reveal · 2 why · 3 live · 4 you (waits for the iPad; r = received) · 6 the patient · → next criterion · 5 tech · Esc hide · 0 reset</div>
 <script>
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -241,7 +260,7 @@ function receive() {
   const t = SUB.received_at ? SUB.received_at.slice(11, 19) : hhmmss();
   appPane(SUB.image);
   $("notepane").insertAdjacentHTML("beforeend", `<div class="gotit">✓ Received ${t}</div>`);
-  const g = $("notepane").querySelector(".gotit"); requestAnimationFrame(() => g.classList.add("on"));
+  const g = $("notepane").querySelector(".gotit"); if (!q.get("still")) requestAnimationFrame(() => g.classList.add("on"));
   setTimeout(() => { g.classList.remove("on"); scan(() => { $("scanstate").textContent = `received ${t} · read`; reveal(); }); }, q.get("still") ? 0 : 1100);
 }
 function reveal() {
@@ -268,18 +287,24 @@ function notesum(a) {
     <section><h5>Missing</h5>${miss.map(f => `<div class="bad" id="miss-${f.field}"><i>✗</i>${name(f)}<em>${why[f.status] || f.status}</em></div>`).join("")}</section>
     <div class="more">+ ${restOk} more written · ${restMiss} more missing</div>`;
   const nc = F.filter(f => f.critical && f.status !== "documented").length;
-  $("critn").textContent = nc ? `✗ ${nc} critical missing` : "";
+  $("critn").textContent = nc ? `${nc} critical missing` : "";
 }
 function curve(hist, now) {
-  const pts = [...hist, now], n = pts.length, X = i => 40 + i * (530 / Math.max(1, n - 1)), Y = v => 140 - v * 1.15;
-  let g = `<line x1="30" x2="590" y1="140" y2="140" stroke="${COL.line}"/><line x1="30" x2="590" y1="25" y2="25" stroke="${COL.line}" stroke-dasharray="3 5"/>
-    <text x="0" y="144" font-size="13" fill="${COL.muted}">0</text><text x="0" y="29" font-size="13" fill="${COL.muted}">100</text>`;
-  for (let i = 1; i < n; i++) g += `<line class="${i === n - 1 ? "seg" : ""}" x1="${X(i - 1)}" y1="${Y(pts[i - 1])}" x2="${X(i)}" y2="${Y(pts[i])}" stroke="${i === n - 1 ? COL.ok : COL.neutral}" stroke-width="2.5" stroke-linecap="round"/>`;
+  // calm learning curve: soft fill, no y axis, small point labels; earlier = grey, today = mint
+  const pts = [...hist, now], n = pts.length, X = i => 24 + i * (552 / Math.max(1, n - 1)), Y = v => 118 - v * 0.98, base = 118;
+  const line = pts.map((v, i) => `${X(i)},${Y(v)}`).join(" ");
+  let g = `<defs><linearGradient id="cfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COL.ok}" stop-opacity=".35"/><stop offset="1" stop-color="${COL.ok}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="0" x2="600" y1="${base}" y2="${base}" stroke="rgba(255,255,255,.12)"/>
+    <polygon points="${X(0)},${base} ${line} ${X(n - 1)},${base}" fill="url(#cfill)"/>`;
+  for (let i = 1; i < n; i++) g += `<line class="${i === n - 1 ? "seg" : ""}" x1="${X(i - 1)}" y1="${Y(pts[i - 1])}" x2="${X(i)}" y2="${Y(pts[i])}" stroke="${i === n - 1 ? COL.ok : COL.neutral}" stroke-width="3" stroke-linecap="round"/>`;
   pts.forEach((v, i) => { const last = i === n - 1;
-    g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${last ? 9 : 6}" fill="${last ? COL.ok : COL.neutral}" stroke="#1d2263" stroke-width="2"/>
-      <text x="${X(i)}" y="164" text-anchor="middle" font-size="14" fill="${COL.muted}">${last ? "today" : "session " + (i + 1)}</text>
-      <text x="${X(i)}" y="${Y(v) - 15}" text-anchor="middle" font-size="${last ? 18 : 14}" font-weight="700" fill="${last ? COL.text : COL.muted}">${Math.round(v)}</text>`; });
+    g += (last ? `<circle cx="${X(i)}" cy="${Y(v)}" r="14" fill="${COL.ok}" opacity=".22"/>` : "") +
+      `<circle cx="${X(i)}" cy="${Y(v)}" r="${last ? 7 : 5}" fill="${last ? COL.ok : "#1d2263"}" stroke="${last ? COL.ok : COL.neutral}" stroke-width="2.5"/>
+      <text x="${X(i)}" y="${Y(v) - 16}" text-anchor="${i === 0 ? "start" : last ? "end" : "middle"}" dx="${i === 0 ? -8 : last ? 8 : 0}" font-size="${last ? 17 : 13}" font-weight="700" fill="${last ? COL.text : COL.muted}">${Math.round(v)}</text>
+      <text x="${X(i)}" y="142" text-anchor="${i === 0 ? "start" : last ? "end" : "middle"}" dx="${i === 0 ? -8 : last ? 8 : 0}" font-size="13" fill="${COL.muted}">${last ? "Today" : i + 1}</text>`; });
   $("curve").innerHTML = g;
+  const d = Math.round(now - (hist.length ? hist[hist.length - 1] : now));
+  $("delta").textContent = hist.length ? `${d >= 0 ? "▲ +" : "▼ "}${d} vs last session` : "";
 }
 function missingFor(b, an) {
   // anamnesis fields with the given statuses, critical first: max 3 names + "+N"
@@ -289,22 +314,34 @@ function missingFor(b, an) {
   return `<div class="miss">missing: ${m.slice(0, 3).map(f => `<b class="${f.critical ? "c" : ""}">${f.short || f.label}</b>`).join(", ")}${m.length > 3 ? ` <span>+${m.length - 3}</span>` : ""}</div>`;
 }
 function student(w, an) {
-  $("rows-student").innerHTML = w.student.map(b => `<div class="crow" id="row-${b.key}"><div>${b.label}</div>${bar(b.now, 100, tone(b.now), b.past || [])}<div class="v" style="color:${tone(b.now)}">${b.now}%</div>${missingFor(b, an)}</div>`).join("");
+  // Asked and Wrote it down come from the evaluated note, so the numbers always match the missing lists
+  if (an) { const F = an.fields.filter(f => f.field !== "assessment"), el = F.filter(f => ["documented", "not_documented", "documented_wrong"].includes(f.status));
+    w.student.forEach(b => { if (b.compute === "asked") b.now = Math.round(100 * el.length / F.length);
+      if (b.compute === "written" && el.length) b.now = Math.round(100 * el.filter(f => f.status === "documented").length / el.length); }); }
+  $("rows-student").innerHTML = w.student.map(b => `<div class="crow" id="row-${b.key}"><div>${b.label}</div>${bar(b.now, 100, tone(b.now), (b.past || []).slice(-1))}<div class="v" style="color:${tone(b.now)}">${b.now}%</div>${missingFor(b, an)}</div>`).join("");
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, now = mean(w.student.map(b => b.now)), k = Math.min(...w.student.map(b => (b.past || []).length));
   $("total").textContent = Math.round(now); curve([...Array(k).keys()].map(j => mean(w.student.map(b => b.past[j]))), now);
   $("curvenote").textContent = w.past_label || "";
 }
 function patient(w, se) {
-  $("rows-patient").innerHTML = w.patient.map(b => {
+  const P = w.patient, pass = b => b.kind === "check" ? b.now : b.kind === "counts" ? !b.counts.some(c => c.value) : b.now == null ? null : b.kind === "seconds" ? b.now <= b.target : b.now >= b.target;
+  const ok = P.filter(b => pass(b) === true).length, pend = P.filter(b => pass(b) === null).length;
+  $("ptotal").textContent = ok; $("pof").textContent = `/${P.length}`; $("ppend").textContent = pend ? `${pend} pending` : "";
+  $("pchecks").innerHTML = P.map(b => { const r = pass(b); return `<div><i class="${r === true ? "ok" : r === null ? "pend" : "bad"}">${r === true ? "✓" : r === null ? "…" : "✗"}</i>${b.label}</div>`; }).join("");
+  $("pnote").textContent = w.patient_note || "";
+  $("rows-patient").innerHTML = P.map(b => {
     let v = "", mid = "", sub = "";
-    if (b.kind === "seconds") { const c = b.now <= b.target ? COL.ok : COL.warn; v = `<div class="v" style="color:${c}">${b.now} s</div>`; mid = bar(b.now, b.max, c, [], b.target);
+    if (b.kind === "seconds") { const c = b.now <= b.target ? COL.ok : COL.warn; v = `<div class="v" style="color:${c}">${b.now} s</div>`;
       if (se) { const t = se.turns.filter(x => x.latency_s != null), bw = 600 / t.length, mx = b.max;
-        sub = `<svg id="lat" viewBox="0 0 600 60">${t.map((x, i) => { const h = x.latency_s / mx * 50; return `<rect x="${i * bw + bw * .35}" y="${55 - h}" width="${bw * .3}" height="${h}" rx="2" fill="${x.latency_s <= b.target ? COL.ok : COL.warn}"/>`; }).join("")}
-          <line x1="0" x2="600" y1="${55 - b.target / mx * 50}" y2="${55 - b.target / mx * 50}" stroke="${COL.warn}" stroke-dasharray="6 5"/><text x="600" y="${51 - b.target / mx * 50}" text-anchor="end" font-size="12" fill="${COL.warn}">target ${b.target} s</text></svg>`; } }
-    else if (b.kind === "check") { v = `<div class="v" style="color:${b.now ? COL.ok : COL.crit}">${b.now ? "✓" : "✗"}</div>`; mid = `<div style="font-size:1.1vw;color:var(--muted)">${b.detail || ""}</div>`; }
-    else if (b.kind === "counts") { mid = `<div class="counts">${b.counts.map(c => `<span><b class="${c.value ? "bad" : ""}">${c.value}</b>${c.label}</span>`).join("")}</div>`; }
+        mid = `<svg id="lat" viewBox="0 0 600 54">${t.map((x, i) => { const h = x.latency_s / mx * 48; return `<rect x="${i * bw + bw * .38}" y="${52 - h}" width="${bw * .24}" height="${h}" rx="2" fill="${x.latency_s <= b.target ? COL.ok : COL.warn}"/>`; }).join("")}
+          <line x1="0" x2="600" y1="${52 - b.target / mx * 48}" y2="${52 - b.target / mx * 48}" stroke="${COL.warn}" stroke-dasharray="5 5"/><text x="600" y="${48 - b.target / mx * 48}" text-anchor="end" font-size="12" fill="${COL.warn}">target ${b.target} s</text></svg>`; }
+      else mid = bar(b.now, b.max, c, [], b.target); }
+    else if (b.kind === "check") { v = `<div class="v" style="color:${b.now ? COL.ok : COL.crit}">${b.now ? "✓" : "✗"}</div>`;
+      mid = b.path ? `<div class="path">${b.path.map(x => `<span>${x}</span>`).join("<b>→</b>")}</div>` : `<div style="font-size:1vw;color:var(--muted)">${b.detail || ""}</div>`; }
+    else if (b.kind === "counts") { const n = b.counts.reduce((a, c) => a + c.value, 0); v = `<div class="v" style="color:${n ? COL.crit : COL.ok}">${n ? "✗" : "✓"}</div>`;
+      mid = `<div class="zeros">${b.counts.map(c => `<div><b class="${c.value ? "bad" : ""}">${c.value}</b>${c.label}</div>`).join("")}</div>`; }
     else if (b.kind === "rating") { v = b.now == null ? `<div class="v pending">pending</div>` : `<div class="v">${b.now}</div>`; mid = bar(b.now, b.max, b.now != null && b.now >= b.target ? COL.ok : COL.warn, [], b.target, b.ref); }
-    return `<div class="crow" id="row-${b.key}"><div>${b.label}</div>${mid}${v || "<div></div>"}${sub ? `<div class="below">${sub}</div>` : ""}</div>`; }).join("");
+    return `<div class="crow" id="row-${b.key}"><div>${b.label}</div>${mid}${v || "<div></div>"}</div>`; }).join("");
 }
 let STEPS = [], cur = -1;
 function screen(which) { $("eval").classList.toggle("on", which === "student"); $("evalp").classList.toggle("on", which === "patient"); }
@@ -314,7 +351,7 @@ function spotlight(i) {
   document.querySelectorAll(".crow.on, .scorebox.on, .notesum .focus").forEach(e => e.classList.remove("on", "focus"));
   const st = STEPS[cur];
   if (st) screen(st.screen);
-  ["right", "rows-patient"].forEach(id => $(id).classList.toggle("dimall", !!st));
+  ["right", "rows-patient", "pscore"].forEach(id => $(id) && $(id).classList.toggle("dimall", !!st));
   $("eval").classList.toggle("dimall", !!st && st.screen === "student"); $("evalp").classList.toggle("dimall", !!st && st.screen === "patient");
   if (!st) return;
   if (st.key === "overall") { $("score").classList.add("on"); const s = document.querySelector("#curve .seg");
@@ -353,6 +390,7 @@ document.addEventListener("keydown", (e) => {
   // fallback if the iPad link fails on stage: r = received (uses the prepared screenshot)
   if (e.key === "r" && $("eval").classList.contains("on")) { SUB = { local: true, received_at: null }; receive(); }
   if (e.key === "5") { screen(""); $("tech").classList.add("on"); }
+  if (e.key === "6") { $("tech").classList.remove("on"); loadEval().then(() => { cur = STEPS.findIndex(x => x.screen === "patient") - 1; spotlight(-1); screen("patient"); }); }
   if (e.key === "Escape") { hidePanels(); $("why").classList.remove("on"); }
   if (e.key === "0") { reset(); SUB = null; fetch("/api/reset", { method: "POST" }).catch(() => {}); }
   // Oberarzt walkthrough (clickers send PageDown / PageUp): next / previous criterion; past the last one = show all
