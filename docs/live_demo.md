@@ -25,6 +25,9 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
    Each student line has signal words (bold in `pitch/script.md`): short lines one, long lines several;
    any one is enough. The line with the most matched signal words wins; lines are used once and follow
    `requires` (e.g. the fear line only after the pill was mentioned). Fallback: 60 % of the scripted words.
+   Turn-taking (`patches/matcher_turntaking.patch`, applied; `node scripts/bench_turntaking.mjs`: 25 of 25): after
+   a self-repair ("sorry", "actually", "no wait") only what follows counts, the last sentence is tried first, and a
+   continuation of the line just answered ("Any contraception... like the pill?") does not fire the next line.
 5. **Timing.** About half way through the student's sentence (once a signal word is heard) Emma already
    reacts with her face; she answers ~0.3 s after the sentence ends (after a short pause on hesitant lines).
 6. **Behaviour.** `frontend/demo_reactions.mjs` holds the reaction per line (relief, pain, embarrassed look
@@ -48,8 +51,9 @@ key 3 = `alive`). Backup video: record this with QuickTime as `demo/cold_open.mp
 ## Off script (AI native)
 If the student says something that matches no signal word (and it is more than one word), the page sends it with
 the whole conversation so far to `scripts/demo_server.py`. A small OpenAI model (`gpt-5.4-nano`, falls back to `gpt-4.1-mini`; `VIP_OFFSCRIPT_MODEL` in `.env`) answers as Emma with
-her full description from the case file (`src/vip/prompt.py`, same prompt as the voice agent: story, disclosure rules,
-personality): from her story when it is in there, otherwise something brief and ordinary that adds nothing medical
+her full description: the physician-checked backup prompt `prompts/backup/migraine_pragmatist_offscript.txt`
+(bench/offscript: 37 of 38; falls back to the case file via `src/vip/prompt.py` if it is missing) plus the turn rules
+in `demo_server.py` (short, JSON; thinking aloud gets only "Mm."): from her story when it is in there, otherwise something brief and ordinary that adds nothing medical
 (or "Sorry, what?"). One or two short sentences. ElevenLabs (fast model, Emma's voice) speaks it with word timings,
 so lip sync works. Story facts the reply reveals come back as IDs and are logged like scripted ones (`fact:M04`);
 a scripted step that would reveal the same fact counts as done (never her fear or the initiative).

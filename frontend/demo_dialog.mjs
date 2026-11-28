@@ -70,6 +70,16 @@ function phraseIn(phrase, words) {
   return false;
 }
 
+const REPAIR = /\b(sorry|actually|no wait|wait|never mind|scratch that|or rather|i mean)\b/gi;
+/** Text after the last self-repair marker, if anything is left to match; else the whole utterance. */
+function afterRepair(text) {
+  let last = -1, m;
+  REPAIR.lastIndex = 0;
+  while ((m = REPAIR.exec(text))) last = m.index + m[0].length;
+  const rest = last >= 0 ? text.slice(last) : '';
+  return contentWords(rest).length ? rest : text;
+}
+
 /** Dialog state machine over demo.json. */
 export class DemoDialog {
   constructor(demo, { onReply, onEvent, onMiss } = {}) {
@@ -81,6 +91,7 @@ export class DemoDialog {
   }
 
   reset() {
+    this.lastIndex = null;       // the line answered last (turn-taking: a continuation of it is not a new question)
     this.used = new Set();
     this.flags = new Set();
     this.emotions = new Set();
@@ -101,8 +112,23 @@ export class DemoDialog {
     return false;
   }
 
-  /** Find the line for a student utterance (no side effects). */
+  /**
+   * Find the line for a student utterance (no side effects).
+   * Turn-taking (bench/turntaking): after a self-repair ('sorry', 'actually', 'no wait', 'never mind') only what follows
+   * counts; then the last sentence (the question actually asked) is tried before the whole utterance, so echoing her
+   * words earlier in the turn does not pick an old topic.
+   */
   match(utterance) {
+    const repaired = afterRepair(utterance);
+    const sentences = repaired.split(/(?<=[.!?])\s+/).filter(x => tokens(x).length);
+    for (const t of [...new Set([sentences.at(-1), repaired, utterance].filter(Boolean))]) {
+      const m = this.matchOne(t);
+      if (m) return m;
+    }
+    return null;
+  }
+
+  matchOne(utterance) {
     const words = tokens(utterance);
     if (!words.length) return null;
     let best = null;
@@ -114,6 +140,10 @@ export class DemoDialog {
       // A trigger inside another matched trigger of the same line ('pill' in 'the pill') is the same heard word:
       // count it once, so synonyms listed in several forms do not inflate a line's score.
       hits = hits.filter(h => !hits.some(o => o !== h && o.length > h.length && phraseIn(tokens(h), tokens(o))));
+      // Continuation guard: if every matched word was already a signal word of the line just answered ('Any contraception,
+      // [pause] like the pill?'), it continues that question and must not fire the next line (step 9 also listens for 'pill').
+      const prev = this.lastIndex != null ? this.demo.lines[this.lastIndex].triggers : [];
+      if (prev.length && hits.every(h => prev.some(p => phraseIn(tokens(h), tokens(p)) || phraseIn(tokens(p), tokens(h))))) return;
       const score = (line.priority ? 1000 : 0) + hits.length;
       if (!best || score > best.score) best = { index, line, trigger: hits.join(', '), score };
     });
@@ -135,6 +165,7 @@ export class DemoDialog {
     const m = this.match(utterance);
     if (!m) { this.onMiss(utterance); return null; }
     this.used.add(m.index);
+    this.lastIndex = m.index;
     this.onReply(m.line, utterance, m.trigger);
     this.fire(m.line.events);
     return m;
