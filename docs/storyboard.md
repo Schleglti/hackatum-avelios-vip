@@ -17,8 +17,8 @@ Voice-over (VO) runs over transitions, never over the patient.
 ## Coverage: every priority at least once
 | P | Emma | Mr. Miller |
 |---|---|---|
-| P1 Character | E1 (quiet, clipped) and E5 (frightened, fast, shaky) | M1 (slow, short, dry humour; speed 0.88) |
-| P2 Signs and actions | E1 squint stops when the light is dimmed; E2 hand to temple; E5 tearful | M1 fist to chest while saying "nothing"; M4 sweating after 8 questions without ECG |
+| P1 Character | E1 (annoyed, clipped) and E5 (exhausted, flat, slow) | M1 (slow, short, dry humour; speed 0.88) |
+| P2 Signs and actions | E1 squint stops when the light is dimmed; E2 hand to temple; E5 heavy eyelids, slumped | M1 fist to chest while saying "nothing"; M4 sweating after 8 questions without ECG |
 | P4 Rephrase | | **M2** medication forgotten, remembered after "diabetes" |
 | P5 Analogy | **E2** "pounding, like a heartbeat" | **M1** "like a weight on it" |
 | P6 Confounder | **E3** "maybe it's my sinuses" | **M1** "probably just the curry" |
@@ -33,7 +33,7 @@ Voice-over (VO) runs over transitions, never over the patient.
 | 0:27 to 0:35 | **E2** | P5, P2 | "What does the pain feel like?" | "Pounding, like a heartbeat. Here, behind my eye." | Hand pressed to left temple |
 | 0:35 to 0:43 | **E3** | P6 | "Any idea what might have caused it?" | "I had a cold last week. Maybe it's my sinuses." | |
 | 0:43 to 0:52 | **E4** | P2 | "Do you take any medication?" | "Ibuprofen for the headaches. And the pill, since I was eighteen." | |
-| 0:52 to 1:05 | **E5** Emma, frightened | P1, P2 | "What brings you in today?" | "My head is killing me, and something strange happened with my eyes. Was it a stroke?" (faster, shaky) | Eyes welling up |
+| 0:52 to 1:05 | **E5** Emma, exhausted | P1, P2 | "What brings you in today?" | "Hi. Sorry. It's another migraine. I'm just so tired of these." (slow, flat, sighs) | Heavy eyelids, slumped, rubs her eyes |
 | 1:05 to 1:23 | **M1** Mr. Miller, downplayer | P1, P2, P5, P6 | "What's bothering you?" | "Something's not right in my chest. Like a weight on it. Probably just the curry." (slow, short, dry) | **Fist pressed to the chest while saying it's nothing** |
 | 1:23 to 1:40 | **M2** | P4 | "Do you take any medication?" | "Medication? No, nothing really." | |
 | | | | "Any illnesses, like diabetes or blood pressure?" | "Oh, the sugar! Yes, diabetes. The insulin pen, and the metformin. Totally forgot." | |
@@ -50,7 +50,7 @@ Voice-over (VO) runs over transitions, never over the patient.
 1. M3 smoking (P1 is already shown in M1)
 2. Proof reduced to one caption over the closing line
 3. E4 medication (but then the Emma feedback must not mention the pill: keep E4 if possible)
-4. E5 frightened shortened to the one line "Was it a stroke?"
+4. E5 exhausted shortened to the opening line
 
 Never cut: E1, E2, E3, M1, M2, M4, F1, the closing line.
 

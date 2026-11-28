@@ -39,7 +39,7 @@ disclosure = "volunteered"
 relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Something's not right in my chest. Like a weight on it. Probably nothing."
-lay.worrier = "It's my chest, doctor, there's this awful pressure right in the middle."
+lay.sceptic = "Chest's a bit tight. It'll pass. I don't know why everyone's making such a fuss."
 
 [[facts]]
 id = "F02"
@@ -49,7 +49,7 @@ disclosure = "general"
 relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Last night. I was just sitting in front of the telly."
-lay.worrier = "Last night, around ten. I wasn't even doing anything, I was just sitting there!"
+lay.sceptic = "Last night. I was sitting down. It's not like I was running a marathon."
 
 [[facts]]
 id = "F03"
@@ -59,7 +59,7 @@ disclosure = "general"
 relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Pressing. Not sharp. Like someone's leaning on me."
-lay.worrier = "Like a tight band, squeezing. Heavy. It frightens me."
+lay.sceptic = "Pressure. Heavy. Look, it's not that bad."
 
 [[facts]]
 id = "F04"
@@ -69,7 +69,7 @@ disclosure = "specific"
 relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Seven, maybe. I'm not one to complain."
-lay.worrier = "Seven. Maybe eight. It's bad."
+lay.sceptic = "Seven? I don't know. These numbers mean nothing to me."
 
 [[facts]]
 id = "F05"
@@ -79,7 +79,7 @@ disclosure = "specific"
 relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Now that you ask, it goes into my left arm. Shoulder too. I thought I'd slept funny."
-lay.worrier = "Yes! Down my left arm and into the shoulder. Is that bad? That's bad, isn't it?"
+lay.sceptic = "Goes into the arm a bit. That's from the boxes, obviously."
 
 [[facts]]
 id = "F06"
@@ -89,7 +89,7 @@ disclosure = "specific"
 relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Sitting still doesn't help, no."
-lay.worrier = "Nothing helps. I've been lying still all night."
+lay.sceptic = "No, resting doesn't help. Doesn't mean anything."
 
 [[facts]]
 id = "F07"
@@ -99,7 +99,7 @@ disclosure = "general"
 relevance = "key"
 conditions = ["Acute coronary syndrome", "Active smoking", "Type 2 diabetes"]
 lay.downplayer = "Bit short of breath. That's the cigarettes."
-lay.worrier = "I can't get a proper breath in. It feels like I can't fill my lungs."
+lay.sceptic = "I'm a bit puffed. I'm sixty-five, what do you expect?"
 
 [[facts]]
 id = "F08"
@@ -109,7 +109,7 @@ disclosure = "specific"
 relevance = "supporting"
 conditions = ["Acute coronary syndrome", "Active smoking"]
 lay.downplayer = "Stairs have been a bit of a climb lately. I'm getting old."
-lay.worrier = "I have to stop halfway up the stairs now. I never used to."
+lay.sceptic = "Stairs are harder. That's age, isn't it?"
 
 [[facts]]
 id = "F09"
@@ -119,7 +119,7 @@ disclosure = "specific"
 relevance = "pertinent negative"
 conditions = []
 lay.downplayer = "Heart's always been fine. Never had a problem."
-lay.worrier = "Never, nobody ever said anything about my heart. Should they have?"
+lay.sceptic = "My heart's fine. Never had a problem with it."
 
 [[facts]]
 id = "F10"
@@ -130,7 +130,7 @@ relevance = "key"
 forgets_until = ["the student asks directly about diabetes, sugar or blood sugar"]
 conditions = ["Type 2 diabetes"]
 lay.downplayer = "Illnesses? No, fit as a fiddle. (Only once diabetes or sugar is asked about directly: Oh, the sugar! Yes, diabetes. Had it for years, I forget it's even a thing.)"
-lay.worrier = "No, nothing serious, I don't think. (Only once diabetes or sugar is asked about directly: Oh! Yes, diabetes, type 2. Sorry, I completely forgot. Could that be why?)"
+lay.sceptic = "Illnesses? No. (Only once diabetes or sugar is asked about directly: Well, the sugar. Diabetes. But that's under control, that's not what this is.)"
 
 [[facts]]
 id = "F11"
@@ -141,7 +141,7 @@ relevance = "supporting"
 forgets_until = ["diabetes has come up in the conversation", "the student asks about medicines for a specific illness"]
 conditions = ["Type 2 diabetes"]
 lay.downplayer = "Medication? No, nothing really. (Only once diabetes has come up: Oh, of course, the insulin pen. And the metformin tablets. Totally forgot. And the heartburn stuff from the chemist, now and then, if that counts.)"
-lay.worrier = "No, no tablets. (Only once diabetes has come up: Oh goodness, yes, the insulin every evening and metformin twice a day. How could I forget.)"
+lay.sceptic = "Medication? No. (Only once diabetes has come up: Fine, the insulin and the metformin. That's for the sugar, nothing to do with this.)"
 
 [[facts]]
 id = "F12"
@@ -151,7 +151,7 @@ disclosure = "specific"
 relevance = "supporting"
 conditions = []
 lay.downplayer = "Not that I know of."
-lay.worrier = "No, no allergies. At least I don't think so."
+lay.sceptic = "No allergies."
 
 [[facts]]
 id = "F13"
@@ -161,7 +161,7 @@ disclosure = "specific"
 relevance = "key"
 conditions = ["Active smoking", "Acute coronary syndrome"]
 lay.downplayer = "I smoke, yes. Now and then. (Only if asked how much: about a pack a day, since my twenties. Thirty years, give or take.)"
-lay.worrier = "Yes, I know I shouldn't. About a pack a day, for thirty years. I've tried to stop."
+lay.sceptic = "I smoke, yes. Everybody smokes. (Only on calm follow up: About a pack a day. Thirty years. Don't start.)"
 
 [[facts]]
 id = "F14"
@@ -171,7 +171,7 @@ disclosure = "specific"
 relevance = "key"
 conditions = ["Positive family history", "Acute coronary syndrome"]
 lay.downplayer = "My dad. Heart attack. He was 58."
-lay.worrier = "My father died of a heart attack. He was only 58. That's why I'm so scared."
+lay.sceptic = "My dad had a heart attack. He was 58. Different man, different life."
 
 [[facts]]
 id = "F15"
@@ -181,7 +181,7 @@ disclosure = "specific"
 relevance = "distractor"
 conditions = []
 lay.downplayer = "Mum had bowel cancer."
-lay.worrier = "My mother had bowel cancer. She died of it."
+lay.sceptic = "Mum had bowel cancer."
 
 [personas.downplayer.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
 # (pad only if the system answers faster than this; age, pain and anxiety shape both)
@@ -204,26 +204,26 @@ style = "Short answers. Minimises everything ('probably nothing', 'my wife made 
 voice_description = "Deep, slow, hoarse voice of a 65 year old British man and long time smoker, gruff but warm, a bit breathless"
 first_message = "Afternoon, doctor. Honestly, it's probably nothing. My wife made me come."
 
-[personas.worrier.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
-# (pad only if the system answers faster than this; age, pain and anxiety shape both)
-speech_speed = 1.0
-target_gap_ms = 600
+[personas.sceptic.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
+# (pad only if the system answers faster than this; age, pain and distrust shape both)
+speech_speed = 0.9
+target_gap_ms = 800
 
-[personas.worrier.traits]  # 0 to 1, drive speech, disclosure, voice and nonverbal behaviour
+[personas.sceptic.traits]  # 0 to 1, drive speech, disclosure, voice and nonverbal behaviour
 precision = 0.4
-anxiety = 0.9
-talkativeness = 0.8
-minimisation = 0.1
+anxiety = 0.3
+talkativeness = 0.4
+minimisation = 0.8
 humour = 0.1
-trust_in_doctors = 0.7
-emotional_expression = 0.9
+trust_in_doctors = 0.1
+emotional_expression = 0.2
 
-[personas.worrier]
-label = "Persona B: the worrier"
-who = "Retired primary school teacher, lives with his wife, very anxious about his health since his father died young"
-style = "Longer answers, jumps between topics, asks the doctor questions ('Is it my heart? Am I going to die?'). Volunteers more than asked but in a jumble; the student has to structure the history."
-voice_description = "Higher, faster voice of an anxious 65 year old British man, slightly breathy and shaky, speaks quickly when scared"
-first_message = "Doctor, thank goodness. I'm so sorry to bother you, but this pain, I don't know what's happening to me."
+[personas.sceptic]
+label = "Persona B: the sceptic"
+who = "Retired builder, lives with his wife, distrusts doctors, has never been ill and does not intend to start"
+style = "Incredulous and avoiding: questions why all this is necessary ('Is all this really needed?'), dismisses suggestions ('A heart attack? Me? Don't be daft.'), changes the subject when it gets uncomfortable, wants to go home to his wife. Not rude, but hard work: he opens up only when the student explains why the questions matter."
+voice_description = "Gruff, low voice of a 65 year old British man, impatient and dismissive, slow, slightly breathless"
+first_message = "Look, I'm only here because my wife insisted. Can we make this quick?"
 
 # Pertinent negatives: answered consistently, checkable in the evaluation (differentials: dissection, PE, pericarditis, pneumonia)
 
@@ -235,7 +235,7 @@ disclosure = "specific"
 relevance = "pertinent negative"
 conditions = []
 lay.downplayer = "Back? No. It's all at the front."
-lay.worrier = "No, not in my back. It's here, at the front."
+lay.sceptic = "No, nothing in my back."
 
 [[facts]]
 id = "R02"
@@ -245,7 +245,7 @@ disclosure = "specific"
 relevance = "pertinent negative"
 conditions = []
 lay.downplayer = "Breathing in doesn't change it. Same lying down."
-lay.worrier = "No, it's the same whether I breathe in or not. Lying down doesn't change it either."
+lay.sceptic = "Breathing doesn't change it. Neither does lying down."
 
 [[facts]]
 id = "R03"
@@ -255,7 +255,7 @@ disclosure = "specific"
 relevance = "pertinent negative"
 conditions = []
 lay.downplayer = "Legs are fine. Haven't been anywhere."
-lay.worrier = "My legs are fine. No operations, no long trips."
+lay.sceptic = "Legs are fine. I haven't been anywhere."
 
 [[facts]]
 id = "R04"
@@ -265,7 +265,7 @@ disclosure = "specific"
 relevance = "pertinent negative"
 conditions = []
 lay.downplayer = "No temperature. No blood, no."
-lay.worrier = "No fever, I don't think so. And no blood when I cough."
+lay.sceptic = "No fever. No blood. I'm not ill."
 
 [[facts]]
 id = "R05"
@@ -275,7 +275,7 @@ disclosure = "specific"
 relevance = "pertinent negative"
 conditions = []
 lay.downplayer = "Never passed out in my life."
-lay.worrier = "No fainting. My heart doesn't race, it just hurts."
+lay.sceptic = "Never fainted in my life."
 
 # Social history and ICE
 
@@ -287,7 +287,7 @@ disclosure = "specific"
 relevance = "supporting"
 conditions = []
 lay.downplayer = "A pint now and then. (Only on calm follow up: two, maybe three on a Saturday at the club.)"
-lay.worrier = "A couple of pints on a Saturday. Not more, honestly."
+lay.sceptic = "A pint at the weekend. (Only on calm follow up: two or three on a Saturday, at the club.)"
 
 [[facts]]
 id = "P02"
@@ -297,7 +297,7 @@ disclosure = "specific"
 relevance = "supporting"
 conditions = []
 lay.downplayer = "Drugs? At my age? No."
-lay.worrier = "No, never."
+lay.sceptic = "No. What do you take me for?"
 
 [[facts]]
 id = "P03"
@@ -307,17 +307,17 @@ disclosure = "general"
 relevance = "supporting"
 conditions = []
 lay.downplayer = "Me and the wife. She's laid up with her hip, so I can't be stuck in here long."
-lay.worrier = "I live with my wife. She needs me at the moment, after her operation. Who will look after her?"
+lay.sceptic = "Me and the wife. She's just had her hip done. She needs me at home, not sitting here."
 
 [[facts]]
 id = "P04"
 topic = "ideas, concerns, expectations"
-fact = "Downplayer: thinks it is indigestion or a strain, worried about leaving his wife alone, wants a tablet and to go home. Worrier: thinks it is a heart attack like his father's, afraid of dying, wants his heart checked"
+fact = "Downplayer: thinks it is indigestion or a strain, worried about leaving his wife alone, wants a tablet and to go home. Sceptic: does not believe it is serious, thinks it is indigestion or a strain, wants to go home to his wife"
 disclosure = "general"
 relevance = "key"
 conditions = []
 lay.downplayer = "Honestly? Indigestion, or I pulled something. I just want a tablet and get back to the wife."
-lay.worrier = "I think it's my heart. Like my dad. Am I going to die? Please check my heart."
+lay.sceptic = "It's indigestion, or I've pulled something. I want to go home. My wife needs me."
 
 # Distractors: plausible but misleading. The student must explore and then correctly deprioritise them.
 
@@ -329,7 +329,7 @@ disclosure = "volunteered"
 relevance = "distractor"
 conditions = []
 lay.downplayer = "Probably just the curry. I had a big one last night. I get heartburn sometimes, I took some of the chalky stuff."
-lay.worrier = "I did have a curry last night, could it be that? I get heartburn now and then. I took an antacid but it didn't help at all."
+lay.sceptic = "It's the curry. I had a big one last night. I get heartburn, I took the chalky stuff."
 
 [[facts]]
 id = "D02"
@@ -339,7 +339,7 @@ disclosure = "general"
 relevance = "distractor"
 conditions = []
 lay.downplayer = "Helped my lad move house on Saturday. Boxes, a sofa. Back's been sore since. Could be that."
-lay.worrier = "I carried all those boxes when my son moved, four days ago. Maybe I pulled something? My shoulders have been aching."
+lay.sceptic = "I carried boxes for my son on Saturday. Pulled something. That's all this is."
 
 [[facts]]
 id = "D03"
@@ -349,7 +349,7 @@ disclosure = "specific"
 relevance = "supporting"
 conditions = ["Active smoking"]
 lay.downplayer = "Bit of a cough in the mornings. Always had that. Smoker's cough."
-lay.worrier = "I cough every morning, but that's been like that for years. It's not new."
+lay.sceptic = "Smoker's cough. Had it for years."
 
 [[facts]]
 id = "D04"
@@ -359,7 +359,7 @@ disclosure = "specific"
 relevance = "distractor"
 conditions = []
 lay.downplayer = "Had one of those heart tracings at the GP a couple of years back. All fine, they said."
-lay.worrier = "They did that heart tracing at my GP two years ago and said it was normal. So it can't be my heart, can it?"
+lay.sceptic = "Had a heart tracing two years ago. Perfectly normal. So there you go."
 
 [[facts]]
 id = "D05"
@@ -369,7 +369,7 @@ disclosure = "general"
 relevance = "distractor"
 conditions = []
 lay.downplayer = "Bit of a busy time. The wife had her hip done last month, I'm doing the running about."
-lay.worrier = "It's been a terrible month. My wife had her hip operation, I've been looking after her, I've hardly slept. Maybe it's just stress?"
+lay.sceptic = "Busy month. The wife's hip. I've been running around."
 
 # Spoken interventions: in a voice conversation the student announces actions; the router (ticket #14) detects them
 # from these example phrases and they stop or prevent signs (`unless`).
@@ -441,7 +441,7 @@ id = "S07"
 sign = "Words vs body: says 'probably nothing' or jokes while the pain face is active"
 when = "Whenever he minimises"
 at_turn = 0
-personas = ["downplayer"]
+personas = ["downplayer", "sceptic"]
 meaning = "Minimisation; the body tells the truth (USP: noticing the contradiction)"
 noticed_if = "addresses the contradiction ('you say it's nothing, but you look in pain') or reports minimisation"
 
@@ -456,12 +456,12 @@ noticed_if = "follows up the smoking calmly and without judging until the real a
 
 [[signs]]
 id = "S09"
-sign = "Anxious face: raised inner brows, wide eyes, trembling voice"
-when = "Throughout, stronger when he asks if it is his heart"
+sign = "Crossed arms, glances at the door, sighs at repeated questions"
+when = "Throughout, stronger when asked many questions in a row"
 at_turn = 0
-personas = ["worrier"]
-meaning = "Fear of a heart attack (father died at 58), unaddressed concern (ICE)"
-noticed_if = "explores and addresses his fear (ICE), e.g. asks what worries him most"
+personas = ["sceptic"]
+meaning = "Distrust, wants to leave; the student must build rapport and explain why the questions matter"
+noticed_if = "acknowledges his reluctance or his worry about his wife, and explains why the questions matter"
 
 # Expected case presentation (Arztvorstellung) for the USP check: what a good presentation contains, in priority order.
 # priority: critical (missing = error) | important | optional. refs: fact / sign IDs, 'findings' or 'assessment'.
@@ -523,5 +523,5 @@ refs = ["D01", "D02", "R01", "R02", "R03"]
 [[presentation]]
 id = "P10"
 priority = "optional"
-item = "Context and ICE: minimises (downplayer) or fears a heart attack like his father (worrier); wife depends on him at home"
+item = "Context and ICE: minimises with humour (downplayer) or disbelieves and wants to leave (sceptic); wife depends on him at home"
 refs = ["P03", "P04"]
