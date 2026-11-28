@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Stage server for the pitch laptop: serves the stage page and receives the anamnesis from the iPad app.
+
+    python3 scripts/stage_server.py            # port 8000, reachable from the iPad on the same network
+    open http://localhost:8000/web/hud/stage.html
+
+The iPad app (coded separately) sends the student's notes when the student taps Send:
+
+    POST http://<laptop ip>:8000/api/anamnesis
+    Content-Type: application/json
+    {"session": "...", "case": "migraine", "submitted_at": "...", "fields": {...},   # docs/anamnesis_format.md
+     "image": "data:image/png;base64,..."}                                          # optional: the handwritten page
+
+The server stores the submission (logs/<session>_anamnesis.json, image as web/hud/data/app_submitted.png) and writes
+web/hud/data/anamnesis_submitted.json. The stage polls that file and shows "Received", runs the scan and reveals the
+score. POST /api/reset clears it (stage key 0). Standard library only, no install.
+
+Only the stage folders are served (web/, demo/); .git, .env, logs and everything else return 404.
+"""
+import base64, json, os, re, socket, sys
+from datetime import datetime
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "web", "hud", "data")
+LOGS = os.path.join(ROOT, "logs")
+SUB = os.path.join(DATA, "anamnesis_submitted.json")
+IMG = os.path.join(DATA, "app_submitted.png")
+SERVED = ("/web/", "/demo/")
+MAX_BYTES = 15 * 1024 * 1024
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        sys.stderr.write("%s %s\n" % (datetime.now().strftime("%H:%M:%S"), fmt % args))
+
+    def cors(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def end_headers(self):
+        self.cors()
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def reply(self, code, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.end_headers()
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if path in ("/", ""):
+            self.send_response(302)
+            self.send_header("Location", "/web/hud/stage.html")
+            self.end_headers()
+            return
+        if not path.startswith(SERVED) or ".." in path:
+            self.send_error(404)
+            return
+        super().do_GET()
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_POST(self):
+        path = self.path.split("?")[0]
+        if path == "/api/reset":
+            for f in (SUB, IMG):
+                if os.path.exists(f):
+                    os.remove(f)
+            self.reply(200, {"ok": True})
+            return
+        if path != "/api/anamnesis":
+            self.reply(404, {"error": "unknown endpoint"})
+            return
+        n = int(self.headers.get("Content-Length") or 0)
+        if n <= 0 or n > MAX_BYTES:
+            self.reply(400, {"error": "empty or too large"})
+            return
+        try:
+            sub = json.loads(self.rfile.read(n))
+            assert isinstance(sub, dict)
+        except Exception:
+            self.reply(400, {"error": "body must be a JSON object"})
+            return
+        now = datetime.now()
+        session = re.sub(r"[^A-Za-z0-9_.-]", "_", str(sub.get("session") or now.strftime("%Y-%m-%dT%H-%M-%S")))[:80]
+        image = sub.pop("image", None)
+        has_image = False
+        if isinstance(image, str) and image.startswith("data:image/"):
+            try:
+                with open(IMG, "wb") as fh:
+                    fh.write(base64.b64decode(image.split(",", 1)[1]))
+                has_image = True
+            except Exception:
+                has_image = False
+        os.makedirs(LOGS, exist_ok=True)
+        with open(os.path.join(LOGS, f"{session}_anamnesis.json"), "w") as fh:
+            json.dump(sub, fh, indent=1, ensure_ascii=False)
+        status = {"received_at": now.isoformat(timespec="seconds"), "session": session, "case": sub.get("case"),
+                  "submitted_at": sub.get("submitted_at"), "fields": len(sub.get("fields") or {}),
+                  "image": "data/app_submitted.png" if has_image else None}
+        tmp = SUB + ".tmp"
+        with open(tmp, "w") as fh:
+            json.dump(status, fh, indent=1)
+        os.replace(tmp, SUB)
+        self.reply(200, {"ok": True, **status})
+
+
+def lan_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("10.255.255.255", 1))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "127.0.0.1"
+
+
+if __name__ == "__main__":
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    srv = ThreadingHTTPServer(("0.0.0.0", port), partial(Handler, directory=ROOT))
+    print(f"Stage:  http://localhost:{port}/web/hud/stage.html")
+    print(f"iPad:   POST http://{lan_ip()}:{port}/api/anamnesis")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass

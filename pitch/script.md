@@ -42,7 +42,7 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 | 8 | "Do you **smoke**? Roughly how many a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
 | 9 | "Because you get symptoms before the headache, what we call an **aura**, the pill together with smoking increases your risk of a stroke." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
 | 10 | "That sounds really **frightening**. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy** |
-| 11 | *(taps Submit on the iPad anamnesis)* | *(silent)* | **Documentation**: the written anamnesis goes into the evaluation |
+| 11 | *(press 4: screen 1 says "Waiting for your notes"; tap **Send** on the iPad)* | *(silent)* | **Live link**: "Received", the scan reads the handwritten notes, the score appears |
 
 *(press 4)*
 
@@ -50,7 +50,7 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 **Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
 ## 3. Evaluation (the Oberarzt)
-*(press 4. **Screen 1, you:** left the anamnesis app as it is (your handwritten notes), a scan line reads it. Right: your score with the learning curve on top, five criteria below. A teammate steps in as the **Oberarzt** (senior physician). Each question = one press of → (or the clicker): that line lights up and its bar grows from the earlier sessions to today; under Asked and Wrote it down the missing items are named. After "Overall?" the next → slides in **screen 2, the patient**: the avatar stays visible on the left, four lines on the right. The Oberarzt only asks; the screen answers. About 2 s per beat.)*
+*(press 4, then tap **Send** on the iPad: "Waiting for your notes" turns into "Received", the scan reads the page, the score appears. If the link fails: press **r**. **Screen 1, you:** left the anamnesis app as it is (your handwritten notes), a scan line reads it. Right: your score with the learning curve on top, five criteria below. A teammate steps in as the **Oberarzt** (senior physician). Each question = one press of → (or the clicker): that line lights up and its bar grows from the earlier sessions to today; under Asked and Wrote it down the missing items are named. After "Overall?" the next → slides in **screen 2, the patient**: the avatar stays visible on the left, four lines on the right. The Oberarzt only asks; the screen answers. About 2 s per beat.)*
 
 | → | Oberarzt (very brief) | Screen |
 |---|---|---|

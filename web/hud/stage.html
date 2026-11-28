@@ -106,6 +106,13 @@
   @keyframes scan { 0% { top: -14vh; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
   .scanstate { font-size: .85vw; color: var(--mint); margin-left: .6vw; } .scanstate::before { content: "● "; }
   .scanning ~ .scanstate, .label .scanstate.busy { animation: blink 1s steps(2) infinite; } @keyframes blink { 50% { opacity: .35; } }
+  /* waiting for the iPad: score hidden until the notes arrive and are read */
+  #eval .rightcol { transition: opacity .9s ease; } #eval.waiting .rightcol { opacity: 0; }
+  .wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 1.3vw; background: rgba(13,16,49,.55); }
+  .wait b { display: block; color: var(--text); font-size: 1.6vw; margin-bottom: .8vh; } .wait i { font-style: normal; color: var(--mint); animation: blink 1s steps(2) infinite; }
+  .gotit { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.9); opacity: 0; background: var(--mint); color: #0d1031; font-weight: 800;
+           font-size: 1.5vw; padding: 1.4vh 1.6vw; border-radius: 6px; pointer-events: none; transition: all .35s ease; white-space: nowrap; }
+  .gotit.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #notesum .ok, #notesum .bad, #notesum .more { opacity: 0; transform: translateY(.6vh); transition: opacity .4s, transform .4s; }
   #notesum.read .ok, #notesum.read .bad, #notesum.read .more { opacity: 1; transform: none; }
   .device .ph { border-color: var(--line); }
@@ -176,7 +183,7 @@
     <div class="close">A patient who talks like a patient,<br><em>shows what a doctor must see,</em><br>and tells the student what they missed.</div>
   </div>
 
-  <div id="help">1 reveal · 2 why · 3 live · 4 evaluation (→ next criterion) · 5 tech · Esc hide · 0 reset</div>
+  <div id="help">1 reveal · 2 why · 3 live · 4 evaluation (waits for the iPad; r = received) · → next criterion · 5 tech · Esc hide · 0 reset</div>
 <script>
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -205,23 +212,51 @@ function grow(el, from) {  // replay a bar from the last earlier session to now
   f.style.transition = "none"; f.style.width = from + "%"; f.style.background = COL.neutral; void f.offsetWidth;
   f.style.transition = ""; f.style.width = f.dataset.now + "%"; f.style.background = f.dataset.tone;
 }
-function appPane() {
-  // the real anamnesis app (coded separately): ?notes=<url> live, else data/app_screenshot.png, else a placeholder
+function appPane(src) {
+  // the real anamnesis app (coded separately): the page sent from the iPad, else ?notes=<url>, else data/app_screenshot.png
   const u = q.get("notes");
-  $("notepane").innerHTML = u ? `<iframe src="${u}"></iframe>`
-    : `<img src="data/app_screenshot.png" alt="">`;
+  $("notepane").innerHTML = u && !src ? `<iframe src="${u}"></iframe>`
+    : `<img src="${src ? src + "?t=" + Date.now() : "data/app_screenshot.png"}" alt="">`;
   const img = $("notepane").querySelector("img");
-  if (img) img.onerror = () => { $("notepane").innerHTML = `<div class="ph">Anamnesis app<br><small>?notes=&lt;app url&gt; or data/app_screenshot.png</small></div><div class="scan"></div>`; };
+  if (img) img.onerror = () => { img.outerHTML = `<div class="ph">Anamnesis app<br><small>?notes=&lt;app url&gt; or data/app_screenshot.png</small></div>`; };
   $("notepane").insertAdjacentHTML("beforeend", `<div class="scan"></div>`);
 }
-function scan() {
-  // sweep once over the notes; ?still=1 shows the end state
+function scan(done) {
+  // sweep once over the notes, then done(); ?still=1 shows the end state
   const pane = $("notepane"), st = $("scanstate");
   pane.classList.remove("scanning");
-  if (q.get("still")) { st.textContent = "read"; return; }
-  void pane.offsetWidth; pane.classList.add("scanning"); st.textContent = "reading"; st.classList.add("busy");
-  setTimeout(() => { st.textContent = "read"; st.classList.remove("busy"); }, 2400);
+  if (q.get("still")) { st.textContent = "read"; if (done) done(); return; }
+  void pane.offsetWidth; pane.classList.add("scanning"); st.textContent = "reading your notes"; st.classList.add("busy");
+  setTimeout(() => { st.textContent = "read"; st.classList.remove("busy"); if (done) done(); }, 2400);
 }
+// --- live link to the iPad app: scripts/stage_server.py writes data/anamnesis_submitted.json when the app sends ---
+let SUB = null;
+const hhmmss = (d = new Date()) => [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, "0")).join(":");
+function waiting() {
+  SUB = null; $("eval").classList.add("waiting"); appPane();
+  $("notepane").insertAdjacentHTML("beforeend", `<div class="wait"><div><b>Waiting for your notes</b>tap <i>Send</i> on the iPad</div></div>`);
+  $("scanstate").textContent = "waiting"; $("scanstate").classList.add("busy");
+}
+function receive() {
+  const t = SUB.received_at ? SUB.received_at.slice(11, 19) : hhmmss();
+  appPane(SUB.image);
+  $("notepane").insertAdjacentHTML("beforeend", `<div class="gotit">✓ Received ${t}</div>`);
+  const g = $("notepane").querySelector(".gotit"); requestAnimationFrame(() => g.classList.add("on"));
+  setTimeout(() => { g.classList.remove("on"); scan(() => { $("scanstate").textContent = `received ${t} · read`; reveal(); }); }, q.get("still") ? 0 : 1100);
+}
+function reveal() {
+  $("eval").classList.remove("waiting");
+  document.querySelectorAll("#rows-student .crow").forEach(r => grow(r, 0));
+  const sg = document.querySelector("#curve .seg");
+  if (sg && !q.get("still")) { sg.style.transition = "none"; sg.style.strokeDashoffset = 600; void sg.getBoundingClientRect(); sg.style.transition = ""; sg.style.strokeDashoffset = 0; }
+}
+async function pollSub() {
+  if (q.get("still")) return;
+  try { const r = await fetch("data/anamnesis_submitted.json?t=" + Date.now()); if (!r.ok) throw 0; const s = await r.json();
+    if (!SUB || s.received_at !== SUB.received_at) { SUB = s; if ($("eval").classList.contains("on")) receive(); }
+  } catch (e) { if (SUB && !SUB.local) { SUB = null; if ($("eval").classList.contains("on")) waiting(); } }
+}
+setInterval(pollSub, 700);
 function notesum(a) {
   // what the system read from the notes: up to 3 critical items written, up to 3 missed, the rest as a count
   const name = f => f.short || f.label, F = a.fields;
@@ -292,7 +327,7 @@ async function loadEval() {
   // session.json (#14, reply times) · anamnesis_result.json (#6 / #20) · walkthrough.json (#6 student, #5 patient)
   const parts = await Promise.allSettled(["session", "anamnesis_result", "walkthrough"].map(n => get(`data/${n}.json`)));
   const [se, an, wk] = parts.map(p => p.status === "fulfilled" ? p.value : null);
-  appPane(); if (an) notesum(an); scan(); if (wk) { student(wk, an); patient(wk, se);
+  if (an) notesum(an); if (wk) { student(wk, an); patient(wk, se);
     STEPS = [...wk.student.map(b => ({ ...b, screen: "student" })), { key: "overall", screen: "student" }, ...wk.patient.map(b => ({ ...b, screen: "patient" }))]; }
   cur = -1; document.querySelectorAll(".fill[data-now]").forEach(f => grow(f.parentElement.parentElement, 0));
   const sample = [se, an, wk].some(x => x && x.sample_data) ? "Sample data" : ""; $("evalnote").textContent = sample; $("evalnotep").textContent = sample;
@@ -314,10 +349,12 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "1") { $("cover").classList.add("gone"); clip.play().catch(() => {}); }
   if (e.key === "2") { $("why").classList.add("on"); }
   if (e.key === "3") { hidePanels(); live(); }
-  if (e.key === "4") { $("tech").classList.remove("on"); loadEval().then(() => spotlight(-1)); screen("student"); }
+  if (e.key === "4") { $("tech").classList.remove("on"); loadEval().then(() => { spotlight(-1); (SUB || q.get("still")) ? (SUB = SUB || { local: true }, receive()) : waiting(); }); screen("student"); }
+  // fallback if the iPad link fails on stage: r = received (uses the prepared screenshot)
+  if (e.key === "r" && $("eval").classList.contains("on")) { SUB = { local: true, received_at: null }; receive(); }
   if (e.key === "5") { screen(""); $("tech").classList.add("on"); }
   if (e.key === "Escape") { hidePanels(); $("why").classList.remove("on"); }
-  if (e.key === "0") { reset(); }
+  if (e.key === "0") { reset(); SUB = null; fetch("/api/reset", { method: "POST" }).catch(() => {}); }
   // Oberarzt walkthrough (clickers send PageDown / PageUp): next / previous criterion; past the last one = show all
   const inEval = $("eval").classList.contains("on") || $("evalp").classList.contains("on");
   if (inEval && ["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); spotlight(cur + 1 >= STEPS.length ? -1 : cur + 1); }

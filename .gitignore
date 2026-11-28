@@ -4,3 +4,6 @@ node_modules/
 __pycache__/
 .DS_Store
 recordings/
+logs/
+web/hud/data/anamnesis_submitted.json
+web/hud/data/app_submitted.png
