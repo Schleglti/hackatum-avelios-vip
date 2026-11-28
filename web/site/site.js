@@ -542,7 +542,20 @@ function evaluate() {
   at(3200, () => { items[3].classList.add("done"); $("notepane").classList.remove("scanning"); ring.classList.add("done"); $("waitTitle").textContent = "Evaluated"; $("waitText").textContent = "Opening your evaluation"; });
   at(4400, () => { EVALUATING = false; go("result"); });
 }
+// live: Start notes on the iPad starts the conversation here (scripts/stage_server.py /api/start)
+let STARTED;   // undefined until the first poll: an earlier start is not replayed
+function startFromIpad() {
+  IPAD.skip = true;   // the iPad just reached us: it is connected
+  if (!$("step-interview").classList.contains("on")) go("interview");
+  let n = 0; const t = setInterval(() => {   // Emma may still be loading: try until she has started (30 s at most)
+    if ($("startover").hidden || ++n > 60) return clearInterval(t);
+    if (avatar() && avatar().getElementById("startDemo")) $("startConvo").click();
+  }, 500);
+}
 async function poll() {
+  let st = null; try { st = await get("conversation_start.json"); } catch (e) {}
+  if (st && STARTED !== undefined && st.at !== STARTED && LIVE && (!SESSION || !st.code || st.code === SESSION.code)) startFromIpad();
+  STARTED = st ? st.at : null;
   let s = null;
   try { s = await get("anamnesis_submitted.json"); } catch (e) {}
   if (s && SESSION && s.code && s.code !== SESSION.code) s = null;  // another session's notes

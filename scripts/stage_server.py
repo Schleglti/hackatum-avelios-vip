@@ -30,6 +30,7 @@ SUB = os.path.join(DATA, "anamnesis_submitted.json")
 IMG = os.path.join(DATA, "app_submitted.png")
 IPAD = os.path.join(DATA, "ipad.json")      # the iPad app checks in every few seconds while it is open
 SERVER = os.path.join(DATA, "server.json")
+START = os.path.join(DATA, "conversation_start.json")  # live: the iPad started its notes, the website starts Emma
 SESSION = os.path.join(DATA, "session_code.json")  # the practice session the website shows; the iPad joins it with this code  # the address the iPad app needs (shown on the website for the first setup)
 SERVED = ("/web/", "/demo/", "/frontend/")  # frontend/: the avatar page the website embeds
 MAX_BYTES = 15 * 1024 * 1024
@@ -131,6 +132,15 @@ class Handler(SimpleHTTPRequestHandler):
             if m in ("demo", "live"):
                 MODE = m
             self.reply(200, {"mode": MODE})
+            return
+        if path == "/api/start":  # live: Start notes on the iPad starts the conversation with Emma on the website
+            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                body = json.loads(self.rfile.read(n) or b"{}") if 0 <= n <= 1024 else {}
+            except Exception:
+                body = {}
+            write_json(START, {"at": time.time(), "code": str(body.get("code") or "")[:8]})
+            self.reply(200, {"ok": True})
             return
         if path == "/api/offscript":
             n = int(self.headers.get("Content-Length") or 0)
