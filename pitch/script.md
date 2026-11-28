@@ -1,7 +1,7 @@
 # Pitch script (live, hard limit 3:00)
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / trigger word.
-Slides: `pitch/VIP_pitch.pptx` (4 slides, script in the speaker notes). Demo: `demo/demo_lines.toml`.
+Slides: `pitch/VIP_pitch.pptx` (slide 0 = cold open clip, slides 1 to 4; script in the speaker notes). Demo: `demo/demo_lines.toml` (step numbers below match that file).
 
 | Part | Slide | Time |
 |---|---|---|
@@ -60,7 +60,7 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 | Question | Answer |
 |---|---|
 | Is the demo scripted? | "The demo lines are pinned so it runs reliably here. The benchmark runs on the free conversation, and that's what the numbers show." |
-| Why not an actor? | "Actors can't show pallor or a pain face on demand, and there are never enough of them." |
+| Why not an actor? | "An actor can't be there for every student, at 11 pm, showing the same signs every time. And there are never enough of them." |
 | Where do the facts come from? | "Every case is written by a physician: facts, what the patient reveals when, and the expected presentation." |
 | Hallucinations? | "Facts are released by our engine, not by the language model." |
 | What's next? | "A case editor for teachers: a new patient is one file, a new personality is six numbers." |
