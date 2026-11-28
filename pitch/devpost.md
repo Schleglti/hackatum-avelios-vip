@@ -1,6 +1,6 @@
 # VIP · Virtual Interview Patient
 
-> Version 2026-11-28 20:09 CET (draft for Devpost; update this line when the text changes)
+> Version 2026-11-28 20:13 CET (draft for Devpost; update this line when the text changes)
 
 **Tagline:** A virtual patient who talks like a patient, shows what a doctor must see, and tells the student what they missed.
 
@@ -54,6 +54,7 @@ A training patient is only useful if both sides can be trusted: the feedback the
 - **Testing the patient:** a text mode harness with more than 50 scripted questions (broad, leading, jargon, out of scope, repeats) checks leaks of hidden facts, inventions, contradictions, jargon and reply time. A test set of patient answers labelled by our physician checks the automatic judge itself.
 - **Latency, measured live:** the system answers in a median of 0.62 s from the end of the student's speech to Emma's voice (19 replies). On top, Emma hesitates on purpose before reluctant answers, like admitting the pill or the smoking, because real patients do: in conversation research, pauses of 700 ms or more go with reluctant answers. We report the two separately.
 - **Tested on how students really talk:** our live demo matcher answered all scripted lines correctly; on 90 paraphrased or misheard student lines it gave the right reply 76% of the time and a wrong one only 3% of the time (otherwise the student simply rephrases). The benchmark also found a bug ("medical student" triggered the medication answer); after the fix, 0 of 20 off-script remarks get an answer.
+- **Turn-taking:** students think aloud, pause mid-question and change their mind. In 25 such scenarios the matcher gave the right reply in 22, and never answered a plain "mhm" or "let me think". Interrupting Emma while she speaks is not supported yet.
 - **Honest numbers:** anything not measured yet stays "pending" on screen; earlier sessions on the learning curve are marked as simulated practice runs. All benchmarks are pilots from one hackathon weekend, with the scripts in the repository to rerun them.
 
 ## Challenges we ran into
