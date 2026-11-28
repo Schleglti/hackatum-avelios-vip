@@ -62,7 +62,7 @@ A training patient is only useful if both sides can be trusted: the feedback the
 - Making a language model *not* say things. Prompt only patients leak hidden facts and invent symptoms; fact gating and disclosure rules fixed that.
 - Non verbal signs that a jury can see from three metres: a squint, a one sided temple rub and nausea had to be unmistakable without becoming theatre.
 - Speech recognition in a noisy hall: we moved from single trigger words to several signal words per line with stemming and synonyms.
-- Honest numbers under time pressure: anything not measured stays "pending" on screen.
+- Honest numbers under time pressure: we built a benchmark for every claim, with a physician labelling the test sets.
 
 ## Accomplishments that we're proud of
 
