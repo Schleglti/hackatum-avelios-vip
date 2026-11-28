@@ -2,69 +2,129 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIP · Virtual Interview Patient</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<!-- The website: the live patient, then the evaluation of the student (from the iPad notes) and of the patient model.
-     Same data contract and look as web/hud/stage.html (see web/hud/HANDOFF.md), as a normal page instead of a pitch screen.
-     Serve with: python3 scripts/stage_server.py  ->  http://localhost:8000/web/site/   (?app=<avatar app url> overrides the patient) -->
-<header>
-  <a class="brand" href="#patient"><span class="dot"></span>VIP <small>Virtual Interview Patient</small></a>
-  <nav role="tablist">
-    <button role="tab" data-tab="patient">Patient</button>
-    <button role="tab" data-tab="you">Your history</button>
-    <button role="tab" data-tab="model">The patient model</button>
+<!-- The website as one guided flow, one window per step: 1 case, 2 interview (Emma), 3 evaluating (after Submit on the iPad),
+     4 your evaluation. The patient-model score and the history are extras behind a click.
+     Data contract as web/hud/stage.html (web/hud/HANDOFF.md). Serve: python3 scripts/stage_server.py -> /web/site/ -->
+<header class="top">
+  <a class="brand" href="#case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 21h4.2l1.5-3.4h6.6l1.5 3.4H21L12 2Zm-1.9 12.4L12 10l1.9 4.4h-3.8Z"/></svg>VIP</a>
+  <nav class="menu" aria-label="Main">
+    <a href="#case" data-nav="case">Practice <span class="plus">+</span></a>
+    <a href="#case" data-nav="case">Cases <span class="plus">+</span></a>
+    <a href="#result" data-nav="result:overview">Evaluation <span class="plus">+</span></a>
+    <a href="#result" data-nav="result:history">History</a>
   </nav>
-  <span class="status" id="status" aria-live="polite"></span>
+  <span class="lang">EN <span aria-hidden="true">⌄</span></span>
+  <button class="btn small" data-go="interview">Start interview</button>
 </header>
+<div class="stepbar">
+  <ol class="steps" aria-label="Steps">
+    <li data-step="case"><span>1</span>Case</li>
+    <li data-step="interview"><span>2</span>Interview</li>
+    <li data-step="evaluating"><span>3</span>Evaluating</li>
+    <li data-step="result"><span>4</span>Your evaluation</li>
+  </ol>
+  <span class="status" id="status" aria-live="polite"></span>
+</div>
 
 <main>
-  <section id="tab-patient" class="tab">
-    <div class="leftcol">
-      <div class="label">The patient · Emma Clarke, 28 · persona: irritable lawyer</div>
-      <div class="device tall" id="patientpane"></div>
-    </div>
-    <div class="rightcol">
-      <h1>Talk to a patient who <em>talks back</em>.</h1>
-      <p class="lead">Interview Emma out loud. She only tells you what you ask for, in her own words. Take your notes on the iPad and tap <b>Send</b>: your history is scored here.</p>
-      <div class="feature"><span class="num">1</span><div><b>A medical background story</b><span>Written by a physician; facts only when asked</span></div></div>
-      <div class="feature"><span class="num">2</span><div><b>A distinct personality</b><span>In her words, her voice and her face</span></div></div>
-      <div class="feature"><span class="num">3</span><div><b>A conversation that flows</b><span>Live speech, lay language, at conversation speed</span></div></div>
-      <div class="feature"><span class="num">4</span><div><b>Feedback</b><span>For you, and for the patient model</span></div></div>
+  <!-- 1 · Case -->
+  <section class="step" id="step-case">
+    <div class="hero">
+      <p class="eyebrow">Virtual Interview Patient</p>
+      <h1>Take the history.<br><em>Get it scored.</em></h1>
+      <p class="lead">Talk to a patient who only tells you what you ask. Take your notes on the iPad, tap Submit, and see what you noticed, asked and wrote down.</p>
+      <p class="cap light">Choose a patient</p>
+      <div class="cases" id="cases"></div>
+      <div class="actions">
+        <button class="btn" data-go="interview">Start interview <span aria-hidden="true">›</span></button>
+        <button class="btn outline" id="random" title="For now one of the prepared cases; later a new case from the dataset">⤨ Random patient</button>
+      </div>
+      <ul class="how">
+        <li><b>1</b> Interview Emma out loud</li>
+        <li><b>2</b> Notes on the iPad, in your own words</li>
+        <li><b>3</b> Submit, and your history is scored</li>
+      </ul>
     </div>
   </section>
 
-  <section id="tab-you" class="tab waiting">
-    <div class="leftcol">
-      <div class="label">Anamnesis app (iPad) · your handwritten notes <span class="scanstate" id="scanstate"></span></div>
-      <div class="device" id="notepane"></div>
-    </div>
-    <div class="rightcol" id="right">
-      <div class="label" id="evalnote"></div><h2>Your history taking, <em>scored</em>.</h2>
-      <div class="card scorebox">
-        <div class="scoreleft"><div class="label">Score today</div><div class="big"><span id="total">-</span><small>/100</small></div>
-          <div class="chips"><span class="chip up" id="delta"></span><span class="chip bad" id="critn"></span></div></div>
-        <div class="scoreright"><div class="label">Learning curve · sessions</div><svg id="curve" viewBox="0 0 600 150" width="100%" role="img" aria-label="Score per session"></svg><div class="curvenote" id="curvenote"></div></div>
-      </div>
-      <div class="card rows" id="rows-student"></div>
-      <div class="legend"><span class="lg"></span>last session</div>
+  <!-- 2 · Interview: Emma fills the window -->
+  <section class="step" id="step-interview">
+    <div class="stage" id="patientpane"></div>
+    <div class="dock">
+      <span class="pulse"></span><span id="dockText">Taking notes on the iPad · tap <b>Submit</b> when you are done</span>
+      <button class="btn outline small wand" id="wand" aria-pressed="false" title="Test controls (for testing, removed later)">🪄</button>
+      <button class="btn outline small" data-go="case">Back</button>
     </div>
   </section>
 
-  <section id="tab-model" class="tab">
-    <div class="leftcol">
-      <div class="label">The patient · Emma Clarke, 28 · persona: irritable lawyer</div>
-      <div class="device tall" id="avatarpane"><img src="../hud/data/avatar.png" alt="Emma Clarke" onerror="this.outerHTML='<div class=ph>Avatar image<br><small>web/hud/data/avatar.png</small></div>'"></div>
-    </div>
-    <div class="rightcol">
-      <div class="label" id="evalnotep"></div><h2>The patient is <em>scored</em> too.</h2>
-      <div class="card scorebox">
-        <div class="scoreleft"><div class="label">Checks passed</div><div class="big"><span id="ptotal">-</span><small id="pof"></small></div>
-          <div class="chips"><span class="chip pend" id="ppend"></span></div></div>
-        <div class="scoreright"><div class="label">The model</div><div class="checks" id="pchecks"></div><div class="curvenote" id="pnote"></div></div>
+  <!-- 3 · Evaluating: the same as the iPad shows, then on to the result -->
+  <section class="step" id="step-evaluating">
+    <div class="evalwait">
+      <div class="paper" id="notepane"></div>
+      <div class="progress">
+        <div class="ring" id="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/></svg><i id="tick">✓</i></div>
+        <h2 id="waitTitle">Submitting …</h2>
+        <p id="waitText">Your notes from the iPad</p>
+        <ol class="checklist" id="checklist">
+          <li>Notes received</li><li>Reading your handwriting</li><li>Checking every part</li><li>Scoring</li>
+        </ol>
       </div>
-      <div class="card rows" id="rows-patient"></div>
+    </div>
+  </section>
+
+  <!-- 4 · Your evaluation: a light app card -->
+  <section class="step" id="step-result">
+    <div class="app">
+      <div class="appbar">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 21h4.2l1.5-3.4h6.6l1.5 3.4H21L12 2Zm-1.9 12.4L12 10l1.9 4.4h-3.8Z"/></svg>
+        <b>Clarke, Emma</b><span>F</span><span>28</span><span class="pill">Headache</span><span class="pill">Irritable lawyer</span>
+        <span class="grow"></span><span class="sample" id="evalnote"></span>
+      </div>
+      <div class="appbody">
+        <nav class="side" aria-label="Evaluation">
+          <p class="cap">Evaluation</p>
+          <a href="#result" class="on" data-pane="overview">Overview</a>
+          <a href="#result" class="sub" data-pane="overview" data-jump="parts">Part by part</a>
+          <a href="#result" class="sub" data-pane="overview" data-jump="notes">Your notes page</a>
+          <p class="cap">More</p>
+          <a href="#result" data-pane="history">History</a>
+          <a href="#result" data-pane="model">How did the patient do?</a>
+          <button class="btn dark small new" data-go="case">New interview</button>
+        </nav>
+        <div class="content">
+          <div class="pane" id="pane-overview">
+            <h2>Your history taking, <em>scored</em>.</h2>
+            <div class="box scorebox">
+              <div class="scoreleft"><p class="cap">Score today</p><div class="big"><span id="total">–</span><small>/100</small></div>
+                <div class="chips"><span class="chip up" id="delta"></span><span class="chip bad" id="critn"></span></div></div>
+              <div><p class="cap">Learning curve · sessions</p><svg id="curve" viewBox="0 0 600 150" width="100%" role="img" aria-label="Score per session"></svg><p class="note" id="curvenote"></p></div>
+            </div>
+            <div class="box rows" id="rows-student"></div>
+            <p class="legend"><span class="lg"></span>last session</p>
+            <h3 id="parts-h">Part by part</h3>
+            <div class="box parts" id="parts"></div>
+            <h3 id="notes-h">Your notes page</h3>
+            <div class="box notespage" id="notesimg"></div>
+          </div>
+          <div class="pane" id="pane-history" hidden>
+            <h2>Your earlier <em>sessions</em>.</h2><p class="sample" id="histnote"></p>
+            <div class="box" id="history"></div>
+          </div>
+          <div class="pane" id="pane-model" hidden>
+            <h2>The patient is <em>scored</em> too.</h2><p class="sample" id="evalnotep"></p>
+            <div class="box scorebox">
+              <div class="scoreleft"><p class="cap">Checks passed</p><div class="big"><span id="ptotal">–</span><small id="pof"></small></div>
+                <div class="chips"><span class="chip pend" id="ppend"></span></div></div>
+              <div><p class="cap">The model</p><div class="checks" id="pchecks"></div><p class="note" id="pnote"></p></div>
+            </div>
+            <div class="box rows" id="rows-patient"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </main>

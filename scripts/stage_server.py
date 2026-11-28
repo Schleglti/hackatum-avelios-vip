@@ -27,7 +27,7 @@ DATA = os.path.join(ROOT, "web", "hud", "data")
 LOGS = os.path.join(ROOT, "logs")
 SUB = os.path.join(DATA, "anamnesis_submitted.json")
 IMG = os.path.join(DATA, "app_submitted.png")
-SERVED = ("/web/", "/demo/")
+SERVED = ("/web/", "/demo/", "/frontend/")  # frontend/: the avatar page the website embeds
 MAX_BYTES = 15 * 1024 * 1024
 
 
@@ -109,6 +109,7 @@ class Handler(SimpleHTTPRequestHandler):
             json.dump(sub, fh, indent=1, ensure_ascii=False)
         status = {"received_at": now.isoformat(timespec="seconds"), "session": session, "case": sub.get("case"),
                   "submitted_at": sub.get("submitted_at"), "fields": len(sub.get("fields") or {}),
+              "notes": sub.get("fields") or {},  # the website reviews what was actually written, part by part
                   "image": "data/app_submitted.png" if has_image else None}
         tmp = SUB + ".tmp"
         with open(tmp, "w") as fh:
