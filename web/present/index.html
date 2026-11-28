@@ -199,7 +199,11 @@ function scrollSite(sel, ms = 900, delay = 150, center = false) {
 let evalWait = null;
 function playEvaluation(tries = 200) {
   clearTimeout(evalWait);
-  if (run("!!SUB")) { run("evaluate()"); scrollSite("#step-evaluating", 1600); return; }
+  if (run("!!SUB")) {
+    run("evaluate()"); scrollSite("#step-evaluating", 1200, 50);
+    const here = at; evalWait = setTimeout(() => { if (at === here) show(at + 1); }, 4500);   // the scan ends ("Evaluated"), then the evaluation opens by itself
+    return;
+  }
   if (tries === 200) run("EVALUATING = true; go('evaluating'); EVALUATING = false; waitingPage()");   // show the waiting scanner meanwhile
   if (tries) evalWait = setTimeout(() => playEvaluation(tries - 1), 300);
 }
@@ -250,15 +254,32 @@ const notesIn = () => !!run("!!SUB");
 // in the talk step, Next waits for the iPad's Submit (key N forces it); Submit itself moves on
 const next = (force) => { if (BEATS[at]?.voice && !notesIn() && force !== true) return; show(at + 1); };
 const back = () => show(at - 1);
-setInterval(() => { if (BEATS[at]?.voice && notesIn()) show(at + 1); }, 400);
+setInterval(() => { if (BEATS[at]?.voice && notesIn()) show(at + 1); }, 200);
 
-document.addEventListener("keydown", (e) => {
-  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); next(); }
-  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); back(); }
-  if (e.key === "Home") show(0);
-  if (e.key === "n" || e.key === "N") next(true);
-  if (e.key === "f" || e.key === "F") document.documentElement.requestFullscreen?.().catch(() => {});
-});
+// The Mac drives everything with Space (or → / PageDown / a clicker). At the talk, if the iPad has sent nothing yet,
+// Space sends the prepared, filled notes from the website itself; the scan and the evaluation follow on their own.
+function macNext() {
+  if (BEATS[at]?.voice && !notesIn()) { run("mockSubmit()"); return; }
+  next();
+}
+function keys(e) {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || "")) return;
+  let used = true;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) macNext();
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) back();
+  else if (e.key === "Home") show(0);
+  else if (e.key === "n" || e.key === "N") next(true);
+  else if (e.key === "f" || e.key === "F") document.documentElement.requestFullscreen?.().catch(() => {});
+  else used = false;
+  if (used) { e.preventDefault(); e.stopImmediatePropagation(); }
+}
+document.addEventListener("keydown", keys);
+// keys typed while the website or Emma has the focus (after a click into them) still drive the slides
+function hookKeys(doc) { if (doc && !doc.__pitchKeys) { doc.__pitchKeys = true; doc.addEventListener("keydown", keys, true); } }
+setInterval(() => { try {
+  hookKeys(site().document); hookKeys($("coldframe").contentDocument);
+  hookKeys(site().document.querySelector("#patientpane iframe")?.contentDocument);
+} catch (e) {} }, 1000);
 document.addEventListener("click", (e) => { if (!$("live").classList.contains("on")) next(); });
 
 // Remote: the iPad's slide buttons (and anyone else) POST /api/present; we follow every press since the page opened.
@@ -275,8 +296,6 @@ async function poll() {
 $("site").addEventListener("load", () => {
   try { site().HOLD_EVAL = true; site().document.documentElement.classList.add("pitch"); } catch (e) {}
   setTimeout(() => run("$('patientpane').firstChild || patientPane()"), 300);   // preload Emma (dark hair) now, not at the interview   // the evaluation plays and stops on our clicks, never by itself
-  try { site().document.addEventListener("keydown", (e) => { const clicker = ["PageDown", "PageUp"].includes(e.key), arrow = ["ArrowRight", "ArrowLeft"].includes(e.key) && e.altKey;   // clickers send PageDown/Up
-      if ((clicker || arrow) && e.target.tagName !== "INPUT") { e.preventDefault(); e.key === "PageUp" || e.key === "ArrowLeft" ? back() : next(); } }); } catch (e) {}
 });
 fetch("/api/reset", { method: "POST" }).catch(() => {});   // the pitch starts clean: no notes from an earlier run
 show(0); poll();

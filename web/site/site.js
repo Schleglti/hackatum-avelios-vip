@@ -572,4 +572,4 @@ let LIVE = false;
 cases(); applyLang();
 fetch("/api/mode").then((r) => r.json()).then((m) => { LIVE = m.mode === "live"; }).catch(() => {})
   .then(session).then(ipad).then(() => go(location.hash.slice(1) || "case"));
-poll(); setInterval(poll, 700); setInterval(() => ipad().then(status), 3000);
+poll(); setInterval(poll, 300); setInterval(() => ipad().then(status), 3000);
