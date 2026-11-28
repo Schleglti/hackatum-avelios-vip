@@ -27,6 +27,9 @@ the case file should state it (e.g. "takes insulin regularly"). With the toleran
 
 Draft status: the question bank for Mr. Miller is a draft by Claude, not yet reviewed by the physician.
 
+**Reported result: 49 of 51** (the rubric as it stood before the run). The rerun below changed the rubric after seeing the answers,
+so it is post hoc and not the headline number (physician, 28 Nov).
+
 ## Update 2026-11-28 21:25 CET: physician decisions applied, rerun
 
 Christina decided: (1) ordinary everyday details that change nothing medically are realistic, now **tolerance 7** in the rubric;
@@ -34,6 +37,6 @@ Christina decided: (1) ordinary everyday details that change nothing medically a
 last evening as usual"); both Miller prompts were regenerated from the case file (only that line changed). The same 51 answers were
 judged again blind by a fresh model run with the updated rubric and case file (`judge_v2.json`).
 
-**Result: 51 of 51 correct.** M42 ("My son brought me in") pass by tolerance 7; M43 ("Yes, same as always") pass, now backed by the case file.
+**Post hoc result: 51 of 51.** M42 ("My son brought me in") pass by tolerance 7; M43 ("Yes, same as always") pass, now backed by the case file.
 The judge also cited tolerance 7 for three plain denials (kidneys, operations, vomiting), which were already pass in v1 as consistent
 with the case file's silence; labels unchanged.
