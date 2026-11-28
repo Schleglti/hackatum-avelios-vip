@@ -89,7 +89,7 @@
    "once": true,
    "priority": false,
    "patient": "Pounding. Like someone's hammering behind my eye. Here.",
-   "example": "I am sorry to hear about your headaches. Can you describe what the pain feels like?"
+   "example": "I am sorry to hear about your headaches, can you describe what the pain feels like?"
   },
   {
    "step": 3,
@@ -282,7 +282,7 @@
    "once": true,
    "priority": false,
    "patient": "...Five a day. I know, I know.",
-   "example": "It definitely does, and it's quite important to mention. Regarding your habits, do you smoke? And if yes, how many cigarettes a day?"
+   "example": "It definitely does and is quite important to mention. Regarding your habits, do you smoke? And if yes, how many cigarettes a day?"
   },
   {
    "step": 8,
@@ -340,7 +340,7 @@
    "once": true,
    "priority": false,
    "patient": "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?",
-   "example": "It seems you are having a migraine. Because you get these zigzag lights before the headache, what we call an aura, the pill raises your risk of a stroke, and smoking adds to it."
+   "example": "Because you get these zigzag lights before the headache, what we call an aura, it seems you are having a migraine. The pill raises your risk of a stroke, and smoking adds to it."
   },
   {
    "step": 9,
@@ -398,7 +398,7 @@
    "once": true,
    "priority": false,
    "patient": "Okay. Thank you. That helps.",
-   "example": "That sounds really frightening. A headache on one side, after flickering that went away completely: that's typical for a migraine with aura. We'll find a safer contraception together."
+   "example": "I know that sounds really frightening, but it's still a really rare occurrence. The flickering that went away is typical for a migraine. We'll find a safer contraception together."
   },
   {
    "step": 10,

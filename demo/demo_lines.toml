@@ -55,7 +55,7 @@ once = true
 
 [[line]]
 step = 2
-student_example = "I am sorry to hear about your headaches. Can you describe what the pain feels like?"
+student_example = "I am sorry to hear about your headaches, can you describe what the pain feels like?"
 triggers = ["feel like", "describe the pain", "what is the pain like", "what's the pain like", "kind of pain", "pain feel", "pain like", "describe", "type of pain", "how does it feel"]
 patient = "Pounding. Like someone's hammering behind my eye. Here."
 patient_voice_only = "Pounding. Like someone's hammering behind my left eye."
@@ -138,7 +138,7 @@ once = true
 
 [[line]]
 step = 8
-student_example = "It definitely does, and it's quite important to mention. Regarding your habits, do you smoke? And if yes, how many cigarettes a day?"
+student_example = "It definitely does and is quite important to mention. Regarding your habits, do you smoke? And if yes, how many cigarettes a day?"
 triggers = ["how many", "a day", "per day", "judgement", "judgment", "roughly", "cigarette", "smoke", "tobacco", "vape"]
 patient = "...Five a day. I know, I know."
 events = ["fact:M13", "flag:smoke_asked", "sign_once:S09"]
@@ -159,7 +159,7 @@ once = true
 
 [[line]]
 step = 9
-student_example = "It seems you are having a migraine. Because you get these zigzag lights before the headache, what we call an aura, the pill raises your risk of a stroke, and smoking adds to it."
+student_example = "Because you get these zigzag lights before the headache, what we call an aura, it seems you are having a migraine. The pill raises your risk of a stroke, and smoking adds to it."
 triggers = ["stroke", "risk of a stroke", "risk of stroke", "stroke risk", "raises your risk", "increases your risk", "smoking adds", "adds to it", "aura", "pill", "smoke", "risk", "increase"]
 requires = ["flag:pill_revealed"]
 patient = "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?"
@@ -180,7 +180,7 @@ once = true
 
 [[line]]
 step = 10
-student_example = "That sounds really frightening. A headache on one side, after flickering that went away completely: that's typical for a migraine with aura. We'll find a safer contraception together."
+student_example = "I know that sounds really frightening, but it's still a really rare occurrence. The flickering that went away is typical for a migraine. We'll find a safer contraception together."
 triggers = ["safer", "find a safer", "together", "contracept", "alternative", "frightening", "scary", "scared", "worried", "understand", "must be", "sounds", "frighten", "flicker", "typical", "sound", "went away"]
 requires = ["emotion:EM1"]
 patient = "Okay. Thank you. That helps."
