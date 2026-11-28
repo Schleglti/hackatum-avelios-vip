@@ -14,6 +14,16 @@ Where a detail could not be verified, it is marked **unverified** instead of fil
 
 Caveat for the pitch: these are outpatient studies with referral letters; say "around 80% in outpatient studies".
 
+### Contraception and stroke risk (Emma's initiative moment, IN1)
+
+| # | Source | Used for | Status |
+|---|---|---|---|
+| H4 | U.S. Medical Eligibility Criteria for Contraceptive Use, 2024. *MMWR Recomm Rep* 2024;73(4):1-126. doi:[10.15585/mmwr.rr7304a1](https://doi.org/10.15585/mmwr.rr7304a1), [CDC](https://www.cdc.gov/mmwr/volumes/73/rr/rr7304a1.htm), [PubMed 39106314](https://pubmed.ncbi.nlm.nih.gov/39106314/) | Migraine **with aura**: combined hormonal contraception is **category 4** (unacceptable health risk, do not use); migraine without aura: category 2. Same rating since the 2010 and 2016 versions | citation verified (title, journal, volume, pages, DOI, PubMed); **category 4 seen in secondary sources and a copy of the chart, check the official CDC chart** (cdc.gov/contraception/hcp/usmec/) before quoting; authors not listed here |
+| H5 | FSRH UK Medical Eligibility Criteria for Contraceptive Use (UKMEC) | Migraine with aura (current or history): combined hormonal contraception **UKMEC 4**; smoking under 35 is only **UKMEC 2**, so in Emma (28) the **aura alone** rules out the combined pill and smoking adds risk | **secondary sources only** (NHS and CPD documents, RCGP eLearning); current FSRH document (CHC guidance amended 2023) not retrieved; edition and exact wording unverified |
+| H6 | WHO. Medical eligibility criteria for contraceptive use, 6th ed. Geneva: WHO; 3 Nov 2025. ISBN 978-92-4-011558-3. [WHO](https://www.who.int/publications/i/item/9789240115583) | Current WHO edition (replaces the 5th edition, 2015) | edition, date and ISBN verified; **category for migraine with aura in the 6th edition not checked**, quote US MEC (H4) instead |
+
+Wording consequence (for the script and IN1): medically it is the **aura** that makes the combined pill unsafe; smoking adds to the stroke risk. "The pill together with smoking increases your risk" is not wrong but undersells the aura; IN1's second example says it precisely.
+
 ## 2. Timing of conversation, age and speech
 
 | # | Reference | Used for | Status |
