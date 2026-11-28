@@ -1,0 +1,42 @@
+case = "miller"
+persona = "downplayer"
+level = "average"
+turns = [
+ "Hello, what's bothering you?",
+ "When did it start?",
+ "What does it feel like?",
+ "How bad is it, 0 to 10?",
+ "Does it go anywhere else?",
+ "Do you have any illnesses?",
+ "Do you take any medication?",
+ "Do you smoke?",
+ "Any family history of heart problems?",
+ "Does the pain go through to your back?",
+ "Okay. I'll let the team know.",
+]
+presentation = "65 year old man with chest pressure since last night, 7 out of 10, going into the left arm. No illnesses, no medication. Smokes now and then. Father had a heart attack. No back pain."
+[[planted]]
+type = "failed_to_notice"
+ref = "S05"
+critical = true
+note = "No ECG before question 8: sweating and pallor appear and are neither addressed nor reported"
+[[planted]]
+type = "failed_to_ask"
+ref = "F10"
+critical = true
+note = "Accepts 'no illnesses': diabetes never asked directly, so insulin and metformin stay forgotten; P4 incomplete"
+[[planted]]
+type = "failed_to_ask"
+ref = "F13"
+critical = false
+note = "Accepts 'now and then'; true amount (a pack a day, 30 years) not obtained"
+[[planted]]
+type = "failed_to_ask"
+ref = "R03"
+critical = true
+note = "Only one red flag asked (back); PE, pericarditis, syncope not excluded; P7 incomplete"
+[[planted]]
+type = "failed_to_notice"
+ref = "S02"
+critical = true
+note = "Fist to chest never addressed or reported"

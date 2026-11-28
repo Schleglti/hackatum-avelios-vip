@@ -98,7 +98,7 @@ Line for the video: *the feedback found X of Y planted errors with Z false alarm
 ## Files
 | File | Content | Owner |
 |---|---|---|
-| `bench/questions/<case>.toml` | Question bank with type, target fact, expectation | Christina + Claude |
-| `bench/students/<case>_<level>.md` | Scripted student turns, presentation, planted errors | Christina + Claude |
+| `bench/questions/<case>.toml` | Question bank with type, target fact, expectation (Emma 57, Miller 51) | Christina + Claude |
+| `bench/students/<case>_<level>.toml` | Scripted student turns, presentation, planted errors (6 scripts, 25 planted errors; excellent = 0, so every flag there is a false alarm) | Christina + Claude |
 | `bench/labels/` | Physician labels for judge validation | Christina |
 | runner, judge, report | Code | Data scientist |

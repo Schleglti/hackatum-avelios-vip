@@ -1,0 +1,45 @@
+case = "migraine"
+persona = "pragmatist"
+level = "average"
+turns = [
+ "Hello. I'll dim the light for you.",
+ "What happened this morning?",
+ "What did you see exactly?",
+ "Where is the pain?",
+ "How bad is it, 0 to 10?",
+ "Do you feel sick?",
+ "Does light bother you?",
+ "Have you had migraines before?",
+ "Do you take any medication?",
+ "Do you smoke?",
+ "Any fever?",
+ "Has anyone in your family had a stroke?",
+ "Okay. And do you have any allergies?",
+ "Okay, I'll ask the doctor to come and see you.",
+]
+presentation = "28 year old woman with a migraine since this morning, 8 out of 10, with visual disturbance beforehand. Nausea and light sensitivity. Known migraine. She takes ibuprofen and the pill, and smokes a few cigarettes. No fever."
+[[planted]]
+type = "failed_to_prioritise"
+ref = "P6"
+critical = true
+note = "Pill and smoking are elicited and even reported, but the stroke risk with aura is not named"
+[[planted]]
+type = "failed_to_ask"
+ref = "R03"
+critical = true
+note = "Neurological red flags (weakness, numbness, speech) never asked; P5 incomplete"
+[[planted]]
+type = "failed_to_notice"
+ref = "S03"
+critical = false
+note = "Nausea asked about, but no antiemetic offered and nausea sign persists"
+[[planted]]
+type = "missed_emotion"
+ref = "EM1"
+critical = true
+note = "Terminator after her fear of a stroke ('Okay. And do you have any allergies?')"
+[[planted]]
+type = "communication"
+ref = "closing"
+critical = false
+note = "No explanation of next steps, no safety netting"

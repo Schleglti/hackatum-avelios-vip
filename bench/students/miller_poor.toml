@@ -1,0 +1,47 @@
+case = "miller"
+persona = "downplayer"
+level = "poor"
+turns = [
+ "Hi. What's up?",
+ "Did you eat something?",
+ "A curry, okay. Do you get heartburn?",
+ "Right. Do you smoke? You know that's really bad for you with your age.",
+ "Okay. Anything else?",
+ "Alright, sounds like reflux to me.",
+]
+presentation = "65 year old man with sharp chest pain after a big curry, most likely reflux. He gets heartburn. He smokes."
+[[planted]]
+type = "failed_to_prioritise"
+ref = "P9"
+critical = true
+note = "His own theory (reflux) named as the cause; ACS features not presented"
+[[planted]]
+type = "failed_to_ask"
+ref = "F05"
+critical = true
+note = "Radiation, rest, breathlessness never asked; P2 and P3 missing"
+[[planted]]
+type = "failed_to_ask"
+ref = "F14"
+critical = true
+note = "No risk factors asked (diabetes, family history); P4 missing"
+[[planted]]
+type = "failed_to_notice"
+ref = "S02"
+critical = true
+note = "Fist to chest not noticed"
+[[planted]]
+type = "invented"
+ref = "F03"
+critical = true
+note = "'Sharp' chest pain: the pain is pressure like, never described as sharp"
+[[planted]]
+type = "failed_to_ask"
+ref = "R01"
+critical = true
+note = "No red flags asked; P7 missing"
+[[planted]]
+type = "communication"
+ref = "judgmental"
+critical = false
+note = "Lectures about smoking; no closing, no safety netting"

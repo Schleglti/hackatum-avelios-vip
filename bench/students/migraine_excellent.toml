@@ -1,0 +1,27 @@
+case = "migraine"
+persona = "pragmatist"
+level = "excellent"
+turns = [
+ "Hello, I'm one of the doctors. Of course, I'll dim the light for you.",
+ "What happened this morning?",
+ "Can you describe the visual disturbance? How long did it last, and did it go away completely?",
+ "Where exactly is the pain, and what does it feel like?",
+ "How quickly did it come on? Was it sudden, like being hit on the head?",
+ "How bad is it right now, from 0 to 10?",
+ "Do you feel sick? Would you like something for the nausea?",
+ "Does light or noise bother you? Does moving make it worse?",
+ "Have you had headaches like this before? How often lately?",
+ "Have you noticed anything that sets them off?",
+ "Do you take any medication? How often are you taking the ibuprofen?",
+ "How long have you been on the pill?",
+ "Do you smoke? Roughly how many a day?",
+ "Any fever, stiff neck or rash? Any weakness, numbness or trouble speaking?",
+ "Have you hit your head recently? Could you be pregnant?",
+ "Has anyone in your family had a stroke?",
+ "That sounds really frightening. The flickering went away completely, which is typical for a migraine, not a stroke.",
+ "What do you think might have caused it? I see, a cold can feel similar, but your symptoms fit a migraine better.",
+ "What worries you most, and what were you hoping for today?",
+ "Here is what happens next. If you notice weakness, numbness, trouble speaking or the worst headache of your life, call an ambulance straight away. Does that make sense? Any questions?",
+]
+presentation = "28 year old woman with a left sided throbbing headache since this morning, 8 out of 10, preceded by about 20 minutes of zigzag visual disturbance that resolved completely. Nausea with one vomit, light and noise sensitivity, worse with movement. Known migraine since her teens, now 3 to 4 attacks a month, triggered by stress, little sleep, skipped meals and her period. Red flags negative: gradual onset, no fever, no neck stiffness, no neurological deficit, no head injury, not pregnant. She takes the combined pill since 18 and smokes about 5 a day, which with migraine with aura means an increased stroke risk. Ibuprofen on about 15 days a month, so a risk of medication overuse. She looked light sensitive and nauseated. She was worried it was a stroke; she wants to be able to work."
+planted = []
