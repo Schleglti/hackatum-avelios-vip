@@ -45,7 +45,7 @@ once = true
 
 [[line]]
 step = 1
-student_example = "You look like the light is really bothering you. Let me dim it for you."
+student_example = "I hear you, but before we jump to conclusions: you look like the light is really bothering you. Let me dim it for you."
 triggers = ["dim", "light", "bright", "blinds", "bother", "blind", "glare", "lamp", "switch off", "turn down"]
 patient = "...Yes. Thank you. That's better."
 events = ["intervention:dim light", "sign_end:S01", "sign_once:S10"]

@@ -1,6 +1,6 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 18:05 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-28 17:54 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
@@ -24,18 +24,18 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 > Patients don't **talk** like this. They don't **act** like this. **This is not who people are.**
 
 ## 1. Why
-> **Eighty percent** of diagnoses come from the **history**. As a doctor in neurology, I know: the history **is** the diagnosis.
+> **Eighty percent** of diagnoses come from the patient **history**. As a doctor in neurology, I know: the history **is** the diagnosis.
 > But patients don't only speak, they show it: in their **face**, their **posture**, their **voice**.
 > Students learn to listen. **Nobody teaches them to look.**
 
 ## 2. Demo
 *(press 3)*
-> Now meet the same patient, alive. This is Emma. A lawyer, a headache, and on her last nerve. I'm the student. **Watch her face.**
+> Now meet the same patient, alive. This is Emma. A lawyer, frustrated by her headache. Let's look into the anamnesis. **Watch out for her face and her gestures.**
 
 | # | Christina says (keep at least one **bold** word) | Emma | Shows |
 |---|---|---|---|
 | 0 | *(silence)* | "Hi. Can we make this quick? It's my sinuses. I just need antibiotics." (squints, shields her eyes, eye roll) | Character, a sign to recognise, her own theory |
-| 1 | "You look like the **light** is really **bothering** you. Let me **dim** it for you." | "...Yes. Thank you. That's better." (squint fades, relief) | **Recognition + empathy + action** |
+| 1 | "I hear you, but before we jump to conclusions: you look like the **light** is really **bothering** you. Let me **dim** it for you." | "...Yes. Thank you. That's better." (squint fades, relief) | **Recognition + empathy + action** |
 | 2 | "What does the pain **feel like**?" | "Pounding. Like someone's hammering behind my eye. Here." (points) | Analogy, no jargon |
 | 3 | "Did anything **happen before the headache**?" | "Zigzag lights. Twenty minutes. Then this." (on "Then this" rubs **only her left temple**) | Facts when asked; **one sided pain** (a migraine feature); you name it aloud in step 10 and write "left" |
 | 6 | "Do you take any **medication**?" | "Ibuprofen. Obviously." | Hidden fact stays hidden |
@@ -113,7 +113,8 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
-| 2026-11-28 18:05 | Christina | New ending: Emma's moments (squint, temple, swallow, fear), "none of it was in the words", thin slices evidence (Ambady & Rosenthal 1992), callback "Until now, nobody taught them to look. Now Emma does." Replaces the surgeon's tone of voice study and the old closing line |
+| 2026-11-28 17:54 | Christina | Why: "from the patient history"; demo intro: "A lawyer, frustrated by her headache. Let's look into the anamnesis. Watch out for her face and her gestures."; step 1 opens with "I hear you, but before we jump to conclusions" (answers her sinus theory) |
+| 2026-11-28 17:51 | Christina | New ending: Emma's moments (squint, temple, swallow, fear), "none of it was in the words", thin slices evidence (Ambady & Rosenthal 1992), callback "Until now, nobody taught them to look. Now Emma does." Replaces the surgeon's tone of voice study and the old closing line |
 | 2026-11-28 17:45 | Christina | Why opens with the number: "Eighty percent of diagnoses come from the history. As a doctor in neurology, I know: the history is the diagnosis." (no name intro) |
 | 2026-11-28 16:58 | Christina (+ Claude), merged from gichbe | Live matcher's signal words in bold (gichbe, `feature/sitting-patient-anims`), applied to the current text; step 9 aura wording, step 10 one sided headache named aloud, nausea step 6.5, iPad Send at step 11 (prop + clicker), Oberarzt with 7 questions, close with the tone of voice study, intro 80% kept |
 
