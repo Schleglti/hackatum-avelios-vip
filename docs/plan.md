@@ -81,6 +81,27 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 - Trait `precision`: low = approximate times, word searching, losing the thread (older, unwell).
 - Forgetting: older patients forget illnesses and medicines until the illness is asked about directly (`forgets_until`).
 
+## Fact gating and conversation memory (team decision 28 Nov)
+Medical knowledge is separated from dialogue generation (literature: MedDialogRubrics, knowledge graph virtual patients; memory: MentalHospital, see docs/references.md section 7).
+
+```
+student speech -> ElevenLabs (ASR, turn taking) -> OUR SERVER (custom LLM endpoint, OpenAI compatible, streaming)
+   1. Router (small fast model, structured output): which fact IDs / topics did the student just ask about?
+      Also: judgmental tone, leading claims, thinking aloud, interventions (ECG, dim light, antiemetic)
+   2. State update (deterministic, from the case file): disclosed facts and how, numbers given, forgets_until cues met,
+      calm follow up reached for uncomfortable topics, student turn count (= clinical clock for the signs)
+   3. Turn prompt: persona + rules + ONLY the facts eligible this turn + already disclosed facts + memory summary
+      ("smoking: said 'now and then', amount not yet given"). Hidden facts are simply absent, so they cannot leak.
+   4. Generator (main LLM) streams the reply back to ElevenLabs (TTS, avatar)
+   5. Log every step to logs/<session>.jsonl
+-> patient voice
+```
+
+**Why it pays twice:** the router's fact IDs per student turn are exactly the labels the **student benchmark** needs (coverage, failed to ask), and the turn count drives the signs (`at_turn`).
+**Cost:** about 200 to 400 ms extra per turn (router); fallback to the full prompt if the router takes longer than 600 ms.
+**Hosting:** ElevenLabs must reach the endpoint over public HTTPS (tunnel from a laptop or a small cloud VM); the institute server behind VPN is not reachable.
+**Evaluation:** benchmark baseline (prompt only) vs gated side by side.
+
 ## Consistency (Avelios hard part 3: no invented symptoms, no contradictions, even 15 minutes in)
 | Layer | What | Owner |
 |---|---|---|
