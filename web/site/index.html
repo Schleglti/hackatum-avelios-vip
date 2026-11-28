@@ -44,23 +44,14 @@
       <div class="appbody">
         <!-- one sidebar per top-bar tab: only what belongs to that tab -->
         <nav class="side" aria-label="Practice" data-for="practice">
-          <p class="cap"><span data-t="Practice · session">Practice · session</span> <span class="active" data-t="active">active</span></p>
+          <div class="sidehead"><p class="cap"><span data-t="Practice · session">Practice · session</span> <span class="active" data-t="active">active</span></p>
+            <button class="collapse" id="collapse" aria-label="Collapse the steps" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15"/></svg></button></div>
           <a href="#case" data-go="case"><i>1</i><span data-t="Case">Case</span></a>
           <a href="#interview" data-go="interview"><i>2</i><span data-t="Interview">Interview</span></a>
           <a href="#evaluating" data-go="evaluating"><i>3</i><span data-t="Evaluating">Evaluating</span></a>
           <a href="#result" data-go="result"><i>4</i><span data-t="Your evaluation">Your evaluation</span></a>
           <a href="#result" class="sub resultonly" data-pane="overview" data-jump="parts" data-t="Part by part" data-t="Part by part">Part by part</a>
           <a href="#result" class="sub resultonly" data-pane="overview" data-jump="notes" data-t="Your notes page" data-t="Your notes page">Your notes page</a>
-        </nav>
-        <nav class="side" aria-label="Evaluations" data-for="evaluations" hidden>
-          <p class="cap" data-t="Evaluations">Evaluations</p>
-          <a href="#evaluations" data-go="evaluations" class="on"><i>≡</i><span data-t="All sessions">All sessions</span></a>
-          <p class="note left" data-t="Open a session to see its criteria.">Open a session to see its criteria.</p>
-        </nav>
-        <nav class="side" aria-label="Dashboard" data-for="dashboard" hidden>
-          <p class="cap" data-t="Dashboard">Dashboard</p>
-          <a href="#dashboard" class="on" data-scroll="dash-progress"><i>◷</i><span data-t="Your progress">Your progress</span></a>
-          <a href="#dashboard" data-scroll="dash-model"><i>◎</i><span data-t="The patient model">The patient model</span></a>
         </nav>
 
         <div class="content">

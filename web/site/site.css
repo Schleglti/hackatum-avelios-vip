@@ -242,3 +242,14 @@ h1 em { font-style: normal; color: var(--mint); }
 .btn[hidden] { display: none !important; }
 .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .btn.big .ic { width: 22px; height: 22px; }
+
+/* overview pages without a sidebar; the practice steps fold to a rail */
+.appbody.noside { grid-template-columns: minmax(0, 1fr); }
+.sidehead { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.collapse { background: none; border: 0; cursor: pointer; color: var(--ink2); padding: 4px; border-radius: 6px; min-width: 32px; min-height: 32px; }
+.collapse:hover { background: var(--panel); color: var(--ink); }
+.appbody.collapsed:not(.noside) { grid-template-columns: 64px minmax(0, 1fr); }
+.appbody.collapsed .side { padding: 22px 8px; align-items: center; }
+.appbody.collapsed .side .cap, .appbody.collapsed .side a > span, .appbody.collapsed .side a.sub { display: none; }
+.appbody.collapsed .side a { padding: 8px; justify-content: center; }
+.appbody.collapsed .sidehead { justify-content: center; margin-bottom: 10px; }

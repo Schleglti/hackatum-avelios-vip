@@ -86,6 +86,7 @@ function go(step) {
   document.querySelectorAll(".side a[data-pane]").forEach((a) => a.classList.remove("on"));
   const tab = PAGES.includes(step) ? step : "practice";
   document.querySelectorAll(".side[data-for]").forEach((n) => (n.hidden = n.dataset.for !== tab));
+  document.querySelector(".appbody").classList.toggle("noside", tab !== "practice");   // overview pages: full width
   document.querySelectorAll(".menu a[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
   document.querySelectorAll(".resultonly").forEach((a) => (a.hidden = step !== "result"));
   if (step !== "interview") focusMode(false);
@@ -106,6 +107,11 @@ function pane(name, jump) {
   if (jump) $(jump + "-h").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); go(b.dataset.go); }));
+// the step list can be closed to a rail of numbers (remembered)
+function collapse(on) { document.querySelector(".appbody").classList.toggle("collapsed", on); $("collapse").setAttribute("aria-expanded", !on);
+  $("collapse").setAttribute("aria-label", on ? "Open the steps" : "Collapse the steps"); try { localStorage.setItem("amiSide", on ? "closed" : "open"); } catch (e) {} }
+$("collapse").onclick = () => collapse(!document.querySelector(".appbody").classList.contains("collapsed"));
+try { if (localStorage.getItem("amiSide") === "closed") collapse(true); } catch (e) {}
 document.querySelectorAll("[data-scroll]").forEach((a) => (a.onclick = (e) => { e.preventDefault();
   document.querySelectorAll("[data-scroll]").forEach((x) => x.classList.toggle("on", x === a)); $(a.dataset.scroll).scrollIntoView({ behavior: "smooth", block: "start" }); }));
 document.querySelectorAll("[data-pane]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); pane(a.dataset.pane, a.dataset.jump); }));
