@@ -41,7 +41,7 @@ export function stem(w) {
   return w;
 }
 export const tokens = text => (text || '').toLowerCase().replace(/[’']/g, "'").split(/[^a-z0-9']+/).filter(Boolean).map(stem).filter(Boolean);
-const contentWords = text => tokens(text).filter(w => !STOP.has(w) && w.length > 2);
+export const contentWords = text => tokens(text).filter(w => !STOP.has(w) && w.length > 2);
 
 function lev1(a, b) {               // true when a and b differ by at most one edit
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -78,6 +78,18 @@ function afterRepair(text) {
   while ((m = REPAIR.exec(text))) last = m.index + m[0].length;
   const rest = last >= 0 ? text.slice(last) : '';
   return contentWords(rest).length ? rest : text;
+}
+
+/**
+ * The rest of a question Emma already answered ("Any contraception..." answered, then "...like the pill" arrives):
+ * every content word of it is in that line's example or triggers. Not a new question.
+ */
+export function isContinuation(utterance, line) {
+  if (!line) return false;
+  const w = contentWords(utterance);
+  if (!w.length) return false;
+  const known = new Set([...contentWords(line.example), ...line.triggers.flatMap(t => tokens(t))]);
+  return w.every(x => known.has(x));
 }
 
 /** Dialog state machine over demo.json. */
@@ -222,8 +234,9 @@ export class StudentListener {
    * line), the turn ends after quickMs instead of waiting for the full silence: the reply comes sooner.
    */
   constructor({ lang = 'en-GB', silenceMs = 900, quickMs = 300, isComplete = () => false, isMuted = () => false,
+                isVoiceActive = () => false, maxHoldMs = 2500, onStall = null,
                 onInterim = () => {}, onUtterance = () => {}, onState = () => {}, onPause = null } = {}) {
-    Object.assign(this, { lang, silenceMs, quickMs, isComplete, isMuted, onInterim, onUtterance, onState, onPause });
+    Object.assign(this, { lang, silenceMs, quickMs, isComplete, isMuted, isVoiceActive, maxHoldMs, onInterim, onUtterance, onState, onPause, onStall });
     this.on = false;
     this.paused = false;
     this.text = '';
@@ -283,6 +296,7 @@ export class StudentListener {
   result(e) {
     if (this.isMuted()) { this.text = ''; clearTimeout(this.timer); this.onInterim(''); return; }
     let interim = '', gotFinal = false;
+    this.restartedForStall = false;        // words are coming again
     this.lastHeardAt = performance.now();  // time of the latest recognised words (end of speech fallback)
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const r = e.results[i];
@@ -294,8 +308,36 @@ export class StudentListener {
     // isComplete(text) -> true (end the turn after quickMs) or a number of ms (e.g. a bit longer for off-script
     // lines, so a student who only paused is not cut off) or false (wait for the full silence).
     const quick = gotFinal && !interim.trim() ? this.isComplete(this.text.trim()) : false;
-    this.timer = setTimeout(() => this.flush(interim), quick === true ? this.quickMs : typeof quick === 'number' ? quick : this.silenceMs);
+    this.holdUntil = performance.now() + (quick === true ? this.quickMs : typeof quick === 'number' ? quick : this.silenceMs) + this.maxHoldMs;
+    this.timer = setTimeout(() => this.flushWhenQuiet(interim), quick === true ? this.quickMs : typeof quick === 'number' ? quick : this.silenceMs);
     if (gotFinal || interim.trim()) this.onPause?.((this.text + ' ' + interim).trim(), gotFinal);
+  }
+
+  /**
+   * The recogniser sometimes stalls for seconds (it runs on Google's servers) while the student keeps talking: no new
+   * words, so it looked like silence and a half heard line ("let's pick") went off script. The microphone level knows
+   * better: while it still hears a voice, wait (up to maxHoldMs longer) for the words to catch up.
+   */
+  flushWhenQuiet(interim = '') {
+    if (this.isVoiceActive()) {
+      if (performance.now() < this.holdUntil) {
+        this.timer = setTimeout(() => this.flushWhenQuiet(interim), 150);
+        return;
+      }
+      if (!this.restartedForStall) {
+        // Still a voice and still no words: the recogniser is stuck. Restart it (what was heard so far stays in
+        // this.text and the new words are added to it) and give it one more hold.
+        this.restartedForStall = true;
+        this.onStall?.();
+        if (interim.trim()) { this.text += ' ' + interim; interim = ''; }   // keep the words not finalised yet
+        try { this.rec.abort(); } catch (_) {}          // onend starts it again
+        this.holdUntil = performance.now() + Math.max(this.maxHoldMs, 4000);
+        this.timer = setTimeout(() => this.flushWhenQuiet(interim), 150);
+        return;
+      }
+    }
+    this.restartedForStall = false;
+    this.flush(interim);
   }
 
   flush(interim = '') {

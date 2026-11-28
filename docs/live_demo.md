@@ -22,6 +22,10 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
    anything that sounds like her own last line is ignored. It restarts 0.4 s before her line ends (warm start, so a
    student who answers right away does not lose the first words) and ignores everything until 0.15 s after it;
    words from the end of her line glued to the start of the student's are cut off.
+   The recogniser runs on Google's servers and sometimes stalls for seconds while the student keeps talking; the
+   mic level decides: while it still hears a voice the turn does not end (up to 2.5 s more), then the recogniser
+   is restarted once (words heard so far kept) and gets 4 s more. The rest of a question she already answered
+   ("...like the pill" after "Any contraception") is ignored, not sent off script.
 4. **Matching** (`frontend/demo_dialog.mjs`, rules also in the header of `demo_lines.toml`):
    words are compared by stem (feels / feeling → feel), as a prefix, or one letter off for long words.
    Each student line has signal words (bold in `pitch/script.md`): short lines one, long lines several;

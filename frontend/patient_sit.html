@@ -95,7 +95,7 @@
     import { applyRealisticLook, shadowsOnProps, addAmbientOcclusion, addCameraFeel, fixHairClipping } from './look.mjs';
     import { addHospitalRoom, orbitAroundPatient } from "./hospital_room.mjs";
     import { TalkingHead } from "talkinghead";
-    import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
+    import { DemoDialog, StudentListener, lineProgress, isEcho, isContinuation } from "./demo_dialog.mjs";
     import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims, playReaction, stopReaction } from "./demo_reactions.mjs";
     import { SessionMetrics, VoiceActivity, TARGET_S, BENCH, fmtTime } from "./demo_metrics.mjs";
     import { HAND_ANIMS, releaseHeldSign, stopHandAnim } from "./patient_anims.mjs";
@@ -341,6 +341,7 @@
     // --- Conversation timer and reply latency (demo_metrics.mjs; definition in docs/benchmark.md) -------------
     const metrics = new SessionMetrics();
     const vad = new VoiceActivity({ isMuted: () => head.isSpeaking || performance.now() < muteUntil });
+    window.__vad = vad;   // for tests / the console
     const tone = x => x == null ? '' : x <= TARGET_S ? 'ok' : x <= BENCH.p90 ? 'warn' : 'bad';
     const sec = x => x == null ? '–' : x.toFixed(1) + ' s';
     function renderMetrics() {
@@ -571,6 +572,8 @@
       }
       async function offScript(said) {
         if (fillerOnly(said)) { log('mic', `ignored (only a filler): "${said}"`); return; }
+        const lastLine = dialog.lastIndex != null ? dialog.demo.lines[dialog.lastIndex] : null;
+        if (isContinuation(said, lastLine)) { log('mic', `ignored (rest of the question she just answered): "${said}"`); return; }
         if (!offBox.checked || offBusy || nWords(said) < 2) return;     // ignore noise / single words
         offBusy = true;
         mic.pause();
@@ -788,6 +791,11 @@
       const listener = new StudentListener({
         lang: P.get('lang') || 'en-GB',
         isMuted: () => head.isSpeaking || performance.now() < muteUntil,
+        // The mic level still hears the student (within 0.45 s): do not end the turn yet, even if the recogniser has
+        // delivered no new words (it stalls now and then). At most 2.5 s extra (?hold=ms), in case of a noisy room.
+        isVoiceActive: () => vad.on && performance.now() - vad.lastVoiceAt < 450,
+        maxHoldMs: +(P.get('hold') || 2500),
+        onStall: () => log('mic', 'still hearing a voice but no words for 2.5 s: restarting the recogniser'),
         onInterim: t => { if (t) { heard.textContent = '… ' + t; preReact(t); } },
         // Turn end (ms of silence before Emma answers):
         //  - a scripted line whose signal word was heard (bold signal words sit at the END of the lines): 350, at once;
