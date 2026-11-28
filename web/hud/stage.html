@@ -429,6 +429,7 @@ function spotlight(i) {
   $("leftcard").classList.remove("on");
   const st = STEPS[cur];
   if (st) screen(st.screen);
+  if (st && st.key === "model") { ["right", "rows-patient", "pscore", "eval", "evalp"].forEach(id => $(id) && $(id).classList.remove("dimall")); return; }
   ["right", "rows-patient", "pscore"].forEach(id => $(id) && $(id).classList.toggle("dimall", !!st));
   $("eval").classList.toggle("dimall", !!st && st.screen === "student"); $("evalp").classList.toggle("dimall", !!st && st.screen === "patient");
   if (!st) return;
@@ -447,7 +448,7 @@ async function loadEval() {
   EVAL = { an, wk, co };
   UNLOCK = pg ? pg.unlock_at : null;
   if (an) notesum(an); if (wk) { student(wk, an); patient(wk, se); if (pg) progression(wk, an, pg);
-    STEPS = [...wk.student.filter(b => b.beat !== false).map(b => ({ ...b, screen: "student" })), { key: "overall", screen: "student" }, { key: "next", screen: "student", ask: "And next time?" }, ...wk.patient.filter(b => b.beat !== false).map(b => ({ ...b, screen: "patient" }))]; }
+    STEPS = [...wk.student.filter(b => b.beat !== false).map(b => ({ ...b, screen: "student" })), { key: "overall", screen: "student" }, { key: "next", screen: "student", ask: "And next time?" }, { key: "model", screen: "patient", ask: "And the model?" }]; }  // one beat for the patient model: whole screen 2, no highlight
   cur = -1; document.querySelectorAll(".fill[data-now]").forEach(f => grow(f.parentElement.parentElement, 0));
   const sample = [se, an, wk].some(x => x && x.sample_data) ? "Sample data" : ""; $("evalnote").textContent = sample; $("evalnotep").textContent = sample;
 }
