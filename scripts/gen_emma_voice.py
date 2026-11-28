@@ -55,7 +55,7 @@ DELIVERY = {  # id: (text with [audio tags], speed)
     "step7":              ("[hesitant, quieter] ...The pill. [unsure] Does that count?", 0.95),
     "step8":              ("[embarrassed, quietly] ...Five a day. [awkward little laugh] I know, I know.", 0.92),
     "step8_2":            ("[embarrassed, quietly] ...Five a day. [awkward little laugh] I know, I know.", 0.92),  # same as step8
-    "step9":              ("[shocked, scared] A stroke? [voice shaking] My gran had a stroke... [frightened, faster] Could that be what happened this morning?", 1.08),
+    "step9":              ("[quietly] My gran had one. She was 82... [suddenly scared] Wait. Could it have been a stroke? This morning?", 1.05),  # same as step9_2
     "step9_2":            ("[quietly] My gran had one. She was 82... [suddenly scared] Wait. Could it have been a stroke? This morning?", 1.05),
     "step10":             ("[relieved exhale] Okay. [softly, warmly] Thank you. That helps.", 0.93),
     "step10_2":           ("[anxious, voice shaking] Sorry, but... you didn't answer. Was it a stroke?", 1.03),
