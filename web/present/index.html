@@ -64,7 +64,9 @@
   .steps { list-style: none; margin-top: 36px; display: grid; gap: 22px; }
   .steps li { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: center; }
   .steps .ic { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; background: rgba(25,230,176,.12); color: var(--mint); font-size: 22px; }
-  .steps b { display: block; font-size: 24px; font-weight: 600; } .steps small { display: block; color: var(--soft); font-size: 17px; }
+  .steps b { display: block; font-size: clamp(26px, 2.2vw, 36px); font-weight: 600; } .steps small { display: block; color: var(--soft); font-size: clamp(19px, 1.5vw, 25px); }
+  .steps { gap: 30px; } .steps li { grid-template-columns: 60px 1fr; } .steps .ic { width: 60px; height: 60px; font-size: 26px; }
+  .ami h2 { font-size: clamp(44px, 5vw, 80px); } .ami .ipad img { height: min(82vh, 940px); }
   .ipad { justify-self: center; padding: 14px; border-radius: 34px; background: #eef1f7; border: 1px solid #ffffff; box-shadow: 0 40px 90px rgba(0,0,0,.5); }
   .ipad img { display: block; height: min(72vh, 820px); width: auto; border-radius: 22px; }
   .list { list-style: none; display: grid; gap: 16px; }
@@ -240,6 +242,7 @@ function show(i) {
   at = i; const b = BEATS[i];
   document.querySelectorAll(".slide").forEach((s) => s.classList.toggle("on", !b.live && s.dataset.k === b.slide));
   live(!!b.live); heard(!!b.voice); cold(!!b.cold);
+  fetch("/api/present", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ talk: !!b.voice }) }).catch(() => {});
   if (b.live) b.live();
 }
 const notesIn = () => !!run("!!SUB");
@@ -269,7 +272,8 @@ async function poll() {
 }
 // The site inside listens for keys too; forward the presenter keys from it so focus inside the iframe does not trap them.
 $("site").addEventListener("load", () => {
-  try { site().HOLD_EVAL = true; site().document.documentElement.classList.add("pitch"); } catch (e) {}   // the evaluation plays and stops on our clicks, never by itself
+  try { site().HOLD_EVAL = true; site().document.documentElement.classList.add("pitch"); } catch (e) {}
+  setTimeout(() => run("$('patientpane').firstChild || patientPane()"), 300);   // preload Emma (dark hair) now, not at the interview   // the evaluation plays and stops on our clicks, never by itself
   try { site().document.addEventListener("keydown", (e) => { const clicker = ["PageDown", "PageUp"].includes(e.key), arrow = ["ArrowRight", "ArrowLeft"].includes(e.key) && e.altKey;   // clickers send PageDown/Up
       if ((clicker || arrow) && e.target.tagName !== "INPUT") { e.preventDefault(); e.key === "PageUp" || e.key === "ArrowLeft" ? back() : next(); } }); } catch (e) {}
 });

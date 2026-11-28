@@ -37,7 +37,7 @@ SERVED = ("/web/", "/demo/", "/frontend/")  # frontend/: the avatar page the web
 MAX_BYTES = 15 * 1024 * 1024
 MODE = "demo" if "--demo" in sys.argv else "live"   # the website and the iPad ask for it (GET /api/mode, check-in reply)
 _offscript = None
-PRESENT = {"seq": 0, "cmd": None}   # presentation remote; seq counts presses so a page that polls never misses one
+PRESENT = {"seq": 0, "cmd": None, "talk": False}   # talk: the deck is at the conversation; the iPad's Next then submits   # presentation remote; seq counts presses so a page that polls never misses one
 
 
 def offscript(body):
@@ -107,9 +107,12 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/present":  # presentation remote: {"cmd": "next" | "back" | "home"} from the iPad or the slides page
             n = int(self.headers.get("Content-Length") or 0)
             try:
-                cmd = json.loads(self.rfile.read(n) or b"{}").get("cmd") if 0 <= n <= 1024 else None
+                body = json.loads(self.rfile.read(n) or b"{}") if 0 <= n <= 1024 else {}
             except Exception:
-                cmd = None
+                body = {}
+            cmd = body.get("cmd")
+            if "talk" in body:   # the deck says where it is
+                PRESENT["talk"] = bool(body["talk"])
             if cmd in ("next", "back", "home"):
                 PRESENT.update(seq=PRESENT["seq"] + 1, cmd=cmd)
             self.reply(200, PRESENT)
