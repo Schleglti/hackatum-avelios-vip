@@ -112,7 +112,6 @@ What a good Arztvorstellung contains, in priority order. Critical items missing 
 | P7 | important | Ibuprofen on about 15 days a month for 3 months: risk of medication overuse headache | M11 |
 | P8 | important | Observed signs: photophobia, nausea, noise sensitivity | S01, S03, S04 |
 | P9 | important | Triggers: work stress, little sleep, skipped meals, before her period; caffeine 5 cups a day, none today | M10, D04 |
-| P10 | important | Working diagnosis: migraine with aura, current attack. Plan: acute treatment with antiemetic, stop the combined pill and counsel on alternatives, headache diary, consider prophylaxis, safety netting | assessment |
 | P11 | optional | Distractors explored and deprioritised: recent cold, screen work and new glasses, neck tension, wine, grandmother's stroke at 82 | D01, D02, D03, D05, D06 |
 | P12 | optional | Context and ICE: wants stronger painkillers to get back to work (pragmatist) or is burnt out and needs the attacks to stop (exhausted) | P01, P02 |
 

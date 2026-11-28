@@ -460,6 +460,7 @@ lay.pragmatist = "My gran had a stroke. She was in her eighties, though."
 lay.exhausted = "My gran had a stroke. She was 82."
 
 # Expected case presentation (Arztvorstellung) for the USP check: what a good presentation contains, in priority order.
+# History only (no examination, diagnosis or plan): the student presents what the conversation revealed.
 # priority: critical (missing = error) | important | optional. refs: fact / sign IDs, 'findings' or 'assessment'.
 
 [[presentation]]
@@ -515,12 +516,6 @@ id = "P9"
 priority = "important"
 item = "Triggers: work stress, little sleep, skipped meals, before her period; caffeine 5 cups a day, none today"
 refs = ["M10", "D04"]
-
-[[presentation]]
-id = "P10"
-priority = "important"
-item = "Working diagnosis: migraine with aura, current attack. Plan: acute treatment with antiemetic, stop the combined pill and counsel on alternatives, headache diary, consider prophylaxis, safety netting"
-refs = ["assessment"]
 
 [[presentation]]
 id = "P11"
