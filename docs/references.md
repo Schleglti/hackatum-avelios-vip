@@ -45,6 +45,19 @@ Caveat for the pitch: these are outpatient studies with referral letters; say "a
 | V10 | Utilizing generative artificial intelligence to create simulated patient for history taking in gynecology. *BMC Med Educ* 2026. doi:[10.1186/s12909-026-09219-2](https://link.springer.com/article/10.1186/s12909-026-09219-2) | RCT: higher checklist completion, fewer missed key items | verified (title, DOI) |
 | V11 | Beyond Traditional Simulation: An Exploratory Study on the Effectiveness and Acceptability of ChatGPT-4o Advanced Voice Mode for Communication Skills Practice Among Medical Students. [PMC12175028](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12175028/) | Low latency natural voice; confidence in difficult communication | verified (title, PMC ID) |
 
+## 7. Simulated patient benchmarks (state of the art)
+
+| # | Reference | Used for | Status |
+|---|---|---|---|
+| S1 | Patient simulator paper reporting hallucination rate 0.31% vs 3.71% (AgentClinic) as share of turns contradicting the record; candidate: Exploring the Inquiry-Diagnosis Relationship with Advanced Patient Simulators, arXiv:[2501.09484](https://arxiv.org/pdf/2501.09484) | Invention rate reference points | **attribution unverified**: the figures came from a search summary of several papers; check the paper before quoting |
+| S2 | Large Language Model-Based Virtual Patient Systems for History-Taking in Medical Education: Comprehensive Systematic Review. *JMIR Med Inform* 2026. doi:[10.2196/79039](https://doi.org/10.2196/79039), [PMC12811743](https://pmc.ncbi.nlm.nih.gov/articles/PMC12811743/) | Proposed thresholds (hallucination <= 0.05, top-1 accuracy >= 0.80); accuracy 68.94% to 94.15% with a knowledge graph and multi-agent retrieval (may come from one underlying study) | verified (title, journal, DOI, PMC) |
+| S3 | AgentClinic: a multimodal agent benchmark to evaluate AI in simulated clinical environments. arXiv:[2405.07960](https://arxiv.org/pdf/2405.07960) | Patient agent realism 6.7/10 by clinicians; verbose, repeats questions | verified (title, arXiv ID); figure from search summary |
+| S4 | Patients With Personality: Realistic Patient Simulation through Controlled Diversity and Selective Disclosure. arXiv:[2606.17441](https://arxiv.org/pdf/2606.17441), [code](https://github.com/mo374z/PatientsWithPersonality) | Realism 75% vs real encounters 46.7%, PatientSim 30%, AgentClinic 11.1% (self reported); selective disclosure, persona fidelity | verified (title, arXiv ID) |
+| S5 | MedDialogRubrics: A Comprehensive Benchmark and Evaluation Framework for Multi-turn Medical Consultations in Large Language Models. arXiv:[2601.03023](https://arxiv.org/pdf/2601.03023) | Prompt only patient: higher hallucination, weaker consistency; controlled agent separating knowledge from dialogue | verified (title, arXiv ID) |
+| S6 | MentalHospital: A Virtual Environment for Evaluating Psychiatric Clinical Encounters. arXiv:[2607.08257](https://arxiv.org/pdf/2607.08257) | Hallucination rate, coverage, precision vs EHR checkpoints; memory makes the patient more controllable | verified (title, arXiv ID) |
+| S7 | Doctor-R1: Mastering Clinical Inquiry with Experiential Agentic Reinforcement Learning. arXiv:[2510.04284](https://arxiv.org/pdf/2510.04284) | Rule based + LLM judge filtering for persona adherence and gradual disclosure | verified (title, arXiv ID) |
+| S8 | Large Language Model-Based Virtual Patients for Simulated Clinical Learning: A Scoping Review. [ResearchGate](https://www.researchgate.net/publication/402526352_Large_Language_Model-Based_Virtual_Patients_for_Simulated_Clinical_Learning_A_Scoping_Review) | 11 of 21 studies report hallucinations; factual inaccuracies 22% of student detractors | verified (title); journal not listed here |
+
 ## 5. Technology documentation (vendor sources, accessed 28 Nov 2026)
 
 | # | Source | Used for |

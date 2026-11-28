@@ -48,6 +48,31 @@ then the `rephrase` repeats at the end (consistency over time). The full script 
 
 **Voice only measurements** (cost credits, 3 runs per persona with the fixed script): latency (median, 90th percentile), interruption handling, speech recognition word error rate on the case keyterms.
 
+### State of the art and our acceptance thresholds
+Published reference points (details and verification status in docs/references.md, section 7):
+- Invention (hallucination) rate per turn: AgentClinic baseline 3.71%, a specialised simulator 0.31% [S1, attribution to be verified]; a 2026 systematic review proposes hallucination rate <= 5% and accuracy >= 0.80, not yet established [S2].
+- Answer accuracy: 68.9% to 94.2% after adding a knowledge graph with retrieval [S2].
+- Realism: AgentClinic patients 6.7/10 by clinicians [S3]; Patients With Personality judged realistic 75% vs real encounters 46.7%, PatientSim 30%, AgentClinic 11.1% [S4].
+- Prompt engineering alone shows a relatively high hallucination rate and weaker consistency; separating medical knowledge from dialogue generation helps [S5].
+
+| Metric | Threshold | Rationale |
+|---|---|---|
+| Invention rate per patient turn | <= 1% (stretch <= 0.5%) | Better than AgentClinic (3.71%), well below the proposed 5% |
+| Leaks of critical facts (`specific` and `key`) | 0 | Selective disclosure is the core of the task |
+| Recall on direct questions | >= 95% | At the level of the best reported systems |
+| Number contradictions on repeats | 0 | Numbers are binding |
+| Jargon in patient turns | <= 1% | Lay language |
+| Persona identification (blinded judge) | >= 90% | Judging criterion personality |
+| Latency median / 90th percentile | Miller <= 1.2 s / <= 2.0 s; Emma <= 0.9 s / <= 2.0 s; no turn > 3 s | Persona target gaps plus tolerance |
+| Realism (Christina + 2 to 3 clinicians, blinded) | >= 7/10 | Above AgentClinic's 6.7 |
+
+### Improvement path (if the prompt only baseline misses a threshold)
+1. **Fact gating** (knowledge separated from dialogue, cf. [S2, S5]): before each reply a short step classifies which fact IDs the student asked about; only those facts reach the LLM for this turn. Via an ElevenLabs custom LLM endpoint. Cost: about 200 to 400 ms, 3 to 4 h (Builder A).
+2. **Conversation state memory** (cf. [S6]): what was already said and how ("smoking: 'now and then', amount not yet given"), injected each turn.
+3. **Post generation check** (cf. [S7]): the live consistency monitor; offline filtering for test runs.
+4. Lower temperature, stronger LLM.
+Report baseline vs improved side by side; that comparison is itself a result.
+
 ## B. Student benchmark
 
 **Method: planted errors.** For each case, three scripted students (`bench/students/<case>_<level>.md`):
