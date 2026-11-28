@@ -58,7 +58,7 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 | Naturalness | ElevenLabs agent (latency, interruptions), lay language, per sentence emotion |
 | Medical consistency | Fixed case file, disclosure rules, invented fact check in evaluation |
 | Personality | **Two personas with the same case**, different voice and behaviour |
-| A demo that works | Live at the table with headset mic + backup recording + text fallback |
+| A demo that works | **Recorded demo (decision 28 Nov)**: unedited take, quiet room, headset mic; live at the table only as a bonus |
 | (Their hard part 5: evaluation) | Differentiator 2 + automated patient tests |
 
 ## Scope order (cut from the bottom)
@@ -88,4 +88,5 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 | ElevenLabs credits run out | Text mode for development; voice only for real tests and demo; watch usage |
 | Lip sync from agent audio into TalkingHead | **Check** early (first 2 h): if hard, avatar shows clinical signs and idle animation without exact lip sync |
 | Patient leaks facts or invents details | Disclosure rules in the prompt + automated leak / invention tests |
-| Loud room | Headset mic, backup video, text fallback |
+| Loud room | Demo is submitted as a **recording** (quiet room, headset mic); text fallback for the table |
+| Recording looks cherry picked (Avelios: beyond one lucky demo run) | One **unedited take** with visible timer; patient test statistics (#5) and live consistency monitor shown in the video; consistency numbers from N runs |
