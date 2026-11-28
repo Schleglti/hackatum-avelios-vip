@@ -20,8 +20,9 @@ opening_events = ["sign_start:S01", "sign_once:S07", "fact:D01"]
 opening_shows = "character; sign the student must recognise (squinting, shielding her eyes); confounder (her own theory)"
 opening_needs = "avatar sign S01"
 
-# Step 11 (listed FIRST on purpose: the summary contains 'stroke' and must not hit the stroke lines below):
-# the student's one sentence summary (Emma stays silent). Checked by keywords against the expected
+# Step 11 in the pitch is NOT spoken any more: the student taps Send on the iPad (prop) and the clicker shows "Received" on the stage.
+# The spoken summary below is CUT (kept for later; listed FIRST on purpose: it contains 'stroke' and must not hit the stroke lines below).
+# Old: the student's one sentence summary (Emma stays silent). Checked by keywords against the expected
 # presentation (cases/migraine.toml: [[presentation]] keywords, [presentation_check] invented_terms).
 [[line]]
 step = 11
@@ -29,7 +30,7 @@ student_example = "To summarise: a migraine with aura, on the pill and smoking f
 triggers = ["to summarise", "to summarize", "in summary", "to sum up", "summing up"]
 patient = ""
 events = ["presentation"]
-shows = "prioritised: the summary names the critical item (stroke risk); what is missing (red flags) is flagged"
+shows = "CUT for the pitch (replaced by the iPad Send). prioritised: the summary names the critical item (stroke risk); what is missing (red flags) is flagged"
 needs = "keyword presentation check (#6)"
 once = true
 
@@ -149,12 +150,12 @@ once = true
 
 [[line]]
 step = 9
-student_example = "Because you get symptoms before the headache, what we call an aura, the pill together with smoking increases your risk of a stroke."
-triggers = ["aura", "stroke risk", "risk of a stroke", "risk of stroke", "increases your risk"]
+student_example = "Because you get these zigzag lights before the headache, what we call an aura, the combined pill raises your risk of a stroke, and smoking adds to it."
+triggers = ["aura", "stroke risk", "risk of a stroke", "risk of stroke", "increases your risk", "raises your risk"]
 requires = ["flag:pill_revealed"]
 patient = "A stroke? My gran had a stroke... Could that be what happened this morning?"
 events = ["initiative:IN1", "fact:D06", "emotion_start:EM1", "sign_start:S06"]
-shows = "INITIATIVE: the student connects aura + pill + smoking and explains the risk; it triggers her emotional switch"
+shows = "INITIATIVE: the aura makes the combined pill unsafe (US MEC 2024 category 4, docs/references.md H4), smoking adds; triggers her emotional switch"
 needs = "emotion in the voice (tags); avatar sign S06"
 once = true
 

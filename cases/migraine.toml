@@ -343,8 +343,8 @@ terminator_examples = ["Any other symptoms?", "Let us move on to your medication
 [[initiatives]]
 id = "IN1"
 connects = ["M03", "M12", "M13"]
-expected = "Explains in plain words that symptoms before the headache (aura) plus the combined pill, and smoking, increase the risk of a stroke"
-examples = ["Because you get symptoms before the headache, what we call an aura, the pill together with smoking increases your risk of a stroke.", "With the zigzag lights before your migraines, the combined pill is not a good choice: it raises the stroke risk, and smoking adds to it."]
+expected = "Explains in plain words that with an aura the combined pill raises the risk of a stroke (US MEC 2024 category 4), and that smoking adds to it"
+examples = ["Because you get these zigzag lights before the headache, what we call an aura, the combined pill raises your risk of a stroke, and smoking adds to it.", "With the zigzag lights before your migraines, the combined pill is not a good choice: it raises the stroke risk, and smoking adds to it."]
 critical = true
 feedback_ok = "Took initiative: explained the stroke risk of pill + aura + smoking"
 feedback_missed = "Did not raise the stroke risk of pill + aura + smoking with her"

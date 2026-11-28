@@ -40,7 +40,7 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 | 6.5 | "You look a bit **sick**. Are you nauseous?" | "...Yes. I threw up once this morning." (hand comes down) | Recognised, asked, vomiting disclosed; goes in the notes |
 | 7 | "Any contraception, like the **pill**?" | "...The pill. Does that count?" | Rephrasing |
 | 8 | "Do you **smoke**? Roughly how many a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
-| 9 | "Because you get symptoms before the headache, what we call an **aura**, the pill together with smoking increases your risk of a stroke." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
+| 9 | "Because you get these zigzag lights before the headache, what we call an **aura**, the combined pill raises your risk of a stroke, and smoking adds to it." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
 | 10 | "That sounds really **frightening**. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy** |
 | 11 | *(press 4: screen 1 says "Waiting for your notes"; tap **Send** on the iPad and press → on the clicker at the same moment)* | *(silent)* | "Received", the scan reads the handwritten notes, the score appears (the iPad is a prop; the stage shows the prepared page) |
 

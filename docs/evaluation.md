@@ -57,3 +57,22 @@ Scripted student questions in text mode, no voice credits.
 | **Latency** | Time from end of student speech to start of patient speech, per turn, median and 90th percentile |
 
 Report: one table per persona, run before the demo, shown at the table.
+
+
+## On stage (pitch, 28 Nov)
+
+The stage (`web/hud/stage.html`, ported by Christo into the web app; spec in `web/hud/HANDOFF.md`) shows the evaluation as two screens with one-word criteria. Mapping to the scoring above:
+
+| Stage word | Scoring | Source |
+|---|---|---|
+| **Attentiveness** | signs noticed (S01 light, S02 left temple, S03 nausea, S06 fear) | event log (#14) + `observed` in the note |
+| **Questioning** | elicited / elicitable anamnesis fields (assessment excluded) | computed from `anamnesis_result.json` |
+| **Documentation** | written / elicited fields | computed from `anamnesis_result.json` |
+| **Foresight** | initiative IN1 (aura makes the combined pill unsafe, smoking adds) | event log |
+| **Empathy** | EM1 resolved (NURSE response) vs missed | event log |
+| **Speed** | patient reply time per turn vs 1.2 s target | demo engine log (`session.json`) |
+| **Character** | persona stays in character (irritable, afraid, relieved) | judge / benchmark (#5) |
+| **Consistency** | invented · contradicted · told before asked = 0 | judge / benchmark (#5) |
+| **Realism** | clinician rating /10 vs AgentClinic 6.7 | pending |
+
+Score = mean of the five student lines; the learning curve shows sessions 1 to 6 as simulated practice runs. Pitch mode: speech recognition, avatar and audio are live; the iPad is a prop, the first clicker press shows "Received". Everything not measured is shown as "pending"; files with `sample_data: true` show "Sample data".
