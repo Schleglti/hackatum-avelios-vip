@@ -1,0 +1,145 @@
+{
+ "sample_data": true,
+ "note": "One beat per Oberarzt question, in speaking order. Student 'past' = earlier practice sessions (scripted test students through the same scorer). Patient 'past' = earlier versions of the patient (benchmark #5); null = not measured yet. Never put invented numbers here.",
+ "past_label": {
+  "student": "earlier practice sessions",
+  "patient": "earlier versions of the patient"
+ },
+ "beats": [
+  {
+   "side": "student",
+   "ask": "Did you look?",
+   "name": "Noticed",
+   "kind": "percent",
+   "now": 100,
+   "past": [
+    0,
+    50
+   ],
+   "detail": "light ✓ · left temple ✓ · nausea ✓",
+   "focus": [
+    "tl:signs"
+   ]
+  },
+  {
+   "side": "student",
+   "ask": "Did you ask?",
+   "name": "Asked",
+   "kind": "percent",
+   "now": 70,
+   "past": [
+    25,
+    55
+   ],
+   "detail": "red flags never asked",
+   "critical": true,
+   "focus": [
+    "tl:never",
+    "note:red_flags"
+   ]
+  },
+  {
+   "side": "student",
+   "ask": "Written down?",
+   "name": "Documented",
+   "kind": "percent",
+   "now": 64,
+   "past": [
+    10,
+    45
+   ],
+   "detail": "aura asked, but not in the note",
+   "critical": true,
+   "focus": [
+    "note:aura"
+   ]
+  },
+  {
+   "side": "student",
+   "ask": "Thinking ahead?",
+   "name": "Initiative",
+   "kind": "percent",
+   "now": 100,
+   "past": [
+    0,
+    0
+   ],
+   "detail": "★ stroke risk: aura + pill + smoking",
+   "focus": [
+    "tl:student"
+   ]
+  },
+  {
+   "side": "student",
+   "ask": "And her fear?",
+   "name": "Empathy",
+   "kind": "percent",
+   "now": 100,
+   "past": [
+    0,
+    0
+   ],
+   "detail": "♥ named the fear, explained the aura",
+   "focus": [
+    "tl:student"
+   ]
+  },
+  {
+   "side": "patient",
+   "ask": "Fast enough?",
+   "name": "Reply time",
+   "kind": "seconds",
+   "now": 0.9,
+   "target": 1.2,
+   "max": 2,
+   "past": [],
+   "detail": "median this conversation · target ≤ 1.2 s",
+   "focus": [
+    "tl:latency"
+   ]
+  },
+  {
+   "side": "patient",
+   "ask": "In character?",
+   "name": "Stayed in character",
+   "kind": "check",
+   "now": true,
+   "detail": "irritable → afraid → relieved, never broke character"
+  },
+  {
+   "side": "patient",
+   "ask": "Made anything up?",
+   "name": "Consistency",
+   "kind": "counts",
+   "counts": [
+    {
+     "label": "invented",
+     "value": 0
+    },
+    {
+     "label": "contradicted",
+     "value": 0
+    },
+    {
+     "label": "told before asked",
+     "value": 0
+    }
+   ],
+   "detail": "this conversation · test conversations: pending"
+  },
+  {
+   "side": "patient",
+   "ask": "Real enough?",
+   "name": "Realism (/10)",
+   "kind": "rating",
+   "now": null,
+   "max": 10,
+   "target": 7,
+   "ref": {
+    "name": "AgentClinic",
+    "value": 6.7
+   },
+   "detail": "clinician rating · pending"
+  }
+ ]
+}

@@ -9,7 +9,7 @@ Speaker: Christina (also plays the student). About 2.3 words per second. **Bold*
 | Cold open | **1** | Cover slides away, flat patient, freezes | 0:00 to 0:20 |
 | Why | **2** | Banner over the frozen patient: 80% · neurology · face, posture, voice · "Nobody teaches them to look." | 0:20 to 0:40 |
 | Demo | **3** | The same patient, alive; live ticker for the patient (reply time, consistency) | 0:40 to 2:10 |
-| Evaluation | **4** | Panel slides over the patient: **the student** and **the patient**, both scored | 2:10 to 2:40 |
+| Evaluation | **4**, then → per question | Split screen: the iPad note + both scorecards; the Oberarzt asks, the screen answers criterion by criterion | 2:10 to 2:40 |
 | Tech + close | **5** | Panel: how it works + closing line | 2:40 to 3:00 |
 
 ## 0. Cold open
@@ -49,13 +49,23 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 **Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · stage page broken: the PowerPoint backup (pitch/VIP_pitch.pptx) · everything down: "Let me show you a run from this morning" and play the backup recording.
 **Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
-## 3. Evaluation
-*(press 4: the panel shows both sides; read the headlines, the panel does the rest)*
-> The system scores **both of us**.
-> The student: recognised the light, took the **initiative** on the stroke risk, met her fear with **empathy**. But the aura never made it into the **notes**, and the **red flags** were never asked. That one is critical.
-> The patient: answered in under a second, stayed in **character**, revealed the pill only when asked, and invented **nothing**. Across our test conversations too.
+## 3. Evaluation (the Oberarzt)
+*(press 4: split screen. Left: the note Christina just submitted on the iPad. Right: the conversation timeline and both scorecards. A teammate steps in as the **Oberarzt** (senior physician, white coat). Each question = one press of → (or the clicker): the panel spotlights that criterion, replays its bar from the earlier practice sessions to now, and marks the matching line in the note or the timeline. The Oberarzt only asks; the screen answers. Leave about 2 s per beat for the jury to read.)*
 
-*(only say numbers that were actually measured; otherwise the panel shows "targets")*
+| → | Oberarzt (very brief) | The screen shows |
+|---|---|---|
+| 1 | "Did you **look**?" | Noticed: light ✓ · left temple ✓ · nausea ✓ (signs light up in the timeline) |
+| 2 | "Did you **ask**?" | Asked 70%: **red flags never asked, critical** (note line Red flags lights up) |
+| 3 | "**Written** down?" | Documented: **aura asked, but not in the note** (note line Aura lights up) |
+| 4 | "Thinking **ahead**?" | Initiative ★ stroke risk: aura + pill + smoking |
+| 5 | "And her **fear**?" | Empathy ♥ |
+| 6 | *(turns to the screen)* "And the patient. **Fast** enough?" | Reply time per turn vs the 1.2 s target |
+| 7 | "In **character**?" | Irritable → afraid → relieved |
+| 8 | "Made anything **up**?" | 0 invented · 0 contradicted · 0 told before asked |
+| 9 | "**Real** enough?" | Realism vs AgentClinic 6.7 (pending until rated) |
+
+*(one more → shows everything again; then press 5)*
+**Cut if running late:** beats 4 and 7 (the panel still shows them). **Only real numbers:** the grey "earlier" marks are the scripted test students (student) and earlier versions of the patient (benchmark); anything not measured stays "pending".
 
 ## 4. Tech + close
 *(press 5)*

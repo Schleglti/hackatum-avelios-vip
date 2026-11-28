@@ -128,7 +128,7 @@ for i, (k, v) in enumerate(watch):
     y = 600 + i * 100
     rect(s, 100, y + 12, 10, 56, [TEAL, GOLD, TEAL, MAGENTA][i])
     text(s, 140, y, 1600, 80, [[(k + "   ", WHITE, True), (v, MUTED, False)]], size=38)
-notes(s, "DEMO (1:30): " + section("2. Demo") + " Steps: dim -> feel like -> before the headache -> medication -> pill -> smoke -> aura (initiative) -> frightening -> to summarise. Cut first: feel like.")
+notes(s, "DEMO (1:30): " + section("2. Demo") + " Steps: dim -> feel like -> before the headache (she rubs her left temple) -> medication -> pause (nausea) -> sick? -> pill -> smoke -> aura (initiative) -> frightening -> submit the iPad note. Cut first: feel like.")
 
 # 3 EVALUATION (student + patient) -------------------------------------------------------------------
 s = slide()
@@ -160,7 +160,7 @@ for i, (v, l) in enumerate(tiles):
     text(s, x + 20, 750, 160, 90, v, size=56, color=TEAL, bold=True)
     text(s, x + 20, 850, 160, 70, l, size=24)
 text(s, 100, 960, 1720, 50, "Automated conversations: leading questions, jargon, repeats · judge validated against a physician's labels", size=24, color=MUTED)
-notes(s, "EVALUATION (30 s): " + section("3. Evaluation"))
+notes(s, "EVALUATION (30 s), the Oberarzt asks, the panel answers (stage.html: 4, then one arrow press per question): Did you look? Did you ask? Written down? Thinking ahead? And her fear? And the patient: fast enough? In character? Made anything up? Real enough?")
 
 # 4 TECH + CLOSE ------------------------------------------------------------------------------------
 s = slide()
