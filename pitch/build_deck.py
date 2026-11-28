@@ -95,10 +95,7 @@ for i, (big, col, label, src) in enumerate(tiles):
     text(s, x + 40, 610, 480, 140, big, size=88 if len(big) < 8 else 54, color=col, bold=True, spacing=0.95)
     text(s, x + 40, 770, 480, 110, label, size=30, color=WHITE)
     text(s, x + 40, 900, 480, 40, src, size=20, color=MUTED)
-notes(s, "30 s. Open with the gap: history taking is most of diagnosis (Hampton 82.5%, Peterson 76%, outpatient studies). "
-         "Patients give emotional clues in about half of visits; physicians responded positively to only 21% in primary care "
-         "(38% in surgery, Levinson 2000). Actors cannot simulate abnormal findings like pallor or sweating. "
-         "Do NOT quote Mehrabian's 55% or a pain underestimation percentage.")
+notes(s, "WHY (35 s): Every medical student hears it in week one: listen to your patient, and they will tell you the diagnosis. And it's true: in outpatient studies, around **eighty percent** of diagnoses come from the history alone. But patients don't only speak. They **show**. And when patients give emotional clues, doctors respond to only **one in five**. The signs that matter most, a pain face, pallor, sweat, are exactly the ones an actor **can't fake**. So students learn to listen. **Nobody teaches them to look.** We built a patient who shows you.")
 
 # 2 DEMO -----------------------------------------------------------------------------------------------
 s = slide()
@@ -115,9 +112,7 @@ for i, (k, v) in enumerate(watch):
     y = 600 + i * 100
     rect(s, 100, y + 12, 10, 56, [TEAL, GOLD, TEAL, MAGENTA][i])
     text(s, 140, y, 1600, 80, [[(k + "   ", WHITE, True), (v, MUTED, False)]], size=38)
-notes(s, "Switch to the live app. Run demo/demo_lines.toml: opening (lights) -> dim the light -> what does it feel like -> "
-         "before the headache -> what caused it -> medication -> smoke -> stroke in the family (fear) -> empathic answer -> "
-         "optional nausea. About 90 s. Then present the case in two sentences, leaving out the stroke risk on purpose.")
+notes(s, "DEMO (1:40): This is Emma. Twenty-eight, a lawyer, a headache, and on her last nerve. I'm the student. **Watch her face.** Twenty-eight-year-old woman with a migraine with aura, red flags negative. She takes ibuprofen and the pill, and smokes five a day. **If a line does not trigger:** repeat it with the bold word. **If the demo breaks:** 'Let me show you a run from this morning' and play the backup recording. **Optional (only if ahead of time):** step 9, 'Would you like something for the **nausea**?' gives 'Yes. Please. Anything.' Steps: dim -> feel like -> before the headache -> caused -> medication -> smoke -> stroke -> frightening. Then present the case without the stroke risk.")
 
 # 3 STUDENT EVALUATION ---------------------------------------------------------------------------------
 s = slide()
@@ -146,8 +141,7 @@ for i, (ic, col, t) in enumerate(card[:3]):
 rect(s, 1210, 815, 150, 46, MAGENTA, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
 text(s, 1210, 815, 150, 46, "CRITICAL", size=22, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 text(s, 100, 960, 1720, 50, "Asking is not enough: we separate failing to ask, failing to notice and failing to prioritise.", size=28, color=MUTED)
-notes(s, "30 s. Show the real feedback screen if it runs (web/hud/report.html?case=migraine); this slide is the fallback. "
-         "Message: empathic, asked the right questions, and still missed what they mean together.")
+notes(s, "STUDENT (30 s): Here is what I got back. I noticed her light sensitivity. I met her fear with empathy. But I **missed what the answers mean together**: the pill, a migraine with aura, and smoking: that's a higher **stroke risk**, and I didn't name it. Most tools grade what you **asked**. We also grade what you **noticed**, what you **prioritised**, what you **invented**, and how you responded to **emotion**.")
 
 # 4 PATIENT EVALUATION ---------------------------------------------------------------------------------
 s = slide()
@@ -165,8 +159,7 @@ text(s, 100, 760, 1720, 220, [
     "Automated conversations per persona: leading questions, jargon, rephrased repeats, out of scope questions",
     "LLM judge validated against a physician's labels · realism rated by clinicians (target ≥ 7/10; AgentClinic 6.7)",
     "Fact gating: hidden facts never reach the language model before the student asks"], size=28, color=MUTED, spacing=1.3)
-notes(s, "20 s. Replace targets with measured numbers from bench results (web/hud/data/results.json). "
-         "Only verified literature comparisons (docs/references.md).")
+notes(s, "PATIENT (20 s): But can you trust the patient? We test Emma automatically: leading questions, jargon, the same question twice, ten minutes apart. Hidden facts must never leak, nothing may be invented, numbers never change. And we check our automatic judge against a **physician's** labels.")
 
 # 5 TECH -----------------------------------------------------------------------------------------------
 s = slide()
@@ -188,7 +181,7 @@ rect(s, 100, 720, 1720, 200, PANEL, line=LINE)
 text(s, 140, 750, 1640, 150, [[("Evaluation  ", WHITE, True), ("transcript + signs log + presentation  →  asked · noticed · prioritised · invented · empathy", MUTED, False)],
                               [("Cases  ", WHITE, True), ("one file per patient: facts, disclosure rules, signs over time, emotions, six personality traits", MUTED, False)]],
      size=30, spacing=1.6)
-notes(s, "15 s. One sentence per box. Do not read the stack.")
+notes(s, 'TECH (10 s): Under the hood: medical speech recognition from ElevenLabs, our own patient engine that releases a fact only when the student asks for it, and a face built from validated pain action units.')
 
 # 6 CLOSE ----------------------------------------------------------------------------------------------
 s = slide()
@@ -196,8 +189,11 @@ text(s, 100, 300, 1720, 400, [[("A patient who talks like a patient,", WHITE, Tr
                               [("shows what a doctor must see,", TEAL, True)],
                               [("and tells the student what they missed.", WHITE, True)]], size=76, spacing=1.15)
 text(s, 100, 820, 1720, 60, "VIP · Virtual Interview Patient · github.com/Schleglti/hackatum-avelios-vip", size=28, color=MUTED)
-notes(s, "10 s. Say it, then stop.")
+notes(s, 'CLOSE (10 s): A patient who talks like a patient, shows what a doctor must see, and tells the student what they missed. Thank you.')
 
 out = Path(__file__).with_name("VIP_pitch.pptx")
+for sl in prs.slides:
+    tf = sl.notes_slide.notes_text_frame
+    tf.text = tf.text.replace('**', '')
 prs.save(out)
 print(out)
