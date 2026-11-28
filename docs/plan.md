@@ -73,6 +73,15 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 
 **Fallback for the USP if the avatar is late:** signs as timed, logged events shown in a simple patient view (e.g. image or short clip per sign). The evaluation logic stays identical.
 
+## Consistency (Avelios hard part 3: no invented symptoms, no contradictions, even 15 minutes in)
+| Layer | What | Owner |
+|---|---|---|
+| 1. Closed world | Full case incl. pertinent negatives and fixed lay wording in the system prompt every turn; anything else = no / don't know | done (vip.prompt) |
+| 2. Slip rules | No agreeing to leading questions; amounts once given never change; earlier answers binding | done (vip.prompt) |
+| 3. Model settings | Low temperature (about 0.3); choose the LLM by invention rate and latency | Builder A (#1) |
+| 4. Live monitor | Cheap second LLM checks every patient turn against the case file, logs inventions / contradictions live | Data scientist (#5) |
+| 5. Long run tests | Scripted 15 minute conversations, rephrased and repeated questions, leading questions, jargon; N runs per persona; invention and contradiction rates as numbers | Data scientist (#5), question bank Christina |
+
 ## Risks
 | Risk | Mitigation |
 |---|---|
