@@ -209,12 +209,28 @@ $("startConvo").onclick = () => {
   if (!d.getElementById("mic").classList.contains("on")) d.getElementById("mic").click();   // she listens
   $("startover").hidden = true; $("micBtn").hidden = false;
 };
+// --- mock Submit (demo): the notes the iPad would send, through the same endpoint and session code ---
+const MOCK_FIELDS = {
+  chief_complaint: "one-sided headache", pain_side: "", aura: "", pain_score: "", accompanying_symptoms: "light sensitive; nausea",
+  migraine_history: "", medication: "Ibuprofen", contraception: "contraception!", allergies: "", smoking: "5 cigarettes/day",
+  alcohol_work_living: "", family_history: "", red_flags: "", ice: "", assessment: "→ Migraine",
+};
+async function mockSubmit() {
+  if (EVALUATING) return;
+  const blob = await (await fetch(DATA + "mock_notes.png")).blob();
+  const image = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
+  await fetch("/api/anamnesis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+    session: "demo-" + Date.now(), case: "migraine", submitted_at: new Date().toISOString().slice(0, 19), code: SESSION ? SESSION.code : "",
+    asked: ["chief_complaint", "aura", "accompanying_symptoms", "medication", "smoking", "contraception"], fields: MOCK_FIELDS, image }) });
+  poll();   // picks the submission up at once: evaluating, then the evaluation
+}
+
 // presenter keys on the interview step: Space / → / PageDown = Emma's next line, ← / PageUp = again
 document.addEventListener("keydown", (e) => {
   if (!$("step-interview").classList.contains("on") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
   const w = (() => { try { return $("patientpane").querySelector("iframe").contentWindow; } catch (_) { return null; } })();
   if (!w || !w.nextLine) return;
-  if ([" ", "ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); if (!$("startover").hidden) $("startConvo").click(); else w.nextLine(); }
+  if ([" ", "ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); if (!$("startover").hidden) $("startConvo").click(); else if (w.nextLine() === "end") mockSubmit(); }
   if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); w.replayLine(); }
 });
 $("micBtn").onclick = () => { const d = avatar(); if (d) d.getElementById("mic").click(); };
@@ -441,8 +457,24 @@ function patient(w, se) {
     return `<div class="crow"><div>${esc(b.label)}</div>${mid}${v || "<div></div>"}</div>`; }).join("");
 }
 
+function coach(c) {
+  if (!c) return;
+  const li = (arr, cls) => arr.map((x) => `<li class="${cls} ${x.critical ? "crit" : ""}"><span>${esc(x.text || x)}</span>${x.critical ? '<span class="tag">CRITICAL</span>' : ""}</li>`).join("");
+  $("coach").innerHTML = `
+    <div class="verdict"><span class="vchip">${esc(c.verdict)}</span><p>${esc(c.summary)}</p></div>
+    <div class="coachgrid">
+      <div class="box2"><h4><i class="dot ok"></i>Went well</h4><ul>${li(c.went_well, "ok")}</ul></div>
+      <div class="box2"><h4><i class="dot warn"></i>Do better</h4><ul>${li(c.do_better, "warn")}</ul></div>
+      <div class="box2"><h4><i class="dot bad"></i>You missed</h4><ul>${li(c.missed, "bad")}</ul></div>
+    </div>
+    <p class="cap head">Ask next time</p>
+    <div class="asks">${c.ask_next_time.map((a, i) => `<div class="ask"><span class="n">${i + 1}</span><div><b>“${esc(a.ask)}”</b><p>${esc(a.why)}</p><small>${esc(a.source)}</small></div></div>`).join("")}</div>
+    <div class="teach"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Teaching point</b><p>${esc(c.teaching_point)}</p><small>${esc(c.source_note || "")}</small></div></div>`;
+}
+
 async function load() {
-  const [se, an0, wk, hi] = (await Promise.allSettled(["session.json", "anamnesis_result.json", "walkthrough.json", "history.json"].map(get))).map((p) => p.status === "fulfilled" ? p.value : null);
+  const [se, an0, wk, hi, co] = (await Promise.allSettled(["session.json", "anamnesis_result.json", "walkthrough.json", "history.json", "coach_migraine.json"].map(get))).map((p) => p.status === "fulfilled" ? p.value : null);
+  coach(co);
   const an = evaluateSubmission(an0);
   if (wk) { student(wk, an); patient(wk, se); renderHistory(wk, hi); }
   parts(an);

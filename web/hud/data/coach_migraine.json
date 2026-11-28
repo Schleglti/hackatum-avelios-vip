@@ -1,0 +1,30 @@
+{
+  "sample_data": true,
+  "verdict": "With corrections",
+  "summary": "A focused history: you noticed her light sensitivity, linked the pill, the aura and smoking to stroke risk, and met her fear. Two things would worry a consultant: the aura is missing from your written history, and you never excluded the red flags.",
+  "went_well": [
+    "Noticed her photophobia and dimmed the light before going on",
+    "Asked about medication and the pill; the combined pill with aura is the key risk in this case",
+    "Smoking documented with an amount (5 a day)",
+    "Named her fear of a stroke and answered it"
+  ],
+  "do_better": [
+    "Write down what she tells you: the aura was asked (\"flickering zigzag lines, 20 minutes\") but left the history empty",
+    "Quantify the pain (0–10) and the attack frequency; 'Ibuprofen' alone does not show the 15 days a month that point to medication overuse",
+    "End with a one-line summary and a plan: stop the combined pill, triptan, review in 4 weeks"
+  ],
+  "missed": [
+    { "text": "Aura asked but not written down", "critical": true },
+    { "text": "Red flags never asked: weakness, numbness, speech trouble during the aura", "critical": true },
+    { "text": "Pain score", "critical": false },
+    { "text": "Ibuprofen days per month (medication-overuse headache)", "critical": false }
+  ],
+  "ask_next_time": [
+    { "ask": "During the zigzag lines, did you notice weakness, numbness or trouble speaking?", "why": "Motor or speech symptoms point to a TIA or stroke, not a typical aura.", "source": "SNNOOP10 (Do et al., Neurology 2019)" },
+    { "ask": "Did the headache come on suddenly, at full strength within a minute?", "why": "A thunderclap onset needs urgent imaging to exclude subarachnoid haemorrhage.", "source": "SNNOOP10" },
+    { "ask": "On how many days a month do you take ibuprofen?", "why": "Simple analgesics on 15 or more days a month for over 3 months: medication-overuse headache.", "source": "ICHD-3 8.2" },
+    { "ask": "On a scale of 0 to 10, how bad is it right now?", "why": "Anchors severity and lets you judge the response to treatment.", "source": "Calgary–Cambridge" }
+  ],
+  "teaching_point": "Migraine with aura plus the combined pill is WHO MEC category 4: the pill must stop. Smoking adds to the stroke risk. Always write the aura down: it changes the diagnosis and the treatment.",
+  "source_note": "WHO Medical eligibility criteria for contraceptive use, 5th ed.; ICHD-3"
+}
