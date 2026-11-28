@@ -1,11 +1,11 @@
 # Timeline (Sat 28 to Sun 29 Nov)
 
-Principle: **record early and often.** A safety recording exists by Saturday afternoon; the final candidate is recorded Saturday evening, before Christina sleeps (23:00 to 06:00). Sunday morning is only for an optional retake and the submission.
+Principle: **record early and often.** A safety recording exists by Saturday afternoon; the final candidate is recorded Saturday evening, before Christina sleeps (23:00 to 06:00). Sunday morning is for cutting the 3 to 5 min snapshot video (docs/storyboard.md) and the submission.
 
 ## Milestones
 | Time | Milestone | Who |
 |---|---|---|
-| Sat 12:00 to 13:30 | **Voice patient running**: Mr. Miller (downplayer) as ElevenLabs agent from `prompts/`, keys in `.env`, first latency measured | Christina + Builder A |
+| Sat 12:00 to 13:30 | **Voice patient running**: Mr. Miller (downplayer) as ElevenLabs agent from `prompts/`, keys in `.env`, first latency measured | Builder A |
 | Sat 14:30 | Expected case presentations + sign reactions written (#7 content) | Christina |
 | Sat 15:00 | Case review done (#2, #10); avatar renders in the browser (#8) | Christina · Builder B |
 | Sat 16:00 | **Recording v0 (safety net)**: one snapshot, voice only (docs/storyboard.md) | Christina + Builder A |
@@ -23,7 +23,6 @@ Principle: **record early and often.** A safety recording exists by Saturday aft
 ## Christina
 | Time | Focus |
 |---|---|
-| 11:45 to 13:30 | Get the voice patient running with Builder A (dashboard work, no coding) |
-| 13:30 to 17:30 | **Medical content**: case review, expected presentations, question bank, sign reactions |
+| 11:45 to 17:30 | **Medical content**: finish and sign off both cases, expected presentations, question bank, sign reactions |
 | 17:30 to 22:30 | **Pitch**: demo script, plays the student in the recordings, Q&A, README / submission text |
 | 23:00 to 06:00 | Sleep |
