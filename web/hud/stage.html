@@ -372,7 +372,7 @@ async function loadEval() {
   const parts = await Promise.allSettled(["session", "anamnesis_result", "walkthrough"].map(n => get(`data/${n}.json`)));
   const [se, an, wk] = parts.map(p => p.status === "fulfilled" ? p.value : null);
   if (an) notesum(an); if (wk) { student(wk, an); patient(wk, se);
-    STEPS = [...wk.student.map(b => ({ ...b, screen: "student" })), { key: "overall", screen: "student" }, ...wk.patient.map(b => ({ ...b, screen: "patient" }))]; }
+    STEPS = [...wk.student.filter(b => b.beat !== false).map(b => ({ ...b, screen: "student" })), { key: "overall", screen: "student" }, ...wk.patient.filter(b => b.beat !== false).map(b => ({ ...b, screen: "patient" }))]; }
   cur = -1; document.querySelectorAll(".fill[data-now]").forEach(f => grow(f.parentElement.parentElement, 0));
   const sample = [se, an, wk].some(x => x && x.sample_data) ? "Sample data" : ""; $("evalnote").textContent = sample; $("evalnotep").textContent = sample;
 }

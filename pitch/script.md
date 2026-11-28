@@ -67,16 +67,15 @@ Leave out on purpose: **aura** (asked, not written: critical), and nothing about
 | 1 | "Did you **look**?" | 1 · Attentiveness 100% |
 | 2 | "Did you **ask**?" | 1 · Questioning 64% · missing: Red flags (critical), Pain score, History +2 |
 | 3 | "Did you **write** it down?" | 1 · Documentation 89% · missing: Aura (critical) |
-| 4 | "Thinking **ahead**?" | 1 · Foresight 100% (stroke risk) |
-| 5 | "And her **fear**?" | 1 · Empathy 100% |
-| 6 | "**Overall**?" | 1 · 91/100, +12 vs last session, learning curve over 7 sessions, 2 critical missing |
-| 7 | *(turns to the patient)* "And you. **Fast** enough?" | 2 · Speed: reply time per turn vs 1.2 s |
-| 8 | "In **character**?" | 2 · Character: irritable → afraid → relieved ✓ |
-| 9 | "Made anything **up**?" | 2 · Consistency: 0 invented · 0 contradicted · 0 told before asked |
-| 10 | "**Real** enough?" | 2 · Realism: pending until rated (AgentClinic 6.7 as reference) |
+| 4 | "And her **fear**?" | 1 · Empathy 100% |
+| 5 | "**Overall**?" | 1 · 91/100, +12 vs last session, learning curve over 7 sessions, 2 critical missing |
+| 6 | *(turns to the patient)* "And you. **Fast** enough?" | 2 · Speed: reply time per turn vs 1.2 s |
+| 7 | "Made anything **up**?" | 2 · Consistency: 0 invented · 0 contradicted · 0 told before asked |
+
+Not asked, but visible on screen: Foresight (screen 1), Character and Realism (screen 2). The → key skips them.
 
 *(one more → shows the patient screen without highlight; then press 5)*
-**Cut if running late:** beats 4, 8 and 10 (the lines stay visible). **Only real numbers:** sessions 1 to 6 on the curve are simulated practice runs (scripted test students through the same scorer); anything not measured stays "pending". Key **6** opens the patient screen directly. **App on screen:** start the stage with `?notes=<app url>` or put a screenshot at `web/hud/data/app_screenshot.png`.
+**Cut if running late:** beat 6 (Speed; the line stays visible). **Only real numbers:** sessions 1 to 6 on the curve are simulated practice runs (scripted test students through the same scorer); anything not measured stays "pending". Key **6** opens the patient screen directly. **App on screen:** start the stage with `?notes=<app url>` or put a screenshot at `web/hud/data/app_screenshot.png`.
 
 ## 4. Tech + close
 *(press 5)*

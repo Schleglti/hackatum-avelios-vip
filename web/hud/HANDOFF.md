@@ -22,7 +22,7 @@ python3 scripts/stage_server.py
 1. Key 4: "Waiting for your notes · tap Send on the iPad", score hidden.
 2. iPad app: `POST /api/anamnesis` (JSON per `docs/anamnesis_format.md`, optional `"image": "data:image/png;base64,..."`).
 3. Stage polls `data/anamnesis_submitted.json` (700 ms): "✓ Received hh:mm:ss" (about 1 s), then a mint scan line sweeps over the page (2.4 s), then the score fades in and the bars grow from the last session to today.
-4. → / PageDown (clicker): spotlight the next criterion (others dim to 30%), bar replays last session to today. Order: 5 student lines, "Overall?" (score card), then screen 2 with 4 patient lines. ← back. Fallback key r = received (uses `data/app_screenshot.png`). Key 0 = reset (`POST /api/reset`).
+4. → / PageDown (clicker): spotlight the next criterion (others dim to 30%), bar replays last session to today. Order: the student lines, "Overall?" (score card), then screen 2 with the patient lines; lines with `"beat": false` (Foresight, Character, Realism) are shown but skipped. ← back. Fallback key r = received (uses `data/app_screenshot.png`). Key 0 = reset (`POST /api/reset`).
 
 ## Data contract (`web/hud/data/`)
 | File | Written by | Used for |
