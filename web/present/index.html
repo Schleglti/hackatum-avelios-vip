@@ -84,6 +84,9 @@
   #heard i { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); flex: none; animation: pulse 1.2s infinite; }
   @keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
   /* a caption over the live site (self-check) */
+  #cold { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .8s ease; background: #f3f6f8; }
+  #cold.on { opacity: 1; }
+  #cold iframe { width: 100%; height: 100%; border: 0; display: block; }
 
   @media (prefers-reduced-motion: reduce) { .slide, #live, #heard { transition: none; } #heard i { animation: none; } }
 </style>
@@ -148,6 +151,9 @@
   </div>
 </section>
 
+<!-- the cold open: Emma flat and robotic, then frozen (how a patient conversation should NOT be); only her, no controls -->
+<div id="cold"><iframe id="coldframe" src="../../frontend/patient_sit.html?room=hospital&mode=live&cold=1" allow="autoplay" title="Emma, cold open"></iframe></div>
+
 <div id="live"><iframe id="site" src="../site/index.html#case" allow="microphone; autoplay; fullscreen" title="The AMI website"></iframe>
   <div id="heard"><i></i><span id="heardTxt"></span></div>
 </div>
@@ -161,6 +167,18 @@ const run = (code) => { try { return site().eval(code); } catch (e) { console.wa
 const click = (id) => { try { site().document.getElementById(id)?.click(); } catch (e) {} };
 let heardTimer = null;
 
+// the cold open plays each time its step is shown; she stays frozen until the step is left
+const coldWin = () => $("coldframe").contentWindow;
+function cold(on) {
+  $("cold").classList.toggle("on", on);
+  if (!on) return;
+  const play = (n) => { try { if (coldWin().coldOpen && coldWin().__ready) { coldWin().coldOpen(); return; } } catch (e) {} if (n) setTimeout(() => play(n - 1), 250); };
+  setTimeout(() => play(60), 700);   // after the fade-in
+}
+$("coldframe").addEventListener("load", () => {
+  try { const d = coldWin().document, st = d.createElement("style");
+    st.textContent = "#panel, #status, #log { display: none !important; }"; d.head.append(st); } catch (e) {}
+});
 function live(on) { $("live").classList.toggle("on", on); document.body.classList.toggle("lit", on); }
 // scroll the website so the part that matters fills the screen (the app card, Emma, the review)
 function scrollSite(sel, ms = 900, delay = 150) {
@@ -202,6 +220,7 @@ function heard(on) {
 
 const BEATS = [
   { slide: "title" },
+  { cold: true },                                                                                        // cold open: flat clip, then frozen
   { slide: "why" },
   { live: () => { run("go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 3200, 1400); } },     // the website: the hero first, then a slow glide down to the dashboard
   { live: () => { run("IPAD.skip = true; go('interview')"); scrollSite(".app"); } },                  // the interview: Emma loads
@@ -220,7 +239,7 @@ function show(i) {
   i = Math.max(0, Math.min(BEATS.length - 1, i)); if (i === at) return;
   at = i; const b = BEATS[i];
   document.querySelectorAll(".slide").forEach((s) => s.classList.toggle("on", !b.live && s.dataset.k === b.slide));
-  live(!!b.live); heard(!!b.voice);
+  live(!!b.live); heard(!!b.voice); cold(!!b.cold);
   if (b.live) b.live();
 }
 const notesIn = () => !!run("!!SUB");
