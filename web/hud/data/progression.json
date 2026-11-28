@@ -1,16 +1,16 @@
 {
- "note": "Progression on the score card (stage, 'Overall?'): milestones computed from the scored criteria; the next patient unlocks when the score reaches unlock_at. Personas exist in the case files (cases/*.toml).",
+ "note": "Progression on the score card (stage, 'Overall?'): milestones computed from the scored criteria; the next patient unlocks when the score reaches unlock_at. Personas exist in the case files (cases/*.toml). Mr. Miller is a backup patient (benchmarked, not shown on the stage).",
  "unlock_at": 80,
  "next": [
-  {
-   "name": "Mr. Miller, sceptic",
-   "case": "miller",
-   "persona": "sceptic"
-  },
   {
    "name": "Emma, exhausted",
    "case": "migraine",
    "persona": "exhausted"
+  },
+  {
+   "name": "Mr. Miller, sceptic",
+   "case": "miller",
+   "persona": "sceptic"
   }
  ],
  "milestones": [

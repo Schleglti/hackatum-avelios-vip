@@ -125,6 +125,25 @@ export class DemoDialog {
   }
 
   /**
+   * The start of a scripted student line, said before its signal word ("I am sorry to hear about your headaches."
+   * before "...what the pain feels like?"): at least 3 content words, 70 % of them in an available line's example
+   * (3, so a short real question like "How is your general health?" is still answered).
+   * Returns that line or null. The page waits for the rest instead of answering it off script.
+   */
+  beginningOf(utterance) {
+    const said = contentWords(utterance);
+    if (said.length < 3) return null;
+    let best = null;
+    this.demo.lines.forEach((line, index) => {
+      if ((line.once && this.used.has(index)) || !line.requires.every(r => this.active(r))) return;
+      const ex = contentWords(line.example);
+      const share = said.filter(u => ex.some(w => wordMatch(w, u))).length / said.length;
+      if (share >= 0.7 && (!best || share > best.share)) best = { index, line, share };
+    });
+    return best;
+  }
+
+  /**
    * Find the line for a student utterance (no side effects).
    * Turn-taking (bench/turntaking): after a self-repair ('sorry', 'actually', 'no wait', 'never mind') only what follows
    * counts; then the last sentence (the question actually asked) is tried before the whole utterance, so echoing her

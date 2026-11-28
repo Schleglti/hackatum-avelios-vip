@@ -135,7 +135,7 @@ lay.sceptic = "Illnesses? No. (Only once diabetes or sugar is asked about direct
 [[facts]]
 id = "F11"
 topic = "medication"
-fact = "Insulin and metformin, no other prescription medication (does not count the occasional over the counter antacid, see D01)"
+fact = "Insulin and metformin, taken regularly as prescribed (insulin also last evening as usual), no other prescription medication (does not count the occasional over the counter antacid, see D01)"
 disclosure = "specific"
 relevance = "supporting"
 forgets_until = ["diabetes has come up in the conversation", "the student asks about medicines for a specific illness"]

@@ -550,7 +550,8 @@
       function maybePrefetch(text, final) {
         clearTimeout(pauseTimer);
         const go = () => {
-          if (!offBox.checked || nWords(text) < 3 || dialog.match(text) || isEcho(text, lastPatient)) return;
+          if (!offBox.checked || nWords(text) < 3 || dialog.match(text) || isEcho(text, lastPatient)
+              || fillerOnly(text) || dialog.beginningOf(text)) return;
           const k = norm(text);
           if (prefetches.has(k) || prefetches.size > 4) return;
           prefetches.set(k, { text, promise: requestReply(text), at: performance.now() });
@@ -572,6 +573,8 @@
       }
       async function offScript(said) {
         if (fillerOnly(said)) { log('mic', `ignored (only a filler): "${said}"`); return; }
+        const start = dialog.beginningOf(said);
+        if (start) { log('mic', `waiting for the rest of step ${start.line.step}: "${said}"`); return; }
         const lastLine = dialog.lastIndex != null ? dialog.demo.lines[dialog.lastIndex] : null;
         if (isContinuation(said, lastLine)) { log('mic', `ignored (rest of the question she just answered): "${said}"`); return; }
         if (!offBox.checked || offBusy || nWords(said) < 2) return;     // ignore noise / single words
@@ -811,6 +814,7 @@
           if (m) return (m.line.example && nWords(m.line.example) >= 5 && lineProgress(t, m.line) < 0.6)
             ? +(P.get('partial') || 1200) : true;
           if (fillerOnly(t)) return +(P.get('filler') || 2500);
+          if (dialog.beginningOf(t)) return +(P.get('preamble') || 2500);   // the start of a scripted line: wait for the rest
           return nWords(t) < 4 ? +(P.get('offshort') || 1500) : +(P.get('offwait') || 900);
         },
         onPause: (t, final) => maybePrefetch(stripEcho(t), final),
