@@ -231,6 +231,7 @@ export class StudentListener {
   result(e) {
     if (this.isMuted()) { this.text = ''; clearTimeout(this.timer); this.onInterim(''); return; }
     let interim = '', gotFinal = false;
+    this.lastHeardAt = performance.now();  // time of the latest recognised words (end of speech fallback)
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const r = e.results[i];
       if (r.isFinal) { this.text += ' ' + r[0].transcript; gotFinal = true; }
@@ -246,6 +247,6 @@ export class StudentListener {
     // Use the final text; if the recogniser never finalised, take the last interim guess.
     const said = (this.text.trim() || interim.trim());
     this.text = '';
-    if (said && !this.isMuted() && !this.paused) this.onUtterance(said);
+    if (said && !this.isMuted() && !this.paused) this.onUtterance(said, { lastHeardAt: this.lastHeardAt });
   }
 }

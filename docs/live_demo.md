@@ -32,6 +32,14 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
    `events_after_audio` fire after her line (nausea after "Ibuprofen. Obviously.").
    The main animations live in `frontend/patient_anims.mjs`.
 
+## Timer and reply latency
+`frontend/demo_metrics.mjs`, shown in the operator panel. The conversation timer runs from **Start demo** to the
+summary / submit (`presentation` event). Reply latency per turn = end of the student's speech (microphone level; if
+unavailable, the last recognised word) to the start of Emma's voice, as in `docs/benchmark.md`; reported as median,
+p90, max and turns under the 1.2 s stage target, split into **system** time and **acted** pauses (hesitation before
+"...The pill"). **⬇ session.json** saves it in the `web/hud/data/session.json` format; inside the website / stage the
+page also posts it to the parent window (`{type: 'vip-session', session}`).
+
 ## Change the script
 Edit `demo/demo_lines.toml` (text, triggers, events), then:
 ```

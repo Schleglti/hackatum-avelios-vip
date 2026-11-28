@@ -30,6 +30,9 @@
     #say { padding:6px 8px; border-radius:6px; border:1px solid #555; background:#111; color:#eee; font-size:12.5px; }
     #heard { font-size:12px; line-height:1.35; opacity:.85; min-height:1.35em; }
     #heard .ok { color:#7ee787; } #heard .miss { color:#ff9b72; }
+    #metrics { font: 12px/1.45 ui-monospace, Menlo, monospace; background:#0006; border-radius:6px; padding:6px 8px; }
+    #metrics b { font-size:15px; } #metrics .ok { color:#7ee787; } #metrics .warn { color:#f2cc60; } #metrics .bad { color:#ff9b72; }
+    #metrics .row { display:flex; justify-content:space-between; gap:8px; }
   </style>
   <script>
     // Show load errors on screen (a failed module import would otherwise leave "Loading…" forever).
@@ -66,6 +69,8 @@
     </div>
     <input id="say" placeholder="…or type the student's line + Enter">
     <div id="heard"></div>
+    <div id="metrics"></div>
+    <button class="alt" id="dlSession">⬇ session.json (reply times)</button>
     <h4>Emma: demo lines (voice + lip sync)</h4>
     <div class="grid" id="lines"></div>
     <label><span>Voice-only variants</span><input id="vo" type="checkbox"></label>
@@ -85,6 +90,7 @@
     import { TalkingHead } from "talkinghead";
     import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
     import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims } from "./demo_reactions.mjs";
+    import { SessionMetrics, VoiceActivity, TARGET_S, BENCH, fmtTime } from "./demo_metrics.mjs";
     import { HAND_ANIMS, releaseHeldSign, stopHandAnim } from "./patient_anims.mjs";
     import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView, waitForPose }
       from "./patient_anims.mjs";
@@ -249,6 +255,27 @@
       }
       if (EVENT_ANIMS[ev]) playPatientAnim(head, EVENT_ANIMS[ev], opts());
     };
+    // --- Conversation timer and reply latency (demo_metrics.mjs; definition in docs/benchmark.md) -------------
+    const metrics = new SessionMetrics();
+    const vad = new VoiceActivity({ isMuted: () => head.isSpeaking || performance.now() < muteUntil });
+    const tone = x => x == null ? '' : x <= TARGET_S ? 'ok' : x <= BENCH.p90 ? 'warn' : 'bad';
+    const sec = x => x == null ? '–' : x.toFixed(1) + ' s';
+    function renderMetrics() {
+      const m = metrics.summary(), el = document.getElementById('metrics');
+      if (!el) return;
+      el.innerHTML = `<div class="row"><span>⏱ <b>${fmtTime(m.duration_s || 0)}</b>${m.running ? '' : (metrics.startedAt ? ' (ended)' : '')}</span>
+          <span>replies <b>${m.replies}</b></span><span>last <b class="${tone(m.last_latency_s)}">${sec(m.last_latency_s)}</b></span></div>
+        <div class="row"><span>median <span class="${tone(m.median_s)}">${sec(m.median_s)}</span></span>
+          <span>p90 <span class="${tone(m.p90_s)}">${sec(m.p90_s)}</span></span><span>max <span class="${tone(m.max_s)}">${sec(m.max_s)}</span></span></div>
+        <div class="row"><span>≤ ${TARGET_S} s: ${m.under_target}/${m.replies}</span><span>system only: ${sec(m.system_median_s)}</span></div>`;
+    }
+    function publishSession() {
+      const session = metrics.toSessionJson();
+      window.__session = session;
+      if (window.parent !== window) window.parent.postMessage({ type: 'vip-session', session }, '*');  // website / stage
+    }
+    setInterval(() => { if (metrics.startedAt != null) renderMetrics(); }, 250);
+    let studentEnd = null;                   // end of the student's last utterance { endAt, source }
     let wordEvents = [];                     // events to fire on a word of the next line (WORD_EVENTS)
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     /**
@@ -283,6 +310,11 @@
       muteUntil = performance.now() + dur + 450;
       playLine.resume = setTimeout(() => mic.resume(), dur + 450);
       if (after.length) afterTimer = setTimeout(() => after.forEach(fireEvent), dur + 150);
+      const turn = metrics.patientStarts({ gapMs: gap, line: line.id });
+      if (turn) {
+        log('latency', `${sec(turn.latency_s)} (system ${sec(turn.system_s)}${turn.acted_s ? `, acted pause ${sec(turn.acted_s)}` : ''}; end of speech: ${turn.end_of_speech})`);
+        renderMetrics(); publishSession();
+      }
       head.speakAudio({ audio, words: line.words, wtimes: line.wtimes, wdurations: line.wdurations },
         { lipsyncLang: 'en' }, w => { subs.textContent += w; });
       clearTimeout(playLine.clear);
@@ -337,6 +369,13 @@
             heard.innerHTML = `<span class="ok">✓ step ${line.step}</span> “${said}”`;
           }
           const id = (vo.checked && line.audio_voice_only) || line.audio;
+          if (said && studentEnd) {              // reply time: from the end of this utterance to Emma's voice
+            const action = line.events.find(e => e.startsWith('intervention:'));
+            const label = action ? action.split(':')[1].replace(/^dim /, 'dims the ') : (line.example || said).toLowerCase().slice(0, 40);
+            const t = { endAt: studentEnd.endAt, source: studentEnd.source, label, kind: action ? 'action' : 'question', icon: action ? '🔆' : undefined };
+            if (id) metrics.studentDone(t); else { metrics.silentTurn(t); renderMetrics(); publishSession(); }
+          }
+          studentEnd = null;
           if (early?.line !== line) {                       // not already reacting since mid-sentence
             const r = reactToLine(head, line.audio);
             if (r) log('react', r);
@@ -345,6 +384,7 @@
                                        after: line.events_after_audio || [] });   // line events come from the dialog
         },
         onEvent: ev => {
+          if (ev === 'presentation') { metrics.finish(); renderMetrics(); publishSession(); log('demo', `conversation ${fmtTime(metrics.elapsedS())}`); }
           if (early?.events.has(ev)) { log('event', ev + ' (already shown)'); return; }
           if (WORD_EVENTS[ev]) { wordEvents.push(ev); log('event', `${ev} (on "${WORD_EVENTS[ev]}")`); return; }
           fireEvent(ev);
@@ -361,11 +401,15 @@
         wordEvents = []; early = null;
         if (heldCue) lowerHand(heldCue.name);
         stopHandAnim(head);
+        metrics.start('opening'); studentEnd = null; renderMetrics(); publishSession();
         dialog.start();
       });
       const say = document.getElementById('say');
       say.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && say.value.trim()) { early = null; dialog.handle(say.value.trim()); say.value = ''; }
+        if (e.key === 'Enter' && say.value.trim()) {
+          early = null; studentEnd = { endAt: performance.now(), source: 'typed' };
+          dialog.handle(say.value.trim()); say.value = '';
+        }
         e.stopPropagation();                 // keep the animation shortcuts off while typing
       });
       const micBtn = document.getElementById('mic');
@@ -374,8 +418,12 @@
         isMuted: () => head.isSpeaking || performance.now() < muteUntil,
         onInterim: t => { if (t) { heard.textContent = '… ' + t; preReact(t); } },
         isComplete: t => !!dialog.match(t),
-        onUtterance: t => {
+        onUtterance: (t, meta = {}) => {
           if (isEcho(t, lastPatient)) { log('mic', `ignored (Emma's own voice): "${t}"`); early = null; return; }
+          // End of speech: last voiced sound on the mic (accurate); the recogniser's last word comes later.
+          const now = performance.now(), v = vad.lastVoiceAt;
+          studentEnd = vad.on && v && now - v < 4000 ? { endAt: v, source: 'mic level' }
+                                                    : { endAt: meta.lastHeardAt || now, source: 'last recognised word' };
           dialog.handle(t); early = null;
         },
         onState: st => {
@@ -392,9 +440,18 @@
       if (navigator.brave) heard.innerHTML = '<span class="miss">Brave cannot do speech recognition: open this page in Google Chrome</span> (typing below still works)';
       micBtn.addEventListener('click', async () => {
         await head.audioCtx.resume();
-        if (listener.on) { listener.stop(); micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF'; }
-        else { listener.start(); micBtn.classList.add('on'); micBtn.textContent = '🎤 Mic: ON'; }
+        if (listener.on) { listener.stop(); vad.stop(); micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF'; }
+        else {
+          listener.start(); micBtn.classList.add('on'); micBtn.textContent = '🎤 Mic: ON';
+          vad.start().catch(e => log('mic', 'level meter unavailable (' + e.message + '): end of speech from the recogniser'));
+        }
       });
+      document.getElementById('dlSession').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(metrics.toSessionJson(), null, 1)], { type: 'application/json' });
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'session.json' });
+        a.click(); URL.revokeObjectURL(a.href);
+      });
+      renderMetrics();
     } catch (e) {
       console.error(e);
       document.getElementById('lines').textContent = 'No audio/emma/manifest.json (run scripts/gen_emma_voice.py lines)';
