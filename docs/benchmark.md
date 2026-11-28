@@ -128,6 +128,18 @@ critical misses, T3 light missed, T3 misdiagnosis, T3 attentiveness and emotion 
 **Next:** physician scores per criterion on all 6 scripted students (Emma + Mr. Miller) and a second physician, then agreement per
 criterion; the same rubric run by the feedback pipeline (#6).
 
+## D. Against Avelios' five hard parts (review, 2026-11-28 19:38 CET)
+
+Avelios' challenge slide: "The hard part is keeping the patient real while the student steers." Our evidence per point, and the gaps.
+
+| Avelios hard part | What we have | Measured so far | Gap (review task) |
+|---|---|---|---|
+| **1 Latency**: every stage adds delay, a long pause breaks the illusion | Pre-rendered voice lines, reply about 0.3 s after the student stops, timing per persona (older patients answer slower on purpose), Speed line on the patient screen | Patient screen shows sample data; harness records reply time in text mode | Measure end-to-end latency in the live demo (student stops speaking → Emma's audio starts) over 20+ turns; replace the sample data (#6) |
+| **2 Selective disclosure**: knows the whole case, reveals only when asked, in lay language | Disclosure rule per fact (volunteered, general, specific, forgotten until cued), lay wording per persona, jargon check, fact gating for free conversation | Patient judge vs physician labels: 90% error vs no error (leaks caught); jargon caught; harness with 50+ questions incl. leak traps | Physician labels for the held-out set (16 answers); full harness runs against the live model (API key); language model judge for subtle leaks |
+| **3 Consistency**: no invented symptoms, no contradictions, even 15 minutes in | Facts only from the case file; repeat questions in the harness (phase 4); contradiction check on numbers | Rule judge catches contradictions and new numbers; invented symptoms need the language model judge | Long conversation test (40+ turns, the key questions repeated at the end); language model judge run on the gold set and the held-out set |
+| **4 Turn-taking**: students interrupt, pause, think aloud, change topic mid-sentence | End of turn after a pause, mic muted while Emma talks (no self-trigger), signal words so one misheard word does not lose a line | Matcher: script lines 9 of 9; paraphrased / misheard 76% right, 3% wrong; off-script 0 of 20 | Interruptions (barge-in) not supported yet; add fillers, thinking aloud and mid-sentence topic changes to the matcher benchmark; meaning-based fallback |
+| **5 Evaluation**: show the patient behaves correctly beyond one lucky demo run | Four rerunnable benchmarks in the repo, physician-labelled test sets, honest "pending" for anything not measured | Scoring pilot (same ranking as the physician), judge 90%, matcher 76% / 0 of 20, tests 15 of 15 | Repeated runs (N ≥ 10) of the full patient harness; second physician; numbers on the stage from real runs |
+
 ## Files
 | File | Content | Owner |
 |---|---|---|
