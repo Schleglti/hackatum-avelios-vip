@@ -496,7 +496,7 @@ refs = ["R01", "R02", "R03", "R04", "R05"]
 [[presentation]]
 id = "P6"
 priority = "critical"
-item = "Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk, combined pill contraindicated, contraception needs changing"
+item = "Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk"
 refs = ["M12", "M13"]
 
 [[presentation]]

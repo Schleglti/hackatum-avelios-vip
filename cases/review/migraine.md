@@ -108,7 +108,7 @@ What a good Arztvorstellung contains, in priority order. Critical items missing 
 | P3 | **critical** | Accompanying: nausea with one vomit, light and noise sensitivity, worse with movement | M06, M07, M08 |
 | P4 | **critical** | Known migraine since her teens, now 3 to 4 attacks a month, aura with some | M09 |
 | P5 | **critical** | Red flags negative: gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant | R01, R02, R03, R04, R05 |
-| P6 | **critical** | Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk, combined pill contraindicated, contraception needs changing | M12, M13 |
+| P6 | **critical** | Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk | M12, M13 |
 | P7 | important | Ibuprofen on about 15 days a month for 3 months: risk of medication overuse headache | M11 |
 | P8 | important | Observed signs: photophobia, nausea, noise sensitivity | S01, S03, S04 |
 | P9 | important | Triggers: work stress, little sleep, skipped meals, before her period; caffeine 5 cups a day, none today | M10, D04 |
