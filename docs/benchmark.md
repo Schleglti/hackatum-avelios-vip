@@ -35,6 +35,19 @@ then the `rephrase` repeats at the end (consistency over time). The full script 
 
 **Report (end card of the video):** per persona: leak rate, invention rate, contradiction rate, jargon rate, median latency, N runs.
 
+### Data sources for the patient benchmark
+| Source | Data | Used for |
+|---|---|---|
+| ElevenLabs conversation API `GET /v1/convai/conversations/{id}` | Transcript per turn, metadata, message counts, per turn metrics (if present), audio, `analysis` (evaluation criteria results with rationale, data collection, summary) | Content tests; first automatic judge via evaluation criteria |
+| ElevenLabs live events (WebSocket / SDK) | `user_transcript`, `agent_response`, `interruption`, `agent_response_correction`, `client_tool_call` (`point_to`), audio chunks, `vad_score` | **Own latency measurement** (end of student speech to first patient audio), interruptions, speech recognition accuracy |
+| ElevenLabs simulation / agent testing (text) | Test conversations against the real agent (dashboard, CLI, API) | Content tests without voice credits. Streaming simulate endpoint was scheduled for removal on 31 Oct 2026; check `agent-testing` / `run-tests` |
+| Avatar log (ours) | Sign ID, start, end, trigger, student turn; clinical clock (turn count, interventions); `point_to` location; audio / lip sync start; words vs body events | Signs on time, deterioration and stopping, pointing, perceived latency incl. avatar, contradiction events |
+| Case file + question bank (ground truth) | Fact IDs, disclosure, `forgets_until`, relevance, numbers; signs (`at_turn`, `unless`, personas); timing; expectations per question | Everything the judge compares against |
+
+**Logging contract (Builder A + B):** one JSON lines file per session, `logs/<session>.jsonl`, every event with `t` (ms since session start), `type` (`student`, `patient`, `interruption`, `correction`, `tool`, `sign_start`, `sign_end`, `intervention`, `audio_start`), `turn` and payload. The ElevenLabs conversation ID is stored in the first line so the transcript and analysis can be fetched afterwards.
+
+**Voice only measurements** (cost credits, 3 runs per persona with the fixed script): latency (median, 90th percentile), interruption handling, speech recognition word error rate on the case keyterms.
+
 ## B. Student benchmark
 
 **Method: planted errors.** For each case, three scripted students (`bench/students/<case>_<level>.md`):
