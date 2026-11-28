@@ -1,6 +1,6 @@
 # VIP: Virtual Interview Patient · hackaTUM 2026 · Avelios challenge
 
-> **Version 2026-11-28 18:50 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
+> **Version 2026-11-28 19:34 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
 
 A virtual patient medical students can actually talk to: a medical story revealed only when asked, a distinct personality,
 visible clinical signs, a conversation that flows, and feedback for the student (conversation + handwritten notes) and for
@@ -41,13 +41,15 @@ python3 scripts/judge_agreement.py               # patient judge vs physician la
 ```
 iPad app: `ipad/README.md`. Secrets (ElevenLabs, OpenAI keys) go in `.env`, never in git.
 
-## Benchmarks (current)
-- **Live demo matcher** (`bench/matching/`): the exact script lines 9 of 9; 90 paraphrased or misheard student lines: 74% right reply,
-  3% wrong reply, 22% no reply (student rephrases); 1 of 20 off-script remarks wrongly answered ("medical" matched "medic", fix open).
-- **Patient judge vs physician labels** (`bench/gold/`): 30 patient answers labelled by our physician; the rule judge finds the same
-  "error or no error" in 79% of answers; invented symptoms need the language model judge (open, #5).
-- **Physician vs LLM scoring** (`bench/scoring/`, pilot): doctors write the rubric, a model scores blind with evidence first; on 3 history takings it ranked like the physician, found all of her points and all critical errors (details: `docs/benchmark.md` part C).
-- **Patient tests in text mode** (`src/vip/patient_tests.py`): 50+ scripted questions; leaks, inventions, contradictions, jargon, reply time.
+## Benchmarks (current, 2026-11-28 19:34 CET)
+Each one reruns from the repo; results in the linked folders. All are pilots from the hackathon weekend.
+
+| Benchmark | What it measures | Result | Rerun |
+|---|---|---|---|
+| **Physician vs LLM scoring** (`bench/scoring/`, `docs/benchmark.md` part C) | Can a model score the student when doctors only write the rubric? Blind model run (evidence first, code counts) vs the physician's verdicts on 3 history takings | Same ranking as the physician, all her points and all planted critical errors found; the 2 model errors of run 1 gone in run 2 | see `bench/scoring/README.md` |
+| **Live demo matcher** (`bench/matching/`) | Does Emma give the right reply when students phrase it their own way or the mic mishears? 90 student lines in 10 conversations + 20 off-script remarks, on gichbe's matcher (branch `feature/sitting-patient-anims`, b805846) | Script lines 9 of 9; paraphrased / misheard: **76% right**, 3% wrong, 21% no reply (student rephrases); off-script remarks wrongly answered **0 of 20** (the "medical student" bug is fixed) | `node scripts/bench_matching.mjs --frontend <frontend dir>` |
+| **Patient judge vs physician labels** (`bench/gold/`) | Does the automatic checker see the same errors in patient answers as a physician? 30 answers labelled by the physician | Same "error or no error" in 79% of answers; leaks, jargon and contradictions caught, invented symptoms need the language model judge | `python3 scripts/judge_agreement.py` (`--llm` with a key) |
+| **Patient tests in text mode** (`src/vip/patient_tests.py`) | Harness for leaks, inventions, contradictions, jargon, reply time over 50+ scripted questions | Harness and checks: 15 of 15 tests pass; full runs against the live model need an API key | `uv run pytest`, `uv run python -m vip.patient_tests cases/migraine.toml --offline` |
 
 ## In progress
 - LLM backup for off-script questions with the session context (in the code, not in the live demo): ticket on the board
@@ -70,5 +72,6 @@ Team board: https://github.com/users/Schleglti/projects/1
 ## Change log
 | Version (CET) | What changed |
 |---|---|
+| 2026-11-28 19:34 | Benchmarks section updated to the current runs (matcher 76%, 0 of 20 off-script, scoring pilot run 2, tests 15 of 15) |
 | 2026-11-28 18:50 | Benchmarks: physician vs LLM scoring pilot added |
 | 2026-11-28 17:27 | README rewritten as an outline of the current state: challenge mapping, repository map with status, quick start, benchmarks, research basis |
