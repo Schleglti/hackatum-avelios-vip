@@ -137,6 +137,24 @@ export class DemoDialog {
     return m;
   }
 
+  /**
+   * Story facts revealed outside the script (by the AI reply): scripted lines that would reveal them count as
+   * used, and their state events (flags, e.g. pill_revealed) apply, so later steps still unlock and Emma does not
+   * repeat herself. Returns the scripted steps that were consumed.
+   */
+  markFacts(ids) {
+    const steps = [];
+    this.demo.lines.forEach((line, i) => {
+      if (this.used.has(i) || !line.events.some(e => ids.includes(e.replace(/^fact:/, '')) && e.startsWith('fact:'))) return;
+      // Never consume the dramatic beats (her fear, the student's initiative): they must still be able to happen.
+      if (line.events.some(e => /^(emotion_|initiative:)/.test(e))) return;
+      this.used.add(i);
+      steps.push(line.step);
+      this.fire(line.events.filter(e => e.startsWith('flag:')));
+    });
+    return steps;
+  }
+
   fire(events) {
     for (const ev of events) {
       const [kind, id] = ev.split(':');

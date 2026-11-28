@@ -5,9 +5,11 @@
   python3 scripts/demo_server.py --port 9000
 
 Scripted lines never reach this server (they are matched and played in the browser). Only when the student says
-something that matches no line, the page posts it to /api/offscript and Emma answers VERY briefly in character
-("Sorry, what?"). The reply is written by an OpenAI model and spoken with ElevenLabs (Emma's voice, word timings
-for lip sync). Keys stay here (.env), never in the browser.
+something that matches no line, the page posts it with the conversation so far to /api/offscript. An OpenAI model
+answers as Emma with her full description from the case file (src/vip/prompt.py: story, disclosure rules,
+personality, same prompt as the voice agent): from her story when it is in there, otherwise something brief and
+ordinary that adds nothing medical. ElevenLabs speaks it (Emma's voice, word timings for lip sync). Story facts the
+reply reveals come back as IDs, so the page can log them like scripted ones. Keys stay here (.env).
 
 Budget guards (they spend the challenge's capped OpenAI key):
   VIP_OFFSCRIPT_MODEL       default gpt-4.1-nano
@@ -39,7 +41,7 @@ VOICES = WEB / "audio" / "emma"
 # pricing page; unknown models are logged with tokens and est_usd = null.
 PRICES = {"gpt-4.1-nano": (0.10, 0.40), "gpt-4.1-mini": (0.40, 1.60), "gpt-4o-mini": (0.15, 0.60)}
 
-SYSTEM = """You are Emma Clarke, 28, a junior lawyer with a bad headache, seeing a medical student in a GP practice.
+FALLBACK_SYSTEM = """You are Emma Clarke, 28, a junior lawyer with a bad headache, seeing a medical student in a GP practice.
 Personality: irritable, sarcastic, impatient, answers in as few words as possible; underneath, scared of anything serious.
 The student just said something you did not expect: unclear, off topic, small talk or not a real question.
 Reply in character, spoken British English, plain words, AT MOST 10 words.
@@ -48,7 +50,34 @@ Reply in character, spoken British English, plain words, AT MOST 10 words.
 - Unclear or jargon: ask what they mean ("Sorry, what?", "In English, please.").
 - Small talk or off topic: curt, steer back to the headache.
 - If they are kind or apologise, soften a little. If you are frightened (fear active), stay worried.
-Return only JSON: {"reply": "...", "tone": "irritated" | "soft" | "fear"}"""
+Return only JSON: {"reply": "...", "tone": "irritated" | "soft" | "fear", "facts": []}"""
+
+OFFSCRIPT_RULES = """
+
+THIS TURN (live demo)
+The student just said something that is not one of the prepared lines of the demo. Answer it the way you would in
+this conversation, naturally and in character, following everything above: if it is in your story, answer as the
+rules allow; if it is not, give a brief, ordinary, in-character answer that adds nothing medical (or ask what they
+mean). Keep it short: one or two short sentences, at most 25 words. Plain spoken English, no stage directions, no tags.
+Return only JSON:
+{"reply": "<exactly what you say>", "tone": "irritated" | "soft" | "fear",
+ "facts": ["<id of every story fact your reply reveals, e.g. M04>"]}"""
+
+
+def build_system():
+    """Emma's full patient prompt from the case file (src/vip/prompt.py, same as the voice agent) + this turn's rules."""
+    case_id = os.environ.get("VIP_CASE", "migraine")
+    persona = os.environ.get("VIP_PERSONA", "pragmatist")
+    try:
+        sys.path.insert(0, str(ROOT / "src"))
+        from vip.prompt import build_prompt, load_case
+        prompt = build_prompt(load_case(ROOT / "cases" / f"{case_id}.toml"), persona, scripted=True)
+        return prompt + OFFSCRIPT_RULES, f"cases/{case_id}.toml, persona {persona}"
+    except Exception as e:  # noqa: BLE001 - any problem with the case file: short built-in prompt
+        return FALLBACK_SYSTEM, f"built-in short prompt ({e.__class__.__name__}: {e})"
+
+
+SYSTEM, SYSTEM_SOURCE = None, None
 
 
 def load_env():
@@ -122,7 +151,7 @@ def words_from_alignment(al):
 def offscript(body):
     t0 = time.monotonic()
     utterance = str(body.get("utterance", ""))[:300]
-    history = body.get("history", [])[-6:]
+    history = body.get("history", [])[-20:]
     fear = bool(body.get("fear"))
     entry = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "utterance": utterance, "fear": fear}
 
@@ -150,33 +179,38 @@ def offscript(body):
 
     # 1) The reply text (OpenAI, small model, few tokens).
     model = os.environ.get("VIP_OFFSCRIPT_MODEL", "gpt-4.1-nano")
-    convo = "\n".join(f"Student: {h.get('student', '')}\nEmma: {h.get('patient', '')}" for h in history) or "(start)"
-    user = f"Conversation so far:\n{convo}\n\nFear active: {'yes' if fear else 'no'}\nStudent now says: \"{utterance}\""
+    convo = "\n".join((f"Student: {h['student']}\n" if h.get("student") else "") + f"You (Emma): {h.get('patient', '')}"
+                      for h in history) or "(nothing yet)"
+    user = (f"The conversation so far (your earlier answers are binding):\n{convo}\n\n"
+            f"Your fear of a stroke is {'ACTIVE right now' if fear else 'not active'}.\nThe student now says: \"{utterance}\"")
     t1 = time.monotonic()
     try:
         r = http_json("https://api.openai.com/v1/chat/completions",
-                      {"model": model, "temperature": 0.6, "max_tokens": 40,
+                      {"model": model, "temperature": 0.5, "max_tokens": 90,
                        "response_format": {"type": "json_object"},
                        "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]},
-                      {"Authorization": f"Bearer {key}"}, timeout=6)
+                      {"Authorization": f"Bearer {key}"}, timeout=8)
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         detail = e.read().decode(errors="replace")[:200] if isinstance(e, urllib.error.HTTPError) else str(e)
         return fail(f"openai error: {detail}")
     llm_ms = round((time.monotonic() - t1) * 1000)
     u = r.get("usage", {})
+    cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0
     price = PRICES.get(model)
-    est = (u.get("prompt_tokens", 0) * price[0] + u.get("completion_tokens", 0) * price[1]) / 1e6 if price else None
-    entry.update(model=model, prompt_tokens=u.get("prompt_tokens"), completion_tokens=u.get("completion_tokens"),
-                 est_usd=round(est, 6) if est is not None else None, llm_ms=llm_ms)
+    est = (((u.get("prompt_tokens", 0) - cached) + cached * 0.25) * price[0] + u.get("completion_tokens", 0) * price[1]) / 1e6 \
+        if price else None
+    entry.update(model=model, prompt_tokens=u.get("prompt_tokens"), cached_tokens=cached,
+                 completion_tokens=u.get("completion_tokens"), est_usd=round(est, 6) if est is not None else None, llm_ms=llm_ms)
     try:
         out = json.loads(r["choices"][0]["message"]["content"])
-        reply = " ".join(str(out.get("reply", "")).split()[:14]).strip()
+        reply = " ".join(re.sub(r"\[[^\]]*\]", "", str(out.get("reply", ""))).split()[:30]).strip()
         tone = out.get("tone") if out.get("tone") in ("irritated", "soft", "fear") else "irritated"
-    except (ValueError, KeyError, IndexError):
-        reply, tone = "", "irritated"
+        facts = [f for f in out.get("facts", []) if isinstance(f, str) and re.fullmatch(r"[A-Z]+\d+", f)][:6]
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        reply, tone, facts = "", "irritated", []
     if not reply:
         return fail("empty reply")
-    entry.update(reply=reply, tone=tone)
+    entry.update(reply=reply, tone=tone, facts=facts)
 
     # 2) Emma's voice for it (ElevenLabs fast model, with word timings for lip sync).
     el_key = os.environ.get("ELEVENLABS_API_KEY")
@@ -199,7 +233,7 @@ def offscript(body):
     entry.update(tts_ms=round((time.monotonic() - t2) * 1000), tts_chars=len(reply), voice=tone)
     al = tts.get("normalized_alignment") or tts.get("alignment") or {"characters": [], "character_start_times_seconds": [],
                                                                       "character_end_times_seconds": []}
-    result = {"text": reply, "tone": tone, "audio_base64": tts["audio_base64"], **words_from_alignment(al),
+    result = {"text": reply, "tone": tone, "facts": facts, "audio_base64": tts["audio_base64"], **words_from_alignment(al),
               "ms": {"llm": llm_ms, "tts": entry["tts_ms"]}}
     entry["ms_total"] = round((time.monotonic() - t0) * 1000)
     log_call(entry)
@@ -247,10 +281,13 @@ def main():
     ap.add_argument("--port", type=int, default=8770)
     args = ap.parse_args()
     load_env()
+    global SYSTEM, SYSTEM_SOURCE
+    SYSTEM, SYSTEM_SOURCE = build_system()
     t = usage_totals()
     print(f"Demo: http://127.0.0.1:{args.port}/patient_sit.html", flush=True)
     print(f"Off-script replies: model {os.environ.get('VIP_OFFSCRIPT_MODEL', 'gpt-4.1-nano')}, "
           f"OpenAI key {'found' if os.environ.get('OPENAI_API_KEY') else 'MISSING (canned replies only)'}; "
+          f"Emma's description: {SYSTEM_SOURCE} ({len(SYSTEM)} chars); "
           f"spent so far ~${t['est_usd']:.4f} of ${t['budget_usd']:.2f} in {t['calls']} calls ({LOG.relative_to(ROOT)})", flush=True)
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
 
