@@ -35,7 +35,7 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
 
 ## Off script (AI native)
 If the student says something that matches no signal word (and it is more than one word), the page sends it with
-the whole conversation so far to `scripts/demo_server.py`. A small OpenAI model (`gpt-4.1-nano`) answers as Emma with
+the whole conversation so far to `scripts/demo_server.py`. A small OpenAI model (`gpt-5.4-nano`, falls back to `gpt-4.1-mini`; `VIP_OFFSCRIPT_MODEL` in `.env`) answers as Emma with
 her full description from the case file (`src/vip/prompt.py`, same prompt as the voice agent: story, disclosure rules,
 personality): from her story when it is in there, otherwise something brief and ordinary that adds nothing medical
 (or "Sorry, what?"). One or two short sentences. ElevenLabs (fast model, Emma's voice) speaks it with word timings,
@@ -46,7 +46,7 @@ Keys stay in `.env` (`OPENAI_API_KEY`, `ELEVENLABS_API_KEY`), never in the brows
 
 **Budget:** every call is logged to `logs/offscript_usage.jsonl` and printed by the server (tokens, estimated USD,
 ElevenLabs characters, timings, running total); `GET /api/usage` returns the totals. Hard limits in `.env`:
-`VIP_OFFSCRIPT_BUDGET_USD` (default 0.50), `VIP_OFFSCRIPT_MAX_PER_MIN` (default 6); `max_tokens` is 90, the long
+`VIP_OFFSCRIPT_BUDGET_USD` (default 0.50), `VIP_OFFSCRIPT_MAX_PER_MIN` (default 6); max 90 output tokens, the long
 prompt is cached by OpenAI (cached tokens are logged) and an identical line is answered from our cache.
 
 ## Timer and reply latency

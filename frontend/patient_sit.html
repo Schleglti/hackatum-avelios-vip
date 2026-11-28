@@ -90,7 +90,7 @@
     import * as THREE from "three";
     import { TalkingHead } from "talkinghead";
     import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
-    import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims } from "./demo_reactions.mjs";
+    import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims, playReaction } from "./demo_reactions.mjs";
     import { SessionMetrics, VoiceActivity, TARGET_S, BENCH, fmtTime } from "./demo_metrics.mjs";
     import { HAND_ANIMS, releaseHeldSign, stopHandAnim } from "./patient_anims.mjs";
     import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView, waitForPose }
@@ -410,6 +410,7 @@
         if (!offBox.checked || offBusy || said.trim().split(/\s+/).length < 2) return;   // ignore noise / single words
         offBusy = true;
         mic.pause();
+        playReaction(head, 'recall');          // A03 thinking: brief glance away while the reply is being made
         const end = studentEnd; studentEnd = null;
         if (end) metrics.studentDone({ endAt: end.endAt, source: end.source, label: said.toLowerCase().slice(0, 40), kind: 'off_script' });
         const canned = () => byId(['offscript_what', 'offscript_back'][cannedIdx++ % 2]);

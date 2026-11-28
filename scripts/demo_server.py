@@ -12,7 +12,8 @@ ordinary that adds nothing medical. ElevenLabs speaks it (Emma's voice, word tim
 reply reveals come back as IDs, so the page can log them like scripted ones. Keys stay here (.env).
 
 Budget guards (they spend the challenge's capped OpenAI key):
-  VIP_OFFSCRIPT_MODEL       default gpt-4.1-nano
+  VIP_OFFSCRIPT_MODEL       default gpt-5.4-nano (reasoning effort none: follows the rules best, ~1.1 s)
+  VIP_OFFSCRIPT_FALLBACK    default gpt-4.1-mini, used when the main model errors (both are marked deprecated)
   VIP_OFFSCRIPT_BUDGET_USD  default 0.50   total estimated OpenAI spend across all logged calls; above it: canned reply
   VIP_OFFSCRIPT_MAX_PER_MIN default 6      calls per minute
 Every call is logged to logs/offscript_usage.jsonl (tokens, estimated USD, ElevenLabs characters, timings) and printed.
@@ -37,9 +38,10 @@ WEB = ROOT / "frontend"
 LOG = ROOT / "logs" / "offscript_usage.jsonl"
 VOICES = WEB / "audio" / "emma"
 
-# Approximate list prices in USD per 1M tokens (input, output). Estimates for the log only: check the provider's
-# pricing page; unknown models are logged with tokens and est_usd = null.
-PRICES = {"gpt-4.1-nano": (0.10, 0.40), "gpt-4.1-mini": (0.40, 1.60), "gpt-4o-mini": (0.15, 0.60)}
+# List prices in USD per 1M text tokens (input, cached input, output), standard tier, from
+# https://developers.openai.com/api/docs/pricing (checked 28 Nov 2026). For the log and the budget only; models not
+# listed are logged with tokens and est_usd = null (so they do not count towards the budget: add them here).
+PRICES = {"gpt-5.4-nano": (0.20, 0.02, 1.25), "gpt-4.1-mini": (0.40, 0.10, 1.60)}
 
 FALLBACK_SYSTEM = """You are Emma Clarke, 28, a junior lawyer with a bad headache, seeing a medical student in a GP practice.
 Personality: irritable, sarcastic, impatient, answers in as few words as possible; underneath, scared of anything serious.
@@ -58,7 +60,14 @@ THIS TURN (live demo)
 The student just said something that is not one of the prepared lines of the demo. Answer it the way you would in
 this conversation, naturally and in character, following everything above: if it is in your story, answer as the
 rules allow; if it is not, give a brief, ordinary, in-character answer that adds nothing medical (or ask what they
-mean). Keep it short: one or two short sentences, at most 25 words. Plain spoken English, no stage directions, no tags.
+mean). Keep it short, like you always talk: usually ONE short sentence, at most 15 words. Plain spoken English, no
+stage directions, no tags.
+- Answer exactly the question that was asked, nothing more: no extra details, no second fact, no explanations.
+- "Have you ever had X?" for something not in your story: just "No." (in character). Do not mention other symptoms. If your story says nothing about it, give a plain ordinary answer to
+  THAT question ("No.", "No pets.", "Not really.") and never offer a different fact from your story instead.
+- Reveal a story fact only if this question really asks for it.
+- If your fear of a stroke is active, it is what is on your mind: anything about worries, how you feel or what happens
+  next comes back to it ("The stroke thing. Was it?"), in the frightened voice (tone "fear").
 Return only JSON:
 {"reply": "<exactly what you say>", "tone": "irritated" | "soft" | "fear",
  "facts": ["<id of every story fact your reply reveals, e.g. M04>"]}"""
@@ -178,32 +187,41 @@ def offscript(body):
     _recent.append(now)
 
     # 1) The reply text (OpenAI, small model, few tokens).
-    model = os.environ.get("VIP_OFFSCRIPT_MODEL", "gpt-4.1-nano")
+    models = [os.environ.get("VIP_OFFSCRIPT_MODEL", "gpt-5.4-nano"), os.environ.get("VIP_OFFSCRIPT_FALLBACK", "gpt-4.1-mini")]
     convo = "\n".join((f"Student: {h['student']}\n" if h.get("student") else "") + f"You (Emma): {h.get('patient', '')}"
                       for h in history) or "(nothing yet)"
     user = (f"The conversation so far (your earlier answers are binding):\n{convo}\n\n"
             f"Your fear of a stroke is {'ACTIVE right now' if fear else 'not active'}.\nThe student now says: \"{utterance}\"")
     t1 = time.monotonic()
-    try:
-        r = http_json("https://api.openai.com/v1/chat/completions",
-                      {"model": model, "temperature": 0.5, "max_tokens": 90,
-                       "response_format": {"type": "json_object"},
-                       "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]},
-                      {"Authorization": f"Bearer {key}"}, timeout=8)
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        detail = e.read().decode(errors="replace")[:200] if isinstance(e, urllib.error.HTTPError) else str(e)
-        return fail(f"openai error: {detail}")
+    r, errors = None, []
+    for model in dict.fromkeys(m for m in models if m):          # main model, then the fallback model
+        req = {"model": model, "response_format": {"type": "json_object"},
+               "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+        if model.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):   # reasoning models: no temperature
+            req.update(max_completion_tokens=400, reasoning_effort=os.environ.get("VIP_OFFSCRIPT_REASONING", "none"))
+        else:
+            req.update(max_completion_tokens=90, temperature=0.5)
+        try:
+            r = http_json("https://api.openai.com/v1/chat/completions", req, {"Authorization": f"Bearer {key}"}, timeout=8)
+            break
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            detail = e.read().decode(errors="replace")[:160] if isinstance(e, urllib.error.HTTPError) else str(e)
+            errors.append(f"{model}: {detail}")
+    if r is None:
+        return fail("openai error: " + " | ".join(errors))
+    if errors:
+        entry["model_errors"] = errors
     llm_ms = round((time.monotonic() - t1) * 1000)
     u = r.get("usage", {})
     cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0
     price = PRICES.get(model)
-    est = (((u.get("prompt_tokens", 0) - cached) + cached * 0.25) * price[0] + u.get("completion_tokens", 0) * price[1]) / 1e6 \
+    est = ((u.get("prompt_tokens", 0) - cached) * price[0] + cached * price[1] + u.get("completion_tokens", 0) * price[2]) / 1e6 \
         if price else None
     entry.update(model=model, prompt_tokens=u.get("prompt_tokens"), cached_tokens=cached,
                  completion_tokens=u.get("completion_tokens"), est_usd=round(est, 6) if est is not None else None, llm_ms=llm_ms)
     try:
         out = json.loads(r["choices"][0]["message"]["content"])
-        reply = " ".join(re.sub(r"\[[^\]]*\]", "", str(out.get("reply", ""))).split()[:30]).strip()
+        reply = " ".join(re.sub(r"\[[^\]]*\]", "", str(out.get("reply", ""))).split()[:22]).strip()
         tone = out.get("tone") if out.get("tone") in ("irritated", "soft", "fear") else "irritated"
         facts = [f for f in out.get("facts", []) if isinstance(f, str) and re.fullmatch(r"[A-Z]+\d+", f)][:6]
     except (ValueError, KeyError, IndexError, TypeError, AttributeError):
@@ -285,7 +303,8 @@ def main():
     SYSTEM, SYSTEM_SOURCE = build_system()
     t = usage_totals()
     print(f"Demo: http://127.0.0.1:{args.port}/patient_sit.html", flush=True)
-    print(f"Off-script replies: model {os.environ.get('VIP_OFFSCRIPT_MODEL', 'gpt-4.1-nano')}, "
+    print(f"Off-script replies: model {os.environ.get('VIP_OFFSCRIPT_MODEL', 'gpt-5.4-nano')} "
+          f"(fallback {os.environ.get('VIP_OFFSCRIPT_FALLBACK', 'gpt-4.1-mini')}), "
           f"OpenAI key {'found' if os.environ.get('OPENAI_API_KEY') else 'MISSING (canned replies only)'}; "
           f"Emma's description: {SYSTEM_SOURCE} ({len(SYSTEM)} chars); "
           f"spent so far ~${t['est_usd']:.4f} of ${t['budget_usd']:.2f} in {t['calls']} calls ({LOG.relative_to(ROOT)})", flush=True)
