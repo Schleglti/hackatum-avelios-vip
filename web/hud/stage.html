@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIP Stage</title>
 <link rel="stylesheet" href="hud.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* One screen for the whole pitch: the patient is always the base, overlays slide over it.
      Keys: 1 reveal + cold open · 2 why banner · 3 live patient · 4 evaluation (→ / PageDown: next criterion, ← back) · 5 tech panel · Esc hide panel · 0 reset
@@ -16,7 +18,7 @@
   #cover.gone { transform: translateY(-100%); }
   #cover h1 { font-size: 6vw; letter-spacing: .02em; } #cover p { font-size: 1.6vw; color: var(--teal); margin-top: 1vw; text-align: center; }
   /* why banner (lower third) */
-  #why { top: auto; bottom: 0; height: 30vh; background: linear-gradient(transparent, rgba(11,19,36,.96) 35%); display: grid; grid-template-columns: 1fr 1fr 1.35fr 1.25fr; align-items: start;
+  #why { top: auto; bottom: 0; height: 30vh; background: linear-gradient(transparent, rgba(11,19,36,.96) 35%); display: grid; grid-template-columns: 1.2fr 1fr 1.35fr 1.2fr; align-items: start;
          padding: 13vh 4vw 0; gap: 2.5vw; transform: translateY(100%); transition: transform .5s ease; z-index: 30; }
   #why.on { transform: none; }
   #why .item { border-top: 4px solid var(--teal); padding-top: 1.2vh; opacity: 0; transform: translateY(2vh); transition: all .5s ease; }
@@ -27,7 +29,6 @@
   #ticker { top: auto; left: auto; right: 1.5vw; bottom: 2vh; width: auto; height: auto; background: rgba(11,19,36,.88); border: 1px solid var(--line);
             border-radius: 12px; padding: 1vh 1.2vw; font-size: 1.1vw; display: none; z-index: 20; }
   #ticker b { color: var(--teal); }
-  :root { --ok: #12a888; --warn: #d9a21f; --crit: #e0408a; --neutral: #8a97ab; }
   /* side panels */
   .panel { left: auto; width: 62vw; background: rgba(11,19,36,.97); border-left: 4px solid var(--teal); transform: translateX(100%);
            transition: transform .6s cubic-bezier(.7,0,.3,1); z-index: 40; padding: 5vh 3vw; overflow: hidden; }
@@ -82,13 +83,37 @@
   #evalp { width: 58vw; padding: 6vh 3vw; }
   #lat { width: 100%; height: auto; display: block; margin-top: .6vh; }
   .still, .still * { transition: none !important; }
+  /* Look aligned with the challenge deck: navy to indigo, indigo gradient cards without borders, bold geometric headlines
+     with one accent word (mint or violet), small grey labels. Status colours validated on #1c2260 (dataviz validator, dark). */
+  :root { --bg: #12163a; --panel: #23296f; --line: #353b88; --text: #f4f5fb; --muted: #a9adcf;
+          --teal: #36b176; --mint: #74e0a6; --magenta: #c95ae8; --gold: #c99322; --blue: #2f2bff;
+          --ok: #36b176; --warn: #c99322; --crit: #c95ae8; --neutral: #8a8fb8;
+          --card: linear-gradient(160deg, #262d7c 0%, #2b3183 60%, #3a3f8c 100%); }
+  html, body, .viz text { font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
+  h1, h2, .big { letter-spacing: -.01em; } h2 em, h1 em { font-style: normal; color: var(--mint); } h2 em.v { color: var(--magenta); }
+  .panel, #cover { background: linear-gradient(180deg, #12163a 0%, #181d4c 55%, #2a2f66 100%); border-left: 0; }
+  #why { background: linear-gradient(transparent, rgba(18,22,58,.97) 35%); } #why .item { border-top-color: var(--mint); } #why .item.punch { border-color: var(--magenta); }
+  .label { font-size: .85vw; color: var(--muted); margin-bottom: .6vh; }
+  .card { background: var(--card); border-radius: 6px; padding: 2.4vh 1.6vw; }
+  .device { background: var(--card); border-radius: 6px; }
+  .device .ph { border-color: var(--line); }
+  .scorebox { background: var(--card); border-radius: 6px; padding: 2.4vh 1.6vw; border-bottom: 0; }
+  #rows-student, #rows-patient { background: var(--card); border-radius: 6px; padding: 1vh 1.2vw; }
+  .crow { border-bottom: 1px solid rgba(255,255,255,.07); } .crow:last-child { border-bottom: 0; }
+  .notesum { background: var(--card); border-radius: 6px; padding: 1.8vh 1.4vw; }
+  .box { background: var(--card); border: 0; border-radius: 6px; } .box b { font-weight: 700; }
+  .num { display: inline-grid; place-items: center; width: 2.2vw; height: 2.2vw; border-radius: 50%; background: var(--blue); font-weight: 700; font-size: 1vw; margin-right: .8vw; }
+  .note { color: var(--muted); font-weight: 500; font-size: .85vw; }
+  #help { color: #2a2f5a; }
+  .box { border-top: 0 !important; }
   /* tech panel */
   .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; margin-bottom: 5vh; }
   .box { background: var(--panel); border: 1px solid var(--line); border-top: 5px solid var(--teal); border-radius: 12px; padding: 2vh 1vw; opacity: 0; transform: translateY(2vh); transition: all .5s ease; }
   .panel.on .box { opacity: 1; transform: none; } .panel.on .box:nth-child(2) { transition-delay: .3s; } .panel.on .box:nth-child(3) { transition-delay: .6s; } .panel.on .box:nth-child(4) { transition-delay: .9s; }
-  .box b { display: block; font-size: 1.4vw; margin-bottom: 1vh; } .box span { font-size: 1.05vw; color: var(--muted); line-height: 1.35; }
+  .box b { display: block; font-size: 1.4vw; margin-bottom: 1vh; } .box > span { font-size: 1.05vw; color: var(--muted); line-height: 1.35; }
+  .box .num { display: grid; color: #fff; margin: 0 0 1.4vh; }
   .box.g { border-top-color: var(--gold); } .box.m { border-top-color: var(--magenta); }
-  .close { font-size: 2.6vw; font-weight: 800; line-height: 1.25; } .close em { color: var(--teal); font-style: normal; }
+  .close { font-size: 2.6vw; font-weight: 800; line-height: 1.25; } .close em { color: var(--mint); font-style: normal; }
   #help { position: fixed; left: 1vw; bottom: 1vh; font-size: .8vw; color: #333; z-index: 60; }
 </style></head>
 <body>
@@ -109,12 +134,12 @@
 
   <div id="eval" class="layer panel">
     <div class="leftcol">
-      <div class="cap">Anamnesis app · iPad · your handwritten notes</div>
+      <div class="label">Anamnesis app (iPad) · your handwritten notes</div>
       <div class="device" id="notepane"></div>
       <div class="notesum" id="notesum"></div>
     </div>
     <div class="rightcol" id="right">
-      <h2>You <span id="evalnote" class="note"></span></h2>
+      <div class="label" id="evalnote"></div><h2>Your history taking, <em>scored</em>.</h2>
       <div class="scorebox" id="score">
         <div><div class="big"><span id="total">-</span><small> /100</small></div><div class="critn" id="critn"></div></div>
         <div><svg id="curve" viewBox="0 0 600 170" width="100%"></svg><div class="curvenote" id="curvenote"></div></div>
@@ -125,17 +150,17 @@
   </div>
 
   <div id="evalp" class="layer panel">
-    <h2>The patient <span id="evalnotep" class="note"></span></h2>
+    <div class="label" id="evalnotep"></div><h2>The patient is <em>scored</em> too.</h2>
     <div id="rows-patient"></div>
   </div>
 
   <div id="tech" class="layer panel">
     <h2>How it works</h2>
     <div class="flow">
-      <div class="box"><b>Listen</b><span>medical speech recognition, turn taking</span></div>
-      <div class="box g"><b>Patient engine</b><span>case written by a physician; facts released only when asked</span></div>
-      <div class="box m"><b>Voice + face</b><span>emotion in the voice; signs from validated pain action units</span></div>
-      <div class="box"><b>Evaluate</b><span>conversation + written anamnesis, scored against the case</span></div>
+      <div class="box"><b><span class="num">1</span>Listen</b><span>medical speech recognition, turn taking</span></div>
+      <div class="box"><b><span class="num">2</span>Patient engine</b><span>case written by a physician; facts released only when asked</span></div>
+      <div class="box"><b><span class="num">3</span>Voice + face</b><span>emotion in the voice; signs from validated pain action units</span></div>
+      <div class="box"><b><span class="num">4</span>Evaluate</b><span>conversation + written anamnesis, scored against the case</span></div>
     </div>
     <div class="close">A patient who talks like a patient,<br><em>shows what a doctor must see,</em><br>and tells the student what they missed.</div>
   </div>
@@ -153,7 +178,7 @@ const TONE = { noticed: "ok", initiative: "ok", empathy: "ok", documented: "ok",
 const row = (tone, icon, text, crit) => `<div class="row ${tone}"><div class="ic">${icon}</div><div>${text}${crit ? '<span class="crit">CRITICAL</span>' : ""}</div></div>`;
 const get = async (u) => (await fetch(u + "?t=" + Date.now())).json();
 
-const COL = { ok: "#12a888", warn: "#d9a21f", crit: "#e0408a", neutral: "#8a97ab", text: "#f2f6fc", muted: "#9fb2cf", line: "#24365a" };
+const COL = { ok: "#36b176", warn: "#c99322", crit: "#c95ae8", neutral: "#8a8fb8", text: "#f4f5fb", muted: "#a9adcf", line: "#353b88" };
 const KIND = { question: ["●", COL.text, "asks"], action: ["◆", COL.ok, "acts"], initiative: ["★", COL.ok, "initiative"],
                empathy: ["♥", COL.ok, "empathy"], submit: ["✎", COL.text, "submits notes"], patient_only: ["", COL.muted, ""] };
 const pct = (v, max) => Math.max(0, Math.min(100, v / max * 100));
@@ -196,7 +221,7 @@ function curve(hist, now) {
     <text x="0" y="144" font-size="13" fill="${COL.muted}">0</text><text x="0" y="29" font-size="13" fill="${COL.muted}">100</text>`;
   for (let i = 1; i < n; i++) g += `<line class="${i === n - 1 ? "seg" : ""}" x1="${X(i - 1)}" y1="${Y(pts[i - 1])}" x2="${X(i)}" y2="${Y(pts[i])}" stroke="${i === n - 1 ? COL.ok : COL.neutral}" stroke-width="2.5" stroke-linecap="round"/>`;
   pts.forEach((v, i) => { const last = i === n - 1;
-    g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${last ? 9 : 6}" fill="${last ? COL.ok : COL.neutral}" stroke="#13203a" stroke-width="2"/>
+    g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${last ? 9 : 6}" fill="${last ? COL.ok : COL.neutral}" stroke="#23296f" stroke-width="2"/>
       <text x="${X(i)}" y="164" text-anchor="middle" font-size="14" fill="${COL.muted}">${last ? "today" : "session " + (i + 1)}</text>
       <text x="${X(i)}" y="${Y(v) - 15}" text-anchor="middle" font-size="${last ? 18 : 14}" font-weight="700" fill="${last ? COL.text : COL.muted}">${Math.round(v)}</text>`; });
   $("curve").innerHTML = g;
@@ -243,7 +268,7 @@ async function loadEval() {
   appPane(); if (an) notesum(an); if (wk) { student(wk); patient(wk, se);
     STEPS = [...wk.student.map(b => ({ ...b, screen: "student" })), { key: "overall", screen: "student" }, ...wk.patient.map(b => ({ ...b, screen: "patient" }))]; }
   cur = -1; document.querySelectorAll(".fill[data-now]").forEach(f => grow(f.parentElement.parentElement, 0));
-  const sample = [se, an, wk].some(x => x && x.sample_data) ? "sample data" : ""; $("evalnote").textContent = sample; $("evalnotep").textContent = sample;
+  const sample = [se, an, wk].some(x => x && x.sample_data) ? "Sample data" : ""; $("evalnote").textContent = sample; $("evalnotep").textContent = sample;
 }
 async function tick() {
   try { const s = await get("data/state.json");
