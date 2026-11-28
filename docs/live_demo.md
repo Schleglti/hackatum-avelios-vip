@@ -39,7 +39,7 @@ sees the frozen patient come alive without a cut). **C** (or ❄ Cold open): eve
 micro expression off; head, gaze, lids, brows and breathing pinned to 0 at once (robot still and upright, only the
 mouth moves for lip sync) and a robot posture on top of the seated pose (spine and head dead straight, upper arms
 hanging straight down, a little away from the body like a mannequin, symmetric); she reads all facts at once in Emma's voice with no emotion, slightly robotic
-(`audio/emma/cold_open.mp3`: eleven_multilingual_v2, full stability, then ffmpeg robotization 55 %; re-mix for free: `gen_emma_voice.py robot --mix 0.4`, see
+(`audio/emma/cold_open.mp3`: eleven_multilingual_v2, full stability, then ffmpeg robotization 45 %; re-mix for free: `gen_emma_voice.py robot --mix 0.4`, see
 `robotize()` in `scripts/gen_emma_voice.py`) and freezes on the last frame. **A** (or ✨ Come alive, or Start demo): everything comes
 back with a blink and a breath. `?cold=1` opens the page already flat. From the stage / website iframe:
 `postMessage({type: 'vip', cmd: 'flat' | 'cold' | 'alive' | 'start' | 'next'})` (e.g. stage key 1 = `cold`,
