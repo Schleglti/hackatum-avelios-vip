@@ -112,7 +112,7 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 | Isn't she slow sometimes? | "The system answers in about half a second. When you ask about the pill, she hesitates on purpose, because real patients do: in conversation research, long pauses go with reluctant answers." |
 | Is the iPad connected? | "Yes, the app sends the notes to the evaluation. On stage we show the prepared page so wifi can't break the demo." |
 | How do you know the scoring is right? | "Doctors write the rubric, a model scores. In a blind pilot I scored three history takings myself; the model, using my rubric, ranked them exactly like me and found every critical error. It has to quote its evidence first, so a score can't contradict its reasons." |
-| Does it adapt to the student? | "Yes. VIP remembers what you keep missing: whatever you skipped comes back as your focus next time, until you've written it down three times in a row. And the next patient opens when you're ready, not before." |
+| Does it adapt to the student? | "Yes. VIP remembers what you keep missing: whatever you skipped comes back as your focus next time, until you've written it down three times in a row. And it suggests the next patient only once your skills are there." |
 | What's next? | "A case editor for teachers: a new patient is one file, a new personality a handful of traits." |
 
 ## Change log
