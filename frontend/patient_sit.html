@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>VIP – sjedeći pacijent, 5 animacija</title>
+  <style>
+    body, html { margin:0; height:100%; background:#1d1f22; color:#eee; font-family: system-ui, sans-serif; }
+    #avatar { position:absolute; inset:0 0 0 0; }
+    #panel { position:absolute; left:12px; top:12px; display:flex; flex-direction:column; gap:6px; max-width:240px; }
+    #panel button { padding:8px 10px; border:0; border-radius:6px; background:#2f6feb; color:#fff; cursor:pointer; text-align:left; }
+    #panel button.alt { background:#444; }
+    #panel label { font-size:13px; display:flex; justify-content:space-between; gap:8px; }
+    #status { position:absolute; left:12px; bottom:12px; font-size:13px; opacity:.8; }
+  </style>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186/build/three.module.js/+esm",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186/examples/jsm/",
+      "talkinghead": "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.8/modules/talkinghead.mjs"
+  } }
+  </script>
+</head>
+<body>
+  <div id="avatar"></div>
+  <div id="panel">
+    <button data-anim="confused">1 · Zbunjenost</button>
+    <button data-anim="lookAround">2 · Dezorijentacija (gleda okolo)</button>
+    <button data-anim="photophobia">3 · Fotofobija</button>
+    <button data-anim="painWince">4 · Val boli</button>
+    <button data-anim="fatigue">5 · Iscrpljenost (teški treptaj)</button>
+    <button class="alt" id="mood">Mood: neutral → migraine</button>
+    <button class="alt" id="auto">Auto-demo: OFF</button>
+    <label>Intenzitet <input id="intensity" type="range" min="0.3" max="1.6" step="0.1" value="1"></label>
+    <label>Brzina <input id="speed" type="range" min="0.5" max="1.5" step="0.1" value="1"></label>
+    <label>Kamera Y <input id="camy" type="range" min="-1" max="3" step="0.05" value="0"></label>
+  </div>
+  <div id="status">Učitavam…</div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { TalkingHead } from "talkinghead";
+    import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView }
+      from "./patient_anims.mjs";
+
+    // URL parametri: ?avatar=./avatars/mpfb.glb&body=M&sit=./animations/sitting.fbx
+    const P = new URLSearchParams(location.search);
+    const AVATAR = P.get('avatar') || './avatars/brunette.glb';
+    const BODY   = P.get('body')   || 'F';
+    const SIT    = P.get('sit')    || './animations/sitting.fbx';
+    const status = document.getElementById('status');
+
+    const head = new TalkingHead(document.getElementById('avatar'), {
+      ttsEndpoint: "", lipsyncModules: ["en"], cameraView: "upper",
+      cameraRotateEnable: true
+    });
+    window.head = head; // za debug iz konzole
+
+    await head.showAvatar({ url: AVATAR, body: BODY, avatarMood: 'neutral', lipsyncLang: 'en' },
+      ev => { if (ev.lengthComputable) status.textContent = 'Učitavam ' + Math.round(ev.loaded / ev.total * 100) + '%'; });
+
+    addMigraineMood(head);
+    disableStandingPoses(head);
+
+    // Sjedenje: Mixamo FBX ako postoji (animations/sitting.fbx), inače ugrađena poza 'chair'.
+    const standingY = headBoneY(head);
+    let src = 'ugrađena poza';
+    try {
+      const r = await fetch(SIT, { method: 'HEAD' });
+      if (r.ok) { await sitDown(head, SIT); src = SIT; } else sitDownBuiltin(head);
+    } catch (e) { sitDownBuiltin(head); }
+    status.textContent = 'Sjedi (' + src + ')';
+    // Kad se poza smjesti (~2 s), spusti kameru na glavu.
+    setTimeout(() => {
+      addChair(head, THREE);
+      const view = P.get('view') || 'upper';             // ?view=head | upper | full
+      if (view === 'full') head.setView('full');
+      else document.getElementById('camy').value = fitView(head, standingY, view);
+      window.__standingY = standingY; window.__view = view;
+      window.__ready = true;
+    }, 2500);
+
+    const opts = () => ({
+      intensity: +document.getElementById('intensity').value,
+      speed: +document.getElementById('speed').value
+    });
+    document.querySelectorAll('[data-anim]').forEach(b =>
+      b.addEventListener('click', () => playPatientAnim(head, b.dataset.anim, opts())));
+
+    const moodBtn = document.getElementById('mood');
+    moodBtn.addEventListener('click', () => {
+      const next = head.moodName === 'migraine' ? 'neutral' : 'migraine';
+      head.setMood(next);
+      if (next === 'migraine') setEyeContact(head, 0.05, 0.25); else setEyeContact(head, 0.2, 0.5);
+      moodBtn.textContent = 'Mood: ' + next + ' → ' + (next === 'migraine' ? 'neutral' : 'migraine');
+    });
+
+    // Auto-demo: nasumična animacija svakih 3–6 s (dobro za snimanje videa).
+    let timer = null;
+    const autoBtn = document.getElementById('auto');
+    const names = ['confused', 'lookAround', 'photophobia', 'painWince', 'fatigue'];
+    const tick = () => {
+      playPatientAnim(head, names[Math.floor(Math.random() * names.length)], opts());
+      timer = setTimeout(tick, 3000 + Math.random() * 3000);
+    };
+    autoBtn.addEventListener('click', () => {
+      if (timer) { clearTimeout(timer); timer = null; autoBtn.textContent = 'Auto-demo: OFF'; }
+      else { tick(); autoBtn.textContent = 'Auto-demo: ON'; }
+    });
+
+    document.getElementById('camy').addEventListener('input', e =>
+      head.setView(window.__view || 'upper', { cameraY: +e.target.value }));
+
+    // Tipke 1–5 za brzo testiranje
+    document.addEventListener('keydown', e => {
+      const i = '12345'.indexOf(e.key);
+      if (i !== -1) playPatientAnim(head, names[i], opts());
+    });
+
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? head.start() : head.stop());
+  </script>
+</body>
+</html>
