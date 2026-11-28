@@ -146,3 +146,37 @@ export function addCameraFeel(el) {
 export function shadowsOnProps(root) {
   root?.traverse(o => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = true; } });
 }
+
+/**
+ * Hair tips that fall forward over the shoulders sink a little into the top when she sits and sways. Fix at draw
+ * time (no bones touched): hair vertices in FRONT of the neck and BELOW the chin are drawn a few cm closer to the
+ * camera, so they stay on top of the shirt. With the long lens (10 degrees, ~5 m away) that shift is invisible;
+ * hair behind the head and next to the face is not moved.
+ */
+export function fixHairClipping(head, THREE, { push = 0.04 } = {}) {
+  const neck = head.armature.getObjectByName('Neck'), H = head.armature.getObjectByName('Head');
+  if (!neck || !H) return;
+  const u = { uChinY: { value: 0 }, uNeckZ: { value: 0 }, uPush: { value: push } }, v = new THREE.Vector3();
+  head.armature.parent.traverse(o => {
+    if (!o.isMesh || !/hair/i.test(o.name)) return;
+    const m = o.material;
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = 'uniform float uChinY;\nuniform float uNeckZ;\nuniform float uPush;\n' + sh.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        {
+          vec4 hw = modelMatrix * vec4(transformed, 1.0);
+          float f = smoothstep(uChinY, uChinY - 0.05, hw.y) * smoothstep(uNeckZ - 0.01, uNeckZ + 0.03, hw.z);
+          mvPosition.z += uPush * f;
+          gl_Position = projectionMatrix * mvPosition;
+        }`);
+    };
+    m.customProgramCacheKey = () => 'hair-front-push';
+    m.needsUpdate = true;
+    o.onBeforeRender = () => {                              // follow her head and posture every frame
+      u.uChinY.value = H.getWorldPosition(v).y - 0.02;
+      u.uNeckZ.value = neck.getWorldPosition(v).z;
+    };
+  });
+}

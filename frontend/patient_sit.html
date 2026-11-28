@@ -92,7 +92,7 @@
 
   <script type="module">
     import * as THREE from "three";
-    import { applyRealisticLook, shadowsOnProps, addAmbientOcclusion, addCameraFeel } from './look.mjs';
+    import { applyRealisticLook, shadowsOnProps, addAmbientOcclusion, addCameraFeel, fixHairClipping } from './look.mjs';
     import { addHospitalRoom, orbitAroundPatient } from "./hospital_room.mjs";
     import { TalkingHead } from "talkinghead";
     import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
@@ -216,6 +216,7 @@
     waitForPose(head).then(() => {
       const chair = addChair(head, THREE);
       const roomObj = ROOM === 'hospital' ? addHospitalRoom(head, THREE, chair) : null;   // ?room=hospital: examination room around her
+      if (P.get('hairfix') !== '0') fixHairClipping(head, THREE);   // hair tips over the shoulders stay on top of the shirt (?look=flat too)
       // Realistic look: portrait lighting, materials, soft shadows (look.mjs). ?look=flat = the look before it.
       if (P.get('look') !== 'flat') {
         applyRealisticLook(head, THREE, { room: ROOM === 'hospital' });

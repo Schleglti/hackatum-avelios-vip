@@ -83,6 +83,8 @@ page also posts it to the parent window (`{type: 'vip-session', session}`).
   itself off if the browser drops under 40 fps (60 fps on an M2 Pro at 1080p retina), `?ao=0` forces it off.
   Soft vignette and a faint film grain (`?grain=0` off).
   `?look=flat` = the look before it; the whole state before it is git tag `look-before-realism`.
+- Hair over the shoulders: the front hair tips below the chin are drawn 4 cm closer to the camera so they stay on
+  top of the shirt instead of sinking into it (`fixHairClipping` in `look.mjs`, invisible at this lens; `?hairfix=0` off).
 - Avelios outfit: the top is recoloured to Avelios navy (colours from avelios.com: #001233 navy, #0058dc blue),
   the white AVELIOS logo stays (`recolorTop`); `?outfit=teal` keeps the original.
 
