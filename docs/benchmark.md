@@ -95,6 +95,39 @@ plus communication items (open questions, ICE, empathy, safety netting).
 
 Line for the video: *the feedback found X of Y planted errors with Z false alarms, and ranked all students correctly.*
 
+## C. Physician vs LLM scoring (analysis, 2026-11-28 18:50 CET)
+
+**Question:** can the feedback be scored by a language model when doctors only write the rubric?
+
+**Method.** Three Emma history takings (`bench/scoring/transcripts_migraine.md`, built from the scripted students, levels hidden).
+The physician (Christina) approved the rubric (`rubric_migraine.md`: five criteria 0 to 4, critical misses) and gave her verdicts
+**before** the model ran (`physician_migraine.md`). The model (Claude Sonnet) scored blind: rubric + transcripts only.
+
+**Run 1** (model gives the scores): same ranking as the physician, all planted critical errors found, but two model errors:
+T3 attentiveness 2 while its own reasoning said "arguably 0 to 1"; T1 "contraception not elicited" although Emma volunteered the pill.
+
+**Run 2** (evidence first: the model quotes per sign and per history area, `scripts/score_compute.py` counts): both errors gone.
+
+| | Physician | Model run 2 (att, que, doc, fore, emp) | Total /20 | Overlap |
+|---|---|---|---|---|
+| T2 | high, no big blunders | 4, 4, 3, 3, 4; no critical misses | 18 | yes |
+| T1 | mid; empathy weak (does not respond to cues and distress) | 2, 2, 2, 1, 0; fear dismissed, red flags, stroke risk | 7 | yes (empathy: model stricter) |
+| T3 | worst possible; light missed, thin history, misdiagnosis, attentiveness and emotion at the bottom | 0, 0, 0, 0, 0; 8 critical incl. invented fever, sinusitis | 0 | yes |
+
+**Overlap:** ranking identical (T2 > T1 > T3); 3 of 3 overall levels; 5 of 5 specific physician points found (T1 empathy, T2 no
+critical misses, T3 light missed, T3 misdiagnosis, T3 attentiveness and emotion at the bottom); all planted critical errors found.
+
+**What the LLM can do, what stays with the physician:**
+- LLM-doable: finding evidence (which sign, which question, which line in the notes), spotting invented findings and dismissed
+  emotions, applying the rubric. Counting is done by code, so a score cannot contradict its own evidence.
+- Physician: the rubric itself and its judgement calls. Two came up and were decided by the physician: a sign counts as noticed
+  when addressed aloud **or** documented; whether to explain the stroke risk depends on the patient (explain when it changes
+  behaviour or is necessary, e.g. replacing the combined pill; a plan in the notes also counts).
+
+**Limits:** pilot, 3 transcripts, 1 physician, physician verdicts qualitative (no per criterion numbers), 1 model.
+**Next:** physician scores per criterion on all 6 scripted students (Emma + Mr. Miller) and a second physician, then agreement per
+criterion; the same rubric run by the feedback pipeline (#6).
+
 ## Files
 | File | Content | Owner |
 |---|---|---|

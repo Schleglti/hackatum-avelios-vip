@@ -1,6 +1,6 @@
 # VIP · Virtual Interview Patient
 
-> Version 2026-11-28 17:27 CET (draft for Devpost; update this line when the text changes)
+> Version 2026-11-28 18:50 CET (draft for Devpost; update this line when the text changes)
 
 **Tagline:** A virtual patient who talks like a patient, shows what a doctor must see, and tells the student what they missed.
 
@@ -46,6 +46,7 @@ Avelios asked for a virtual patient students can actually talk to, with three th
 - **AMI, our anamnesis app (iPad, SwiftUI):** structured history form with Apple Pencil handwriting and on device speech; Send posts the notes (and the handwritten page) to the evaluation.
 - **Evaluation:** rule based scoring from the conversation's event log and the submitted notes against the case file; one word criteria on a two screen stage (the student, then the patient), built as a website.
 - **Patient benchmark:** a text mode test harness with more than 50 scripted questions (broad, leading, jargon, out of scope, repeats), checking leaks, inventions, contradictions, jargon and reply time.
+- **Doctors write the rubric, a model scores:** in a blind pilot on three history takings, a language model scoring with our physician's rubric ranked the students exactly like the physician and found every critical error. It quotes its evidence first and the code counts, so a score cannot contradict its reasons.
 - **Tested on how students really talk:** our live demo matcher answered all scripted lines correctly; on 90 paraphrased or misheard student lines it gave the right reply 74% of the time and a wrong one only 3% of the time (otherwise the student simply rephrases). A test set of patient answers labelled by our physician checks the automatic judge.
 
 ## Challenges we ran into

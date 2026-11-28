@@ -1,6 +1,6 @@
 # VIP: Virtual Interview Patient · hackaTUM 2026 · Avelios challenge
 
-> **Version 2026-11-28 17:27 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
+> **Version 2026-11-28 18:50 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
 
 A virtual patient medical students can actually talk to: a medical story revealed only when asked, a distinct personality,
 visible clinical signs, a conversation that flows, and feedback for the student (conversation + handwritten notes) and for
@@ -46,6 +46,7 @@ iPad app: `ipad/README.md`. Secrets (ElevenLabs, OpenAI keys) go in `.env`, neve
   3% wrong reply, 22% no reply (student rephrases); 1 of 20 off-script remarks wrongly answered ("medical" matched "medic", fix open).
 - **Patient judge vs physician labels** (`bench/gold/`): 30 patient answers labelled by our physician; the rule judge finds the same
   "error or no error" in 79% of answers; invented symptoms need the language model judge (open, #5).
+- **Physician vs LLM scoring** (`bench/scoring/`, pilot): doctors write the rubric, a model scores blind with evidence first; on 3 history takings it ranked like the physician, found all of her points and all critical errors (details: `docs/benchmark.md` part C).
 - **Patient tests in text mode** (`src/vip/patient_tests.py`): 50+ scripted questions; leaks, inventions, contradictions, jargon, reply time.
 
 ## In progress
@@ -69,4 +70,5 @@ Team board: https://github.com/users/Schleglti/projects/1
 ## Change log
 | Version (CET) | What changed |
 |---|---|
+| 2026-11-28 18:50 | Benchmarks: physician vs LLM scoring pilot added |
 | 2026-11-28 17:27 | README rewritten as an outline of the current state: challenge mapping, repository map with status, quick start, benchmarks, research basis |
