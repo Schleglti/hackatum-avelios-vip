@@ -27,35 +27,30 @@ const CASES = [
   P("braun", "Braun, Thomas", "M", 52, "Orthopaedics", "Low back pain since lifting", "GP practice", "Sceptic", ["Lumbar strain", "Disc herniation", "Cauda equina", "Spinal metastasis"]),
 ];
 let CASE = CASES[0];
-// patient and diagnosis are separate: any diagnosis can be given to any patient (later from the case generator).
-// For the demo only Emma with migraine with aura is scripted, so that pair is preselected and the only one that starts.
+// first the diagnosis (typed, with suggestions), then the patient who presents it. Any diagnosis fits any patient
+// (later from the case generator); for the demo the diagnosis is locked to migraine with aura and only Emma is scripted.
 const DIAGNOSES = [...new Set(CASES.flatMap((c) => c.ddx))].sort();
-let DX = "Migraine with aura";
+const DX_LOCKED = "Migraine with aura";
+let DX = DX_LOCKED;
 const playable = () => CASE.ready && DX === "Migraine with aura";
 function cases() {
-  const qy = $("cSearch").value.trim().toLowerCase();
-  $("kCases").textContent = CASES.length;
+  $("cSearch").value = DX_LOCKED || $("cSearch").value; $("cSearch").disabled = !!DX_LOCKED; $("dxlock").hidden = !DX_LOCKED;
+  const qy = DX_LOCKED ? "" : $("cSearch").value.trim().toLowerCase();
+  $("dxlist").innerHTML = qy ? DIAGNOSES.filter((d) => d.toLowerCase().includes(qy)).slice(0, 8).map((d) => `<button class="dxpill ${d === DX ? "on" : ""}" data-dx="${esc(d)}">${esc(d)}</button>`).join("") : "";
+  document.querySelectorAll("[data-dx]").forEach((b) => (b.onclick = () => { DX = b.dataset.dx; $("cSearch").value = DX; cases(); }));
+  $("cCount").textContent = `${CASES.length} patients · ${CASES.filter((c) => c.ready).length} with avatar`;
   $("cases").innerHTML = CASES.map((c) => `<button class="casecard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}">
       <div class="avatar" aria-hidden="true">${c.initials}</div>
       <div class="who"><b>${esc(c.name)}</b><span>${esc(c.meta)}</span><span class="tagline">persona: ${esc(c.persona.toLowerCase())}</span></div>
       <span class="state">${c.id === CASE.id ? "Selected" : c.ready ? "Select" : "Avatar coming"}</span></button>`).join("");
-  const dxs = DIAGNOSES.filter((d) => !qy || d.toLowerCase().includes(qy));
-  $("dxlist").innerHTML = `<button class="dxpill rnd" data-dx="__random">Random</button>` +
-    dxs.map((d) => `<button class="dxpill ${d === DX ? "on" : ""}" data-dx="${esc(d)}">${esc(d)}</button>`).join("");
-  $("cCount").textContent = `${CASES.length} patients · ${DIAGNOSES.length} diagnoses`;
   document.querySelectorAll("[data-case]").forEach((b) => (b.onclick = () => { CASE = CASES.find((c) => c.id === b.dataset.case); cases(); }));
-  document.querySelectorAll("[data-dx]").forEach((b) => (b.onclick = () => {
-    DX = b.dataset.dx === "__random" ? DIAGNOSES[Math.floor(Math.random() * DIAGNOSES.length)] : b.dataset.dx; cases(); }));
   $("pName").textContent = CASE.name; $("pSex").textContent = CASE.sex; $("pAge").textContent = CASE.age;
   $("pComplaint").textContent = DX; $("pPersona").textContent = CASE.persona;
-  $("pairNote").textContent = playable() ? "" : !CASE.ready ? `${CASE.name.split(", ").reverse().join(" ")}'s avatar is coming.` + " For the demo: Emma Clarke with migraine with aura."
-    : `Emma with ${DX.toLowerCase()} needs the case generator. For the demo: migraine with aura.`;
+  $("pairNote").textContent = playable() ? "" : `${CASE.name.split(", ").reverse().join(" ")}'s avatar is coming. For the demo: Emma Clarke.`;
   document.querySelectorAll('.actions [data-go="interview"]').forEach((b) => b.toggleAttribute("data-noavatar", !playable()));
 }
-$("cSearch").addEventListener("input", cases);
-$("random").onclick = () => {  // randomize both: any patient, any diagnosis (shortcut: only the demo pair can start for now)
-  CASE = CASES[Math.floor(Math.random() * CASES.length)]; DX = DIAGNOSES[Math.floor(Math.random() * DIAGNOSES.length)]; cases();
-};
+$("cSearch").addEventListener("input", () => { if (!DX_LOCKED) cases(); });
+$("random").onclick = () => { CASE = CASES[Math.floor(Math.random() * CASES.length)]; cases(); };   // a random patient for this diagnosis
 
 // --- the hero text follows the step ---
 const HERO = {
@@ -112,6 +107,7 @@ function go(step) {
   const tab = PAGES.includes(step) ? step : "practice";
   document.querySelectorAll(".side[data-for]").forEach((n) => (n.hidden = n.dataset.for !== tab));
   document.querySelector(".appbody").classList.toggle("noside", tab !== "practice");   // overview pages: full width
+  document.querySelector(".sessionbar").hidden = tab !== "practice"; document.querySelector(".scopebar").hidden = tab === "practice";
   document.querySelectorAll(".menu a[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
   document.querySelectorAll(".resultonly").forEach((a) => (a.hidden = step !== "result"));
   if (step !== "interview") focusMode(false);
@@ -297,7 +293,7 @@ function student(w, an) {
     $("critn").textContent = nc ? `${nc} critical missing` : ""; }
   $("rows-student").innerHTML = w.student.map((b) => `<div class="crow"><div>${esc(b.label)}</div>${bar(b.now, 100, tone(b.now), (b.past || []).slice(-1))}<div class="v" style="color:${tone(b.now)}">${b.now}%</div>${missingFor(b, an)}</div>`).join("");
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, now = mean(w.student.map((b) => b.now)), k = Math.min(...w.student.map((b) => (b.past || []).length));
-  $("total").textContent = Math.round(now); $("kLast").textContent = Math.round(now);
+  $("total").textContent = Math.round(now); 
   curve([...Array(k).keys()].map((j) => mean(w.student.map((b) => b.past[j]))), now);
   $("curvenote").textContent = w.past_label || "";
 }
@@ -337,7 +333,9 @@ function drawHistory() {
   const now = new Date(), iso = (d) => d.toISOString().slice(0, 10);
   const start = dt === "today" ? today : dt === "week" ? iso(new Date(now - 6 * 864e5)) : dt === "month" ? today.slice(0, 8) + "01" : dt === "range" ? from : "";
   const end = dt === "range" ? to : "";
-  let rows = HIST.rows.filter((r) => (!start || r.date >= start) && (!end || r.date <= end) && r.score >= lo && r.score <= hi
+  const AGES = { "": [0, 200], young: [0, 29], mid: [30, 59], old: [60, 200] };
+  let rows = HIST.rows.filter((r) => { const p = who(r); return (!F.who || p.last === F.who) && (!F.sex || p.sex === F.sex) && p.age >= AGES[F.age][0] && p.age <= AGES[F.age][1]; })
+    .filter((r) => (!start || r.date >= start) && (!end || r.date <= end) && r.score >= lo && r.score <= hi
     && (!qy || [r.case, r.persona, r.comment, verdict(r.score)].join(" ").toLowerCase().includes(qy)));
   const byDate = (a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""));
   rows = so === "oldest" ? rows.sort(byDate) : so === "best" ? rows.sort((a, b) => b.score - a.score) : so === "worst" ? rows.sort((a, b) => a.score - b.score) : rows.sort((a, b) => byDate(b, a));
@@ -361,7 +359,9 @@ function drawHistory() {
 $("fSearch").addEventListener("input", drawHistory);
 
 // filter popovers (date, score, sort): small panels of our own instead of the system menu
-const F = { dt: "", from: "", to: "", lo: 0, hi: 100, so: "newest" };
+const F = { dt: "", from: "", to: "", lo: 0, hi: 100, so: "newest", who: "", sex: "", age: "" };
+const who = (r) => { const n = r.case.split(",")[0].replace(/^(Mr|Ms|Mrs) /, ""), last = n.split(" ").pop(), c = CASES.find((x) => x.name.startsWith(last + ","));
+  return { name: n, last, age: +(r.case.match(/, (\d+)/) || [])[1], sex: c ? c.sex : /^Mr /.test(r.case) ? "M" : "F" }; };
 const SORTS = { newest: "Newest first", oldest: "Oldest first", best: "Best score", worst: "Weakest score" };
 const DATES = { "": "Any date", today: "Today", week: "Last 7 days", month: "This month", range: "Custom range" };
 function chipText() {
@@ -369,6 +369,8 @@ function chipText() {
   $("pDate").querySelector("span").textContent = F.dt === "range" ? `${fmt(F.from)} – ${fmt(F.to)}` : DATES[F.dt];
   $("pScore").querySelector("span").textContent = F.lo === 0 && F.hi === 100 ? "Any score" : F.lo === F.hi ? `${F.lo} %` : `${F.lo} – ${F.hi} %`;
   $("pSort").querySelector("span").textContent = SORTS[F.so];
+  const pl = [F.who && HIST.rows.map(who).find((p) => p.last === F.who)?.name, F.sex && (F.sex === "F" ? "Female" : "Male"), F.age && { young: "Under 30", mid: "30–59", old: "60 +" }[F.age]].filter(Boolean);
+  $("pPatient").querySelector("span").textContent = pl.length ? pl.join(" · ") : "All patients"; $("pPatient").classList.toggle("on", pl.length > 0);
   $("pDate").classList.toggle("on", !!F.dt); $("pScore").classList.toggle("on", F.lo > 0 || F.hi < 100); $("pSort").classList.toggle("on", F.so !== "newest");
 }
 function pop(btn, html, bind) {
@@ -397,6 +399,13 @@ $("pScore").onclick = (e) => pop(e.currentTarget, `<p class="pt">Score</p><div c
   lo.oninput = hi.oninput = sync; sync();
   p.querySelectorAll(".presets button").forEach((b) => (b.onclick = () => { lo.value = b.dataset.a; hi.value = b.dataset.b; sync(); }));
 });
+$("pPatient").onclick = (e) => { if (!HIST) return; const people = [...new Map(HIST.rows.map(who).map((p) => [p.last, p])).values()];
+  pop(e.currentTarget, `<p class="pt">Patient</p><div class="seg"><button data-w="" class="${F.who ? "" : "on"}">All patients</button>${people.map((p) => `<button data-w="${esc(p.last)}" class="${F.who === p.last ? "on" : ""}">${esc(p.name)}, ${p.age}</button>`).join("")}</div>
+  <p class="pt sp">Sex</p><div class="seg">${[["", "Any"], ["F", "Female"], ["M", "Male"]].map(([k, v]) => `<button data-s="${k}" class="${F.sex === k ? "on" : ""}">${v}</button>`).join("")}</div>
+  <p class="pt sp">Age</p><div class="seg">${[["", "Any"], ["young", "Under 30"], ["mid", "30–59"], ["old", "60 +"]].map(([k, v]) => `<button data-a="${k}" class="${F.age === k ? "on" : ""}">${v}</button>`).join("")}</div>`, (p) => {
+    const bind = (attr, key) => p.querySelectorAll(`[data-${attr}]`).forEach((b) => (b.onclick = () => { F[key] = b.dataset[attr]; p.querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle("on", x === b)); drawHistory(); }));
+    bind("w", "who"); bind("s", "sex"); bind("a", "age"); });
+};
 $("pSort").onclick = (e) => pop(e.currentTarget, `<p class="pt">Order</p>${Object.entries(SORTS).map(([k, v]) => `<button class="opt ${F.so === k ? "on" : ""}" data-v="${k}"><i></i>${v}</button>`).join("")}`, (p) => {
   p.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { F.so = b.dataset.v; p.querySelectorAll(".opt").forEach((x) => x.classList.toggle("on", x === b)); drawHistory(); }));
 });

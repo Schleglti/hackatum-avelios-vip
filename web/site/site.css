@@ -324,3 +324,17 @@ h1 em { font-style: normal; color: var(--mint); }
 .cases { max-height: none; }
 
 #cases.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+
+.sessionbar, .scopebar { display: contents; } .sessionbar[hidden], .scopebar[hidden] { display: none; }
+.appbar { position: relative; } .appbar .pop { top: 64px; left: 70px !important; }
+.pop .pt.sp { margin-top: 14px; }
+/* typed diagnosis field */
+.dxfield { display: flex; align-items: center; gap: 10px; max-width: 620px; height: 48px; padding: 0 14px; background: var(--white); border: 1px solid var(--hair); border-radius: 10px; margin-bottom: 10px; }
+.dxfield input { flex: 1; font: inherit; font-size: 17px; border: 0; outline: none; background: none; color: var(--ink); }
+.dxfield input:disabled { color: var(--ink); -webkit-text-fill-color: var(--ink); font-weight: 500; }
+.dxfield .ic { color: var(--ink2); }
+.lock { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink2); background: var(--panel); border: 1px solid var(--hair); border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+.lock[hidden] { display: none; } .lock .ic { width: 14px; height: 14px; }
+.dxlist:empty { display: none; }
+
+.appbar .mark.cap { width: auto; height: 26px; }
