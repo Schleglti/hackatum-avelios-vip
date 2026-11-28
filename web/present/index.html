@@ -211,7 +211,6 @@ function heard(on) {
 const BEATS = [
   { slide: "title" },
   { slide: "why" },
-  { slide: "what" },
   { live: () => { run("go('case')"); scrollSite(".app"); } },                                          // the website: the case
   { live: () => { run("IPAD.skip = true; go('interview')"); scrollSite(".app"); } },                  // the interview: Emma loads
   { live: () => { click("full"); startEmma(); }, voice: true },                                         // full screen, mic on: talk until the next click
@@ -222,6 +221,7 @@ const BEATS = [
   { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite(".app"); } },                             // score today and progress
   { slide: "three" },
   { slide: "ami" },
+  { slide: "what" },
   { slide: "bench" },
   { slide: "end" },
 ];
