@@ -95,7 +95,7 @@ Start = after this many student questions (clinical clock runs per question, not
 
 | ID | Personas | Trigger | Expression | Resolves if | If not |
 |---|---|---|---|---|---|
-| EM1 | pragmatist, exhausted | stroke comes up: the student mentions a stroke, asks about strokes in the family (D06), or asks in a worried way about the visual disturbance or weakness | The armour cracks: drops the sarcastic or tired tone for a moment, voice shakes, speaks faster: 'Wait... could it have been a stroke? My gran had one.' | the student responds empathically: names or validates the fear, explains in plain words why it is unlikely, or offers support | Stays quieter and tense, and asks again a little later: 'Sorry, but... you didn't say. Was it a stroke?' |
+| EM1 | pragmatist, exhausted | stroke comes up: the student mentions a stroke (for example when explaining the risk of the pill with an aura), asks about strokes in the family (D06), or asks in a worried way about the visual disturbance or weakness | The armour cracks: drops the sarcastic or tired tone for a moment, voice shakes, speaks faster: 'A stroke? My gran had a stroke... Could that be what happened this morning?' | the student responds empathically: names or validates the fear, explains in plain words why it is unlikely, or offers support | Stays quieter and tense, and asks again a little later: 'Sorry, but... you didn't say. Was it a stroke?' |
 
 ### Empathy examples for EM1 (NURSE, Back et al. 2005)
 

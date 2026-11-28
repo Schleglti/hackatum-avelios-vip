@@ -325,8 +325,8 @@ examples = ["I'll give you something for the nausea", "Would you like an anti-si
 id = "EM1"
 personas = ["pragmatist", "exhausted"]
 emotion = "brief fear of a stroke"
-trigger = "stroke comes up: the student mentions a stroke, asks about strokes in the family (D06), or asks in a worried way about the visual disturbance or weakness"
-expression = "The armour cracks: drops the sarcastic or tired tone for a moment, voice shakes, speaks faster: 'Wait... could it have been a stroke? My gran had one.'"
+trigger = "stroke comes up: the student mentions a stroke (for example when explaining the risk of the pill with an aura), asks about strokes in the family (D06), or asks in a worried way about the visual disturbance or weakness"
+expression = "The armour cracks: drops the sarcastic or tired tone for a moment, voice shakes, speaks faster: 'A stroke? My gran had a stroke... Could that be what happened this morning?'"
 resolves_if = "the student responds empathically: names or validates the fear, explains in plain words why it is unlikely, or offers support"
 resolved = "Calms down with relief and returns to her baseline mood: 'Okay. Thank you. That helps.'"
 unresolved = "Stays quieter and tense, and asks again a little later: 'Sorry, but... you didn't say. Was it a stroke?'"
@@ -338,6 +338,16 @@ nurse_support = ["I will go through this with you.", "Let us look at this togeth
 nurse_explore = ["What worries you most about it?", "Tell me more about what went through your mind."]
 explanation_examples = ["The flickering went away completely within twenty minutes, which is typical for a migraine aura, not a stroke."]
 terminator_examples = ["Any other symptoms?", "Let us move on to your medication.", "Do not worry about that.", "It is just a migraine."]
+
+# Initiative: the student connects facts and raises a risk with the patient unprompted, in lay terms. Scored in the feedback.
+[[initiatives]]
+id = "IN1"
+connects = ["M03", "M12", "M13"]
+expected = "Explains in plain words that symptoms before the headache (aura) plus the combined pill, and smoking, increase the risk of a stroke"
+examples = ["Because you get symptoms before the headache, what we call an aura, the pill together with smoking increases your risk of a stroke.", "With the zigzag lights before your migraines, the combined pill is not a good choice: it raises the stroke risk, and smoking adds to it."]
+critical = true
+feedback_ok = "Took initiative: explained the stroke risk of pill + aura + smoking"
+feedback_missed = "Did not raise the stroke risk of pill + aura + smoking with her"
 
 # Nonverbal signs over time (differentiator 1, USP "failed to notice"). Driven by the clinical state; every sign is logged.
 # at_turn / unless / personas as in cases/miller.toml. Interventions: "dim light", "antiemetic"

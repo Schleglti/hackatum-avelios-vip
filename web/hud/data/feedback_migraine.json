@@ -4,24 +4,29 @@
  "items": [
   {
    "type": "noticed",
-   "text": "Light sensitivity: offered to dim the light",
-   "at": "0:20"
+   "text": "Recognised her light sensitivity and acted",
+   "at": "0:12"
+  },
+  {
+   "type": "initiative",
+   "text": "Explained the stroke risk of pill + aura + smoking",
+   "at": "1:20"
   },
   {
    "type": "empathy",
-   "text": "Acknowledged her fear of a stroke (NURSE: naming, supporting)",
-   "at": "1:02"
+   "text": "Met her fear with empathy (naming, support)",
+   "at": "1:30"
   },
   {
-   "type": "asked",
-   "text": "Aura, medication, smoking",
-   "at": "0:45"
+   "type": "jargon",
+   "text": "'Prodromal' unexplained (she asked); 'aura' explained well",
+   "at": "0:30"
   },
   {
-   "type": "prioritised",
-   "text": "Pill + migraine with aura + smoking = stroke risk not named",
+   "type": "not_asked",
+   "text": "Red flags not excluded: weakness, numbness, speech",
    "critical": true,
-   "at": "0:47"
+   "at": "-"
   }
  ]
 }

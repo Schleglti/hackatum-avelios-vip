@@ -118,10 +118,10 @@ notes(s, "DEMO (1:40): This is Emma. Twenty-eight, a lawyer, a headache, and on 
 s = slide()
 kicker(s, "Evaluation · the student")
 text(s, 100, 160, 1720, 120, "What did the student miss?", size=80, bold=True)
-params = [("✓", TEAL, "Asked", "which facts of the case were elicited"),
-          ("👁", MAGENTA, "Noticed", "clinical signs shown, acted on or reported"),
-          ("↕", GOLD, "Prioritised", "the case presentation, against an expert's priorities"),
-          ("✱", MAGENTA, "Invented", "anything reported that was never said or shown"),
+params = [("✓", TEAL, "Asked · Noticed", "facts elicited; clinical signs recognised and acted on"),
+          ("↕", GOLD, "Prioritised · Invented", "the case presentation against an expert's; nothing made up"),
+          ("★", TEAL, "Initiative", "connects facts and explains a risk unprompted"),
+          ("Aa", GOLD, "Plain language", "no unexplained jargon with the patient"),
           ("♥", TEAL, "Empathy", "response to emotional moments (NURSE)")]
 for i, (ic, col, k, v) in enumerate(params):
     y = 330 + i * 120
@@ -129,9 +129,9 @@ for i, (ic, col, k, v) in enumerate(params):
     text(s, 190, y, 860, 100, [[(k + "  ", WHITE, True)], [(v, MUTED, False)]], size=32, spacing=1.0)
 rect(s, 1100, 330, 720, 580, PANEL, line=LINE)
 text(s, 1140, 360, 660, 50, "Emma · case presentation", size=30, bold=True)
-card = [("✓", TEAL, "Recognised light sensitivity and acted"),
-        ("♥", TEAL, "Met her fear of a stroke with empathy"),
-        ("↕", GOLD, "Missed: pill + aura + smoking = stroke risk"),
+card = [("★", TEAL, "Explained the stroke risk of pill + aura"),
+        ("♥", TEAL, "Met her fear with empathy"),
+        ("✗", MAGENTA, "Red flags not excluded"),
         ("", MAGENTA, "critical")]
 for i, (ic, col, t) in enumerate(card[:3]):
     y = 450 + i * 130

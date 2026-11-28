@@ -6,7 +6,7 @@
 #      If the avatar is not running (voice only mode), use `patient_voice_only` when present.
 #   4. No trigger: fall back to the scripted prompt (prompts/scripted/migraine_pragmatist.txt).
 # requires: "emotion:<id>" (emotion active) | "flag:<name>" (set by an earlier event "flag:<name>")
-# events: intervention:<id> | emotion_start:<id> | emotion_resolved:<id> | emotion_missed:<id> | sign_start:<id> |
+# events: jargon:unexplained | initiative:<id> | intervention:<id> | emotion_start:<id> | emotion_resolved:<id> | emotion_missed:<id> | sign_start:<id> |
 #         sign_end:<id> | fact:<id> | flag:<name> | tool:point_to:<location>
 # Each line names the criterion it shows (`shows`) and the feature it depends on (`needs`), so the team knows what to test.
 
@@ -37,6 +37,16 @@ patient_voice_only = "Pounding. Like someone's hammering behind my left eye."
 events = ["fact:M02", "tool:point_to:behind left eye"]
 shows = "symptoms as an analogy, no jargon, pointing"
 needs = "point_to gesture"
+once = true
+
+[[line]]
+step = 3
+student_example = "Any prodromal symptoms?"
+triggers = ["prodrom", "photophobia", "focal", "neurological deficit", "unilateral"]
+patient = "Any what? In English, please."
+events = ["jargon:unexplained"]
+shows = "the patient does not understand jargon (lay character); the student's unexplained term is scored (plain language)"
+needs = "-"
 once = true
 
 [[line]]
@@ -84,7 +94,7 @@ step = 7
 student_example = "Any contraception, like the pill?"
 triggers = ["contracept", "the pill", "pill"]
 patient = "...The pill. Does that count?"
-events = ["fact:M12"]
+events = ["fact:M12", "flag:pill_revealed"]
 shows = "rephrasing recovers the critical fact"
 needs = "-"
 once = true
@@ -112,17 +122,28 @@ once = true
 
 [[line]]
 step = 9
+student_example = "Because you get symptoms before the headache, what we call an aura, the pill together with smoking increases your risk of a stroke."
+triggers = ["aura", "stroke risk", "risk of a stroke", "risk of stroke", "increases your risk"]
+requires = ["flag:pill_revealed"]
+patient = "A stroke? My gran had a stroke... Could that be what happened this morning?"
+events = ["initiative:IN1", "fact:D06", "emotion_start:EM1", "sign_start:S06"]
+shows = "INITIATIVE: the student connects aura + pill + smoking and explains the risk; it triggers her emotional switch"
+needs = "emotion in the voice (tags); avatar sign S06"
+once = true
+
+[[line]]
+step = 9
 student_example = "Has anyone in your family had a stroke?"
 triggers = ["stroke"]
 patient = "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?"
 events = ["fact:D06", "emotion_start:EM1", "sign_start:S06"]
-shows = "emotional switch: the irritable patient is suddenly afraid"
+shows = "alternative trigger for the emotional switch (if the initiative line is skipped)"
 needs = "emotion in the voice (tags); avatar sign S06"
 once = true
 
 [[line]]
 step = 10
-student_example = "That sounds really frightening. The flickering went away completely, which is typical for a migraine, not a stroke."
+student_example = "That sounds really frightening. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together."
 triggers = ["frightening", "scary", "scared", "worried", "understand", "must be", "sounds"]
 requires = ["emotion:EM1"]
 patient = "Okay. Thank you. That helps."
