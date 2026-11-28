@@ -543,7 +543,7 @@ function evaluate() {
   at(1600, () => items[1].classList.add("done"));
   at(2500, () => items[2].classList.add("done"));
   at(3200, () => { items[3].classList.add("done"); $("notepane").classList.remove("scanning"); ring.classList.add("done"); $("waitTitle").textContent = "Evaluated"; $("waitText").textContent = "Opening your evaluation"; });
-  at(4400, () => { EVALUATING = false; go("result"); });
+  at(4400, () => { EVALUATING = false; if (!window.HOLD_EVAL) go("result"); });   // the pitch (web/present) holds here until its next click
 }
 // live: Start notes on the iPad starts the conversation here (scripts/stage_server.py /api/start)
 let STARTED;   // undefined until the first poll: an earlier start is not replayed
@@ -564,7 +564,7 @@ async function poll() {
   if (s && SESSION && s.code && s.code !== SESSION.code) s = null;  // another session's notes
   const first = SUB === undefined, changed = s && (!SUB || s.received_at !== SUB.received_at);
   SUB = s; status();
-  if (changed && !first) evaluate();  // a new Submit while the page is open
+  if (changed && !first && !window.HOLD_EVAL) evaluate();  // a new Submit while the page is open (the pitch plays it on its own click)
 }
 
 // demo (default) or live: chosen when the server starts (scripts/stage_server.py --live), no switch on the page

@@ -211,7 +211,7 @@ const BEATS = [
   // not yet: the waiting page, and the website plays it the moment the iPad submits.
   { live: () => { run("focusMode(false)"); run("SUB ? evaluate() : go('evaluating')"); scrollSite(".app"); } },
   // the evaluation: score, progress and the five bars (feedback stays closed)
-  { live: () => { if (!run("EVALUATING")) run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite(".app"); } },                             // score today and progress
+  { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite(".app"); } },                             // score today and progress
   { slide: "three" },
   { slide: "ami" },
   { slide: "bench" },
@@ -247,6 +247,7 @@ async function poll() {
 }
 // The site inside listens for keys too; forward the presenter keys from it so focus inside the iframe does not trap them.
 $("site").addEventListener("load", () => {
+  try { site().HOLD_EVAL = true; } catch (e) {}   // the evaluation plays and stops on our clicks, never by itself
   try { site().document.addEventListener("keydown", (e) => { const clicker = ["PageDown", "PageUp"].includes(e.key), arrow = ["ArrowRight", "ArrowLeft"].includes(e.key) && e.altKey;   // clickers send PageDown/Up
       if ((clicker || arrow) && e.target.tagName !== "INPUT") { e.preventDefault(); e.key === "PageUp" || e.key === "ArrowLeft" ? back() : next(); } }); } catch (e) {}
 });
