@@ -17,7 +17,7 @@ Slides: `pitch/VIP_pitch.pptx` (4 slides, script in the speaker notes). Demo: `d
 Clip: "I have a headache. It started this morning. I saw flickering lights. I take ibuprofen and the contraceptive pill. I smoke five cigarettes a day."
 
 *(pause one beat after the clip)*
-> This is what students practise with today. **Patients don't talk like this.** And they don't **look** like this.
+> Patients don't **talk** like this. They don't **act** like this. **This is not who people are.**
 
 ## 1. Why
 > I'm Christina, a medical doctor in neurology. Around **eighty percent** of diagnoses come from the history; in neurology, **the history is the diagnosis**.

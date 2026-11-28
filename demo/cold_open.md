@@ -1,7 +1,7 @@
 # Cold open clip (about 14 s, pre-recorded)
 
 Plays full screen as Christina walks in, before she speaks. One clip: **cover, reveal, flat patient, freeze**. Purpose: show in seconds what Emma does differently, by showing the opposite.
-Frame it as "what students practise with today"; never name a product or other teams.
+Christina's line after the clip: "Patients don't talk like this. They don't act like this. This is not who people are." No claim about other tools; never name a product or other teams.
 
 | | Setting |
 |---|---|
