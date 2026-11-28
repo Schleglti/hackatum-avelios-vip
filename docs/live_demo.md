@@ -19,7 +19,9 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
    (`manifest.json`). TalkingHead (`speakAudio`) maps the words to mouth shapes at exactly those times.
    It works on text + timings, not on the audio itself, so audio and timings are always generated together.
 3. **Listening.** Chrome's Web Speech API transcribes the student. The mic is paused while Emma talks, and
-   anything that sounds like her own last line is ignored.
+   anything that sounds like her own last line is ignored. It restarts 0.4 s before her line ends (warm start, so a
+   student who answers right away does not lose the first words) and ignores everything until 0.15 s after it;
+   words from the end of her line glued to the start of the student's are cut off.
 4. **Matching** (`frontend/demo_dialog.mjs`, rules also in the header of `demo_lines.toml`):
    words are compared by stem (feels / feeling → feel), as a prefix, or one letter off for long words.
    Each student line has signal words (bold in `pitch/script.md`): short lines one, long lines several;
