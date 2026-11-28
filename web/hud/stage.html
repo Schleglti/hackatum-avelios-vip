@@ -148,7 +148,6 @@
     <div class="leftcol">
       <div class="label">Anamnesis app (iPad) · your handwritten notes <span class="scanstate" id="scanstate"></span></div>
       <div class="device" id="notepane"></div>
-      <div class="notesum" id="notesum"></div>
     </div>
     <div class="rightcol" id="right">
       <div class="label" id="evalnote"></div><h2>Your history taking, <em>scored</em>.</h2>
@@ -216,13 +215,12 @@ function appPane() {
   $("notepane").insertAdjacentHTML("beforeend", `<div class="scan"></div>`);
 }
 function scan() {
-  // sweep once over the notes, then reveal what was read (staggered); ?still=1 shows the end state
-  const pane = $("notepane"), sum = $("notesum"), st = $("scanstate");
-  sum.classList.remove("read"); pane.classList.remove("scanning");
-  if (q.get("still")) { sum.classList.add("read"); st.textContent = "read"; return; }
+  // sweep once over the notes; ?still=1 shows the end state
+  const pane = $("notepane"), st = $("scanstate");
+  pane.classList.remove("scanning");
+  if (q.get("still")) { st.textContent = "read"; return; }
   void pane.offsetWidth; pane.classList.add("scanning"); st.textContent = "reading"; st.classList.add("busy");
-  sum.querySelectorAll(".ok, .bad, .more").forEach((e, i) => e.style.transitionDelay = (i * 0.18) + "s");
-  setTimeout(() => { sum.classList.add("read"); st.textContent = "read"; st.classList.remove("busy"); }, 2400);
+  setTimeout(() => { st.textContent = "read"; st.classList.remove("busy"); }, 2400);
 }
 function notesum(a) {
   // what the system read from the notes: up to 3 critical items written, up to 3 missed, the rest as a count
@@ -231,7 +229,7 @@ function notesum(a) {
   const miss = [...F.filter(f => f.status !== "documented" && f.critical), ...F.filter(f => f.status !== "documented" && !f.critical)].slice(0, 3);
   const why = { not_documented: "asked, not written", not_asked: "never asked", documented_wrong: "written wrong", invented: "never said" };
   const restOk = F.filter(f => f.status === "documented").length - did.length, restMiss = F.filter(f => f.status !== "documented").length - miss.length;
-  $("notesum").innerHTML = `<section><h5>Written</h5>${did.map(f => `<div class="ok"><i>✓</i>${name(f)}</div>`).join("")}</section>
+  if ($("notesum")) $("notesum").innerHTML = `<section><h5>Written</h5>${did.map(f => `<div class="ok"><i>✓</i>${name(f)}</div>`).join("")}</section>
     <section><h5>Missing</h5>${miss.map(f => `<div class="bad" id="miss-${f.field}"><i>✗</i>${name(f)}<em>${why[f.status] || f.status}</em></div>`).join("")}</section>
     <div class="more">+ ${restOk} more written · ${restMiss} more missing</div>`;
   const nc = F.filter(f => f.critical && f.status !== "documented").length;
@@ -281,7 +279,7 @@ function spotlight(i) {
   document.querySelectorAll(".crow.on, .scorebox.on, .notesum .focus").forEach(e => e.classList.remove("on", "focus"));
   const st = STEPS[cur];
   if (st) screen(st.screen);
-  ["right", "notesum", "rows-patient"].forEach(id => $(id).classList.toggle("dimall", !!st));
+  ["right", "rows-patient"].forEach(id => $(id).classList.toggle("dimall", !!st));
   $("eval").classList.toggle("dimall", !!st && st.screen === "student"); $("evalp").classList.toggle("dimall", !!st && st.screen === "patient");
   if (!st) return;
   if (st.key === "overall") { $("score").classList.add("on"); const s = document.querySelector("#curve .seg");

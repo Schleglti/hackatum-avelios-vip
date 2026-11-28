@@ -50,13 +50,13 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 **Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
 ## 3. Evaluation (the Oberarzt)
-*(press 4. **Screen 1, you:** left the anamnesis app as it is (your handwritten notes), under it what the system read from them: 3 key items written ✓, up to 3 missing ✗, "+ N more". Right: your score with the learning curve on top, five criteria below. A teammate steps in as the **Oberarzt** (senior physician). Each question = one press of → (or the clicker): that line lights up, its bar grows from the earlier sessions to today, the matching missing item lights up. After "Overall?" the next → slides in **screen 2, the patient**: the avatar stays visible on the left, four lines on the right. The Oberarzt only asks; the screen answers. About 2 s per beat.)*
+*(press 4. **Screen 1, you:** left the anamnesis app as it is (your handwritten notes), a scan line reads it. Right: your score with the learning curve on top, five criteria below. A teammate steps in as the **Oberarzt** (senior physician). Each question = one press of → (or the clicker): that line lights up and its bar grows from the earlier sessions to today; under Asked and Wrote it down the missing items are named. After "Overall?" the next → slides in **screen 2, the patient**: the avatar stays visible on the left, four lines on the right. The Oberarzt only asks; the screen answers. About 2 s per beat.)*
 
 | → | Oberarzt (very brief) | Screen |
 |---|---|---|
 | 1 | "Did you **look**?" | 1 · Noticed the signs |
-| 2 | "Did you **ask**?" | 1 · Asked · ✗ Red flags never asked lights up |
-| 3 | "Did you **write** it down?" | 1 · Wrote it down · ✗ Aura asked, not written lights up |
+| 2 | "Did you **ask**?" | 1 · Asked · missing: Red flags (critical), Pain score, History +2 |
+| 3 | "Did you **write** it down?" | 1 · Wrote it down · missing: Aura (critical) |
 | 4 | "Thinking **ahead**?" | 1 · Thought ahead |
 | 5 | "And her **fear**?" | 1 · Met her fear |
 | 6 | "**Overall**?" | 1 · 87/100, curve from earlier sessions to today, 2 critical missing |
