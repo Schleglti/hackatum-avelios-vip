@@ -46,7 +46,7 @@
       <div class="appbody">
         <!-- one sidebar per top-bar tab: only what belongs to that tab -->
         <nav class="side" aria-label="Practice" data-for="practice">
-          <div class="sidehead"><p class="cap"><span data-t="Practice · session">Practice · session</span> <span class="active" data-t="active">active</span></p>
+          <div class="sidehead"><p class="cap live" title="Session in progress"><i aria-hidden="true"></i><span data-t="Practice">Practice</span></p>
             <button class="collapse" id="collapse" aria-label="Collapse the steps" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15"/></svg></button></div>
           <a href="#case" data-go="case"><i>1</i><span data-t="Case">Case</span></a>
           <a href="#interview" data-go="interview"><i>2</i><span data-t="Interview">Interview</span></a>
@@ -109,19 +109,23 @@
           <!-- 4 · your evaluation -->
           <section class="step" id="step-result">
             <div class="pane" id="pane-overview">
-              <div class="kpis">
-                <div class="kpi big"><p class="cap">Score today <span class="sample" id="evalnote"></span></p><b><span id="total">–</span><small>/100</small></b>
+              <!-- first glance: the score with its trend, then the five bars; the text waits behind "Feedback and details" -->
+              <div class="scorebox glance">
+                <div class="kpi big"><p class="cap" data-t="Score today">Score today</p><b><span id="total">–</span><small>/100</small></b>
                   <div class="chips row"><span class="chip up" id="delta"></span><span class="chip bad" id="critn"></span></div></div>
+                <div class="kpi"><p class="cap" data-t="Progress">Progress</p><svg id="curve2" viewBox="0 0 600 150" width="100%" role="img" aria-label="Score per session"></svg></div>
               </div>
-              <p class="cap head">Feedback</p>
-              <div id="coach"></div>
-              <p class="cap head" data-t="Criterion">Criterion</p>
               <div class="table rows" id="rows-student"></div>
-              <p class="legend"><span class="lg"></span>last session</p>
-              <p class="cap head" id="parts-h" data-t="Part by part">Part by part</p>
-              <div class="table parts" id="parts"></div>
-              <p class="cap head" id="notes-h" data-t="Your notes page">Your notes page</p>
-              <div class="notespage" id="notesimg"></div>
+              <details class="more" id="moreDetails">
+                <summary><span data-t="Feedback and details">Feedback and details</span></summary>
+                <p class="cap head">Feedback</p>
+                <div id="coach"></div>
+                <p class="cap head" id="parts-h" data-t="Part by part">Part by part</p>
+                <div class="table parts" id="parts"></div>
+                <p class="cap head" id="notes-h" data-t="Your notes page">Your notes page</p>
+                <div class="notespage" id="notesimg"></div>
+              </details>
+              <span id="evalnote" hidden></span>
             </div>
           </section>
 

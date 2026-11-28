@@ -399,3 +399,17 @@ h1 em { font-style: normal; color: var(--mint); }
 .dxlist { display: flex; flex-wrap: wrap; gap: 6px; max-width: 860px; margin-bottom: 8px; }
 .dxpill.on { background: #2a5bff; border-color: #2a5bff; color: #fff; box-shadow: 0 6px 16px -10px rgba(42,91,255,.7); }
 .dxpill:disabled { opacity: .5; cursor: default; background: var(--white); }
+
+/* evaluation: graphs first */
+.scorebox.glance { margin-bottom: 14px; } .scorebox.glance .kpi { display: flex; flex-direction: column; justify-content: center; }
+.more { margin-top: 18px; } .more > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: #2a5bff;
+  padding: 10px 16px; border: 1px solid #d6e0ff; background: #f5f8ff; border-radius: 8px; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.more[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+
+/* sidebar head: one line, live dot, collapse button on the right */
+.sidehead { align-items: center; margin: 0 0 12px; padding: 0 4px 0 12px; }
+.sidehead .cap.live { margin: 0 !important; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 600; letter-spacing: .08em; color: var(--ink); }
+.sidehead .cap.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(18,146,90,.15); }
+.appbody.collapsed .sidehead .cap.live { display: none; }

@@ -80,7 +80,7 @@ const DE = {
   "Cases": "Fälle", "Sessions": "Sitzungen", "Last score": "Letzte Bewertung", "Average": "Durchschnitt",
   "Patient / possible diagnoses": "Patient / mögliche Diagnosen", "Criterion": "Kriterium", "Checks passed": "Bestandene Checks",
   "Notes received": "Notizen empfangen", "Reading your handwriting": "Handschrift wird gelesen", "Checking every part": "Jeder Teil wird geprüft",
-  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen", "Start conversation": "Gespräch beginnen", "Patients": "Patienten", "What do you want to practise?": "Was möchtest du üben?", "Patient": "Patient", "Diagnosis": "Diagnose", "Randomize both": "Beides zufällig", "Full screen": "Vollbild", "Exit full screen": "Vollbild beenden", "Emma starts, then listens. Talk to her as you would on the ward.": "Emma beginnt, dann hört sie zu. Sprich mit ihr wie auf Station.",
+  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen", "Start conversation": "Gespräch beginnen", "Score today": "Bewertung heute", "Progress": "Fortschritt", "Feedback and details": "Feedback und Details", "Patients": "Patienten", "What do you want to practise?": "Was möchtest du üben?", "Patient": "Patient", "Diagnosis": "Diagnose", "Randomize both": "Beides zufällig", "Full screen": "Vollbild", "Exit full screen": "Vollbild beenden", "Emma starts, then listens. Talk to her as you would on the ward.": "Emma beginnt, dann hört sie zu. Sprich mit ihr wie auf Station.",
 };
 const HERO_DE = {
   case: ["Anamnese erheben. <em>Bewertet werden.</em>", "<b>Sprechen, notieren, absenden:</b> eine Patientin, die nur sagt, was du fragst, deine Notizen auf dem iPad und Feedback zu jedem Teil.", "Gespräch starten", "interview"],
@@ -136,7 +136,7 @@ function pane(name, jump) {
   if (!$("step-result").classList.contains("on")) go("result");
   document.querySelectorAll(".pane").forEach((p) => (p.hidden = p.id !== "pane-" + name));
   document.querySelectorAll(".side a[data-pane]").forEach((a) => a.classList.toggle("on", a.dataset.pane === name && (a.dataset.jump || "") === (jump || "") && name !== "overview"));
-  if (jump) $(jump + "-h").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (jump) { $("moreDetails").open = true; $(jump + "-h").scrollIntoView({ behavior: "smooth", block: "start" }); }
 }
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); go(b.dataset.go); }));
 // the step list can be closed to a rail of numbers (remembered)
@@ -279,7 +279,7 @@ function curve(hist, now) {
     g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${last ? 6 : 4.5}" fill="${last ? COL.ok : "#fff"}" stroke="${last ? COL.ok : COL.neutral}" stroke-width="2"/>
       <text x="${X(i)}" y="${Y(v) - 14}" text-anchor="${a}" dx="${dx}" font-size="${last ? 15 : 12}" font-weight="500" fill="${last ? COL.text : COL.muted}">${Math.round(v)}</text>
       <text x="${X(i)}" y="142" text-anchor="${a}" dx="${dx}" font-size="12" fill="${COL.muted}">${last ? "Today" : i + 1}</text>`; });
-  $("curve").innerHTML = g;
+  $("curve").innerHTML = g; $("curve2").innerHTML = g;
   const d = Math.round(now - (hist.length ? hist[hist.length - 1] : now));
   $("delta").textContent = hist.length ? `${d >= 0 ? "▲ +" : "▼ "}${d} vs last session` : "";
 }
@@ -331,7 +331,7 @@ function student(w, an) {
     w.student.forEach((b) => { const c = COACH.criteria.find((x) => x.key === b.key); if (c) b.now = c.score; });
     const nc = COACH.criteria.flatMap((c) => c.missed).filter((m) => m.critical).length; $("critn").textContent = nc ? `${nc} critical missing` : "";
   }
-  $("rows-student").innerHTML = w.student.map((b) => `<details class="crit-d"><summary class="crow"><div>${esc(b.label)}</div>${bar(b.now, 100, tone(b.now), (b.past || []).slice(-1))}<div class="v" style="color:${tone(b.now)}">${b.now}%</div>${missingFor(b, an)}</summary>${critDetail(b.key)}</details>`).join("");
+  $("rows-student").innerHTML = w.student.map((b) => `<details class="crit-d"><summary class="crow"><div>${esc(b.label)}</div>${bar(b.now, 100, tone(b.now), (b.past || []).slice(-1))}<div class="v" style="color:${tone(b.now)}">${b.now}%</div></summary>${critDetail(b.key)}</details>`).join("");
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, now = mean(w.student.map((b) => b.now)), k = Math.min(...w.student.map((b) => (b.past || []).length));
   $("total").textContent = Math.round(now); 
   curve([...Array(k).keys()].map((j) => mean(w.student.map((b) => b.past[j]))), now);
