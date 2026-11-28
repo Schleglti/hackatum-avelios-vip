@@ -1,6 +1,6 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 17:45 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-28 18:05 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
@@ -13,7 +13,7 @@ Speaker: Christina (also plays the student). About 2.3 words per second. **Bold*
 | Why | **2** | Banner over the frozen patient: 80% · neurology · face, posture, voice · "Nobody teaches them to look." | 0:20 to 0:40 |
 | Demo | **3** | The same patient, alive; live ticker for the patient (reply time, consistency) | 0:40 to 2:10 |
 | Evaluation | **4**, then → per question | Screen 1: the anamnesis app + your score and learning curve. Screen 2: the patient. The Oberarzt asks, the screen answers | 2:10 to 2:40 |
-| Tech + close | **5** | Four cards in the challenge's own words: medical background story · distinct personality · conversation that flows · feedback, + closing line | 2:40 to 3:00 |
+| Tech + close | **5** | Four cards in the challenge's own words: medical background story · distinct personality · conversation that flows · feedback, + "Until now, nobody taught them to look. Now Emma does." | 2:40 to 3:00 |
 
 ## 0. Cold open
 *(walk in with the cover on screen; press 1: the cover "VIP · Virtual Interview Patient" slides away, the same avatar with all animations off reads everything at once in a flat voice, then freezes; see demo/cold_open.md)*
@@ -92,8 +92,12 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 ## 4. Tech + close
 *(press 5)*
 > Built on what you asked for: **story**, **personality**, **flow**. Plus **feedback**. *(one word per card, point at it; about 4 s)*
-> And it's not only **what** is said. Ten seconds of a surgeon's **tone of voice**, beyond the words, predicted who had been sued. Patients speak with their face, their posture, their voice. **VIP trains doctors to read it.**
-> A patient who talks like a patient, shows what a doctor must see, and tells the student what they missed. Thank you.
+> Emma squinted at the light. She rubbed her temple. She swallowed hard. She was afraid.
+> None of it was in the **words**.
+> A few seconds of face, tone of voice and movement are enough to read a person, well above **chance**. *(Ambady & Rosenthal, Psychol Bull 1992; small print on screen)*
+> A student who sees that, sees the **diagnosis**.
+> Until now, nobody taught them to **look**. Now **Emma** does.
+> Thank you.
 
 ## Q&A one-liners (if asked)
 | Question | Answer |
@@ -109,6 +113,7 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
+| 2026-11-28 18:05 | Christina | New ending: Emma's moments (squint, temple, swallow, fear), "none of it was in the words", thin slices evidence (Ambady & Rosenthal 1992), callback "Until now, nobody taught them to look. Now Emma does." Replaces the surgeon's tone of voice study and the old closing line |
 | 2026-11-28 17:45 | Christina | Why opens with the number: "Eighty percent of diagnoses come from the history. As a doctor in neurology, I know: the history is the diagnosis." (no name intro) |
 | 2026-11-28 16:58 | Christina (+ Claude), merged from gichbe | Live matcher's signal words in bold (gichbe, `feature/sitting-patient-anims`), applied to the current text; step 9 aura wording, step 10 one sided headache named aloud, nausea step 6.5, iPad Send at step 11 (prop + clicker), Oberarzt with 7 questions, close with the tone of voice study, intro 80% kept |
 
