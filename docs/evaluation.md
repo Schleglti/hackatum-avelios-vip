@@ -21,6 +21,28 @@ Input: transcript (ElevenLabs conversation), case file, signs log, student's cas
 | **Words vs body (USP)** | Did the student notice when the patient says "nothing" but shows pain? | Contradiction events in the signs log vs student turns and presentation |
 | **Reacting to signs (USP)** | Did the student notice and respond to pain face, photophobia, nausea, fist to chest? | Logged sign times vs student turns (e.g. asks about the pain, dims the light, offers an antiemetic) and vs the presentation |
 
+## C. Written anamnesis (iPad form)
+The student documents the history in an iPad form during or after the conversation. Evaluation compares **three layers**:
+the case (truth), the conversation (event log: which facts were disclosed, signs, empathy, initiative) and the
+**documentation** (form). Template and expected values: `[[anamnesis]]` in the case file. Data format: `docs/anamnesis_format.md`.
+
+| Case | Conversation | Form | Feedback |
+|---|---|---|---|
+| Fact elicited, documented correctly | disclosed | matches | **Documented** |
+| Elicited, not written down | disclosed | empty | **Asked, not documented** (documentation gap) |
+| Elicited, written down wrong (e.g. "10 a day") | disclosed | does not match | **Documented wrong** |
+| Never asked, field empty | not disclosed | empty | **Not asked** (e.g. red flags) |
+| Never asked, but filled in | not disclosed | filled | **Invented** |
+
+A field also counts as elicited if a linked sign or emotion was **observed** (`observed` in the template), e.g. light sensitivity seen, fear expressed.
+
+Also scored from the form:
+- **Assessment field** (A14): names the critical link (stroke risk with the pill and an aura) = **prioritised**
+- **Critical fields** (A01, A02, A07, A09, A12, A14): missing or wrong ones come first in the feedback
+- **Structure**: sections filled in a sensible order (optional)
+
+The written anamnesis replaces the spoken presentation as the main input for **prioritised** and **invented**.
+
 ## B. Patient tests (beyond one lucky demo run)
 Scripted student questions in text mode, no voice credits.
 

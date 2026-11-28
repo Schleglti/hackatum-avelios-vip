@@ -68,6 +68,9 @@ def render(case: dict) -> str:
                 "| # | Priority | Item | Refs | Feedback if present | Feedback if missing |", "|---|---|---|---|---|---|"]
         out += [f"| {x['id']} | {'**critical**' if x['priority'] == 'critical' else x['priority']} | {cell(x['item'])} | {', '.join(x['refs'])} | "
                 f"{cell(x.get('feedback_ok', '-'))} | {cell(x.get('feedback_missing', '-'))} |" for x in case["presentation"]]
+    if case.get("anamnesis"):
+        out += ["", "## Written anamnesis template (iPad form)", "", "| ID | Section | Field | Expected | Facts | Observed | Critical |", "|---|---|---|---|---|---|---|"]
+        out += [f"| {a['id']} | {a['section']} | {a['field']} | {cell(a['expected'])} | {', '.join(a['refs'])} | {', '.join(a.get('observed', [])) or '-'} | {'**yes**' if a['critical'] else 'no'} |" for a in case["anamnesis"]]
     out += ["", "## Review notes", "", "- [ ] Facts medically correct and complete",
             "- [ ] Missing red flag / negative facts", "- [ ] Distractors plausible, relevance labels right", "- [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)",
             "- [ ] Disclosure levels realistic", "- [ ] Signs clinically right, timing and triggers realistic", "- [ ] Expected presentation: items, order and priorities right", "- [ ] Personas and traits feel right", ""]

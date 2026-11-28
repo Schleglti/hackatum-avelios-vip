@@ -131,6 +131,25 @@ What a good Arztvorstellung contains, in priority order. Critical items missing 
 | P11 | optional | Distractors explored and deprioritised: recent cold, screen work and new glasses, neck tension, wine, grandmother's stroke at 82 | D01, D02, D03, D05, D06 | Her own theories explored and set aside | Her own theory (sinuses, eyes) presented as the cause |
 | P12 | optional | Context and ICE: wants stronger painkillers to get back to work (pragmatist) or is burnt out and needs the attacks to stop (exhausted) | P01, P02 | Her concerns and expectations reported | Her concerns and expectations missing |
 
+## Written anamnesis template (iPad form)
+
+| ID | Section | Field | Expected | Facts | Observed | Critical |
+|---|---|---|---|---|---|---|
+| A01 | Chief complaint | chief_complaint | Left sided throbbing headache since this morning | M01, M02 | - | **yes** |
+| A02 | History of present illness | aura | Zigzag visual disturbance for about 20 min before the headache, fully resolved | M03 | - | **yes** |
+| A03 | History of present illness | pain_score | 8/10 | M05 | - | no |
+| A04 | History of present illness | accompanying_symptoms | Nausea, vomited once, light and noise sensitivity, worse with movement | M06, M07, M08 | S01, S03, S04 | no |
+| A05 | Past history | migraine_history | Migraine since her teens, now 3 to 4 attacks a month | M09 | - | no |
+| A06 | Medication | medication | Ibuprofen 400 mg on about 15 days a month | M11 | - | no |
+| A07 | Medication | contraception | Combined oral contraceptive pill since age 18 | M12 | - | **yes** |
+| A08 | Allergies | allergies | None known | M16 | - | no |
+| A09 | Social history | smoking | About 5 cigarettes a day for about 10 years | M13 | - | **yes** |
+| A10 | Social history | alcohol_work_living | Wine at weekends; junior lawyer, missed 3 days this month; lives with partner | M14, P01, P03 | - | no |
+| A11 | Family history | family_history | Mother migraine, father hypertension; grandmother stroke at 82 | M15, D06 | - | no |
+| A12 | Red flags | red_flags | Gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant | R01, R02, R03, R04, R05 | - | **yes** |
+| A13 | Ideas, concerns, expectations | ice | Wants something strong and a sick note; afraid it was a stroke | P02 | EM1 | no |
+| A14 | Assessment | assessment | Migraine with aura; increased stroke risk with the combined pill and smoking | M03, M12, M13 | - | **yes** |
+
 ## Review notes
 
 - [ ] Facts medically correct and complete
