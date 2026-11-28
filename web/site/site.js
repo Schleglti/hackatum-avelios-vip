@@ -80,7 +80,7 @@ const DE = {
   "Cases": "Fälle", "Sessions": "Sitzungen", "Last score": "Letzte Bewertung", "Average": "Durchschnitt",
   "Patient / possible diagnoses": "Patient / mögliche Diagnosen", "Criterion": "Kriterium", "Checks passed": "Bestandene Checks",
   "Notes received": "Notizen empfangen", "Reading your handwriting": "Handschrift wird gelesen", "Checking every part": "Jeder Teil wird geprüft",
-  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen", "Start conversation": "Gespräch beginnen", "Score today": "Bewertung heute", "Progress": "Fortschritt", "Feedback and details": "Feedback und Details", "Patients": "Patienten", "What do you want to practise?": "Was möchtest du üben?", "Patient": "Patient", "Diagnosis": "Diagnose", "Randomize both": "Beides zufällig", "Full screen": "Vollbild", "Exit full screen": "Vollbild beenden", "Emma starts, then listens. Talk to her as you would on the ward.": "Emma beginnt, dann hört sie zu. Sprich mit ihr wie auf Station.",
+  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen", "Start conversation": "Gespräch beginnen", "Score today": "Bewertung heute", "Progress": "Fortschritt", "Feedback and details": "Feedback und Details", "Patients": "Patienten", "What do you want to practice?": "Was möchtest du üben?", "Patient": "Patient", "Diagnosis": "Diagnose", "Randomize both": "Beides zufällig", "Full screen": "Vollbild", "Exit full screen": "Vollbild beenden", "Emma starts, then listens. Talk to her as you would on the ward.": "Emma beginnt, dann hört sie zu. Sprich mit ihr wie auf Station.",
 };
 const HERO_DE = {
   case: ["Anamnese erheben. <em>Bewertet werden.</em>", "<b>Sprechen, notieren, absenden:</b> eine Patientin, die nur sagt, was du fragst, deine Notizen auf dem iPad und Feedback zu jedem Teil.", "Gespräch starten", "interview"],
@@ -510,7 +510,7 @@ function coachHTML(c) {
 
 async function load() {
   const [se, an0, wk, hi, co] = (await Promise.allSettled(["session.json", "anamnesis_result.json", "walkthrough.json", "history.json", "coach_migraine.json"].map(get))).map((p) => p.status === "fulfilled" ? p.value : null);
-  COACH = LIVE ? null : co; coach(COACH);   // live: no prepared evaluation, the bars come from what was written
+  COACH = LIVE && !window.HOLD_EVAL ? null : co; coach(COACH);   // the pitch (HOLD_EVAL) always shows the prepared evaluation   // live: no prepared evaluation, the bars come from what was written
   const an = evaluateSubmission(an0);
   if (wk) { student(wk, an); patient(wk, se); renderHistory(wk, hi); }
   parts(an);
