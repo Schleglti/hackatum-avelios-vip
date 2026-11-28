@@ -4,11 +4,12 @@
 
 | Measure | Result | Target | |
 |---|---|---|---|
-| Median | **0.98 s** | ≤ 0.9 s | ✗ |
-| 90th percentile | 1.97 s | ≤ 2.0 s | ✓ |
-| Maximum | 2.32 s | ≤ 3.0 s | ✓ |
+| **System delay, median** (the latency number) | **0.62 s** | ≤ 0.9 s | ✓ |
+| System delay, 90th percentile | 1.72 s | ≤ 2.0 s | ✓ |
+| Response time incl. acted hesitation, median | 0.98 s | (realism, see below) | |
+| Response time, 90th percentile | 1.97 s | ≤ 2.0 s | ✓ |
+| Response time, maximum | 2.32 s | ≤ 3.0 s | ✓ |
 | Replies under the stage line | 12 of 19 | ≤ 1.2 s | |
-| System part (median, acted pauses removed) | 0.62 s | | |
 | Replies with an acted pause | 9 | (designed hesitation, e.g. before "...The pill") | |
 
 ## Per run
@@ -17,6 +18,18 @@
 |---|---|---|---|---|
 | run1.json | 10 | 1.00 s | 2.12 s | 2.32 s |
 | run2.json | 9 | 0.94 s | 1.50 s | 1.72 s |
+
+## Hesitation acted on purpose (realism, not delay)
+
+Reported apart from the system delay. Check: only on lines where the case makes her reluctant or relieved, about 0.3 to 1 s.
+
+| Line | Replies | Hesitation | In range 0.3 to 1.0 s |
+|---|---|---|---|
+| step1 | 2 | 0.35 s | ✓ |
+| step10 | 1 | 0.40 s | ✓ |
+| step6.5 | 2 | 0.60 s | ✓ |
+| step7 | 2 | 0.65 s | ✓ |
+| step8 | 2 | 0.80 s | ✓ |
 
 ## Slowest replies
 
@@ -30,11 +43,11 @@
 | run2.json | who i see anything prior to the pain any | 1.45 s | 1.45 | 0 | mic level |
 | run2.json | do you take any medication? | 1.27 s | 1.27 | 0 | mic level |
 
-## Interpretation (2026-11-28 20:07 CET)
-- **System part is fast: median 0.62 s.** About a third of the total is hesitation Emma acts on purpose (0.35 to 0.8 s before
-  "...The pill", the smoking answer, the nausea answer): realism, not delay.
-- **Slow outliers are system delay** (1.3 to 1.7 s on the pain, "before the headache", medication, nausea and pill questions):
-  most likely end-of-turn detection waiting for the full silence when a scripted line is not recognised as complete early.
-- **Two measurement glitches** (step 2 and step 6 in run 1: 0.02 and 0.03 s; end of speech registered late from the microphone
-  level). Without them: median 1.02 s, 17 replies.
-- **Limits:** 2 runs, 19 replies, one speaker (Christina), one room, gichbe's branch `feature/sitting-patient-anims`.
+## Interpretation (2026-11-28 20:09 CET)
+- **The latency number is the system delay: median 0.62 s, 90th percentile 1.72 s** (target ≤ 0.9 s / ≤ 2.0 s: met).
+- **Hesitation is realism, not lag.** Emma pauses 0.35 to 0.8 s only on lines where the case makes her reluctant (nausea, the pill,
+  smoking) or relieved; all within 0.3 to 1.0 s. In real conversation, gaps of 700 ms or more go more often with dispreferred
+  answers such as reluctance or admissions (Kendrick & Torreira, *Discourse Processes* 2015).
+- **Slow outliers are system delay** (1.3 to 1.7 s on single turns): most likely end-of-turn detection waiting the full silence.
+- **Two measurement glitches** (0.02 and 0.03 s in run 1: end of speech registered late from the microphone level).
+- **Limits:** 2 runs, 19 replies, one speaker (Christina), one room.

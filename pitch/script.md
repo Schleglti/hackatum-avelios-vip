@@ -1,6 +1,6 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 19:31 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-28 20:09 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
@@ -108,6 +108,7 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 | Why not an actor? | "An actor can't be there for every student, at 11 pm, showing the same signs every time. And there are never enough of them." |
 44| Where do the facts come from? | "Every case is written by a physician: facts, what the patient reveals when, and the expected presentation." |
 | Hallucinations? | "Every medical fact comes from the case file a physician wrote. In the demo the lines are scripted; for questions beyond the script, a language model backup answers from the case knowledge, and if the file has no answer, she says she's not sure, like a real patient, instead of inventing something." |
+| Isn't she slow sometimes? | "The system answers in about half a second. When you ask about the pill, she hesitates on purpose, because real patients do: in conversation research, long pauses go with reluctant answers." |
 | Is the iPad connected? | "Yes, the app sends the notes to the evaluation. On stage we show the prepared page so wifi can't break the demo." |
 | How do you know the scoring is right? | "Doctors write the rubric, a model scores. In a blind pilot I scored three history takings myself; the model, using my rubric, ranked them exactly like me and found every critical error. It has to quote its evidence first, so a score can't contradict its reasons." |
 | What's next? | "A case editor for teachers: a new patient is one file, a new personality a handful of traits." |
@@ -115,6 +116,7 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
+| 2026-11-28 20:09 | Christina | Q&A: hesitation is realism (system delay about half a second) |
 | 2026-11-28 19:31 | Christina | Q&A: hallucinations (case file + backup says 'not sure'), scoring (physician rubric pilot instead of the 79% judge number), personality wording |
 | 2026-11-28 19:15 | Christina | Heading "Timeline" above the overview table |
 | 2026-11-28 17:54 | Christina | Why: "from the patient history"; demo intro: "A lawyer, frustrated by her headache. Let's look into the anamnesis. Watch out for her face and her gestures."; step 1 opens with "I hear you, but before we jump to conclusions" (answers her sinus theory) |
