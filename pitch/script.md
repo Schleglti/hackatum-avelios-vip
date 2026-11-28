@@ -1,6 +1,6 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 16:58 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-28 17:45 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
@@ -24,7 +24,7 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 > Patients don't **talk** like this. They don't **act** like this. **This is not who people are.**
 
 ## 1. Why
-> I'm Christina, a medical doctor in neurology. Around **eighty percent** of diagnoses come from the history; in neurology, **the history is the diagnosis**.
+> **Eighty percent** of diagnoses come from the **history**. As a doctor in neurology, I know: the history **is** the diagnosis.
 > But patients don't only speak, they show it: in their **face**, their **posture**, their **voice**.
 > Students learn to listen. **Nobody teaches them to look.**
 
@@ -109,5 +109,6 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
+| 2026-11-28 17:45 | Christina | Why opens with the number: "Eighty percent of diagnoses come from the history. As a doctor in neurology, I know: the history is the diagnosis." (no name intro) |
 | 2026-11-28 16:58 | Christina (+ Claude), merged from gichbe | Live matcher's signal words in bold (gichbe, `feature/sitting-patient-anims`), applied to the current text; step 9 aura wording, step 10 one sided headache named aloud, nausea step 6.5, iPad Send at step 11 (prop + clicker), Oberarzt with 7 questions, close with the tone of voice study, intro 80% kept |
 
