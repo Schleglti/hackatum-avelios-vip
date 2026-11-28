@@ -7,7 +7,7 @@ Speaker: Christina (also plays the student). About 2.3 words per second. **Bold*
 |---|---|---|---|
 | Walk in | (start) | Cover "VIP · Virtual Interview Patient" over the patient | |
 | Cold open | **1** | Cover slides away, flat patient, freezes | 0:00 to 0:20 |
-| Why | **2** | Banner over the frozen patient: neurology · face, posture, voice · "Nobody teaches them to look." | 0:20 to 0:35 |
+| Why | **2** | Banner over the frozen patient: 80% · neurology · face, posture, voice · "Nobody teaches them to look." | 0:20 to 0:40 |
 | Demo | **3** | The same patient, alive; live ticker for the patient (reply time, consistency) | 0:40 to 2:10 |
 | Evaluation | **4**, then → per question | Screen 1: the anamnesis app + your score and learning curve. Screen 2: the patient. The Oberarzt asks, the screen answers | 2:10 to 2:40 |
 | Tech + close | **5** | Four cards in the challenge's own words: medical background story · distinct personality · conversation that flows · feedback, + closing line | 2:40 to 3:00 |
@@ -21,7 +21,7 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 > Patients don't **talk** like this. They don't **act** like this. **This is not who people are.**
 
 ## 1. Why
-> I'm Christina, a medical doctor in neurology. In neurology, **the history is the diagnosis**.
+> I'm Christina, a medical doctor in neurology. Around **eighty percent** of diagnoses come from the history; in neurology, **the history is the diagnosis**.
 > But patients don't only speak, they show it: in their **face**, their **posture**, their **voice**.
 > Students learn to listen. **Nobody teaches them to look.**
 
@@ -80,7 +80,7 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 ## 4. Tech + close
 *(press 5)*
 > You asked for three things. A **medical background story**: written by a physician, released only when asked. A **distinct personality**: in her words, her voice and her face. A **conversation that flows**: live speech, at conversation speed. And **feedback**, for the student and for the patient.
-> In every second visit, patients give clues. Only **one in five** gets a response.
+> And it's not only **what** is said. Ten seconds of a surgeon's **tone of voice**, beyond the words, predicted who had been sued. Patients speak with their face, their posture, their voice. **VIP trains doctors to read it.**
 > A patient who talks like a patient, shows what a doctor must see, and tells the student what they missed. Thank you.
 
 ## Q&A one-liners (if asked)
