@@ -40,15 +40,18 @@
   .pills { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
   .pill { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--soft); font-size: 16px; }
   .pill.on { border-color: var(--mint); color: var(--mint); }
-  .stats { margin-top: 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stats { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .stats > div { border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px 22px; background: linear-gradient(180deg, rgba(25,230,176,.06), rgba(255,255,255,.02)); text-align: center; }
-  .ring { width: 132px; height: 132px; margin: 0 auto 14px; position: relative; }
+  .ring { width: 190px; height: 190px; margin: 0 auto 18px; position: relative; }
   .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .ring circle { fill: none; stroke-width: 9; }
   .ring .bg { stroke: rgba(255,255,255,.08); }
   .ring .fg { stroke: var(--mint); stroke-linecap: round; stroke-dasharray: 339.3; stroke-dashoffset: 339.3; transition: stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1) .2s; filter: drop-shadow(0 0 8px rgba(25,230,176,.45)); }
   .slide.on .ring .fg { stroke-dashoffset: var(--off); }
-  .stats .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; margin: 0; line-height: 1; }
+  .stats .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 42px; margin: 0; line-height: 1; }
+  .latency { margin-top: 18px; display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; border: 1px solid var(--line); border-radius: 18px; padding: 22px 30px; background: rgba(255,255,255,.03); }
+  .latency > b { font-size: clamp(44px, 4.4vw, 68px); font-weight: 700; color: var(--mint); letter-spacing: -.03em; line-height: 1; }
+  .latency span { display: block; font-size: 22px; font-weight: 600; } .latency small { display: block; color: var(--soft); font-size: 15px; margin-top: 4px; }
   .stats b { display: block; font-size: clamp(30px, 3vw, 46px); font-weight: 700; letter-spacing: -.03em; color: var(--mint); line-height: 1.1; }
   .stats span { display: block; font-size: 18px; font-weight: 600; margin-top: 6px; }
   .stats small { display: block; color: var(--soft); font-size: 14px; margin-top: 4px; }
@@ -58,7 +61,10 @@
   .three small { display: block; color: var(--soft); font-size: 18px; margin-top: 6px; }
   .ami { display: grid; grid-template-columns: 1fr auto; gap: 6vw; align-items: center; }
   .ami .appicon { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.45); margin-bottom: 24px; display: block; }
-  .ami .list { margin-top: 30px; }
+  .steps { list-style: none; margin-top: 36px; display: grid; gap: 22px; }
+  .steps li { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: center; }
+  .steps .ic { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; background: rgba(25,230,176,.12); color: var(--mint); font-size: 22px; }
+  .steps b { display: block; font-size: 24px; font-weight: 600; } .steps small { display: block; color: var(--soft); font-size: 17px; }
   .ipad { justify-self: center; padding: 14px; border-radius: 34px; background: #eef1f7; border: 1px solid #ffffff; box-shadow: 0 40px 90px rgba(0,0,0,.5); }
   .ipad img { display: block; height: min(72vh, 820px); width: auto; border-radius: 22px; }
   .list { list-style: none; display: grid; gap: 16px; }
@@ -103,38 +109,17 @@
   </div>
 </section>
 
-<section class="slide" data-k="what">
-  <div class="frame"></div>
-  <div class="inner">
-    <h2>Talk. Note. <em>Get scored.</em></h2>
-    <div class="cards">
-      <div class="card"><div class="ic">◉</div><b>Emma</b><p>A patient who only tells what you ask.</p></div>
-      <div class="card"><div class="ic">✎</div><b>AMI</b><p>Your notes on the iPad, as on the ward.</p></div>
-      <div class="card"><div class="ic">✓</div><b>The review</b><p>Every part scored against the case.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="slide" data-k="three">
-  <div class="frame"></div>
-  <div class="inner">
-    <p class="kicker">What it does</p>
-    <div class="three">
-      <div><b>1</b><span>Simulates the patient</span><small>voice, face, only what you ask</small></div>
-      <div><b>2</b><span>Takes your notes</span><small>in the clinic's format, on the iPad</small></div>
-      <div><b>3</b><span>Scores the history</span><small>what you saw, asked, wrote, missed</small></div>
-    </div>
-  </div>
-</section>
-
 <section class="slide" data-k="ami">
   <div class="frame"></div>
   <div class="inner ami">
     <div>
       <img class="appicon" src="img/ami-icon.png" alt="">
-      <p class="kicker">The app</p>
-      <h2>AMI on the iPad.</h2>
-      <p class="lead">Question by question, then Submit.</p>
+      <h2>Talk. Note. <em>Get scored.</em></h2>
+      <ul class="steps">
+        <li><span class="ic">◉</span><div><b>Emma</b><small>A patient who only tells what you ask.</small></div></li>
+        <li><span class="ic">✎</span><div><b>AMI</b><small>Your notes on the iPad, question by question.</small></div></li>
+        <li><span class="ic">✓</span><div><b>The review</b><small>Every part scored against the case.</small></div></li>
+      </ul>
     </div>
     <div class="ipad"><img src="img/ami-answers.png" alt="AMI on the iPad: questions with handwritten answers, Next question and Submit"></div>
   </div>
@@ -155,10 +140,10 @@
     <h2>Blinded, against <em>our physician</em>.</h2>
     <div class="stats">
       <div><div class="ring" style="--off:22.1"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>43/46</b></div><span>Judge agrees with physician</span><small>Emma's answers, physician-labelled</small></div>
-      <div><div class="ring" style="--off:8.9"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>37/38</b></div><span>Questions beyond the script</span><small>no invention, leak or jargon</small></div>
       <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>25/25</b></div><span>Turn-taking</span><small>pauses, "mhm", topic changes</small></div>
       <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>15/15</b></div><span>Live scorer = physician</span><small>field by field</small></div>
     </div>
+    <div class="latency"><b>0.62 s</b><div><span>Reply delay, median</span><small>from the end of your question to her first word · 90 % within 1.72 s · target ≤ 0.9 s, met (live runs, bench/latency)</small></div></div>
     <p class="src">Blinded labels · rubric fixed before each run · bench/ in the repo · 19 of 19 tests pass</p>
   </div>
 </section>
@@ -178,15 +163,22 @@ let heardTimer = null;
 
 function live(on) { $("live").classList.toggle("on", on); document.body.classList.toggle("lit", on); }
 // scroll the website so the part that matters fills the screen (the app card, Emma, the review)
-function scrollSite(sel, block = "start") {
-  const go = (n) => { try { const el = site().document.querySelector(sel); if (el && el.offsetParent !== null) el.scrollIntoView({ behavior: "smooth", block }); else if (n) setTimeout(() => go(n - 1), 250); } catch (e) {} };
-  setTimeout(() => go(12), 150);
+function scrollSite(sel, ms = 900, delay = 150) {
+  const go = (n) => { try {
+    const w = site(), el = w.document.querySelector(sel);
+    if (!el || el.offsetParent === null) { if (n) setTimeout(() => go(n - 1), 250); return; }
+    const from = w.scrollY, to = from + el.getBoundingClientRect().top, t0 = performance.now();
+    const step = (t) => { const u = Math.min(1, (t - t0) / ms), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // ease in-out
+      w.scrollTo(0, from + (to - from) * e); if (u < 1) w.requestAnimationFrame(step); };
+    w.requestAnimationFrame(step);
+  } catch (e) {} };
+  setTimeout(() => go(12), delay);
 }
 // the scanning animation, every time: now if the iPad's notes are in, else as soon as they arrive (up to 60 s)
 let evalWait = null;
 function playEvaluation(tries = 200) {
   clearTimeout(evalWait);
-  if (run("!!SUB")) { run("evaluate()"); scrollSite(".app"); return; }
+  if (run("!!SUB")) { run("evaluate()"); scrollSite("#step-evaluating", 700); return; }
   if (tries === 200) run("EVALUATING = true; go('evaluating'); EVALUATING = false; waitingPage()");   // show the waiting scanner meanwhile
   if (tries) evalWait = setTimeout(() => playEvaluation(tries - 1), 300);
 }
@@ -211,7 +203,7 @@ function heard(on) {
 const BEATS = [
   { slide: "title" },
   { slide: "why" },
-  { live: () => { run("go('case')"); scrollSite(".app"); } },                                          // the website: the case
+  { live: () => { run("go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 3200, 1400); } },     // the website: the hero first, then a slow glide down to the dashboard
   { live: () => { run("IPAD.skip = true; go('interview')"); scrollSite(".app"); } },                  // the interview: Emma loads
   { live: () => { click("full"); startEmma(); }, voice: true },                                         // full screen, mic on: talk until the next click
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
@@ -219,9 +211,7 @@ const BEATS = [
   { live: () => { run("focusMode(false)"); playEvaluation(); } },
   // the evaluation: score, progress and the five bars (feedback stays closed)
   { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite(".app"); } },                             // score today and progress
-  { slide: "three" },
   { slide: "ami" },
-  { slide: "what" },
   { slide: "bench" },
   { slide: "end" },
 ];
@@ -260,7 +250,7 @@ async function poll() {
 }
 // The site inside listens for keys too; forward the presenter keys from it so focus inside the iframe does not trap them.
 $("site").addEventListener("load", () => {
-  try { site().HOLD_EVAL = true; } catch (e) {}   // the evaluation plays and stops on our clicks, never by itself
+  try { site().HOLD_EVAL = true; site().document.documentElement.classList.add("pitch"); } catch (e) {}   // the evaluation plays and stops on our clicks, never by itself
   try { site().document.addEventListener("keydown", (e) => { const clicker = ["PageDown", "PageUp"].includes(e.key), arrow = ["ArrowRight", "ArrowLeft"].includes(e.key) && e.altKey;   // clickers send PageDown/Up
       if ((clicker || arrow) && e.target.tagName !== "INPUT") { e.preventDefault(); e.key === "PageUp" || e.key === "ArrowLeft" ? back() : next(); } }); } catch (e) {}
 });
