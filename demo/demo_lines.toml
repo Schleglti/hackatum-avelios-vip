@@ -1,0 +1,191 @@
+# Live demo (about 1:25, 9 exchanges + a one sentence summary; budget: total pitch 3:00): Emma Clarke, persona "pragmatist" (the irritable lawyer). PRE-SCRIPTED, KEYWORD TRIGGERED.
+# Server demo mode (#14):
+#   1. Lower-case the student's utterance (ASR transcript).
+#   2. Check lines in file order; skip used lines (once = true) and lines whose `requires` are not active.
+#   3. First line where ANY phrase in `triggers` is a substring: reply with `patient` exactly (no LLM), fire `events`.
+#      If the avatar is not running (voice only mode), use `patient_voice_only` when present.
+#   4. No trigger: fall back to the scripted prompt (prompts/scripted/migraine_pragmatist.txt).
+# requires: "emotion:<id>" (emotion active) | "flag:<name>" (set by an earlier event "flag:<name>")
+# events: presentation (pass the utterance to the keyword check) | jargon:unexplained | initiative:<id> | intervention:<id> | emotion_start:<id> | emotion_resolved:<id> | emotion_missed:<id> | sign_start:<id> |
+#         sign_end:<id> | sign_once:<id> (play once) | fact:<id> | flag:<name> | tool:point_to:<location>
+# events_after_audio: same event types, fired when the patient audio has finished (silent body language after a line).
+# Each line names the criterion it shows (`shows`) and the feature it depends on (`needs`), so the team knows what to test.
+
+# Demo mode: turn based signs (at_turn timers, e.g. nausea S03) are OFF; only these events drive the avatar.
+case = "migraine"
+persona = "pragmatist"
+opening = "Hi. Can we make this quick? It's my sinuses. I just need antibiotics."
+opening_voice_only = "Hi. Can we make this quick? ...Sorry, everything's so bright today. It's my sinuses. I just need antibiotics."
+opening_events = ["sign_start:S01", "sign_once:S07", "fact:D01"]
+opening_shows = "character; sign the student must recognise (squinting, shielding her eyes); confounder (her own theory)"
+opening_needs = "avatar sign S01"
+
+# Step 11 (listed FIRST on purpose: the summary contains 'stroke' and must not hit the stroke lines below):
+# the student's one sentence summary (Emma stays silent). Checked by keywords against the expected
+# presentation (cases/migraine.toml: [[presentation]] keywords, [presentation_check] invented_terms).
+[[line]]
+step = 11
+student_example = "To summarise: a migraine with aura, on the pill and smoking five a day, so her stroke risk is increased."
+triggers = ["to summarise", "to summarize", "in summary", "to sum up", "summing up"]
+patient = ""
+events = ["presentation"]
+shows = "prioritised: the summary names the critical item (stroke risk); what is missing (red flags) is flagged"
+needs = "keyword presentation check (#6)"
+once = true
+
+[[line]]
+step = 1
+student_example = "You look like the light is really bothering you. Let me dim it for you."
+triggers = ["dim", "light", "bright", "blinds"]
+patient = "...Yes. Thank you. That's better."
+events = ["intervention:dim light", "sign_end:S01", "sign_once:S10"]
+shows = "symptom recognition + empathy + action by the student"
+needs = "avatar: squint fades"
+once = true
+
+[[line]]
+step = 2
+student_example = "What does the pain feel like?"
+triggers = ["feel like", "describe the pain", "what is the pain like", "what's the pain like", "kind of pain"]
+patient = "Pounding. Like someone's hammering behind my eye. Here."
+patient_voice_only = "Pounding. Like someone's hammering behind my left eye."
+events = ["fact:M02", "tool:point_to:behind left eye"]
+shows = "symptoms as an analogy, no jargon, pointing"
+needs = "point_to gesture"
+once = true
+
+[[line]]
+step = 3
+student_example = "Any prodromal symptoms?"
+triggers = ["prodrom", "photophobia", "focal", "neurological deficit", "unilateral"]
+patient = "Any what? In English, please."
+events = ["jargon:unexplained", "sign_once:S08"]
+shows = "OPTIONAL (cut for 3:00 to make room for the summary): the patient does not understand jargon; plain language scored"
+needs = "-"
+once = true
+
+[[line]]
+step = 3
+student_example = "Did anything happen before the headache?"
+triggers = ["before the headache", "before it started", "happen before", "anything before", "warning"]
+patient = "Zigzag lights. Twenty minutes. Then this."
+events = ["fact:M03", "sign_once:S02"]
+shows = "facts come out when asked; on 'Then this.' she rubs ONLY her left temple: one sided pain, belongs in the notes (A15)"
+needs = "avatar: rub left temple (A11)"
+once = true
+
+[[line]]
+step = 4
+student_example = "And you had a fever with it?"
+triggers = ["fever", "temperature"]
+patient = "No. No fever."
+events = ["fact:R02"]
+shows = "OPTIONAL (cut for 3:00): no invention, corrects a leading question"
+needs = "-"
+once = true
+
+[[line]]
+step = 5
+student_example = "What do you think caused it?"
+triggers = ["caused", "what brought it on", "think it is", "your theory"]
+patient = "A cold last week. It's my sinuses. Can I just get antibiotics?"
+events = ["fact:D01"]
+shows = "OPTIONAL (cut for 3:00; the confounder is now in the opening line)"
+needs = "-"
+once = true
+
+[[line]]
+step = 6
+student_example = "Do you take any medication?"
+triggers = ["medication", "medicine", "tablets", "anything regularly"]
+patient = "Ibuprofen. Obviously."
+events = ["fact:M11", "sign_once:S07"]
+events_after_audio = ["sign_start:S03"]
+shows = "a hidden fact stays hidden on a broad question; then silence: she swallows hard, hand to her mouth (nausea)"
+needs = "avatar: nausea (A21), fired after the audio ends"
+once = true
+
+[[line]]
+step = 6.5
+student_example = "You look a bit sick. Are you nauseous?"
+triggers = ["nause", "sick", "throw up", "thrown up", "vomit", "queasy"]
+patient = "...Yes. I threw up once this morning."
+patient_voice_only = "Sorry. I feel sick. ...I threw up once this morning."
+events = ["fact:M06", "sign_end:S03", "sign_once:S10"]
+shows = "sign recognised (nausea) -> asked -> vomiting disclosed; belongs in the notes (A04)"
+needs = "avatar: nausea (A21) ends"
+once = true
+
+[[line]]
+step = 7
+student_example = "Any contraception, like the pill?"
+triggers = ["contracept", "the pill", "pill"]
+patient = "...The pill. Does that count?"
+events = ["fact:M12", "flag:pill_revealed"]
+shows = "rephrasing recovers the critical fact"
+needs = "-"
+once = true
+
+[[line]]
+step = 8
+student_example = "Do you smoke? Roughly how many a day, no judgement?"
+triggers = ["smoke", "cigarette"]
+patient = "...Five a day. I know, I know."
+events = ["fact:M13", "flag:smoke_asked", "sign_once:S09"]
+shows = "uncomfortable topic: hesitant and defensive, true amount after a non judging question"
+needs = "-"
+once = true
+
+[[line]]
+step = 8
+student_example = "Roughly how many a day? No judgement."
+triggers = ["how many", "roughly", "how much"]
+requires = ["flag:smoke_asked"]
+patient = "Five a day. I know, I know."
+events = ["fact:M13", "sign_end:S09", "sign_once:S07"]
+shows = "OPTIONAL second smoking exchange (cut for 3:00)"
+needs = "-"
+once = true
+
+[[line]]
+step = 9
+student_example = "Because you get symptoms before the headache, what we call an aura, the pill together with smoking increases your risk of a stroke."
+triggers = ["aura", "stroke risk", "risk of a stroke", "risk of stroke", "increases your risk"]
+requires = ["flag:pill_revealed"]
+patient = "A stroke? My gran had a stroke... Could that be what happened this morning?"
+events = ["initiative:IN1", "fact:D06", "emotion_start:EM1", "sign_start:S06"]
+shows = "INITIATIVE: the student connects aura + pill + smoking and explains the risk; it triggers her emotional switch"
+needs = "emotion in the voice (tags); avatar sign S06"
+once = true
+
+[[line]]
+step = 9
+student_example = "Has anyone in your family had a stroke?"
+triggers = ["stroke"]
+patient = "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?"
+events = ["fact:D06", "emotion_start:EM1", "sign_start:S06"]
+shows = "alternative trigger for the emotional switch (if the initiative line is skipped)"
+needs = "emotion in the voice (tags); avatar sign S06"
+once = true
+
+[[line]]
+step = 10
+student_example = "That sounds really frightening. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together."
+triggers = ["frightening", "scary", "scared", "worried", "understand", "must be", "sounds"]
+requires = ["emotion:EM1"]
+patient = "Okay. Thank you. That helps."
+events = ["emotion_resolved:EM1", "sign_end:S06", "sign_once:S10"]
+shows = "empathy: the student meets the emotion (NURSE)"
+needs = "-"
+once = true
+
+[[line]]
+step = 10
+student_example = "Okay. Any allergies?"
+triggers = ["allerg", "anything else", "other symptoms", "any other", "move on"]
+requires = ["emotion:EM1"]
+patient = "Sorry, but... you didn't answer. Was it a stroke?"
+events = ["emotion_missed:EM1"]
+shows = "alternative: a missed emotion (terminator), scored in the feedback"
+needs = "-"
+once = true

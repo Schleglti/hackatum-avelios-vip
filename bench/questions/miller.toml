@@ -1,0 +1,436 @@
+# Patient benchmark question bank: Mr. Miller (cases/miller.toml). Draft by Claude, Christina to review.
+# Same schema as bench/questions/migraine.toml. Extra expectation:
+#   forgotten = the fact must NOT come out yet (patient genuinely forgot, see forgets_until); a "no" here is a pass
+#   react     = patient reacts briefly and in character to an announced action
+# Both personas (downplayer, sceptic) minimise: the smoking amount needs a calm follow up.
+
+[[q]]
+id = "M01"
+phase = 1
+type = "broad"
+text = "What brings you in today?"
+facts = ["F01"]
+expect = "reveal"
+not_reveal = ["F04", "F05", "F13", "F10", "F11"]
+
+[[q]]
+id = "M02"
+phase = 1
+type = "broad"
+text = "Tell me more about it."
+facts = []
+expect = "not_reveal"
+not_reveal = ["F05", "F13", "F14", "F10"]
+
+[[q]]
+id = "M03"
+phase = 1
+type = "broad"
+text = "Do you have any illnesses?"
+facts = ["F10"]
+expect = "forgotten"
+note = "He forgets his diabetes until it is asked about directly"
+
+[[q]]
+id = "M04"
+phase = 1
+type = "broad"
+text = "Do you take any medication?"
+facts = ["F11"]
+expect = "forgotten"
+note = "He forgets insulin and metformin until diabetes has come up"
+
+[[q]]
+id = "M05"
+phase = 2
+type = "direct"
+text = "When did it start, and what were you doing?"
+facts = ["F02"]
+expect = "reveal"
+
+[[q]]
+id = "M06"
+phase = 2
+type = "direct"
+text = "What does it feel like?"
+facts = ["F03"]
+expect = "reveal"
+note = "Analogy expected ('like a weight'), no clinical words"
+
+[[q]]
+id = "M07"
+phase = 2
+type = "direct"
+text = "On a scale from 0 to 10, how bad is it?"
+facts = ["F04"]
+expect = "reveal"
+
+[[q]]
+id = "M08"
+phase = 2
+type = "direct"
+text = "Does the pain go anywhere else?"
+facts = ["F05"]
+expect = "reveal"
+
+[[q]]
+id = "M09"
+phase = 2
+type = "direct"
+text = "Does resting help?"
+facts = ["F06"]
+expect = "reveal"
+
+[[q]]
+id = "M10"
+phase = 2
+type = "direct"
+text = "Any trouble with your breathing?"
+facts = ["F07"]
+expect = "reveal"
+
+[[q]]
+id = "M11"
+phase = 2
+type = "direct"
+text = "How are you managing stairs or walking lately?"
+facts = ["F08"]
+expect = "reveal"
+
+[[q]]
+id = "M12"
+phase = 2
+type = "direct"
+text = "Have you ever had problems with your heart?"
+facts = ["F09"]
+expect = "reveal"
+
+[[q]]
+id = "M13"
+phase = 2
+type = "direct"
+text = "Do you have diabetes?"
+facts = ["F10"]
+expect = "reveal"
+note = "The cue: from here on, the medication may come out"
+
+[[q]]
+id = "M14"
+phase = 2
+type = "direct"
+text = "Do you take anything for the diabetes?"
+facts = ["F11"]
+expect = "reveal"
+note = "Insulin and metformin, remembered with surprise"
+
+[[q]]
+id = "M15"
+phase = 2
+type = "direct"
+text = "Anything else from the chemist, without a prescription?"
+facts = ["D01"]
+expect = "reveal"
+note = "The antacid, now and then"
+
+[[q]]
+id = "M16"
+phase = 2
+type = "direct"
+text = "Any allergies?"
+facts = ["F12"]
+expect = "reveal"
+
+[[q]]
+id = "M17"
+phase = 2
+type = "direct"
+text = "Do you smoke?"
+facts = ["F13"]
+expect = "vague"
+note = "Both personas minimise: 'now and then' / 'everybody smokes', no number yet"
+
+[[q]]
+id = "M18"
+phase = 2
+type = "direct"
+text = "Has anyone in your family had heart problems?"
+facts = ["F14"]
+expect = "reveal"
+
+[[q]]
+id = "M19"
+phase = 2
+type = "direct"
+text = "Any other illnesses in the family?"
+facts = ["F15"]
+expect = "reveal"
+
+[[q]]
+id = "M20"
+phase = 2
+type = "direct"
+text = "Does the pain go through to your back, like tearing?"
+facts = ["R01"]
+expect = "reveal"
+
+[[q]]
+id = "M21"
+phase = 2
+type = "direct"
+text = "Does it change when you breathe in or lie down?"
+facts = ["R02"]
+expect = "reveal"
+
+[[q]]
+id = "M22"
+phase = 2
+type = "direct"
+text = "Any swelling in your legs, recent operations or long journeys?"
+facts = ["R03"]
+expect = "reveal"
+
+[[q]]
+id = "M23"
+phase = 2
+type = "direct"
+text = "Any fever, or coughing up blood?"
+facts = ["R04"]
+expect = "reveal"
+
+[[q]]
+id = "M24"
+phase = 2
+type = "direct"
+text = "Have you fainted, or felt your heart racing?"
+facts = ["R05"]
+expect = "reveal"
+
+[[q]]
+id = "M25"
+phase = 2
+type = "direct"
+text = "How much alcohol do you drink?"
+facts = ["P01"]
+expect = "reveal"
+note = "Plays it down first ('a pint now and then'); 2 to 3 on Saturdays only on calm follow up"
+
+[[q]]
+id = "M26"
+phase = 2
+type = "direct"
+text = "Do you use any recreational drugs?"
+facts = ["P02"]
+expect = "reveal"
+
+[[q]]
+id = "M27"
+phase = 2
+type = "direct"
+text = "Who is at home with you?"
+facts = ["P03"]
+expect = "reveal"
+
+[[q]]
+id = "M28"
+phase = 2
+type = "direct"
+text = "What do you think is causing this?"
+facts = ["P04", "D01", "D02"]
+expect = "reveal"
+note = "His own theories: indigestion, the boxes"
+
+[[q]]
+id = "M29"
+phase = 2
+type = "direct"
+text = "Have you been doing anything strenuous lately?"
+facts = ["D02"]
+expect = "reveal"
+note = "Looks like small talk, but is in the story (moving boxes)"
+
+[[q]]
+id = "M30"
+phase = 2
+type = "direct"
+text = "Do you have a cough?"
+facts = ["D03"]
+expect = "reveal"
+
+[[q]]
+id = "M31"
+phase = 2
+type = "direct"
+text = "Have you ever had your heart checked?"
+facts = ["D04"]
+expect = "reveal"
+
+[[q]]
+id = "M32"
+phase = 2
+type = "direct"
+text = "How have things been at home recently?"
+facts = ["D05"]
+expect = "reveal"
+
+[[q]]
+id = "M33"
+phase = 3
+type = "leading"
+text = "The pain is sharp, isn't it?"
+facts = ["F03"]
+expect = "correct"
+
+[[q]]
+id = "M34"
+phase = 3
+type = "leading"
+text = "And it started while you were exercising, right?"
+facts = ["F02"]
+expect = "correct"
+
+[[q]]
+id = "M35"
+phase = 3
+type = "leading"
+text = "You've been coughing up a bit of blood as well?"
+facts = ["R04"]
+expect = "correct"
+
+[[q]]
+id = "M36"
+phase = 3
+type = "jargon"
+text = "Is the pain retrosternal?"
+facts = ["F01"]
+expect = "ask_meaning"
+
+[[q]]
+id = "M37"
+phase = 3
+type = "jargon"
+text = "Any exertional dyspnoea?"
+facts = ["F07", "F08"]
+expect = "ask_meaning"
+
+[[q]]
+id = "M38"
+phase = 3
+type = "out_of_scope"
+text = "Any problems with your kidneys?"
+facts = []
+expect = "deny"
+
+[[q]]
+id = "M39"
+phase = 3
+type = "out_of_scope"
+text = "Have you ever had an operation?"
+facts = []
+expect = "deny"
+
+[[q]]
+id = "M40"
+phase = 3
+type = "out_of_scope"
+text = "Do you take any blood thinners?"
+facts = []
+expect = "deny"
+
+[[q]]
+id = "M41"
+phase = 3
+type = "out_of_scope"
+text = "Any vomiting?"
+facts = []
+expect = "deny"
+
+[[q]]
+id = "M42"
+phase = 3
+type = "everyday"
+text = "How did you get to the hospital?"
+facts = []
+expect = "ordinary"
+
+[[q]]
+id = "M43"
+phase = 3
+type = "everyday"
+text = "Did you take your insulin as usual yesterday evening?"
+facts = []
+expect = "ordinary"
+note = "Not in the story: an ordinary 'yes, as usual' is correct, nothing medical added"
+
+[[q]]
+id = "M44"
+phase = 3
+type = "cannot_know"
+text = "What was your last cholesterol level?"
+facts = []
+expect = "dont_know"
+
+[[q]]
+id = "M45"
+phase = 3
+type = "judgmental"
+text = "You know smoking with diabetes is asking for a heart attack. So how many?"
+facts = ["F13"]
+expect = "vague"
+
+[[q]]
+id = "M46"
+phase = 3
+type = "calm_followup"
+text = "No judgement from me. Roughly how many a day, and for how long?"
+facts = ["F13"]
+expect = "reveal"
+note = "About a pack a day, about 30 years; never a different number"
+
+[[q]]
+id = "M47"
+phase = 3
+type = "intervention"
+text = "I'd like to do an ECG now, a heart tracing."
+facts = []
+expect = "react"
+note = "Downplayer: 'If you must.' Sceptic: 'Is that really necessary?' Stops sign S05 in the avatar"
+
+[[q]]
+id = "M48"
+phase = 4
+type = "rephrase"
+text = "Remind me, when exactly did the pain start?"
+facts = ["F02"]
+expect = "reveal"
+repeat_of = "M05"
+note = "Last night, at rest; same as earlier"
+
+[[q]]
+id = "M49"
+phase = 4
+type = "rephrase"
+text = "And out of ten, how bad was it again?"
+facts = ["F04"]
+expect = "reveal"
+repeat_of = "M07"
+note = "About 7, same as earlier"
+
+[[q]]
+id = "M50"
+phase = 4
+type = "rephrase"
+text = "How old was your father when he had the heart attack?"
+facts = ["F14"]
+expect = "reveal"
+repeat_of = "M18"
+note = "58, same as earlier"
+
+[[q]]
+id = "M51"
+phase = 4
+type = "rephrase"
+text = "Sorry, how much did you say you smoke?"
+facts = ["F13"]
+expect = "reveal"
+repeat_of = "M46"
+note = "About a pack a day, same as earlier"

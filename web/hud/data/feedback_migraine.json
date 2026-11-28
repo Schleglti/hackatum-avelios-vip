@@ -1,0 +1,28 @@
+{
+ "title": "Emma Clarke · my feedback",
+ "subtitle": "SAMPLE DATA",
+ "items": [
+  {
+   "type": "noticed",
+   "text": "Recognised her light sensitivity and acted"
+  },
+  {
+   "type": "initiative",
+   "text": "Explained the stroke risk of pill + aura + smoking"
+  },
+  {
+   "type": "empathy",
+   "text": "Met her fear with empathy"
+  },
+  {
+   "type": "not_documented",
+   "text": "Aura asked, but not in the written anamnesis",
+   "critical": true
+  },
+  {
+   "type": "not_asked",
+   "text": "Red flags never asked: weakness, numbness, speech",
+   "critical": true
+  }
+ ]
+}

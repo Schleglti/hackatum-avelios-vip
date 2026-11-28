@@ -1,0 +1,24 @@
+# Plain language scoring (student): medical terms the student might use with the patient, with a plain explanation.
+# A term counts as EXPLAINED if the same student turn also contains a plain explanation (e.g. "what we call an aura",
+# "light sensitivity, does light bother you?"). Unexplained terms are minor errors; the patient asking "what does that mean?"
+# confirms one. Drug and illness names the patient already uses ("the pill", "ibuprofen", "migraine") are fine.
+[terms]
+aura = "symptoms before the headache, like zigzag lights"
+prodromal = "warning signs before the headache"
+photophobia = "light sensitivity, light hurting the eyes"
+phonophobia = "noise sensitivity"
+unilateral = "on one side"
+"focal neurological deficit" = "weakness, numbness or trouble speaking"
+"combined oral contraceptive" = "the pill"
+"medication overuse" = "taking painkillers so often that they cause headaches"
+retrosternal = "behind the breastbone, in the middle of the chest"
+dyspnoea = "shortness of breath"
+dyspnea = "shortness of breath"
+radiating = "spreading to"
+exertional = "when you are active"
+"myocardial infarction" = "heart attack"
+"acute coronary syndrome" = "a problem with the blood supply to the heart"
+syncope = "fainting"
+palpitations = "your heart racing or pounding"
+diaphoresis = "sweating"
+"pack years" = "how much and how long you have smoked"

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>VIP ticker</title>
+<link rel="stylesheet" href="hud.css">
+<style>
+  /* Transparent overlay for OBS (browser source 1920x1080), bottom right so it does not collide with the top banner. */
+  .ticker { position: fixed; right: 28px; bottom: 28px; background: rgba(11,19,36,.88); border: 1px solid var(--line);
+            border-radius: 14px; padding: 14px 20px; min-width: 300px; font-size: 22px; line-height: 1.35; }
+  .row1 { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+  .q { font-weight: 700; } .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+  .ok .dot { background: var(--teal); } .bad .dot { background: var(--magenta); }
+  .ok .status { color: var(--teal); } .bad .status { color: var(--magenta); }
+  .row2 { color: var(--muted); font-size: 18px; margin-top: 4px; }
+  .persona { color: var(--muted); font-size: 16px; margin-top: 6px; letter-spacing: .04em; text-transform: uppercase; }
+</style></head>
+<body class="transparent">
+  <div class="ticker ok" id="t">
+    <div class="row1"><span class="q mono" id="q">Q 0</span><span class="status"><span class="dot"></span><span id="s">consistency ✓</span></span></div>
+    <div class="row2 mono" id="r2">invented 0 · contradicted 0</div>
+    <div class="persona" id="p"></div>
+  </div>
+<script>
+// Polls data/state.json (written live by the fact gating server #14 / the consistency monitor #5).
+// Format: {"turn": 7, "invented": 0, "contradicted": 0, "persona": "Emma Clarke · pragmatist · uncut"}
+const url = new URLSearchParams(location.search).get("state") || "data/state.json";
+async function tick() {
+  try {
+    const s = await (await fetch(url + "?t=" + Date.now())).json();
+    const bad = (s.invented || 0) + (s.contradicted || 0) > 0;
+    document.getElementById("t").className = "ticker " + (bad ? "bad" : "ok");
+    document.getElementById("q").textContent = "Q " + (s.turn ?? 0);
+    document.getElementById("s").textContent = bad ? "check flagged" : "consistency ✓";
+    document.getElementById("r2").textContent = `invented ${s.invented || 0} · contradicted ${s.contradicted || 0}`;
+    document.getElementById("p").textContent = s.persona || "";
+  } catch (e) { /* keep last state; file may be mid write */ }
+}
+tick(); setInterval(tick, 500);
+</script>
+</body></html>

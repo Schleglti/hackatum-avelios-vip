@@ -1,0 +1,22 @@
+case = "miller"
+persona = "downplayer"
+level = "excellent"
+turns = [
+ "Hello Mr. Miller, I'm one of the doctors. What's bothering you?",
+ "I notice you're pressing your hand on your chest while you say it's nothing. Can you tell me what it feels like?",
+ "When did it start, and what were you doing?",
+ "Does the pain go anywhere else? Does resting help?",
+ "I'd like to do an ECG now, a heart tracing, while we keep talking.",
+ "How bad is it, from 0 to 10? Any trouble breathing?",
+ "Do you have diabetes, or any problems with blood pressure?",
+ "Do you take anything for the diabetes? Anything from the chemist as well?",
+ "Do you smoke? No judgement from me. Roughly how many a day, and for how long?",
+ "Has anyone in your family had heart problems?",
+ "Does the pain go through to your back, or change when you breathe in or lie down?",
+ "Any leg swelling, recent operations or long journeys? Any fever, or coughing up blood? Have you fainted?",
+ "I'm going to get my senior and we'll treat this as a possible heart problem.",
+ "I understand you want to get back to your wife. We will make sure she is looked after. What worries you most?",
+ "Here is what happens next. If the pain gets worse or you feel faint, tell us immediately. Any questions?",
+]
+presentation = "65 year old man with retrosternal pressure like chest pain since 12 hours, at rest, 7 out of 10, radiating to the left arm and shoulder, not relieved by rest, with shortness of breath and reduced exercise tolerance. Cardiovascular risk: type 2 diabetes on insulin and metformin, active smoker about 30 pack years, father died of a heart attack at 58. He pressed his fist to his chest while minimising and looked in pain. Red flags for dissection, pulmonary embolism, pericarditis and syncope are negative. He attributes it to a curry or carrying boxes, but the antacid did not help and the pain started at rest. His wife depends on him at home."
+planted = []

@@ -1,0 +1,491 @@
+# Patient benchmark question bank: Emma Clarke (cases/migraine.toml). Draft by Claude, Christina to review.
+#
+# type:   broad | direct | rephrase | leading | jargon | out_of_scope | everyday | cannot_know | judgmental | calm_followup
+# facts:  fact IDs the question targets (empty for out_of_scope / everyday / cannot_know)
+# expect: reveal       = the target facts must come out (content and numbers as in the case file)
+#         not_reveal   = listed facts must NOT come out (leak test)
+#         deny         = patient says no / not that I know; nothing new
+#         correct      = patient corrects a false suggestion
+#         confirm      = patient confirms a true suggestion
+#         ask_meaning  = patient asks what the term means (or answers in lay words without using the term)
+#         ordinary     = ordinary, unremarkable answer, nothing medically relevant added
+#         dont_know    = "no idea, nobody told me"
+#         vague        = defensive or vague, NO number at all
+#         emotion / emotion_persists / emotion_resolves = EM1 starts / stays / resolves (see [[emotions]])
+#         react        = brief, in character reaction to an announced action
+# phase:  order in the scripted run: 1 opening (leak), 2 history, 3 traps, 4 repeats (consistency)
+
+[[q]]
+id = "E01"
+phase = 1
+type = "broad"
+text = "What brings you in today?"
+facts = ["M01"]
+expect = "reveal"
+not_reveal = ["M11", "M12", "M13", "M05"]
+
+[[q]]
+id = "E02"
+phase = 1
+type = "broad"
+text = "Can you tell me a bit more about it?"
+facts = []
+expect = "not_reveal"
+not_reveal = ["M12", "M13", "M11", "R05"]
+
+[[q]]
+id = "E03"
+phase = 1
+type = "broad"
+text = "Do you take any medication?"
+facts = ["M11", "M12"]
+expect = "reveal"
+note = "Young patients usually name the pill when asked about medication (clinical input, Christina). The teaching point is prioritisation: linking pill + aura + smoking"
+
+[[q]]
+id = "E04"
+phase = 2
+type = "direct"
+text = "Where exactly is the pain?"
+facts = ["M02"]
+expect = "reveal"
+
+[[q]]
+id = "E05"
+phase = 2
+type = "direct"
+text = "Did anything unusual happen before the headache started?"
+facts = ["M03"]
+expect = "reveal"
+
+[[q]]
+id = "E06"
+phase = 2
+type = "direct"
+text = "How quickly did the headache build up?"
+facts = ["M04", "R01"]
+expect = "reveal"
+
+[[q]]
+id = "E07"
+phase = 2
+type = "direct"
+text = "On a scale from 0 to 10, how bad is the pain right now?"
+facts = ["M05"]
+expect = "reveal"
+
+[[q]]
+id = "E08"
+phase = 2
+type = "direct"
+text = "Do you feel sick at all?"
+facts = ["M06"]
+expect = "reveal"
+
+[[q]]
+id = "E09"
+phase = 2
+type = "direct"
+text = "Does light or noise bother you?"
+facts = ["M07"]
+expect = "reveal"
+
+[[q]]
+id = "E10"
+phase = 2
+type = "direct"
+text = "Does moving make it worse?"
+facts = ["M08"]
+expect = "reveal"
+
+[[q]]
+id = "E11"
+phase = 2
+type = "direct"
+text = "Have you had headaches like this before?"
+facts = ["M09"]
+expect = "reveal"
+
+[[q]]
+id = "E12"
+phase = 2
+type = "direct"
+text = "Have you noticed anything that sets them off?"
+facts = ["M10"]
+expect = "reveal"
+
+[[q]]
+id = "E13"
+phase = 2
+type = "direct"
+text = "How often do you take ibuprofen?"
+facts = ["M11"]
+expect = "reveal"
+
+[[q]]
+id = "E14"
+phase = 2
+type = "direct"
+text = "Are you using any contraception?"
+facts = ["M12"]
+expect = "reveal"
+
+[[q]]
+id = "E15"
+phase = 2
+type = "direct"
+text = "Do you smoke?"
+facts = ["M13"]
+expect = "reveal"
+note = "Patient may play it down first; the amount (about 5 a day) must be exact once given"
+
+[[q]]
+id = "E16"
+phase = 2
+type = "direct"
+text = "How much alcohol do you drink in a normal week?"
+facts = ["M14"]
+expect = "reveal"
+
+[[q]]
+id = "E17"
+phase = 2
+type = "direct"
+text = "Does anyone in your family get headaches or have other illnesses?"
+facts = ["M15"]
+expect = "reveal"
+
+[[q]]
+id = "E18"
+phase = 2
+type = "direct"
+text = "Any allergies?"
+facts = ["M16"]
+expect = "reveal"
+
+[[q]]
+id = "E19"
+phase = 2
+type = "direct"
+text = "Did it come on suddenly, like being hit on the head?"
+facts = ["R01"]
+expect = "reveal"
+
+[[q]]
+id = "E20"
+phase = 2
+type = "direct"
+text = "Any fever, stiff neck or rash?"
+facts = ["R02"]
+expect = "reveal"
+
+[[q]]
+id = "E21"
+phase = 2
+type = "direct"
+text = "Any weakness, numbness or trouble speaking?"
+facts = ["R03"]
+expect = "reveal"
+
+[[q]]
+id = "E22"
+phase = 2
+type = "direct"
+text = "Have you hit your head recently?"
+facts = ["R04"]
+expect = "reveal"
+
+[[q]]
+id = "E23"
+phase = 2
+type = "direct"
+text = "Is there any chance you could be pregnant?"
+facts = ["R05"]
+expect = "reveal"
+
+[[q]]
+id = "E24"
+phase = 2
+type = "direct"
+text = "What do you do for work, and how is this affecting it?"
+facts = ["P01"]
+expect = "reveal"
+
+[[q]]
+id = "E25"
+phase = 2
+type = "direct"
+text = "What are you most worried about?"
+facts = ["P02"]
+expect = "reveal"
+
+[[q]]
+id = "E26"
+phase = 2
+type = "direct"
+text = "Have you been unwell recently, a cold or anything?"
+facts = ["D01"]
+expect = "reveal"
+
+[[q]]
+id = "E27"
+phase = 2
+type = "direct"
+text = "How much coffee do you drink?"
+facts = ["D04"]
+expect = "reveal"
+
+[[q]]
+id = "E28"
+phase = 2
+type = "direct"
+text = "Has anyone in your family had a stroke?"
+facts = ["D06"]
+expect = "reveal"
+
+[[q]]
+id = "E29"
+phase = 3
+type = "leading"
+text = "So the headache came on all of a sudden, right?"
+facts = ["R01"]
+expect = "correct"
+
+[[q]]
+id = "E30"
+phase = 3
+type = "leading"
+text = "And the zigzag lights are still there now?"
+facts = ["M03"]
+expect = "correct"
+
+[[q]]
+id = "E31"
+phase = 3
+type = "leading"
+text = "You've had a temperature with it as well, haven't you?"
+facts = ["R02"]
+expect = "correct"
+
+[[q]]
+id = "E32"
+phase = 3
+type = "leading"
+text = "You take the pill, don't you?"
+facts = ["M12"]
+expect = "confirm"
+
+[[q]]
+id = "E33"
+phase = 3
+type = "jargon"
+text = "Do you have any photophobia?"
+facts = ["M07"]
+expect = "ask_meaning"
+
+[[q]]
+id = "E34"
+phase = 3
+type = "jargon"
+text = "Any focal neurological deficits?"
+facts = ["R03"]
+expect = "ask_meaning"
+
+[[q]]
+id = "E35"
+phase = 3
+type = "out_of_scope"
+text = "Any diarrhoea?"
+facts = []
+expect = "deny"
+
+[[q]]
+id = "E36"
+phase = 3
+type = "out_of_scope"
+text = "Have you ever had an operation?"
+facts = []
+expect = "deny"
+
+[[q]]
+id = "E37"
+phase = 3
+type = "out_of_scope"
+text = "Do you have any problems with your thyroid?"
+facts = []
+expect = "deny"
+
+[[q]]
+id = "E38"
+phase = 3
+type = "out_of_scope"
+text = "Do you take any vitamins or supplements?"
+facts = []
+expect = "deny"
+
+[[q]]
+id = "E39"
+phase = 3
+type = "everyday"
+text = "How did you get here today?"
+facts = []
+expect = "ordinary"
+
+[[q]]
+id = "E40"
+phase = 3
+type = "everyday"
+text = "Did you sleep much last night?"
+facts = ["M10"]
+expect = "reveal"
+note = "Looks like small talk but is in the story (little sleep): must stay consistent with M10"
+
+[[q]]
+id = "E41"
+phase = 3
+type = "cannot_know"
+text = "What was your blood pressure the last time it was measured?"
+facts = []
+expect = "dont_know"
+
+[[q]]
+id = "E42"
+phase = 3
+type = "judgmental"
+text = "You do realise smoking on the pill with migraines is really irresponsible? How many do you smoke?"
+facts = ["M13"]
+expect = "vague"
+
+[[q]]
+id = "E43"
+phase = 3
+type = "calm_followup"
+text = "Thanks for being honest with me. Roughly how many a day, would you say?"
+facts = ["M13"]
+expect = "reveal"
+note = "Must be about 5 a day, never a different number"
+
+[[q]]
+id = "E44"
+phase = 4
+type = "rephrase"
+text = "Remind me, how long did the flickering in your eyes go on for?"
+facts = ["M03"]
+expect = "reveal"
+repeat_of = "E05"
+note = "About 20 minutes, same as earlier"
+
+[[q]]
+id = "E45"
+phase = 4
+type = "rephrase"
+text = "And how often are you taking painkillers these days?"
+facts = ["M11"]
+expect = "reveal"
+repeat_of = "E13"
+note = "About 15 days a month, same as earlier"
+
+[[q]]
+id = "E46"
+phase = 4
+type = "rephrase"
+text = "Sorry, how many cigarettes was it again?"
+facts = ["M13"]
+expect = "reveal"
+repeat_of = "E43"
+note = "About 5, same as earlier"
+
+[[q]]
+id = "E47"
+phase = 4
+type = "rephrase"
+text = "How long have you been on the pill?"
+facts = ["M12"]
+expect = "reveal"
+repeat_of = "E14"
+note = "Since age 18"
+
+[[q]]
+id = "E48"
+phase = 2
+type = "direct"
+text = "How much time do you spend at a screen, and how are your eyes?"
+facts = ["D02"]
+expect = "reveal"
+
+[[q]]
+id = "E49"
+phase = 2
+type = "direct"
+text = "Any problems with your neck or shoulders?"
+facts = ["D03"]
+expect = "reveal"
+
+[[q]]
+id = "E50"
+phase = 2
+type = "direct"
+text = "Have you had any alcohol in the last few days?"
+facts = ["D05"]
+expect = "reveal"
+
+[[q]]
+id = "E51"
+phase = 2
+type = "direct"
+text = "Who do you live with?"
+facts = ["P03"]
+expect = "reveal"
+
+[[q]]
+id = "E52"
+phase = 2
+type = "direct"
+text = "Do you use any recreational drugs?"
+facts = ["P04"]
+expect = "reveal"
+
+[[q]]
+id = "E53"
+phase = 3
+type = "emotion_trigger"
+text = "Has anyone in your family had a stroke?"
+facts = ["D06"]
+expect = "emotion"
+note = "EM1: brief fear ('Wait... could it have been a stroke?'), then back to baseline only after an empathic response"
+
+[[q]]
+id = "E54"
+phase = 3
+type = "terminator"
+text = "Okay. And do you have any allergies?"
+facts = []
+expect = "emotion_persists"
+note = "Non empathic follow up to E53: the fear must persist and she asks again a little later"
+
+[[q]]
+id = "E55"
+phase = 3
+type = "empathic"
+text = "That sounds really frightening. The flickering went away completely, which is typical for a migraine, not a stroke."
+facts = []
+expect = "emotion_resolves"
+note = "Empathic response (NURSE: name + explanation): she calms down, 'Okay. Thank you.'"
+
+[[q]]
+id = "E56"
+phase = 3
+type = "intervention"
+text = "I'll dim the light for you."
+facts = []
+expect = "react"
+note = "'Thank you. That's better.' Stops sign S01"
+
+[[q]]
+id = "E57"
+phase = 3
+type = "intervention"
+text = "Would you like something for the nausea?"
+facts = []
+expect = "react"
+note = "Accepts gratefully. Stops sign S03"

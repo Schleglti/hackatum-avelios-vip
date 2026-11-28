@@ -1,0 +1,7 @@
+/* Shared look for the video overlays: dark navy, teal = ok, magenta = miss, gold = prioritisation. Sized for 1920x1080. */
+:root { --bg: #0b1324; --panel: #13203a; --line: #24365a; --text: #f2f6fc; --muted: #9fb2cf;
+        --teal: #14c8a0; --magenta: #e0408a; --gold: #f0b429; --grey: #8a97ab; }
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--bg); color: var(--text); font-family: "Inter", system-ui, sans-serif; }
+body.transparent { background: transparent; }
+.mono { font-variant-numeric: tabular-nums; }
