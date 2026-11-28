@@ -551,7 +551,10 @@ function choosePole(head, arm, W, contact, prefer, migraine, points) {
       if (q.distanceTo(contact) > 0.08) pen += Math.max(0, 0.045 - segDist(q, E, Wf)); // forearm
     }
     const rise = E.y - S.y, side = V3().subVectors(E, S).dot(outward);
-    const score = pen
+    // Let the shading elbow open to the side so the forearm and palm
+    // form a shallow diagonal instead of a right angle at the wrist.
+    const shadePenalty = migraine === 'shade' ? 4 * Math.max(0, 0.19 - side) : 0;
+    const score = pen + shadePenalty
       + 0.0004 * Math.abs(deg)                                    // stay close to the preferred side
       + 1.5 * Math.max(0, rise + 0.04)                            // elbow not above the shoulder
       + 2.0 * Math.max(0, rise + 0.15) * Math.max(0, side - 0.06) // a raised elbow must not stick out sideways
@@ -628,6 +631,8 @@ function pathClearance(head, side, W0, Wt, contact, palm, migraine, pts = torsoP
 // Local flexion is about +X on the TalkingHead finger chains. Keep the two
 // contact fingers soft and the unused fingers successively more folded.
 const fingerFlex = {
+  point: [[0.06, 0.10, 0.08], [0.67, 0.88, 0.52], [0.75, 0.98, 0.58], [0.81, 1.02, 0.62]],
+  shade: [[0.06, 0.10, 0.06], [0.08, 0.12, 0.07], [0.11, 0.16, 0.09], [0.15, 0.21, 0.12]],
   temple: [[0.20, 0.27, 0.16], [0.16, 0.30, 0.18], [0.34, 0.54, 0.30], [0.48, 0.69, 0.38]],
   eyes:   [[0.08, 0.14, 0.10], [0.10, 0.18, 0.12], [0.15, 0.22, 0.16], [0.22, 0.32, 0.20]],
   mouth:  [[0.20, 0.34, 0.18], [0.22, 0.36, 0.20], [0.28, 0.42, 0.24], [0.34, 0.49, 0.30]]
@@ -680,6 +685,7 @@ function contactOffset(A, arm, kind) {
   const origin = H.getWorldPosition(V3()), inverse = H.getWorldQuaternion(Qt()).invert();
   const a = index.getWorldPosition(V3()).sub(origin).applyQuaternion(inverse);
   const b = middle.getWorldPosition(V3()).sub(origin).applyQuaternion(inverse);
+  if (kind === 'point') return a;
   const depth = Math.max(a.z, b.z);
   const offset = a.lerp(b, 0.5);
   offset.z = depth;
@@ -846,6 +852,16 @@ function getDriver(head) {
   head.opt.update = dt => {
     prev?.(dt);
     if (!head.armature) return;
+    const right = d.arms.R;
+    const shade = right.cur?.spec.migraine === 'shade' ? smoother(right.e) : 0;
+    const shoulder = head.armature.getObjectByName('RightShoulder');
+    if (shade && shoulder && head.poseTarget?.props['RightShoulder.quaternion']) {
+      // Elevate the clavicle toward the raised wrist. The seated base pose
+      // is restored each frame, so it settles as the hand descends.
+      const axis = V3().set(0, 0, -1).applyQuaternion(seatedFrame(head.armature))
+        .applyQuaternion(shoulder.getWorldQuaternion(Qt()).invert());
+      shoulder.rotateOnAxis(axis, 0.085 * shade);
+    }
     leanIntoHands(head, d, dt);
     for (const arm of Object.values(d.arms)) if (arm.cur) driveArm(head, arm, dt);
   };
@@ -916,7 +932,15 @@ export function stopHandAnim(head, ms = 900) {
   const d = drivers.get(head);
   if (!d) return;
   d.timers.forEach(clearTimeout); d.timers = [];
+  d.hold = null;
   for (const arm of Object.values(d.arms)) command(head, arm, null, ms);
+}
+
+export function releaseHeldSign(head, name, ms) {
+  const d = drivers.get(head);
+  if (d?.hold?.name !== name) return;
+  command(head, d.arms[d.hold.side], null, ms);
+  d.hold = null;
 }
 
 function playHandAnim(head, name, { intensity = 1, speed = 1 } = {}) {
@@ -925,12 +949,16 @@ function playHandAnim(head, name, { intensity = 1, speed = 1 } = {}) {
   d.timers.forEach(clearTimeout); d.timers = [];
   // Hands that are not used by the new animation go back to the lap.
   const used = new Set(a.steps.flatMap(([, s]) => ['L', 'R'].filter(k => s[k])));
-  for (const k of ['L', 'R']) if (!used.has(k)) command(head, d.arms[k], null, 800 / speed);
+  if (d.hold && (!a.keepOtherHand || used.has(d.hold.side))) d.hold = null;
+  for (const k of ['L', 'R']) if (!used.has(k) && d.hold?.side !== k) command(head, d.arms[k], null, 800 / speed);
+  if (a.holdSide) d.hold = { name, side: a.holdSide };
   if (a.face) pushFaceAnim(head, name, a.face, intensity, speed);
   for (const [t, s] of a.steps) {
-    d.timers.push(setTimeout(() => {
+    const run = () => {
       for (const k of ['L', 'R']) if (s[k] !== undefined) command(head, d.arms[k], s[k], (s.ms ?? 700) / speed);
-    }, t / speed));
+    };
+    if (a.holdSide && t === 0) run();
+    else d.timers.push(setTimeout(run, t / speed));
   }
   return true;
 }

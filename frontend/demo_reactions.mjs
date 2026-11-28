@@ -108,17 +108,26 @@ export function behaviorFor(audioId) {
  * the LEFT temple: only the left side hurts (one sided pain, A11).
  */
 export function registerDemoHandAnims(HAND_ANIMS) {
+  HAND_ANIMS.shieldLight = {
+    holdSide: 'R',
+    steps: [[0, { R: { b: 'Head', o: [0.030, 0.126, 0.153], f: [0.96, 0.22, -0.04],
+      p: [0.18, -0.88, -0.43], ray: false, migraine: 'shade' }, ms: 920 }]]
+  };
+  // Use the existing nausea reach and facial timeline; the dialogue supplies the release.
+  HAND_ANIMS.nauseaHeld = { ...HAND_ANIMS.handOverMouth, holdSide: 'R', steps: HAND_ANIMS.handOverMouth.steps.slice(0, 1) };
   const leftTemple = { b: 'Head', o: [0.079, 0.110, 0.057], f: [-0.18, 0.78, -0.58], p: [-0.91, -0.06, -0.40], migraine: 'temple' };
   HAND_ANIMS.templeRubLeft = {   // A11: 2 to 3 small circles, about 2 s, left side of the face tenser
     face: { dt: [400, 1800, 700], vs: {
       browDownLeft: [0.45, 0.45, 0], browDownRight: [0.2, 0.2, 0], eyeSquintLeft: [0.35, 0.35, 0], eyeSquintRight: [0.12, 0.12, 0],
       eyeBlinkLeft: [0.3, 0.3, 0], headRotateZ: [-0.03, -0.03, 0]
     }},
+    keepOtherHand: true,
     steps: [[0, { L: { ...leftTemple, rub: { y: 0.006, z: 0.004, hz: 1.2 } }, ms: 750 }], [2400, { L: null, ms: 950 }]]
   };
   HAND_ANIMS.touchLeftTemple = { // A14 "Here.": fingers on the left temple, behind the eye, held 1.5 s
     face: { dt: [350, 1500, 600], vs: { browDownLeft: [0.35, 0.35, 0], eyeSquintLeft: [0.3, 0.3, 0] } },
-    steps: [[0, { L: leftTemple, ms: 650 }], [2100, { L: null, ms: 900 }]]
+    keepOtherHand: true,
+    steps: [[0, { L: { ...leftTemple, migraine: 'point' }, ms: 650 }], [2100, { L: null, ms: 900 }]]
   };
 }
 

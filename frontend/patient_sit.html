@@ -85,7 +85,7 @@
     import { TalkingHead } from "talkinghead";
     import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
     import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims } from "./demo_reactions.mjs";
-    import { HAND_ANIMS } from "./patient_anims.mjs";
+    import { HAND_ANIMS, releaseHeldSign, stopHandAnim } from "./patient_anims.mjs";
     import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView, waitForPose }
       from "./patient_anims.mjs";
 
@@ -201,7 +201,6 @@
       'sign_start:S01': 'photophobia',                    // A10 light sensitivity (face)
       'sign_once:S02': 'templeRubLeft',                   // A11 rubs ONLY the left temple, on "Then this."
       'tool:point_to:behind left eye': 'touchLeftTemple', // A14 "Here." (behind the left eye)
-      'sign_start:S03': 'handOverMouth',                  // A21 nausea, after "Ibuprofen. Obviously."
       'sign_once:S08': 'confused',                        // A15 confusion at jargon
     };
     const logEl = document.getElementById('log'), subs = document.getElementById('subs');
@@ -219,8 +218,35 @@
     let muteUntil = 0;                       // the microphone ignores speech until Emma has finished
     let lastPatient = '';                    // Emma's last line (to ignore it if the mic picks it up)
     const mic = { pause() {}, resume() {} }; // set to the speech listener below
+    let lineVersion = 0, afterTimer, heldCue;
+    function lowerHand(name) {
+      if (!heldCue || heldCue.name !== name) return;
+      clearTimeout(heldCue.timer);
+      heldCue = null;
+      // Visual fallback only. Recognition and scoring belong to dialog events.
+      releaseHeldSign(head, name, (name === 'shieldLight' ? 850 : 980) / opts().speed);
+    }
+    function scheduleRelease(cue, remainingAudio = 0) {
+      clearTimeout(cue.timer);
+      cue.timer = setTimeout(() => {
+        if (heldCue === cue) lowerHand(cue.name);
+      }, remainingAudio + 10000);
+    }
+    function holdHand(name) {
+      if (heldCue) lowerHand(heldCue.name);
+      playPatientAnim(head, name, opts());
+      heldCue = { name, version: lineVersion };
+      scheduleRelease(heldCue);
+    }
     const fireEvent = ev => {
       log('event', ev);
+      if (ev === 'sign_start:S01') holdHand('shieldLight');
+      if (ev === 'sign_start:S03') holdHand('nauseaHeld');
+      if (ev === 'sign_end:S01') lowerHand('shieldLight');
+      if (ev === 'sign_end:S03') {
+        clearTimeout(afterTimer);
+        lowerHand('nauseaHeld');
+      }
       if (EVENT_ANIMS[ev]) playPatientAnim(head, EVENT_ANIMS[ev], opts());
     };
     let wordEvents = [];                     // events to fire on a word of the next line (WORD_EVENTS)
@@ -230,12 +256,18 @@
      * audio has finished (events_after_audio); events: also fire the line's own events (manual buttons).
      */
     async function playLine(line, { events = true, gap = 0, after = [] } = {}) {
+      const version = ++lineVersion;
+      wordEvents = []; // The dialog dispatches this line's events immediately after onReply.
+      clearTimeout(afterTimer);
       mic.pause();                           // do not listen while Emma talks (her voice comes back via the speakers)
       clearTimeout(playLine.resume);
       await head.audioCtx.resume();          // browsers start audio only after a click
       const audio = await loadAudio(line.audio);
+      if (version !== lineVersion) return;
       if (events) for (const ev of line.events) WORD_EVENTS[ev] ? wordEvents.push(ev) : fireEvent(ev);
       if (gap) await sleep(gap);
+      if (version !== lineVersion) return;
+      if (heldCue && heldCue.version !== version) lowerHand(heldCue.name);
       head.stopSpeaking();
       subs.textContent = '';
       log('patient', `${line.id}: "${line.text}"` + (gap ? ` (after ${gap} ms)` : ''));
@@ -244,12 +276,13 @@
       for (const ev of wordEvents.splice(0)) {
         const i = line.words.findIndex(w => w.toLowerCase().replace(/[^a-z]/g, '') === WORD_EVENTS[ev]);
         const at = i >= 0 ? line.wtimes[i] : 0;
-        setTimeout(() => fireEvent(ev), at);
+        setTimeout(() => { if (version === lineVersion) fireEvent(ev); }, at);
       }
       const dur = audio.duration * 1000;
+      if (heldCue?.name === 'shieldLight' && heldCue.version === version) scheduleRelease(heldCue, dur);
       muteUntil = performance.now() + dur + 450;
       playLine.resume = setTimeout(() => mic.resume(), dur + 450);
-      if (after.length) setTimeout(() => after.forEach(fireEvent), dur + 150);
+      if (after.length) afterTimer = setTimeout(() => after.forEach(fireEvent), dur + 150);
       head.speakAudio({ audio, words: line.words, wtimes: line.wtimes, wdurations: line.wdurations },
         { lipsyncLang: 'en' }, w => { subs.textContent += w; });
       clearTimeout(playLine.clear);
@@ -259,6 +292,10 @@
     try {
       const manifest = await (await fetch('./audio/emma/manifest.json', { cache: 'no-store' })).json();
       const box = document.getElementById('lines'), vo = document.getElementById('vo');
+      const demo = await (await fetch('./audio/emma/demo.json', { cache: 'no-store' })).json();
+      const previewLine = line => playLine(line, {
+        after: demo.lines.find(rule => rule.audio === line.id)?.events_after_audio || []
+      });
       const render = () => {
         box.innerHTML = '';
         for (const line of manifest.lines) {
@@ -268,16 +305,15 @@
           b.className = 'line' + (isVo ? ' vo' : '');
           b.title = line.text + (line.events?.length ? '\n' + line.events.join(', ') : '');
           b.textContent = `${line.step} · ${line.text.length > 34 ? line.text.slice(0, 32) + '…' : line.text}`;
-          b.addEventListener('click', () => { b.classList.add('played'); playLine(line); });
+          b.addEventListener('click', () => { b.classList.add('played'); previewLine(line); });
           box.append(b);
         }
       };
       vo.addEventListener('change', render);
       render();
-      window.playLine = id => playLine(manifest.lines.find(l => l.id === id)); // e.g. playLine('opening')
+      window.playLine = id => previewLine(manifest.lines.find(l => l.id === id)); // e.g. playLine('opening')
 
       // --- Live dialog: speech (or typed text) -> demo_lines.toml rules -> Emma's reply + events -------
-      const demo = await (await fetch('./audio/emma/demo.json', { cache: 'no-store' })).json();
       const byId = id => manifest.lines.find(l => l.id === id);
       const heard = document.getElementById('heard');
       // Early reaction: once the trigger is heard and the student is about half way through the scripted
@@ -322,6 +358,9 @@
       document.getElementById('startDemo').addEventListener('click', () => {
         logEl.innerHTML = ''; heard.textContent = '';
         log('demo', 'start');
+        wordEvents = []; early = null;
+        if (heldCue) lowerHand(heldCue.name);
+        stopHandAnim(head);
         dialog.start();
       });
       const say = document.getElementById('say');
