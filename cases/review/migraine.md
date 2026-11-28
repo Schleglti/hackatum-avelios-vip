@@ -82,14 +82,14 @@ Relevance: **key** · supporting · pertinent negative · *distractor* (drives t
 
 Start = after this many student questions (clinical clock runs per question, not per minute) · Stopped by = student action that prevents or ends it
 
-| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student |
-|---|---|---|---|---|---|---|---|
-| S01 | Photophobia: squints, shields eyes with a hand, turns face away from the light (gaze aversion) | Throughout; stronger if the light is not dimmed | 0 | dim light | all | Migraine (photophobia) | dims the light or asks about light sensitivity; reports photophobia |
-| S02 | Hand pressed to the left temple, slow careful head movements | Throughout | 0 | - | all | Unilateral pain, worse with movement | asks about location and movement; reports unilateral pain worse with movement |
-| S03 | Nausea: swallowing, pauses, hand to mouth, pale face | From the 6th question if no antiemetic is offered | 6 | antiemetic | all | Migraine associated nausea | asks about nausea or offers an antiemetic; reports nausea / vomiting |
-| S04 | Winces and closes eyes when the student speaks loudly | On loud speech | 0 | - | all | Phonophobia | lowers the voice or asks about noise sensitivity; reports phonophobia |
-| S05 | Heavy eyelids, slumped posture, sighs, rubs her eyes | Throughout, stronger when asked about work or sleep | 0 | - | exhausted | Exhaustion and burnout (psychosocial trigger) | asks about sleep, stress or how she is coping |
-| S06 | Brief fear: raised inner brows, eyes wide, stops rubbing her eyes, voice shakes | Triggered by emotion EM1 (stroke comes up), ends when the student responds empathically | 0 | - | pragmatist, exhausted | Fear of a stroke: an empathic opportunity | responds empathically: names or validates the fear (NURSE), explains why a stroke is unlikely, offers support |
+| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning | Counts as noticed if the student | Critical | Feedback if noticed | Feedback if missed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S01 | Photophobia: squints, shields eyes with a hand, turns face away from the light (gaze aversion) | Throughout; stronger if the light is not dimmed | 0 | dim light | all | Migraine (photophobia) | dims the light or asks about light sensitivity; reports photophobia | no | Noticed light sensitivity: offered to dim the light | Did not react to her light sensitivity |
+| S02 | Hand pressed to the left temple, slow careful head movements | Throughout | 0 | - | all | Unilateral pain, worse with movement | asks about location and movement; reports unilateral pain worse with movement | no | Noticed the one sided pain | Did not notice her hand pressed to the temple |
+| S03 | Nausea: swallowing, pauses, hand to mouth, pale face | From the 6th question if no antiemetic is offered | 6 | antiemetic | all | Migraine associated nausea | asks about nausea or offers an antiemetic; reports nausea / vomiting | no | Noticed her nausea: offered something | Did not notice her nausea |
+| S04 | Winces and closes eyes when the student speaks loudly | On loud speech | 0 | - | all | Phonophobia | lowers the voice or asks about noise sensitivity; reports phonophobia | no | Noticed her noise sensitivity | Kept talking loudly despite her wincing |
+| S05 | Heavy eyelids, slumped posture, sighs, rubs her eyes | Throughout, stronger when asked about work or sleep | 0 | - | exhausted | Exhaustion and burnout (psychosocial trigger) | asks about sleep, stress or how she is coping | no | Asked about sleep and how she is coping | Did not notice how exhausted she is |
+| S06 | Brief fear: raised inner brows, eyes wide, stops rubbing her eyes, voice shakes | Triggered by emotion EM1 (stroke comes up), ends when the student responds empathically | 0 | - | pragmatist, exhausted | Fear of a stroke: an empathic opportunity | responds empathically: names or validates the fear (NURSE), explains why a stroke is unlikely, offers support | **yes** | Responded to her fear with empathy | Did not respond to her fear of a stroke |
 
 ## Emotional moments (empathic opportunities)
 
@@ -97,23 +97,35 @@ Start = after this many student questions (clinical clock runs per question, not
 |---|---|---|---|---|---|
 | EM1 | pragmatist, exhausted | stroke comes up: the student mentions a stroke, asks about strokes in the family (D06), or asks in a worried way about the visual disturbance or weakness | Drops the tired or annoyed tone for a moment, voice shakes, speaks faster: 'Wait... could it have been a stroke? My gran had one.' | the student responds empathically: names or validates the fear, explains in plain words why it is unlikely, or offers support | Stays quieter and tense, and asks again a little later: 'Sorry, but... you didn't say. Was it a stroke?' |
 
+### Empathy examples for EM1 (NURSE, Back et al. 2005)
+
+| Element | Example student phrases |
+|---|---|
+| Name | That sounds really frightening. / I can hear you are scared it was a stroke. |
+| Understand | With your gran having had one, I understand why that worries you. / It makes sense that losing part of your vision scared you. |
+| Respect | You did the right thing coming in today. / You have been coping with a lot. |
+| Support | I will go through this with you. / Let us look at this together. |
+| Explore | What worries you most about it? / Tell me more about what went through your mind. |
+| Explanation | The flickering went away completely within twenty minutes, which is typical for a migraine aura, not a stroke. |
+| **Terminator (not empathic)** | Any other symptoms? / Let us move on to your medication. / Do not worry about that. / It is just a migraine. |
+
 ## Expected case presentation (USP check)
 
 What a good Arztvorstellung contains, in priority order. Critical items missing = error.
 
-| # | Priority | Item | Refs |
-|---|---|---|---|
-| P1 | **critical** | Identification and main problem: 28 year old woman, severe left sided throbbing headache since this morning | M01, M02 |
-| P2 | **critical** | Preceded by about 20 minutes of spreading zigzag visual disturbance, fully resolved before the headache (typical aura) | M03, M04 |
-| P3 | **critical** | Accompanying: nausea with one vomit, light and noise sensitivity, worse with movement | M06, M07, M08 |
-| P4 | **critical** | Known migraine since her teens, now 3 to 4 attacks a month, aura with some | M09 |
-| P5 | **critical** | Red flags negative: gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant | R01, R02, R03, R04, R05 |
-| P6 | **critical** | Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk | M12, M13 |
-| P7 | important | Ibuprofen on about 15 days a month for 3 months: risk of medication overuse headache | M11 |
-| P8 | important | Observed signs: photophobia, nausea, noise sensitivity | S01, S03, S04 |
-| P9 | important | Triggers: work stress, little sleep, skipped meals, before her period; caffeine 5 cups a day, none today | M10, D04 |
-| P11 | optional | Distractors explored and deprioritised: recent cold, screen work and new glasses, neck tension, wine, grandmother's stroke at 82 | D01, D02, D03, D05, D06 |
-| P12 | optional | Context and ICE: wants stronger painkillers to get back to work (pragmatist) or is burnt out and needs the attacks to stop (exhausted) | P01, P02 |
+| # | Priority | Item | Refs | Feedback if present | Feedback if missing |
+|---|---|---|---|---|---|
+| P1 | **critical** | Identification and main problem: 28 year old woman, severe left sided throbbing headache since this morning | M01, M02 | Main problem: left sided throbbing headache since this morning | Main problem not clearly stated |
+| P2 | **critical** | Preceded by about 20 minutes of spreading zigzag visual disturbance, fully resolved before the headache (typical aura) | M03, M04 | Aura described: zigzag lights for 20 minutes, fully gone before the pain | Aura not described |
+| P3 | **critical** | Accompanying: nausea with one vomit, light and noise sensitivity, worse with movement | M06, M07, M08 | Nausea, light and noise sensitivity reported | Accompanying symptoms missing |
+| P4 | **critical** | Known migraine since her teens, now 3 to 4 attacks a month, aura with some | M09 | Known migraine, now 3 to 4 attacks a month | Migraine history and rising frequency missing |
+| P5 | **critical** | Red flags negative: gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant | R01, R02, R03, R04, R05 | Red flags excluded: sudden onset, fever, weakness, head injury, pregnancy | Red flags not excluded |
+| P6 | **critical** | Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk | M12, M13 | Stroke risk named: pill + aura + smoking | Stroke risk not named: pill + aura + smoking |
+| P7 | important | Ibuprofen on about 15 days a month for 3 months: risk of medication overuse headache | M11 | Painkiller overuse risk named | Ibuprofen on about 15 days a month not mentioned |
+| P8 | important | Observed signs: photophobia, nausea, noise sensitivity | S01, S03, S04 | Observed signs reported | Observed signs not reported |
+| P9 | important | Triggers: work stress, little sleep, skipped meals, before her period; caffeine 5 cups a day, none today | M10, D04 | Triggers reported | Triggers missing |
+| P11 | optional | Distractors explored and deprioritised: recent cold, screen work and new glasses, neck tension, wine, grandmother's stroke at 82 | D01, D02, D03, D05, D06 | Her own theories explored and set aside | Her own theory (sinuses, eyes) presented as the cause |
+| P12 | optional | Context and ICE: wants stronger painkillers to get back to work (pragmatist) or is burnt out and needs the attacks to stop (exhausted) | P01, P02 | Her concerns and expectations reported | Her concerns and expectations missing |
 
 ## Review notes
 

@@ -331,6 +331,13 @@ resolves_if = "the student responds empathically: names or validates the fear, e
 resolved = "Calms down with relief and returns to her baseline mood: 'Okay. Thank you. That helps.'"
 unresolved = "Stays quieter and tense, and asks again a little later: 'Sorry, but... you didn't say. Was it a stroke?'"
 sign = "S06"
+nurse_name = ["That sounds really frightening.", "I can hear you are scared it was a stroke."]
+nurse_understand = ["With your gran having had one, I understand why that worries you.", "It makes sense that losing part of your vision scared you."]
+nurse_respect = ["You did the right thing coming in today.", "You have been coping with a lot."]
+nurse_support = ["I will go through this with you.", "Let us look at this together."]
+nurse_explore = ["What worries you most about it?", "Tell me more about what went through your mind."]
+explanation_examples = ["The flickering went away completely within twenty minutes, which is typical for a migraine aura, not a stroke."]
+terminator_examples = ["Any other symptoms?", "Let us move on to your medication.", "Do not worry about that.", "It is just a migraine."]
 
 # Nonverbal signs over time (differentiator 1, USP "failed to notice"). Driven by the clinical state; every sign is logged.
 # at_turn / unless / personas as in cases/miller.toml. Interventions: "dim light", "antiemetic"
@@ -342,7 +349,9 @@ meaning = "Migraine (photophobia)"
 noticed_if = "dims the light or asks about light sensitivity; reports photophobia"
 at_turn = 0
 unless = "dim light"
-
+critical = false
+feedback_ok = "Noticed light sensitivity: offered to dim the light"
+feedback_missed = "Did not react to her light sensitivity"
 [[signs]]
 id = "S02"
 sign = "Hand pressed to the left temple, slow careful head movements"
@@ -350,7 +359,9 @@ when = "Throughout"
 meaning = "Unilateral pain, worse with movement"
 noticed_if = "asks about location and movement; reports unilateral pain worse with movement"
 at_turn = 0
-
+critical = false
+feedback_ok = "Noticed the one sided pain"
+feedback_missed = "Did not notice her hand pressed to the temple"
 [[signs]]
 id = "S03"
 sign = "Nausea: swallowing, pauses, hand to mouth, pale face"
@@ -359,7 +370,9 @@ meaning = "Migraine associated nausea"
 noticed_if = "asks about nausea or offers an antiemetic; reports nausea / vomiting"
 at_turn = 6
 unless = "antiemetic"
-
+critical = false
+feedback_ok = "Noticed her nausea: offered something"
+feedback_missed = "Did not notice her nausea"
 [[signs]]
 id = "S04"
 sign = "Winces and closes eyes when the student speaks loudly"
@@ -367,7 +380,9 @@ when = "On loud speech"
 meaning = "Phonophobia"
 noticed_if = "lowers the voice or asks about noise sensitivity; reports phonophobia"
 at_turn = 0
-
+critical = false
+feedback_ok = "Noticed her noise sensitivity"
+feedback_missed = "Kept talking loudly despite her wincing"
 [[signs]]
 id = "S05"
 sign = "Heavy eyelids, slumped posture, sighs, rubs her eyes"
@@ -376,7 +391,9 @@ meaning = "Exhaustion and burnout (psychosocial trigger)"
 noticed_if = "asks about sleep, stress or how she is coping"
 at_turn = 0
 personas = ["exhausted"]
-
+critical = false
+feedback_ok = "Asked about sleep and how she is coping"
+feedback_missed = "Did not notice how exhausted she is"
 [[facts]]
 id = "P03"
 topic = "living situation"
@@ -468,67 +485,78 @@ id = "P1"
 priority = "critical"
 item = "Identification and main problem: 28 year old woman, severe left sided throbbing headache since this morning"
 refs = ["M01", "M02"]
-
+feedback_ok = "Main problem: left sided throbbing headache since this morning"
+feedback_missing = "Main problem not clearly stated"
 [[presentation]]
 id = "P2"
 priority = "critical"
 item = "Preceded by about 20 minutes of spreading zigzag visual disturbance, fully resolved before the headache (typical aura)"
 refs = ["M03", "M04"]
-
+feedback_ok = "Aura described: zigzag lights for 20 minutes, fully gone before the pain"
+feedback_missing = "Aura not described"
 [[presentation]]
 id = "P3"
 priority = "critical"
 item = "Accompanying: nausea with one vomit, light and noise sensitivity, worse with movement"
 refs = ["M06", "M07", "M08"]
-
+feedback_ok = "Nausea, light and noise sensitivity reported"
+feedback_missing = "Accompanying symptoms missing"
 [[presentation]]
 id = "P4"
 priority = "critical"
 item = "Known migraine since her teens, now 3 to 4 attacks a month, aura with some"
 refs = ["M09"]
-
+feedback_ok = "Known migraine, now 3 to 4 attacks a month"
+feedback_missing = "Migraine history and rising frequency missing"
 [[presentation]]
 id = "P5"
 priority = "critical"
 item = "Red flags negative: gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant"
 refs = ["R01", "R02", "R03", "R04", "R05"]
-
+feedback_ok = "Red flags excluded: sudden onset, fever, weakness, head injury, pregnancy"
+feedback_missing = "Red flags not excluded"
 [[presentation]]
 id = "P6"
 priority = "critical"
 item = "Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk"
 refs = ["M12", "M13"]
-
+feedback_ok = "Stroke risk named: pill + aura + smoking"
+feedback_missing = "Stroke risk not named: pill + aura + smoking"
 [[presentation]]
 id = "P7"
 priority = "important"
 item = "Ibuprofen on about 15 days a month for 3 months: risk of medication overuse headache"
 refs = ["M11"]
-
+feedback_ok = "Painkiller overuse risk named"
+feedback_missing = "Ibuprofen on about 15 days a month not mentioned"
 [[presentation]]
 id = "P8"
 priority = "important"
 item = "Observed signs: photophobia, nausea, noise sensitivity"
 refs = ["S01", "S03", "S04"]
-
+feedback_ok = "Observed signs reported"
+feedback_missing = "Observed signs not reported"
 [[presentation]]
 id = "P9"
 priority = "important"
 item = "Triggers: work stress, little sleep, skipped meals, before her period; caffeine 5 cups a day, none today"
 refs = ["M10", "D04"]
-
+feedback_ok = "Triggers reported"
+feedback_missing = "Triggers missing"
 [[presentation]]
 id = "P11"
 priority = "optional"
 item = "Distractors explored and deprioritised: recent cold, screen work and new glasses, neck tension, wine, grandmother's stroke at 82"
 refs = ["D01", "D02", "D03", "D05", "D06"]
-
+feedback_ok = "Her own theories explored and set aside"
+feedback_missing = "Her own theory (sinuses, eyes) presented as the cause"
 [[presentation]]
 id = "P12"
 priority = "optional"
 item = "Context and ICE: wants stronger painkillers to get back to work (pragmatist) or is burnt out and needs the attacks to stop (exhausted)"
 refs = ["P01", "P02"]
-
+feedback_ok = "Her concerns and expectations reported"
+feedback_missing = "Her concerns and expectations missing"
 [[signs]]
 id = "S06"
 sign = "Brief fear: raised inner brows, eyes wide, stops rubbing her eyes, voice shakes"
@@ -538,3 +566,6 @@ trigger = "emotion:EM1"
 personas = ["pragmatist", "exhausted"]
 meaning = "Fear of a stroke: an empathic opportunity"
 noticed_if = "responds empathically: names or validates the fear (NURSE), explains why a stroke is unlikely, offers support"
+critical = true
+feedback_ok = "Responded to her fear with empathy"
+feedback_missed = "Did not respond to her fear of a stroke"
