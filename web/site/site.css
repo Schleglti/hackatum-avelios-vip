@@ -264,3 +264,5 @@ h1 em { font-style: normal; color: var(--mint); }
 .chip-sel:focus-within { outline: 2px solid #2a5bff; outline-offset: 2px; }
 .filters input[type=search] { height: 36px; min-height: 0; font-size: 14px; padding: 0 12px; }
 .cases { max-height: 520px; overflow-y: auto; padding-right: 4px; }
+
+.keys { font-size: 13px !important; opacity: .9; } kbd { font: 600 12px Inter, system-ui; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45); border-radius: 4px; padding: 1px 6px; }

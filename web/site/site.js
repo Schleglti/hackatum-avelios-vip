@@ -195,10 +195,19 @@ $("wand").onclick = () => controls(!SHOW_CONTROLS);
 const avatar = () => { try { return $("patientpane").querySelector("iframe").contentDocument; } catch (e) { return null; } };
 $("startConvo").onclick = () => {
   const d = avatar(); if (!d || !d.getElementById("startDemo")) { $("heardText").textContent = "Emma is still loading, try again in a moment."; return; }
-  d.getElementById("startDemo").click();
+  const w = $("patientpane").querySelector("iframe").contentWindow;
+  if (w.nextLine) w.nextLine(); else d.getElementById("startDemo").click();   // presenter cue 0: her opening line
   if (!d.getElementById("mic").classList.contains("on")) d.getElementById("mic").click();   // she listens
   $("startover").hidden = true; $("micBtn").hidden = false;
 };
+// presenter keys on the interview step: Space / → / PageDown = Emma's next line, ← / PageUp = again
+document.addEventListener("keydown", (e) => {
+  if (!$("step-interview").classList.contains("on") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  const w = (() => { try { return $("patientpane").querySelector("iframe").contentWindow; } catch (_) { return null; } })();
+  if (!w || !w.nextLine) return;
+  if ([" ", "ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); if (!$("startover").hidden) $("startConvo").click(); else w.nextLine(); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); w.replayLine(); }
+});
 $("micBtn").onclick = () => { const d = avatar(); if (d) d.getElementById("mic").click(); };
 setInterval(() => {   // mirror the mic state and what was heard
   const d = avatar(); if (!d || $("micBtn").hidden) return;
