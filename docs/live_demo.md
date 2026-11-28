@@ -99,6 +99,11 @@ p90, max and turns under the 1.2 s stage target, split into **system** time and 
 "...The pill"). **⬇ session.json** saves it in the `web/hud/data/session.json` format; inside the website / stage the
 page also posts it to the parent window (`{type: 'vip-session', session}`).
 
+## Eye contact
+`frontend/gaze.mjs`: Emma's eyes stay on the student (the camera) all the time; her head still moves. During an
+animation her gaze is free: a face reaction (looking away, thinking, fear...) or a raised hand (temple, shielding the
+light, hand to the mouth, pointing). `?gaze=free` = the old wandering gaze.
+
 ## Look and pronunciation
 - Hair: Emma's own dark hair; `?hair=blonde` recolours it to dark blonde when the avatar loads (`makeBlonde` in
   `patient_sit.html`).
