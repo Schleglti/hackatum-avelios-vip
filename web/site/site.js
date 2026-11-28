@@ -102,7 +102,7 @@ function go(step) {
   if (!STEPS.includes(step) && !PAGES.includes(step)) step = "case";
   if (step === "interview" && !IPAD.ok && !IPAD.skip) step = "case";   // the iPad first
   if (step === "interview" && !playable()) step = "case";              // only the scripted demo pair can start for now
-  if (step === "interview" && SUB && !EVALUATING) {   // the demo repeats: a new interview removes the last submission and its evaluation
+  if (step === "interview" && SUB && !EVALUATING && !window.HOLD_EVAL) {   // (not during the pitch: it keeps the notes)   // the demo repeats: a new interview removes the last submission and its evaluation
     SUB = null; REACHED = 1; fetch("/api/reset", { method: "POST" }).catch(() => {});
     $("startover").hidden = false; $("micBtn").hidden = true; $("patientpane").innerHTML = "";
   }

@@ -233,12 +233,17 @@ function show(i) {
   live(!!b.live); heard(!!b.voice);
   if (b.live) b.live();
 }
-const next = () => show(at + 1), back = () => show(at - 1);
+const notesIn = () => !!run("!!SUB");
+// in the talk step, Next waits for the iPad's Submit (key N forces it); Submit itself moves on
+const next = (force) => { if (BEATS[at]?.voice && !notesIn() && force !== true) return; show(at + 1); };
+const back = () => show(at - 1);
+setInterval(() => { if (BEATS[at]?.voice && notesIn()) show(at + 1); }, 400);
 
 document.addEventListener("keydown", (e) => {
   if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); next(); }
   if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); back(); }
   if (e.key === "Home") show(0);
+  if (e.key === "n" || e.key === "N") next(true);
   if (e.key === "f" || e.key === "F") document.documentElement.requestFullscreen?.().catch(() => {});
 });
 document.addEventListener("click", (e) => { if (!$("live").classList.contains("on")) next(); });
@@ -259,6 +264,7 @@ $("site").addEventListener("load", () => {
   try { site().document.addEventListener("keydown", (e) => { const clicker = ["PageDown", "PageUp"].includes(e.key), arrow = ["ArrowRight", "ArrowLeft"].includes(e.key) && e.altKey;   // clickers send PageDown/Up
       if ((clicker || arrow) && e.target.tagName !== "INPUT") { e.preventDefault(); e.key === "PageUp" || e.key === "ArrowLeft" ? back() : next(); } }); } catch (e) {}
 });
+fetch("/api/reset", { method: "POST" }).catch(() => {});   // the pitch starts clean: no notes from an earlier run
 show(0); poll();
 </script>
 </body>
