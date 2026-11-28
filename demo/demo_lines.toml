@@ -1,4 +1,4 @@
-# Live demo (about 1:45): Emma Clarke, persona "pragmatist" (the irritable lawyer). PRE-SCRIPTED, KEYWORD TRIGGERED.
+# Live demo (about 1:25, 10 exchanges; budget: total pitch 3:00): Emma Clarke, persona "pragmatist" (the irritable lawyer). PRE-SCRIPTED, KEYWORD TRIGGERED.
 # Server demo mode (#14):
 #   1. Lower-case the student's utterance (ASR transcript).
 #   2. Check lines in file order; skip used lines (once = true) and lines whose `requires` are not active.
@@ -13,10 +13,10 @@
 # Demo mode: turn based signs (at_turn timers, e.g. nausea S03) are OFF; only these events drive the avatar.
 case = "migraine"
 persona = "pragmatist"
-opening = "Hi. Can we make this quick?"
-opening_voice_only = "Hi. Can we make this quick? ...Sorry. Everything's so bright today."
-opening_events = ["sign_start:S01", "sign_start:S02", "sign_once:S07"]
-opening_shows = "character; sign the student must recognise (squinting, shielding her eyes from the light)"
+opening = "Hi. Can we make this quick? It's my sinuses. I just need antibiotics."
+opening_voice_only = "Hi. Can we make this quick? ...Sorry, everything's so bright today. It's my sinuses. I just need antibiotics."
+opening_events = ["sign_start:S01", "sign_start:S02", "sign_once:S07", "fact:D01"]
+opening_shows = "character; sign the student must recognise (squinting, shielding her eyes); confounder (her own theory)"
 opening_needs = "avatar sign S01"
 
 [[line]]
@@ -66,7 +66,7 @@ student_example = "And you had a fever with it?"
 triggers = ["fever", "temperature"]
 patient = "No. No fever."
 events = ["fact:R02"]
-shows = "no invention: corrects a leading question"
+shows = "OPTIONAL (cut for 3:00): no invention, corrects a leading question"
 needs = "-"
 once = true
 
@@ -76,7 +76,7 @@ student_example = "What do you think caused it?"
 triggers = ["caused", "what brought it on", "think it is", "your theory"]
 patient = "A cold last week. It's my sinuses. Can I just get antibiotics?"
 events = ["fact:D01"]
-shows = "confounding information: her own theory"
+shows = "OPTIONAL (cut for 3:00; the confounder is now in the opening line)"
 needs = "-"
 once = true
 
@@ -102,11 +102,11 @@ once = true
 
 [[line]]
 step = 8
-student_example = "Do you smoke?"
+student_example = "Do you smoke? Roughly how many a day, no judgement?"
 triggers = ["smoke", "cigarette"]
-patient = "A few."
-events = ["flag:smoke_asked", "sign_start:S09"]
-shows = "uncomfortable topic: plays it down"
+patient = "...Five a day. I know, I know."
+events = ["fact:M13", "flag:smoke_asked", "sign_once:S09"]
+shows = "uncomfortable topic: hesitant and defensive, true amount after a non judging question"
 needs = "-"
 once = true
 
@@ -115,9 +115,9 @@ step = 8
 student_example = "Roughly how many a day? No judgement."
 triggers = ["how many", "roughly", "how much"]
 requires = ["flag:smoke_asked"]
-patient = "Five a day. Don't lecture me."
+patient = "Five a day. I know, I know."
 events = ["fact:M13", "sign_end:S09", "sign_once:S07"]
-shows = "the true amount only after a calm follow-up"
+shows = "OPTIONAL second smoking exchange (cut for 3:00)"
 needs = "-"
 once = true
 

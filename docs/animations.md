@@ -27,11 +27,11 @@ For Builder B (avatar). Source of truth: signs in `cases/migraine.toml`, trigger
 |---|---|---|---|---|---|---|
 | A10 | 0 | `sign_start:S01` (opening) | **Light sensitivity**: squints, face turned away from the light, **hand shielding her eyes** | eyeSquint L/R 0.85, eyeBlink L/R 0.55, browDown L/R 0.45; head turned about 20° away; hand raised to the brow (pose / gesture) | **MUST** | Voice only line: "...Sorry. Everything's so bright today." |
 | A11 | 0 | `sign_start:S02` (opening) | Hand pressed to the **left temple** (alternates with A10) | Pose: left hand to left temple | SHOULD | - |
-| A12 | 0, 6, 8b | `sign_once:S07` | **Irritation**: eye roll, audible sigh, flat mouth | eyeLookUp L/R 0.6 for 0.6 s, then browDown 0.3; mouthPress 0.3 between lines; shoulders rise and fall (sigh) | SHOULD | The voice carries it |
+| A12 | 0, 6 | `sign_once:S07` | **Irritation**: eye roll, audible sigh, flat mouth | eyeLookUp L/R 0.6 for 0.6 s, then browDown 0.3; mouthPress 0.3 between lines; shoulders rise and fall (sigh) | SHOULD | The voice carries it |
 | A13 | 1 | `sign_end:S01` + `sign_once:S10` | **Squint fades + relief**: face softens, shoulders drop, exhale, hand comes down | Fade A10 out over 0.8 s; browDown 0, eyeSquint 0.1; exhale (chest) | **MUST** | Christina: "she relaxes" |
 | A14 | 2 | `tool:point_to:behind left eye` | **Points** with index finger to the left eye / temple while saying "Here." | Gesture: right or left index to left temple, hold 1.5 s | **MUST** | Voice only line: "...behind my left eye." |
 | A15 | 3a | `sign_once:S08` | **Confusion**: frown, head tilt | browDown L/R 0.5, browInnerUp 0.3, eyeSquint 0.3; head tilt 10° | NICE | The line carries it ("Any what?") |
-| A16 | 8a | `sign_start:S09` | **Defensive**: looks away, small shrug, arms fold | eyeLookDown / eyeLookOut 0.5, gaze away; shrug; arms fold (pose) | SHOULD | - |
+| A16 | 8 | `sign_once:S09` | **Defensive, a little embarrassed**: looks away, small shrug | eyeLookDown / eyeLookOut 0.5, gaze away; shrug; arms fold (pose) | SHOULD | - |
 | A17 | 8b | `sign_end:S09` | Defensive posture releases | Fade out | SHOULD | - |
 | A18 | 9 | `emotion_start:EM1` + `sign_start:S06` | **Fear flash**: the armour cracks: eyes wide, inner brows up, stops moving, faster breathing | browInnerUp 0.8, eyeWide L/R 0.5, mouthFrown 0.3; freeze idle sway; breathing rate up | **MUST** | Pause after her line; the words carry it |
 | A19 | 10 | `emotion_resolved:EM1` + `sign_end:S06` + `sign_once:S10` | **Relief**: exhale, face softens, small nod | Fade A18 out over 1 s; slow exhale; nod | **MUST** | - |
