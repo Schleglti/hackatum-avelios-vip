@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><title>VIP ticker</title>
 <link rel="stylesheet" href="hud.css">
 <style>
-  /* Transparent overlay for OBS (browser source 1920x1080) or a screen corner. */
-  .ticker { position: fixed; top: 28px; right: 28px; background: rgba(11,19,36,.88); border: 1px solid var(--line);
+  /* Transparent overlay for OBS (browser source 1920x1080), bottom right so it does not collide with the top banner. */
+  .ticker { position: fixed; right: 28px; bottom: 28px; background: rgba(11,19,36,.88); border: 1px solid var(--line);
             border-radius: 14px; padding: 14px 20px; min-width: 300px; font-size: 22px; line-height: 1.35; }
   .row1 { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
   .q { font-weight: 700; } .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }

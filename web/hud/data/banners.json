@@ -1,0 +1,13 @@
+{
+ "E1": {"tag": "Emma · annoyed", "title": "A clinical sign that reacts to the student", "sub": "Light sensitivity, until the student says what they will do"},
+ "E2": {"tag": "Emma", "title": "Symptoms the way patients describe them", "sub": "Comparisons and pointing, never medical terms"},
+ "E3": {"tag": "Emma", "title": "Confounding information", "sub": "Patients bring their own theories"},
+ "E4": {"tag": "Emma", "title": "Facts only when asked", "sub": "A casual answer with a critical detail"},
+ "E5": {"tag": "Emma · exhausted", "title": "Same case, different personality", "sub": "And a brief emotional moment: does the student respond with empathy?"},
+ "M1": {"tag": "Mr. Miller · downplayer", "title": "Words versus body", "sub": "What he says and what he shows"},
+ "M2": {"tag": "Mr. Miller", "title": "Asking again, more specifically", "sub": "Older patients forget things until the right cue"},
+ "M3": {"tag": "Mr. Miller", "title": "Uncomfortable topics", "sub": "The true answer only after a calm follow-up"},
+ "M4": {"tag": "Mr. Miller", "title": "The patient changes over time", "sub": "Eight questions later, no ECG yet"},
+ "F1": {"tag": "Feedback", "title": "What the student missed", "sub": "Asked · noticed · prioritised · invented · empathy"},
+ "PROOF": {"tag": "Benchmark", "title": "Does the patient behave?", "sub": "Automated conversations, judge checked against a physician"}
+}
