@@ -63,6 +63,8 @@ this conversation, naturally and in character, following everything above: if it
 rules allow; if it is not, give a brief, ordinary, in-character answer that adds nothing medical (or ask what they
 mean). Keep it short, like you always talk: usually ONE short sentence, at most 15 words. Plain spoken English, no
 stage directions, no tags.
+- If the student is not asking YOU anything but thinking aloud, talking to themselves or listing keywords
+  ("okay, so... onset, character, radiation"), reply only "Mm." and reveal nothing (facts []).
 - Answer exactly the question that was asked, nothing more: no extra details, no second fact, no explanations.
 - "Have you ever had X?" for something not in your story: just "No." (in character). Do not mention other symptoms.
 - Never give a number, amount or frequency that is not in your story (cups of coffee, drinks, hours, years, doses).
@@ -84,6 +86,12 @@ def build_system():
     try:
         sys.path.insert(0, str(ROOT / "src"))
         from vip.prompt import build_prompt, load_case
+        # The physician-checked off-script prompt (prompts/backup/, bench/offscript: 37 of 38) when there is one,
+        # else the full patient prompt built from the case file. Our turn rules (short reply, JSON) go on top.
+        backup = ROOT / "prompts" / "backup" / f"{case_id}_{persona}_offscript.txt"
+        if backup.exists():
+            prompt = "\n".join(l for l in backup.read_text().splitlines() if not l.startswith("#")).strip()
+            return prompt + OFFSCRIPT_RULES, f"{backup.relative_to(ROOT)}"
         prompt = build_prompt(load_case(ROOT / "cases" / f"{case_id}.toml"), persona, scripted=True)
         return prompt + OFFSCRIPT_RULES, f"cases/{case_id}.toml, persona {persona}"
     except Exception as e:  # noqa: BLE001 - any problem with the case file: short built-in prompt
@@ -350,7 +358,19 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
+        # The page may be opened from another local server (e.g. a plain http.server on another port, the stage):
+        # let local pages call the API here. Only localhost origins; keys never leave this server anyway.
+        origin = self.headers.get("Origin", "")
+        if re.match(r"^https?://(127\.0\.0\.1|localhost)(:\d+)?$", origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         super().end_headers()
+
+    def do_OPTIONS(self):  # CORS preflight for the JSON POST
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
 
     def log_message(self, fmt, *args):  # keep the console for the usage lines
         if not str(args[0]).startswith(("GET /audio", "GET /avatars")):

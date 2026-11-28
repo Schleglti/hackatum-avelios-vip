@@ -11,7 +11,11 @@ const fi = process.argv.indexOf('--frontend');
 const fe = fi > 0 ? resolve(process.argv[fi + 1]) : resolve(root, 'frontend');
 const { DemoDialog } = await import(pathToFileURL(resolve(fe, 'demo_dialog.mjs')).href);
 const demo = JSON.parse(readFileSync(resolve(fe, 'audio/emma/demo.json'), 'utf8'));
-const S = JSON.parse(readFileSync(resolve(root, 'bench/turntaking/scenarios.json'), 'utf8')).scenarios;
+const si = process.argv.indexOf('--scenarios');
+const scenFile = si > 0 ? resolve(process.argv[si + 1]) : resolve(root, 'bench/turntaking/scenarios.json');
+const S = JSON.parse(readFileSync(scenFile, 'utf8')).scenarios;
+const oi = process.argv.indexOf('--out');
+const outFile = oi > 0 ? resolve(process.argv[oi + 1]) : resolve(root, 'bench/turntaking/report.md');
 
 const fmt = m => `${m.line.step}${m.line.events?.find(e => /initiative|emotion_(resolved|missed)/.test(e)) ? ' (' + m.line.events.find(e => /initiative|emotion_(resolved|missed)/.test(e)) + ')' : ''}`;
 const rows = S.map(sc => {
@@ -30,5 +34,5 @@ for (const c of cats) { const x = rows.filter(r => r.cat === c), k = x.filter(r 
 const k = rows.filter(r => r.ok).length; L.push(`| **all** | **${k} of ${rows.length}** | **${Math.round(100 * k / rows.length)}%** |`, '| interruption (barge-in) | not supported | |');
 L.push('', '## Not right', '', '| Behaviour | Student said | Expected | Emma answered |', '|---|---|---|---|');
 for (const r of rows.filter(r => !r.ok)) L.push(`| ${r.cat} | ${r.say.join(' [pause] ')} | ${r.want} | ${r.got} |`);
-writeFileSync(resolve(root, 'bench/turntaking/report.md'), L.join('\n') + '\n');
+writeFileSync(outFile, L.join('\n') + '\n');
 console.log(L.slice(4).join('\n'));

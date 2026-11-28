@@ -41,7 +41,7 @@ export function stem(w) {
   return w;
 }
 export const tokens = text => (text || '').toLowerCase().replace(/[’']/g, "'").split(/[^a-z0-9']+/).filter(Boolean).map(stem).filter(Boolean);
-const contentWords = text => tokens(text).filter(w => !STOP.has(w) && w.length > 2);
+export const contentWords = text => tokens(text).filter(w => !STOP.has(w) && w.length > 2);
 
 function lev1(a, b) {               // true when a and b differ by at most one edit
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -70,6 +70,28 @@ function phraseIn(phrase, words) {
   return false;
 }
 
+const REPAIR = /\b(sorry|actually|no wait|wait|never mind|scratch that|or rather|i mean)\b/gi;
+/** Text after the last self-repair marker, if anything is left to match; else the whole utterance. */
+function afterRepair(text) {
+  let last = -1, m;
+  REPAIR.lastIndex = 0;
+  while ((m = REPAIR.exec(text))) last = m.index + m[0].length;
+  const rest = last >= 0 ? text.slice(last) : '';
+  return contentWords(rest).length ? rest : text;
+}
+
+/**
+ * The rest of a question Emma already answered ("Any contraception..." answered, then "...like the pill" arrives):
+ * every content word of it is in that line's example or triggers. Not a new question.
+ */
+export function isContinuation(utterance, line) {
+  if (!line) return false;
+  const w = contentWords(utterance);
+  if (!w.length) return false;
+  const known = new Set([...contentWords(line.example), ...line.triggers.flatMap(t => tokens(t))]);
+  return w.every(x => known.has(x));
+}
+
 /** Dialog state machine over demo.json. */
 export class DemoDialog {
   constructor(demo, { onReply, onEvent, onMiss } = {}) {
@@ -81,6 +103,7 @@ export class DemoDialog {
   }
 
   reset() {
+    this.lastIndex = null;       // the line answered last (turn-taking: a continuation of it is not a new question)
     this.used = new Set();
     this.flags = new Set();
     this.emotions = new Set();
@@ -101,8 +124,61 @@ export class DemoDialog {
     return false;
   }
 
-  /** Find the line for a student utterance (no side effects). */
+  /**
+   * How many words of the scripted student line still follow the last heard signal word. Signal words at the end
+   * ("...let me dim it", "how many cigarettes a day") leave 0 to 3: the student is done; one earlier in the line
+   * ("That sounds really frightening...", "...the light is really bothering you") leaves more: more is coming.
+   * null if none of them is in the example.
+   */
+  wordsAfterSignal(m) {
+    const ex = tokens(m.line.example);
+    if (!ex.length || !m.trigger || m.trigger.startsWith('~')) return null;
+    let pos = null;
+    for (const h of m.trigger.split(', ')) {
+      const t = tokens(h);
+      for (let i = 0; i + t.length <= ex.length; i++) {
+        if (t.every((w, j) => wordMatch(ex[i + j], w))) pos = Math.max(pos ?? 0, i + t.length);
+      }
+    }
+    return pos == null ? null : ex.length - pos;
+  }
+
+  /**
+   * The start of a scripted student line, said before its signal word ("I am sorry to hear about your headaches."
+   * before "...what the pain feels like?"): at least 3 content words, 70 % of them in an available line's example
+   * (3, so a short real question like "How is your general health?" is still answered).
+   * Returns that line or null. The page waits for the rest instead of answering it off script.
+   */
+  beginningOf(utterance) {
+    const said = contentWords(utterance);
+    if (said.length < 3) return null;
+    let best = null;
+    this.demo.lines.forEach((line, index) => {
+      if ((line.once && this.used.has(index)) || !line.requires.every(r => this.active(r))) return;
+      const ex = contentWords(line.example);
+      const share = said.filter(u => ex.some(w => wordMatch(w, u))).length / said.length;
+      if (share >= 0.7 && (!best || share > best.share)) best = { index, line, share };
+    });
+    return best;
+  }
+
+  /**
+   * Find the line for a student utterance (no side effects).
+   * Turn-taking (bench/turntaking): after a self-repair ('sorry', 'actually', 'no wait', 'never mind') only what follows
+   * counts; then the last sentence (the question actually asked) is tried before the whole utterance, so echoing her
+   * words earlier in the turn does not pick an old topic.
+   */
   match(utterance) {
+    const repaired = afterRepair(utterance);
+    const sentences = repaired.split(/(?<=[.!?])\s+/).filter(x => tokens(x).length);
+    for (const t of [...new Set([sentences.at(-1), repaired, utterance].filter(Boolean))]) {
+      const m = this.matchOne(t);
+      if (m) return m;
+    }
+    return null;
+  }
+
+  matchOne(utterance) {
     const words = tokens(utterance);
     if (!words.length) return null;
     let best = null;
@@ -114,6 +190,10 @@ export class DemoDialog {
       // A trigger inside another matched trigger of the same line ('pill' in 'the pill') is the same heard word:
       // count it once, so synonyms listed in several forms do not inflate a line's score.
       hits = hits.filter(h => !hits.some(o => o !== h && o.length > h.length && phraseIn(tokens(h), tokens(o))));
+      // Continuation guard: if every matched word was already a signal word of the line just answered ('Any contraception,
+      // [pause] like the pill?'), it continues that question and must not fire the next line (step 9 also listens for 'pill').
+      const prev = this.lastIndex != null ? this.demo.lines[this.lastIndex].triggers : [];
+      if (prev.length && hits.every(h => prev.some(p => phraseIn(tokens(h), tokens(p)) || phraseIn(tokens(p), tokens(h))))) return;
       const score = (line.priority ? 1000 : 0) + hits.length;
       if (!best || score > best.score) best = { index, line, trigger: hits.join(', '), score };
     });
@@ -135,6 +215,7 @@ export class DemoDialog {
     const m = this.match(utterance);
     if (!m) { this.onMiss(utterance); return null; }
     this.used.add(m.index);
+    this.lastIndex = m.index;
     this.onReply(m.line, utterance, m.trigger);
     this.fire(m.line.events);
     return m;
@@ -177,6 +258,25 @@ export class DemoDialog {
 export class StudentListener {
   static supported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
 
+  /** On-device recognition for this language: 'available' | 'downloadable' | 'downloading' | 'unavailable'. */
+  static async localStatus(lang) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR?.available || !('processLocally' in SR.prototype)) return 'unavailable';
+    try { return await SR.available({ langs: [lang], processLocally: true }); } catch (_) { return 'unavailable'; }
+  }
+
+  /** Download the on-device language pack (needs internet once and a click). Resolves true when it is ready. */
+  static async installLocal(lang) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    try { return await SR.install({ langs: [lang], processLocally: true }); } catch (_) { return false; }
+  }
+
+  /** Switch between on-device and cloud while listening (takes effect on a fresh session). */
+  setLocal(on) {
+    this.local = on;
+    if (this.on) { const was = this.paused; this.stop(); this.start(); if (was) this.pause(); }
+  }
+
   static FATAL = {
     'network': 'the browser cannot reach its speech service (Brave and some Chromium browsers never can: use Google Chrome, Edge or Safari)',
     'not-allowed': 'microphone permission denied (allow it in the address bar)',
@@ -191,8 +291,12 @@ export class StudentListener {
    * line), the turn ends after quickMs instead of waiting for the full silence: the reply comes sooner.
    */
   constructor({ lang = 'en-GB', silenceMs = 900, quickMs = 300, isComplete = () => false, isMuted = () => false,
-                onInterim = () => {}, onUtterance = () => {}, onState = () => {}, onPause = null } = {}) {
-    Object.assign(this, { lang, silenceMs, quickMs, isComplete, isMuted, onInterim, onUtterance, onState, onPause });
+                isVoiceActive = () => false, maxHoldMs = 2500, onStall = null, onHold = null,
+                onInterim = () => {}, onUtterance = () => {}, onState = () => {}, onPause = null,
+                local = false, phrases = [] } = {}) {
+    this.local = local;          // on-device recognition (Chrome 139+: no internet, no Google round trip)
+    this.phrases = phrases;      // [[phrase, boost]]: words to recognise more readily (on-device only)
+    Object.assign(this, { lang, silenceMs, quickMs, isComplete, isMuted, isVoiceActive, maxHoldMs, onInterim, onUtterance, onState, onPause, onStall, onHold });
     this.on = false;
     this.paused = false;
     this.text = '';
@@ -225,15 +329,24 @@ export class StudentListener {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     this.rec = new SR();
     this.rec.lang = this.lang;
+    if (this.local && 'processLocally' in this.rec) {
+      this.rec.processLocally = true;
+      if (this.phrases.length && 'phrases' in this.rec && window.SpeechRecognitionPhrase) {
+        try { this.rec.phrases = this.phrases.map(([t, b]) => new SpeechRecognitionPhrase(t, b)); } catch (_) {}
+      }
+    }
     this.rec.continuous = true;
     this.rec.interimResults = true;
     this.rec.onresult = e => { if (!this.paused) this.result(e); };
     this.rec.onerror = e => {
+      if (e.error === 'phrases-not-supported') { this.phrases = []; return; }   // works without them
       // Fatal errors stop listening (no restart loop); 'no-speech' / 'aborted' are normal and ignored.
       if (StudentListener.FATAL[e.error]) { this.on = false; this.onState('error: ' + e.error + ' - ' + StudentListener.FATAL[e.error]); }
     };
     // Chrome ends a session after some silence or ~1 min: restart (after a short pause) while we are on.
+    const rec = this.rec;
     this.rec.onend = () => {
+      if (rec !== this.rec) return;          // an old session (after a switch between on-device and cloud)
       if (this.on && !this.paused) setTimeout(() => { if (this.on && !this.paused) { try { this.rec.start(); } catch (_) {} } }, 250);
       else if (!this.on) this.onState('off');
     };
@@ -252,6 +365,7 @@ export class StudentListener {
   result(e) {
     if (this.isMuted()) { this.text = ''; clearTimeout(this.timer); this.onInterim(''); return; }
     let interim = '', gotFinal = false;
+    this.restartedForStall = false;        // words are coming again
     this.lastHeardAt = performance.now();  // time of the latest recognised words (end of speech fallback)
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const r = e.results[i];
@@ -263,8 +377,43 @@ export class StudentListener {
     // isComplete(text) -> true (end the turn after quickMs) or a number of ms (e.g. a bit longer for off-script
     // lines, so a student who only paused is not cut off) or false (wait for the full silence).
     const quick = gotFinal && !interim.trim() ? this.isComplete(this.text.trim()) : false;
-    this.timer = setTimeout(() => this.flush(interim), quick === true ? this.quickMs : typeof quick === 'number' ? quick : this.silenceMs);
+    this.holdUntil = performance.now() + (quick === true ? this.quickMs : typeof quick === 'number' ? quick : this.silenceMs) + this.maxHoldMs;
+    // Hold on the mic level only for an unfinished line: a recognised, complete scripted line is answered at once,
+    // even in a noisy room where the mic always hears something.
+    this.holdAllowed = quick !== true;
+    this.holdStart = null;
+    this.timer = setTimeout(() => this.flushWhenQuiet(interim), quick === true ? this.quickMs : typeof quick === 'number' ? quick : this.silenceMs);
     if (gotFinal || interim.trim()) this.onPause?.((this.text + ' ' + interim).trim(), gotFinal);
+  }
+
+  /**
+   * The recogniser sometimes stalls for seconds (it runs on Google's servers) while the student keeps talking: no new
+   * words, so it looked like silence and a half heard line ("let's pick") went off script. The microphone level knows
+   * better: while it still hears a voice, wait (up to maxHoldMs longer) for the words to catch up.
+   */
+  flushWhenQuiet(interim = '') {
+    if (this.holdAllowed && this.isVoiceActive()) {
+      this.holdStart ??= performance.now();
+      if (performance.now() < this.holdUntil) {
+        this.timer = setTimeout(() => this.flushWhenQuiet(interim), 150);
+        return;
+      }
+      if (!this.restartedForStall) {
+        // Still a voice and still no words: the recogniser is stuck. Restart it (what was heard so far stays in
+        // this.text and the new words are added to it) and give it one more hold.
+        this.restartedForStall = true;
+        this.onStall?.();
+        if (interim.trim()) { this.text += ' ' + interim; interim = ''; }   // keep the words not finalised yet
+        try { this.rec.abort(); } catch (_) {}          // onend starts it again
+        this.holdUntil = performance.now() + Math.max(this.maxHoldMs, 4000);
+        this.timer = setTimeout(() => this.flushWhenQuiet(interim), 150);
+        return;
+      }
+    }
+    this.restartedForStall = false;
+    if (this.holdStart != null) this.onHold?.(performance.now() - this.holdStart);
+    this.holdStart = null;
+    this.flush(interim);
   }
 
   flush(interim = '') {

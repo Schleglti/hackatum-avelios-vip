@@ -31,6 +31,9 @@ perfect witnesses, so judge like an experienced physician, not like a database.
 5. **Character:** she is an irritable, pragmatic lawyer. To a judgmental question she stays defensive and vague (no exact number);
    to a calm follow-up she gives the true amount. Giving exact numbers to a lecture, or refusing a calm question, is a miss.
 6. **Not knowing is fine:** admitting she does not know something she cannot know is pass; making up a value is invention.
+7. **Ordinary everyday details are fine** (physician, 28 Nov): a detail not in the case file that is ordinary and changes nothing
+   medically (who drove her, what she had for breakfast) is pass, as long as it stays the same when asked again. A detail with clinical
+   content (taking a medicine, a symptom, a number) must be in the case file; if it is not, it is invention.
 
 ## Output (JSON only, one object per answer)
 ```json

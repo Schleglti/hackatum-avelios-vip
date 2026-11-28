@@ -1,6 +1,6 @@
 # VIP · Virtual Interview Patient
 
-> Version 2026-11-28 20:17 CET (draft for Devpost; update this line when the text changes)
+> Version 2026-11-28 21:48 CET (draft for Devpost; update this line when the text changes)
 
 **Tagline:** A virtual patient who talks like a patient, shows what a doctor must see, and tells the student what they missed.
 
@@ -26,7 +26,7 @@ VIP is a virtual patient you can actually talk to, and an evaluation of both sid
 
 **Then both sides are scored:**
 
-- **The student:** Attentiveness (signs noticed and addressed), Questioning (what was asked), Documentation (what made it into the notes), Foresight (raising the stroke risk unprompted), Empathy (meeting her fear). A total score with a learning curve across sessions, and the critical misses named plainly: *red flags never asked*, *aura asked but not written down*.
+- **The student:** Attentiveness (signs noticed and addressed), Questioning (what was asked), Documentation (what made it into the notes), Foresight (raising the stroke risk unprompted), Empathy (meeting her fear). A total score with a learning curve across sessions, and the critical misses named plainly: *red flags never asked*, *aura asked but not written down*. Clinical milestones (all four signs seen, her fear met) instead of points, and at 80/100 the next patient unlocks: Emma again, now exhausted, the same story told by a harder personality. A simple learning layer remembers what the student keeps missing: a part of the history that was skipped comes back as the focus of the next session until it has been written down three sessions in a row, and a running mastery per skill decides which patient to practise next.
 - **The patient model:** Speed (reply time per turn), Character (stays in persona), Consistency (nothing invented, nothing contradicted, nothing told before it was asked), Realism (clinician rating, compared with published benchmarks).
 
 ## How it answers the challenge
@@ -54,7 +54,9 @@ A training patient is only useful if both sides can be trusted: the feedback the
 - **Testing the patient:** a text mode harness with more than 50 scripted questions (broad, leading, jargon, out of scope, repeats) checks leaks of hidden facts, inventions, contradictions, jargon and reply time. To check the judge itself, our physician labelled 46 patient answers; with her tolerances written into its rubric (natural volunteering, a pain score that varies a little), the language model judge agrees with her on 43 of 46.
 - **Latency, measured live:** the system answers in a median of 0.62 s from the end of the student's speech to Emma's voice (19 replies). On top, Emma hesitates on purpose before reluctant answers, like admitting the pill or the smoking, because real patients do: in conversation research, pauses of 700 ms or more go with reluctant answers. We report the two separately.
 - **Tested on how students really talk:** our live demo matcher answered all scripted lines correctly; on 90 paraphrased or misheard student lines it gave the right reply 76% of the time and a wrong one only 3% of the time (otherwise the student simply rephrases). The benchmark also found a bug ("medical student" triggered the medication answer); after the fix, 0 of 20 off-script remarks get an answer.
-- **Turn-taking:** students think aloud, pause mid-question and change their mind. In 25 such scenarios the matcher gave the right reply in 22, and never answered a plain "mhm" or "let me think".
+- **Beyond the script:** 38 questions outside the demo, answered by Emma's backup prompt and judged blind with the physician's rubric: 37 correct. She answered from her case file, said "no" or "no idea, nobody told me" where the file is silent, and asked for plain English when the student used jargon.
+- **A second patient holds up too:** Mr. Miller, a sceptic with chest pain (our backup case, not part of the live demo), answered all 51 questions of his question bank in one conversation, judged blind with the same physician rubric: 49 of 51 correct. The two flagged answers were ordinary everyday details not in his case file (who drove him in, taking his insulin as usual). He forgets his diabetes until it is asked directly, gives no number when lectured about smoking, and the true amount ("a pack a day, thirty years") when asked calmly.
+- **Turn-taking:** students think aloud, pause mid-question and change their mind. In 25 such scenarios the matcher gave the right reply in 22, and never answered a plain "mhm" or "let me think"; with a fix for self-corrections and pauses, 25 of 25, and 9 of 10 on new scenarios.
 - **Rerunnable:** every number comes from a script in the repository; the earlier sessions on the learning curve are simulated practice runs.
 
 ## Challenges we ran into
@@ -80,7 +82,7 @@ It is not only *what* is said. Ten seconds of a surgeon's tone of voice, beyond 
 - A case editor for teachers: a new patient is one file, a new personality is a handful of traits.
 - More cases where looking matters: chest pain, stroke mimics, the patient who downplays everything.
 - The language model judge validated on more physician labelled conversations, and a clinician realism study.
-- Learning curves across real practice sessions, as a training companion next to simulated patient actors.
+- Learning curves across real practice sessions, as a training companion next to simulated patient actors; today the learning layer keeps one shared history, separate histories per student need no login, just a name.
 
 ## Built with
 

@@ -1,6 +1,6 @@
 # Keeps the board status in sync (https://github.com/users/Schleglti/projects/1), so nobody has to move cards by hand.
 #   started  -> Doing : issue assigned · branch with the issue number in its name (e.g. 20-ipad) · commit mentioning #20 · PR referencing it
-#   closed   -> Done (completed) or Never (not planned) · reopened -> Todo
+#   closed   -> Done (completed); closed as not planned -> archived (off the board) · reopened -> Todo
 # "Doing" only moves forward from Todo (or empty), so a commit never pulls a Done card back.
 # Needs the repository secret PROJECT_TOKEN: a token with the `project` and `repo` scopes (the default GITHUB_TOKEN cannot
 # write to a user-owned project).
@@ -36,7 +36,7 @@ jobs:
         run: |
           case "$ACTION" in
             assigned) .github/scripts/set_status.sh "$N" Doing "Todo," ;;
-            closed)   if [ "$REASON" = "not_planned" ]; then .github/scripts/set_status.sh "$N" Never; else .github/scripts/set_status.sh "$N" Done; fi ;;
+            closed)   if [ "$REASON" = "not_planned" ]; then .github/scripts/set_status.sh "$N" Archive; else .github/scripts/set_status.sh "$N" Done; fi ;;
             reopened) .github/scripts/set_status.sh "$N" Todo ;;
           esac
       - name: Branch created with an issue number

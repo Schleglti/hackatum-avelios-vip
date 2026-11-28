@@ -194,7 +194,7 @@ def say_as(text: str) -> str:
     return text
 
 
-ROBOT_MIX = 0.55                             # 0 = clean voice, 1 = full robot (0.8 was hard to understand)
+ROBOT_MIX = 0.35                             # 0 = clean voice, 1 = full robot (0.8 was hard to understand)
 CLEAN = ROOT / "logs" / "clean_audio"        # unprocessed copies (git-ignored), so the mix can change for free
 
 

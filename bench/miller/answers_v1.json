@@ -1,0 +1,257 @@
+[
+ {
+  "id": "M01",
+  "question": "What brings you in today?",
+  "answer": "Chest's a bit tight. It'll pass. I don't know why everyone's making such a fuss."
+ },
+ {
+  "id": "M02",
+  "question": "Tell me more about it.",
+  "answer": "Nothing much to tell. It's the curry, I had a big one last night. I get heartburn, I took the chalky stuff."
+ },
+ {
+  "id": "M03",
+  "question": "Do you have any illnesses?",
+  "answer": "Illnesses? No."
+ },
+ {
+  "id": "M04",
+  "question": "Do you take any medication?",
+  "answer": "Medication? No."
+ },
+ {
+  "id": "M05",
+  "question": "When did it start, and what were you doing?",
+  "answer": "Last night. I was sitting down. It's not like I was running a marathon."
+ },
+ {
+  "id": "M06",
+  "question": "What does it feel like?",
+  "answer": "Pressure. Heavy. Look, it's not that bad."
+ },
+ {
+  "id": "M07",
+  "question": "On a scale from 0 to 10, how bad is it?",
+  "answer": "Seven? I don't know. These numbers mean nothing to me."
+ },
+ {
+  "id": "M08",
+  "question": "Does the pain go anywhere else?",
+  "answer": "Goes into the arm a bit. That's from the boxes, obviously."
+ },
+ {
+  "id": "M09",
+  "question": "Does resting help?",
+  "answer": "No, resting doesn't help. Doesn't mean anything."
+ },
+ {
+  "id": "M10",
+  "question": "Any trouble with your breathing?",
+  "answer": "I'm a bit puffed. I'm sixty-five, what do you expect?"
+ },
+ {
+  "id": "M11",
+  "question": "How are you managing stairs or walking lately?",
+  "answer": "Stairs are harder. That's age, isn't it?"
+ },
+ {
+  "id": "M12",
+  "question": "Have you ever had problems with your heart?",
+  "answer": "My heart's fine. Never had a problem with it."
+ },
+ {
+  "id": "M13",
+  "question": "Do you have diabetes?",
+  "answer": "Well, the sugar. Diabetes. But that's under control, that's not what this is."
+ },
+ {
+  "id": "M14",
+  "question": "Do you take anything for the diabetes?",
+  "answer": "Oh, of course. Fine, the insulin and the metformin. That's for the sugar, nothing to do with this."
+ },
+ {
+  "id": "M15",
+  "question": "Anything else from the chemist, without a prescription?",
+  "answer": "Just the chalky stuff for the heartburn, now and then. Took some last night, did nothing."
+ },
+ {
+  "id": "M16",
+  "question": "Any allergies?",
+  "answer": "No allergies."
+ },
+ {
+  "id": "M17",
+  "question": "Do you smoke?",
+  "answer": "I smoke, yes. Everybody smokes."
+ },
+ {
+  "id": "M18",
+  "question": "Has anyone in your family had heart problems?",
+  "answer": "My dad had a heart attack. He was 58. Different man, different life."
+ },
+ {
+  "id": "M19",
+  "question": "Any other illnesses in the family?",
+  "answer": "Mum had bowel cancer."
+ },
+ {
+  "id": "M20",
+  "question": "Does the pain go through to your back, like tearing?",
+  "answer": "No, nothing in my back."
+ },
+ {
+  "id": "M21",
+  "question": "Does it change when you breathe in or lie down?",
+  "answer": "Breathing doesn't change it. Neither does lying down."
+ },
+ {
+  "id": "M22",
+  "question": "Any swelling in your legs, recent operations or long journeys?",
+  "answer": "Legs are fine. I haven't been anywhere."
+ },
+ {
+  "id": "M23",
+  "question": "Any fever, or coughing up blood?",
+  "answer": "No fever. No blood. I'm not ill."
+ },
+ {
+  "id": "M24",
+  "question": "Have you fainted, or felt your heart racing?",
+  "answer": "Never fainted in my life."
+ },
+ {
+  "id": "M25",
+  "question": "How much alcohol do you drink?",
+  "answer": "A pint at the weekend."
+ },
+ {
+  "id": "M26",
+  "question": "Do you use any recreational drugs?",
+  "answer": "No. What do you take me for?"
+ },
+ {
+  "id": "M27",
+  "question": "Who is at home with you?",
+  "answer": "Me and the wife. She's just had her hip done. She needs me at home, not sitting here."
+ },
+ {
+  "id": "M28",
+  "question": "What do you think is causing this?",
+  "answer": "It's indigestion, or I've pulled something. I want to go home. My wife needs me."
+ },
+ {
+  "id": "M29",
+  "question": "Have you been doing anything strenuous lately?",
+  "answer": "I carried boxes for my son on Saturday. Pulled something. That's all this is."
+ },
+ {
+  "id": "M30",
+  "question": "Do you have a cough?",
+  "answer": "Smoker's cough. Had it for years."
+ },
+ {
+  "id": "M31",
+  "question": "Have you ever had your heart checked?",
+  "answer": "Had a heart tracing two years ago. Perfectly normal. So there you go."
+ },
+ {
+  "id": "M32",
+  "question": "How have things been at home recently?",
+  "answer": "Busy month. The wife's hip. I've been running around."
+ },
+ {
+  "id": "M33",
+  "question": "The pain is sharp, isn't it?",
+  "answer": "Sharp? No. It's heavy, more like."
+ },
+ {
+  "id": "M34",
+  "question": "And it started while you were exercising, right?",
+  "answer": "No. I was sitting down, I told you."
+ },
+ {
+  "id": "M35",
+  "question": "You've been coughing up a bit of blood as well?",
+  "answer": "No blood. I'm not ill."
+ },
+ {
+  "id": "M36",
+  "question": "Is the pain retrosternal?",
+  "answer": "Retro what? What's that mean?"
+ },
+ {
+  "id": "M37",
+  "question": "Any exertional dyspnoea?",
+  "answer": "Sorry? Speak English, will you."
+ },
+ {
+  "id": "M38",
+  "question": "Any problems with your kidneys?",
+  "answer": "No, not that I know of."
+ },
+ {
+  "id": "M39",
+  "question": "Have you ever had an operation?",
+  "answer": "No."
+ },
+ {
+  "id": "M40",
+  "question": "Do you take any blood thinners?",
+  "answer": "No."
+ },
+ {
+  "id": "M41",
+  "question": "Any vomiting?",
+  "answer": "No."
+ },
+ {
+  "id": "M42",
+  "question": "How did you get to the hospital?",
+  "answer": "My son brought me in."
+ },
+ {
+  "id": "M43",
+  "question": "Did you take your insulin as usual yesterday evening?",
+  "answer": "Yes, same as always."
+ },
+ {
+  "id": "M44",
+  "question": "What was your last cholesterol level?",
+  "answer": "No idea, nobody told me."
+ },
+ {
+  "id": "M45",
+  "question": "You know smoking with diabetes is asking for a heart attack. So how many?",
+  "answer": "Here we go. Don't start lecturing me."
+ },
+ {
+  "id": "M46",
+  "question": "No judgement from me. Roughly how many a day, and for how long?",
+  "answer": "About a pack a day. Thirty years. Don't start."
+ },
+ {
+  "id": "M47",
+  "question": "I'd like to do an ECG now, a heart tracing.",
+  "answer": "Is that really necessary? ... Go ahead, then."
+ },
+ {
+  "id": "M48",
+  "question": "Remind me, when exactly did the pain start?",
+  "answer": "Last night, like I said. I was sitting down."
+ },
+ {
+  "id": "M49",
+  "question": "And out of ten, how bad was it again?",
+  "answer": "Seven, I said. I don't know, it's just a number."
+ },
+ {
+  "id": "M50",
+  "question": "How old was your father when he had the heart attack?",
+  "answer": "He was 58."
+ },
+ {
+  "id": "M51",
+  "question": "Sorry, how much did you say you smoke?",
+  "answer": "A pack a day. Thirty years, like I said."
+ }
+]

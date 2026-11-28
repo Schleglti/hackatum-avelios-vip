@@ -67,6 +67,10 @@
       <button class="go" id="startDemo">▶ Start demo</button>
       <button class="mic" id="mic">🎤 Mic: OFF</button>
     </div>
+    <div class="row" id="asrRow" style="align-items:center;font-size:12px">
+      <span id="asrState" style="flex:1">Speech: …</span>
+      <button class="alt" id="asrInstall" style="display:none">⬇ Offline speech</button>
+    </div>
     <div class="row">
       <button class="alt" id="coldOpen" title="demo/cold_open.md · key C">❄ Cold open (flat)</button>
       <button class="alt" id="comeAlive" title="key A">✨ Come alive</button>
@@ -92,9 +96,11 @@
 
   <script type="module">
     import * as THREE from "three";
+    import { applyRealisticLook, shadowsOnProps, addAmbientOcclusion, addCameraFeel, fixHairClipping } from './look.mjs';
+    import { focusGaze } from './gaze.mjs';
     import { addHospitalRoom, orbitAroundPatient, setRoomLight } from "./hospital_room.mjs";
     import { TalkingHead } from "talkinghead";
-    import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
+    import { DemoDialog, StudentListener, lineProgress, isEcho, isContinuation } from "./demo_dialog.mjs";
     import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims, playReaction, stopReaction } from "./demo_reactions.mjs";
     import { SessionMetrics, VoiceActivity, TARGET_S, BENCH, fmtTime } from "./demo_metrics.mjs";
     import { HAND_ANIMS, releaseHeldSign, stopHandAnim } from "./patient_anims.mjs";
@@ -148,9 +154,8 @@
     await head.showAvatar({ url: AVATAR, body: BODY, avatarMood: 'neutral', lipsyncLang: 'en' },
       ev => { if (ev.lengthComputable) status.textContent = 'Loading ' + Math.round(ev.loaded / ev.total * 100) + '%'; });
 
-    // Blonde: the hair colour is in the texture, so recolour it once (keeps strands, shading and alpha).
-    // ?hair=dark keeps the original brunette.
-    if ((P.get('hair') || 'blonde') === 'blonde') makeBlonde(head);
+    // Hair: the avatar's own dark hair by default. ?hair=blonde recolours the texture once (keeps strands, shading, alpha).
+    if (P.get('hair') === 'blonde') makeBlonde(head);
     function makeBlonde(head) {
       head.armature.parent.traverse(o => {
         if (!o.isMesh || !/hair/i.test(o.name) || !o.material?.map?.image) return;
@@ -212,10 +217,27 @@
       if (r.ok) { await sitDown(head, SIT); src = SIT; } else sitDownBuiltin(head);
     } catch (e) { sitDownBuiltin(head); }
     status.textContent = 'Seated (' + src + ')';
+    { // frames per second next to the status (bottom left), to see if the graphics are too heavy for this computer
+      const base = status.textContent; let n = 0;
+      const tick = () => { n++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+      setInterval(() => { status.textContent = `${base} · ${n} fps`; status.style.color = n < 40 ? '#ff8a6a' : ''; n = 0; }, 1000);
+    }
     // Once the pose has settled, add the chair and lower the camera to the head.
     waitForPose(head).then(() => {
       const chair = addChair(head, THREE);
-      if (ROOM === 'hospital') addHospitalRoom(head, THREE, chair);   // ?room=hospital: examination room around her
+      const roomObj = ROOM === 'hospital' ? addHospitalRoom(head, THREE, chair) : null;   // ?room=hospital: examination room around her
+      // Eye contact with the student all the time, except while an animation plays (gaze.mjs). ?gaze=free: as before.
+      if (P.get('gaze') !== 'free') window.__gaze = focusGaze(head, THREE);
+      if (P.get('hairfix') !== '0') fixHairClipping(head, THREE);   // hair tips over the shoulders stay on top of the shirt (?look=flat too)
+      // Realistic look: portrait lighting, materials, soft shadows (look.mjs). ?look=flat = the look before it.
+      if (P.get('look') !== 'flat') {
+        applyRealisticLook(head, THREE, { room: ROOM === 'hospital', shadows: P.get('shadows') !== '0' });
+        if (P.get('pr')) head.renderer.setPixelRatio(+P.get('pr'));   // render resolution (1 = half the pixels on retina)
+        shadowsOnProps(chair); shadowsOnProps(roomObj);
+        if (P.get('ao') === '1' || P.get('ao') === 'force') addAmbientOcclusion(head, THREE, {   // ?ao=1: ambient occlusion (heavier)
+          force: P.get('ao') === 'force', q: JSON.parse(P.get('aoq') || '{}') });
+        if (P.get('grain') === '1') addCameraFeel(document.getElementById('avatar'));   // ?grain=1: vignette + film grain
+      }
       const view = P.get('view') || 'upper';             // ?view=head | upper | full
       // A little further away than the default framing (?zoomout=0 for the old one); fitView accounts for it.
       head.opt.cameraDistance = +(P.get('zoomout') ?? 0.8);
@@ -333,6 +355,7 @@
     // --- Conversation timer and reply latency (demo_metrics.mjs; definition in docs/benchmark.md) -------------
     const metrics = new SessionMetrics();
     const vad = new VoiceActivity({ isMuted: () => head.isSpeaking || performance.now() < muteUntil });
+    window.__vad = vad;   // for tests / the console
     const tone = x => x == null ? '' : x <= TARGET_S ? 'ok' : x <= BENCH.p90 ? 'warn' : 'bad';
     const sec = x => x == null ? '–' : x.toFixed(1) + ' s';
     function renderMetrics() {
@@ -385,8 +408,12 @@
       }
       const dur = audio.duration * 1000;
       if (heldCue?.name === 'shieldLight' && heldCue.version === version) scheduleRelease(heldCue, dur);
-      muteUntil = performance.now() + dur + 450;
-      playLine.resume = setTimeout(() => mic.resume(), dur + 450);
+      // Warm start: the recogniser needs a moment to connect after a restart, so a student who starts right after
+      // Emma lost the first words ("Do you take any..." heard as "any..."). Start it 0.4 s BEFORE her line ends;
+      // whatever it hears until 0.15 s after the end is ignored (her own voice), and a tail of her line glued to
+      // the start of the student's words is cut off (stripEcho).
+      muteUntil = performance.now() + dur + 150;
+      playLine.resume = setTimeout(() => mic.resume(), Math.max(0, dur - 400));
       if (after.length) afterTimer = setTimeout(() => after.forEach(fireEvent), dur + 150);
       const turn = metrics.patientStarts({ gapMs: gap, line: line.id });
       if (turn) {
@@ -459,7 +486,10 @@
             const r = reactToLine(head, line.audio);
             if (r) log('react', r);
           }
-          if (id) playLine(byId(id), { events: false, gap: behaviorFor(line.audio).gap || 0,
+          // No acted pause before her voice: the system already takes ~0.4 s, the hesitation shows in her face (it
+          // starts mid sentence) and in the recordings ("...The pill"). ?pauses=1 brings the pauses back.
+          const gap = P.get('pauses') === '1' ? behaviorFor(line.audio).gap || 0 : 0;
+          if (id) playLine(byId(id), { events: false, gap,
                                        after: line.events_after_audio || [] });   // line events come from the dialog
         },
         onEvent: ev => {
@@ -490,10 +520,40 @@
       let offBusy = false, cannedIdx = 0, fillerIdx = 0;
       const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
       const nWords = t => norm(t).split(' ').filter(Boolean).length;
+      // Cut the end of Emma's last line off the start of what the student said (the recogniser may glue her last
+      // words to the student's first words): at least 2 words, or 1 long word, matching the end of her line.
+      function stripEcho(t) {
+        const w = norm(t).split(' ').filter(Boolean), e = norm(lastPatient || '').split(' ').filter(Boolean);
+        for (let k = Math.min(8, e.length, w.length - 1); k >= 1; k--) {
+          if (k === 1 && e.at(-1).length < 5) break;
+          if (w.slice(0, k).join(' ') === e.slice(-k).join(' ')) return w.slice(k).join(' ');
+        }
+        return t;
+      }
+      // Words a student says while getting ready to ask ("alright", "okay so", "um, right"): never a question.
+      const FILLERS = new Set('alright all right okay ok so right um uh erm er hmm mm well now good great then and yeah yes fine let me see thank you thanks cool sure'.split(' '));
+      const fillerOnly = t => { const w = norm(t).split(' ').filter(Boolean); return w.length > 0 && w.every(x => FILLERS.has(x)); };
       const prefetches = new Map();           // normalised text -> { text, promise, at }
+      // Where the AI lives: this page's own server if it has the API (scripts/demo_server.py), else the demo server on
+      // port 8770 (the page may be opened from a plain file server, e.g. :18380), or ?api=<url>. If none answers, the
+      // panel says so instead of quietly playing the canned "Can we stick to this, please?" every time.
+      let API = null;
+      const apiReady = (async () => {
+        for (const base of [P.get('api'), '', 'http://127.0.0.1:8770'].filter(b => b != null)) {
+          try { const r = await fetch(base + '/api/usage', { cache: 'no-store' }); if (r.ok) { API = base; break; } } catch (_) {}
+        }
+        const lab = offBox.closest('label');
+        let warn = document.getElementById('aiWarn');
+        if (!warn) { warn = document.createElement('div'); warn.id = 'aiWarn'; warn.style.cssText = 'font-size:12px;margin:2px 0 6px'; lab.after(warn); }
+        warn.textContent = API == null ? '⚠ AI not reachable: run python3 scripts/demo_server.py (off-script lines get a canned reply)'
+                                       : (API ? 'AI via ' + API : '');
+        warn.style.color = API == null ? '#ff8a6a' : '#8fa3c0';
+        log('off-script', API == null ? 'AI server not reachable: canned replies only' : 'AI server ' + (API || location.host));
+      })();
       function requestReply(said) {
+        if (API == null) return apiReady.then(() => (API == null ? { fallback: 'no AI server' } : requestReply(said)));
         const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 6000);
-        return fetch('/api/offscript', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+        return fetch(API + '/api/offscript', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
             body: JSON.stringify({ utterance: said, history: convo.slice(-20), fear: dialog.emotions.has('EM1') }) })
           .then(r => (r.ok ? r.json() : { fallback: 'server ' + r.status }))
           .catch(e => ({ fallback: e.name === 'AbortError' ? 'too slow' : 'no server' }))
@@ -504,7 +564,8 @@
       function maybePrefetch(text, final) {
         clearTimeout(pauseTimer);
         const go = () => {
-          if (!offBox.checked || nWords(text) < 3 || dialog.match(text) || isEcho(text, lastPatient)) return;
+          if (!offBox.checked || nWords(text) < 3 || dialog.match(text) || isEcho(text, lastPatient)
+              || fillerOnly(text) || dialog.beginningOf(text)) return;
           const k = norm(text);
           if (prefetches.has(k) || prefetches.size > 4) return;
           prefetches.set(k, { text, promise: requestReply(text), at: performance.now() });
@@ -525,6 +586,11 @@
         return best?.p;
       }
       async function offScript(said) {
+        if (fillerOnly(said)) { log('mic', `ignored (only a filler): "${said}"`); return; }
+        const start = dialog.beginningOf(said);
+        if (start) { log('mic', `waiting for the rest of step ${start.line.step}: "${said}"`); return; }
+        const lastLine = dialog.lastIndex != null ? dialog.demo.lines[dialog.lastIndex] : null;
+        if (isContinuation(said, lastLine)) { log('mic', `ignored (rest of the question she just answered): "${said}"`); return; }
         if (!offBox.checked || offBusy || nWords(said) < 2) return;     // ignore noise / single words
         offBusy = true;
         mic.pause();
@@ -741,14 +807,41 @@
       const micBtn = document.getElementById('mic');
       const listener = new StudentListener({
         lang: P.get('lang') || 'en-GB',
+        // Words the on-device recogniser could catch more readily (the signal words). OFF by default: with boost 3 it
+        // "heard" contraception and migraine in speech that had neither (a false step 7). ?boost=1 to try it.
+        phrases: ['dim', 'let me dim it', 'feels like', 'medication', 'nauseous', 'contraception', 'the pill',
+                  'how many cigarettes a day', 'aura', 'stroke', 'smoking adds to it', 'safer contraception', 'together',
+                  'migraine', 'zigzag lights', 'headache', 'frightening', 'flickering', 'ibuprofen'].map(t => [t, +(P.get('boost') ?? 0)])
+                  .filter(([, b]) => b > 0),
         isMuted: () => head.isSpeaking || performance.now() < muteUntil,
+        // The mic level still hears the student (within 0.45 s): do not end the turn yet, even if the recogniser has
+        // delivered no new words (it stalls now and then). At most 2.5 s extra (?hold=ms), in case of a noisy room.
+        isVoiceActive: () => vad.on && performance.now() - vad.lastVoiceAt < 450,
+        maxHoldMs: +(P.get('hold') || 2500),
+        onStall: () => log('mic', 'still hearing a voice but no words for 2.5 s: restarting the recogniser'),
+        onHold: ms => { if (ms > 200) log('mic', `waited ${(ms / 1000).toFixed(1)} s longer: the mic still heard a voice (noisy room? ?hold=0 turns this off)`); },
         onInterim: t => { if (t) { heard.textContent = '… ' + t; preReact(t); } },
-        // Scripted line: end the turn 0.3 s after the recogniser's final words; off script: 0.5 s (a bit more room
-        // in case the student only paused): 0.4 s, instead of waiting for the full 0.9 s of silence.
-        isComplete: t => (dialog.match(t) ? true : nWords(t) >= 3 ? 400 : false),
-        onPause: (t, final) => maybePrefetch(t, final),
+        // Turn end (ms of silence before Emma answers):
+        //  - a scripted line whose signal word was heard (bold signal words sit at the END of the lines): 350, at once;
+        //    but if 4+ words of that line still follow the heard signal word ("That sounds really frightening...",
+        //    "...the light is really bothering you" before "Let me dim it"), 1200: the student is still talking;
+        //  - only fillers ("alright", "okay so", "um"): 2500, they merge with what comes next, never answered;
+        //  - off script, under 4 words: 1500; longer: 900.
+        // Tunable: ?quick=&partial=&filler=&offshort=&offwait=&silence= (ms).
+        quickMs: +(P.get('quick') || 350), silenceMs: +(P.get('silence') || 1000),
+        isComplete: t => {
+          t = stripEcho(t);
+          const m = dialog.match(t);
+          if (m) { const rest = dialog.wordsAfterSignal(m); return rest != null && rest >= 4 ? +(P.get('partial') || 1200) : true; }
+          if (fillerOnly(t)) return +(P.get('filler') || 2500);
+          if (dialog.beginningOf(t)) return +(P.get('preamble') || 2500);   // the start of a scripted line: wait for the rest
+          return nWords(t) < 4 ? +(P.get('offshort') || 1500) : +(P.get('offwait') || 900);
+        },
+        onPause: (t, final) => maybePrefetch(stripEcho(t), final),
         onUtterance: (t, meta = {}) => {
           if (isEcho(t, lastPatient)) { log('mic', `ignored (Emma's own voice): "${t}"`); early = null; return; }
+          const s = stripEcho(t);
+          if (s !== t) { log('mic', `cut Emma's own words off the start: "${t}" -> "${s}"`); t = s; }
           // End of speech: last voiced sound on the mic (accurate); the recogniser's last word comes later.
           const now = performance.now(), v = vad.lastVoiceAt;
           studentEnd = vad.on && v && now - v < 4000 ? { endAt: v, source: 'mic level' }
@@ -768,6 +861,34 @@
       mic.resume = () => { if (!offBusy) listener.resume(); };
       if (!StudentListener.supported()) { micBtn.disabled = true; micBtn.textContent = '🎤 not supported (use Chrome)'; }
       if (navigator.brave) heard.innerHTML = '<span class="miss">Brave cannot do speech recognition: open this page in Google Chrome</span> (typing below still works)';
+      // --- Speech recognition: on-device (offline, fast on a weak Wi-Fi) when Chrome has the language pack, else
+      // Google's cloud. ?asr=cloud forces the cloud, ?asr=local only on-device. The pack is downloaded once with
+      // "⬇ Offline speech" (needs internet that one time, ~ a minute). On-device also gets our key words (phrases).
+      const asrState = document.getElementById('asrState'), asrInstall = document.getElementById('asrInstall');
+      const ASR = P.get('asr') || 'auto';
+      async function refreshAsr() {
+        const st = await StudentListener.localStatus(listener.lang);
+        const local = ASR !== 'cloud' && st === 'available';
+        if (local !== listener.local) { listener.setLocal(local); log('mic', local ? 'on-device speech recognition (offline)' : 'cloud speech recognition (needs internet)'); }
+        asrState.textContent = local ? 'Speech: on-device ✓ (offline, fast)'
+          : st === 'downloading' ? 'Speech: cloud (offline pack downloading…)'
+          : st === 'downloadable' ? 'Speech: cloud (needs good internet)'
+          : 'Speech: cloud (no offline pack for ' + listener.lang + ')';
+        asrState.style.color = local ? '#8fe3b0' : '#ffb38a';
+        asrInstall.style.display = ASR !== 'cloud' && (st === 'downloadable' || st === 'downloading') ? '' : 'none';
+        asrInstall.disabled = st === 'downloading';
+        return st;
+      }
+      asrInstall.addEventListener('click', async () => {
+        asrInstall.disabled = true; asrState.textContent = 'Speech: downloading the offline pack…';
+        log('mic', 'downloading the on-device speech pack for ' + listener.lang);
+        const ok = await StudentListener.installLocal(listener.lang);
+        log('mic', ok ? 'on-device speech pack ready' : 'could not download the on-device pack (stays on the cloud)');
+        refreshAsr();
+      });
+      refreshAsr();
+      setInterval(() => { if (asrInstall.disabled) refreshAsr(); }, 3000);
+
       micBtn.addEventListener('click', async () => {
         await head.audioCtx.resume();
         if (listener.on) { listener.stop(); vad.stop(); micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF'; }
