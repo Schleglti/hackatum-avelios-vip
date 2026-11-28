@@ -90,6 +90,11 @@ def notes(s, t):
     s.notes_slide.notes_text_frame.text = t
 
 
+# 0 COLD OPEN ----------------------------------------------------------------------------------------
+s = slide(RGBColor(0, 0, 0))
+text(s, 100, 980, 1720, 40, "cold open: play demo/cold_open.mp4 full screen", size=18, color=RGBColor(0x30, 0x30, 0x30))
+notes(s, "COLD OPEN (20 s): play the clip full screen (demo/cold_open.mp4), pause one beat, then: " + section("0. Cold open") + " If the clip is not ready: skip this slide.")
+
 # 1 WHY ------------------------------------------------------------------------------------------------
 s = slide()
 kicker(s, "VIP · Virtual Interview Patient · Christina Schlegl, MD (neurology) · hackaTUM 2026 · Avelios")
@@ -106,7 +111,7 @@ for i, (big, col, label, src) in enumerate(tiles):
     text(s, x + 40, 610, 480, 140, big, size=88 if len(big) < 8 else 54, color=col, bold=True, spacing=0.95)
     text(s, x + 40, 770, 480, 110, label, size=30, color=WHITE)
     text(s, x + 40, 900, 480, 40, src, size=20, color=MUTED)
-notes(s, "WHY (30 s): " + section("1. Why"))
+notes(s, "WHY (20 s): " + section("1. Why"))
 
 # 2 DEMO -----------------------------------------------------------------------------------------------
 s = slide()
@@ -155,7 +160,7 @@ for i, (v, l) in enumerate(tiles):
     text(s, x + 20, 750, 160, 90, v, size=56, color=TEAL, bold=True)
     text(s, x + 20, 850, 160, 70, l, size=24)
 text(s, 100, 960, 1720, 50, "Automated conversations: leading questions, jargon, repeats · judge validated against a physician's labels", size=24, color=MUTED)
-notes(s, "EVALUATION (40 s): " + section("3. Evaluation"))
+notes(s, "EVALUATION (30 s): " + section("3. Evaluation"))
 
 # 4 TECH + CLOSE ------------------------------------------------------------------------------------
 s = slide()

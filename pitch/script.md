@@ -5,15 +5,23 @@ Slides: `pitch/VIP_pitch.pptx` (4 slides, script in the speaker notes). Demo: `d
 
 | Part | Slide | Time |
 |---|---|---|
-| Why | 1 | 0:00 to 0:30 |
-| Demo | 2 + live app | 0:30 to 2:00 |
-| Evaluation | 3 (or the live feedback screen) | 2:00 to 2:40 |
+| Cold open | clip (slide 0) | 0:00 to 0:20 |
+| Why | 1 | 0:20 to 0:40 |
+| Demo | 2 + live app | 0:40 to 2:10 |
+| Evaluation | 3 (or the live feedback screen) | 2:10 to 2:40 |
 | Tech + close | 4 | 2:40 to 3:00 |
 
+## 0. Cold open
+*(pre-recorded clip, full screen, before Christina says anything: the same avatar with all animations off, flat voice, reads everything at once; see demo/cold_open.md)*
+
+Clip: "I have a headache. It started this morning. I saw flickering lights. I take ibuprofen and the contraceptive pill. I smoke five cigarettes a day."
+
+*(pause one beat after the clip)*
+> This is what students practise with today. **Patients don't talk like this.** And they don't **look** like this.
+
 ## 1. Why
-> I'm Christina, a medical doctor with experience in neurology.
-> In clinic studies, around **eighty percent** of diagnoses come from the history alone. In neurology, even more: there is no blood test for a migraine. **The history is the diagnosis.**
-> But patients don't only speak, they **show**: a face in pain, eyes squinting against the light, sudden fear. And doctors respond to only **one in five** emotional clues.
+> I'm Christina, a medical doctor in neurology. Around **eighty percent** of diagnoses come from the history; in neurology, **the history is the diagnosis**.
+> But patients don't only speak, they show it: in their **face**, their **posture**, their **voice**.
 > Students learn to listen. **Nobody teaches them to look.**
 
 ## 2. Demo
@@ -35,12 +43,11 @@ Slides: `pitch/VIP_pitch.pptx` (4 slides, script in the speaker notes). Demo: `d
 *(show the feedback screen)*
 
 **Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · everything down: "Let me show you a run from this morning" and play the backup recording.
-**Cut first if running late:** step 2 (analogy). Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
+**Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
 ## 3. Evaluation
 > Here's my feedback. I recognised her light sensitivity and acted. I took the **initiative** on her stroke risk and met her fear with **empathy**.
 > My summary named the stroke risk, so that's prioritised right. But I never ruled out the **red flags**: weakness, numbness, speech. That one is critical.
-> We score what you asked, noticed, prioritised and invented, your initiative, plain language and empathy.
 > And the patient? We test her automatically with leading questions, jargon and repeats: nothing **invented**, nothing **leaked**, checked against a **physician**.
 
 *(only say numbers that were actually measured; otherwise "these are our targets")*
