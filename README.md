@@ -1,45 +1,72 @@
 # VIP: Virtual Interview Patient · hackaTUM 2026 · Avelios challenge
 
-A virtual patient medical students can talk to: voice, personality, a consistent medical story revealed only when asked, visible clinical signs, and feedback on the conversation and the case presentation.
+> **Version 2026-11-28 17:27 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
 
-| File | What |
+A virtual patient medical students can actually talk to: a medical story revealed only when asked, a distinct personality,
+visible clinical signs, a conversation that flows, and feedback for the student (conversation + handwritten notes) and for
+the patient model. Submission text: [pitch/devpost.md](pitch/devpost.md).
+
+## The challenge and our answer
+| Avelios asked for | VIP |
 |---|---|
-| [docs/brief.md](docs/brief.md) | The Avelios challenge: must haves, judging, constraints |
-| [docs/plan.md](docs/plan.md) | **Our plan**: stack, three differentiators, scope, risks |
-| [docs/evaluation.md](docs/evaluation.md) | How we score the student and test the patient |
-| [docs/landscape.md](docs/landscape.md) | Existing software, gaps, our USP |
-| [docs/timeline.md](docs/timeline.md) | **Timeline**: milestones, recordings, who does what when |
-| [docs/storyboard.md](docs/storyboard.md) | **Submission video storyboard** (3:00, the only submission) |
-| [docs/benchmark.md](docs/benchmark.md) | **Benchmarks**: patient behaves (A) and feedback measures the student (B) |
-| [docs/anamnesis_format.md](docs/anamnesis_format.md) | **iPad anamnesis**: JSON format the app writes for the evaluation |
-| [docs/animations.md](docs/animations.md) | **Animations for the avatar**: trigger, blendshapes / gesture, priority, fallback |
-| [docs/references.md](docs/references.md) | **References**, each checked, with verification status |
-| [cases/review/miller.md](cases/review/miller.md) | **Review sheet** case 1: Mr. Miller, ACS + diabetes + smoking |
-| [cases/review/migraine.md](cases/review/migraine.md) | **Review sheet** case 2: Emma Clarke, migraine with aura + combined pill + smoking |
-| `cases/*.toml` | Case files, source of truth (edit these, then `uv run python -m vip.review cases/*.toml --out cases/review/`) |
+| A medical background story | Case files written by a physician (`cases/*.toml`): facts with disclosure rules, red flag negatives, ICE, signs, emotions |
+| A distinct personality | Personas per case (Emma: irritable pragmatist, exhausted; Mr. Miller: downplayer, sceptic): wording, timing, voice, face |
+| A conversation that flows | Live speech in, lay language out, scripted live demo + fact gated free conversation |
+| (our addition) Feedback | Student: Attentiveness, Questioning, Documentation, Foresight, Empathy. Patient: Speed, Character, Consistency, Realism |
+
+## Repository map
+| Path | What | Status |
+|---|---|---|
+| `cases/` | Case files (source of truth) and review sheets | main |
+| `demo/demo_lines.toml` | Scripted live demo: Emma's lines, signal words, events | main |
+| `pitch/script.md` | **The 3:00 pitch** (versioned, change log) | main |
+| `pitch/devpost.md` | Devpost submission text | main |
+| `frontend/` | **Live demo**: avatar (TalkingHead), voice (ElevenLabs), lip sync, speech matching, reactions; see `docs/live_demo.md` | branch `feature/sitting-patient-anims`, merging |
+| `web/hud/stage.html` | Pitch stage: cover, why banner, evaluation screens, tech + close; spec `web/hud/HANDOFF.md` | main |
+| `web/site/` | Website: live patient + both evaluation screens | main |
+| `ipad/` | **AMI**, our anamnesis app (SwiftUI, Apple Pencil), sends notes to the evaluation | main |
+| `src/vip/` | Prompt builder, fact gating server, patient tests | main (student feedback scoring: branch `feature/fact-gating`) |
+| `bench/` | Question bank, scripted students, physician-labelled gold set, matcher benchmark | main |
+| `scripts/` | `stage_server.py`, `judge_agreement.py`, `bench_matching.mjs` (`gen_emma_voice.py` on the frontend branch) | main |
+| `docs/` | Plan, evaluation, references, animations, anamnesis format, benchmark design | main (storyboard and timeline are from the earlier video plan) |
+
+## Quick start
+```
+python3 scripts/stage_server.py                  # stage + evaluation: http://localhost:8000/web/hud/stage.html (keys: h)
+cd frontend && python3 -m http.server 18380      # live demo in Google Chrome: http://127.0.0.1:18380/patient_sit.html
+uv run python -m vip.server --fake               # fact gating server offline (real: keys in .env)
+uv run pytest                                    # tests
+node scripts/bench_matching.mjs                  # live demo matcher benchmark -> bench/matching/report.md
+python3 scripts/judge_agreement.py               # patient judge vs physician labels -> bench/gold/report.md
+```
+iPad app: `ipad/README.md`. Secrets (ElevenLabs, OpenAI keys) go in `.env`, never in git.
+
+## Benchmarks (current)
+- **Live demo matcher** (`bench/matching/`): the exact script lines 9 of 9; 90 paraphrased or misheard student lines: 74% right reply,
+  3% wrong reply, 22% no reply (student rephrases); 1 of 20 off-script remarks wrongly answered ("medical" matched "medic", fix open).
+- **Patient judge vs physician labels** (`bench/gold/`): 30 patient answers labelled by our physician; the rule judge finds the same
+  "error or no error" in 79% of answers; invented symptoms need the language model judge (open, #5).
+- **Patient tests in text mode** (`src/vip/patient_tests.py`): 50+ scripted questions; leaks, inventions, contradictions, jargon, reply time.
+
+## In progress
+- LLM backup for off-script questions with the session context (in the code, not in the live demo): ticket on the board
+- Student feedback scoring on main; real reply times for the patient screen; app screenshot for the stage (#20)
 
 ## Research basis (full list with verification status: [docs/references.md](docs/references.md))
-
-**Why history taking:** in outpatient studies the history alone led to the final diagnosis in about 76 to 83% of patients
-(Hampton et al., *BMJ* 1975 [H1]: 66 of 80; Peterson et al., *West J Med* 1992 [H2]: 61 of 80).
-
-**Why timing and age matter (latency):**
-- In casual conversation, the gap between turns is very short, **of the order of 200 ms** (Levinson & Torreira, *Front Psychol* 2015 [T2]),
-  and this holds across languages: in 10 languages, mean gaps varied only within about 250 ms of the cross-language mean
-  (Stivers et al., *PNAS* 2009 [T1]).
-- Older people speak more slowly and pause more, with more filled and unfilled pauses. A Toronto study of 125 healthy adults
-  (Wei et al., *Aging Neuropsychol Cogn* 2024 [T3]) confirms this, though without usable norm values for a patient simulation.
-- Add pain and breathlessness, and a 65 year old with acute coronary syndrome plausibly answers more slowly than in casual conversation.
-  We therefore set a speaking speed and a target response gap per persona (`[personas.*.timing]` in the case files) instead of
-  aiming for minimal latency everywhere.
-
-**Why a pain face from action units:** the Prkachin and Solomon Pain Intensity (PSPI) combines brow lowering (AU4), orbital
-tightening (AU6/7), levator contraction (AU9/10) and eye closure (AU43) (Prkachin & Solomon, *Pain* 2008 [P1]). Our pain face
-uses exactly these units.
-
-**Gap we address:** a 2026 paper notes there is no straightforward approach yet to identify students' clinical reasoning in
-GenAI history taking ([V6]); existing tools grade what was asked, not what was noticed and prioritised.
+- **History:** the history alone led to the diagnosis in about 76 to 83% of outpatients (Hampton, *BMJ* 1975; Peterson, *West J Med* 1992).
+- **Migraine:** ICHD-3 criteria (*Cephalalgia* 2018); migraine with aura rules out the combined pill (US MEC 2024, *MMWR*).
+- **Non-verbal communication:** surgeons' tone of voice beyond the words predicted malpractice claims (Ambady, *Surgery* 2002);
+  clinical judgements rest largely on non-verbal cues (Schmid Mast, *Patient Educ Couns* 2007); patients give clues in about half of visits,
+  doctors respond to few (Levinson, *JAMA* 2000).
+- **Timing:** gaps between turns are about 200 ms (Levinson & Torreira 2015; Stivers et al., *PNAS* 2009); older people speak more slowly
+  (Wei et al. 2024), so timing is set per persona.
+- **Pain face:** Prkachin and Solomon Pain Intensity action units (*Pain* 2008).
+- **Empathy:** empathic opportunities (Suchman, *JAMA* 1997), NURSE responses (Back et al. 2005).
+- **Benchmarks:** AgentClinic patient realism 6.7/10 as a reference point (arXiv 2405.07960).
 
 Team board: https://github.com/users/Schleglti/projects/1
 
-Secrets (ElevenLabs, OpenAI keys) go in `.env`, never in git.
+## Change log
+| Version (CET) | What changed |
+|---|---|
+| 2026-11-28 17:27 | README rewritten as an outline of the current state: challenge mapping, repository map with status, quick start, benchmarks, research basis |

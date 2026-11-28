@@ -1,5 +1,7 @@
 # VIP · Virtual Interview Patient
 
+> Version 2026-11-28 17:27 CET (draft for Devpost; update this line when the text changes)
+
 **Tagline:** A virtual patient who talks like a patient, shows what a doctor must see, and tells the student what they missed.
 
 ## Inspiration
@@ -32,7 +34,7 @@ VIP is a virtual patient you can actually talk to, and an evaluation of both sid
 Avelios asked for a virtual patient students can actually talk to, with three things. VIP delivers all three, plus feedback:
 
 1. **A medical background story.** Every case is a file written by a physician: symptoms, history, medication, life story, red flag negatives, ideas, concerns and expectations. Each fact has a disclosure rule (volunteered, on a broad question, only when asked specifically, forgotten until cued), because real patients rarely say everything up front.
-2. **A distinct personality.** Emma the irritable pragmatist, plus second personas (exhausted Emma, a sceptical Mr. Miller with chest pain) on the same medical facts. Personality shapes wording, timing and voice; signs and emotions show in the face and body.
+2. **A distinct personality.** Emma the irritable pragmatist, on same medical facts. Personality shapes wording, timing and voice; signs and emotions show in the face and body.
 3. **A conversation that flows.** Live speech in, lay language out ("pounding, like someone's hammering behind my eye", never "photophobia"), at conversation speed, with natural turn taking.
 4. **Feedback.** For the student and for the patient model, grounded in the case file.
 
@@ -40,11 +42,11 @@ Avelios asked for a virtual patient students can actually talk to, with three th
 
 - **Cases as data:** TOML case files (facts, disclosure, lay wording per persona, signs with timing, emotions with empathic and non empathic responses, NURSE examples, the expected anamnesis with critical items). A physician authored and reviewed every fact.
 - **Live patient (browser):** a 3D avatar with TalkingHead and Three.js, 12 procedural hand and body animations (inverse kinematics) and facial reactions per line (pain, relief, fear, embarrassment), designed along validated pain action units. Emma's voice is generated with ElevenLabs in three emotional registers (irritated, soft, frightened) with character level timestamps for exact lip sync. Chrome's Web Speech API listens; a matcher with stemming and signal words picks Emma's line, so one misheard word does not lose a line.
-- **Fact gating:** for free conversation, a small router labels which facts the student has asked for; a deterministic state passes only those facts to the language model, with conversation memory. What was not asked for is not in the model's context.
+- **Free conversation beyond the script (in the code, not in the live demo):** a small router labels which facts the student has asked for, and a deterministic state releases them with conversation memory. A language model backup with the disease context answers from the case knowledge, and where the file has no answer it responds naturally, the way a patient would: unsure, or "nobody told me".
 - **AMI, our anamnesis app (iPad, SwiftUI):** structured history form with Apple Pencil handwriting and on device speech; Send posts the notes (and the handwritten page) to the evaluation.
 - **Evaluation:** rule based scoring from the conversation's event log and the submitted notes against the case file; one word criteria on a two screen stage (the student, then the patient), built as a website.
 - **Patient benchmark:** a text mode test harness with more than 50 scripted questions (broad, leading, jargon, out of scope, repeats), checking leaks, inventions, contradictions, jargon and reply time.
-- **Validated against a physician:** a gold set of 30 patient answers labelled by our physician. The rule judge agrees on error versus no error in 79% of answers (Cohen's kappa 0.45 for the exact category); the language model judge is checked against the same labels.
+- **Tested on how students really talk:** our live demo matcher answered all scripted lines correctly; on 90 paraphrased or misheard student lines it gave the right reply 74% of the time and a wrong one only 3% of the time (otherwise the student simply rephrases). A test set of patient answers labelled by our physician checks the automatic judge.
 
 ## Challenges we ran into
 
@@ -58,7 +60,7 @@ Avelios asked for a virtual patient students can actually talk to, with three th
 - A patient who reacts to *what the student does*, not only to what they say: dim the light and her face relaxes; ignore her fear and she asks again.
 - Evaluation of the conversation *and* of the student's handwritten notes, so "asked but never written down" becomes visible.
 - Medical content a physician would sign: diagnostic criteria (ICHD-3), contraception guidance (US MEC 2024: migraine with aura rules out the combined pill), red flags, and a scored empathy moment (NURSE).
-- A judge we validated against physician labels instead of trusting it blindly.
+- Benchmarks we can explain: how often Emma answers right when students phrase things their own way, and a physician-labelled test set for the judge.
 
 ## What we learned
 
