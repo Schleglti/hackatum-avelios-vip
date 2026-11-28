@@ -39,11 +39,12 @@ const HERO = {
   interview: ["Talk to <em>Emma Clarke.</em>", "<b>Ask out loud.</b> Take your notes on the iPad as you would on the ward, then tap Submit.", "Choose another case", "case"],
   evaluating: ["Reading <em>your notes.</em>", "<b>Every part of the history</b> is checked against what Emma told you.", "Back to the interview", "interview"],
   result: ["Your history taking, <em>scored.</em>", "<b>What you noticed, asked and wrote down,</b> part by part, with what to ask next time.", "New interview", "case"],
+  dashboard: ["Your progress, <em>at a glance.</em>", "<b>Every session and the patient model,</b> in one place: your learning curve, your evaluations, and how the virtual patient performs.", "Start interview", "interview"],
 };
 
 // --- steps ---
 function go(step) {
-  if (!STEPS.includes(step)) step = "case";
+  if (!STEPS.includes(step) && step !== "dashboard") step = "case";
   if (step === "interview" && !IPAD.ok && !IPAD.skip) step = "case";   // the iPad first
   const i = STEPS.indexOf(step);
   document.querySelectorAll(".step").forEach((s) => s.classList.toggle("on", s.id === "step-" + step));
@@ -55,7 +56,8 @@ function go(step) {
   if (step === "interview" && !$("patientpane").firstChild) patientPane();
   if (step === "evaluating" && !EVALUATING) waitingPage();
   if (step === "result") { pane("overview"); load(); }
-  if (step === "case") load().then(() => grow($("step-case")));
+  if (step === "case" || step === "dashboard") load().then(() => grow($("step-" + step)));
+  document.querySelectorAll('.side a[data-go="dashboard"]').forEach((a) => a.classList.toggle("on", step === "dashboard"));
 }
 function pane(name, jump) {
   if (!$("step-result").classList.contains("on")) go("result");
@@ -202,6 +204,7 @@ function renderHistory(w, h) {
       <div class="k">${r.critical ? `<span class="chip bad">${r.critical} critical missing</span>` : ""}</div>
       <div class="s" style="color:${tone(r.score)}">${r.score} %</div></div>`).join("")}</div>`).join("");
   const scores = rows.map((r) => r.score);
+  $("dSessions").textContent = rows.length; $("dAvg").textContent = Math.round(mean(scores)); $("dLast").textContent = rows.length ? rows[0].score : "–";
   $("histnote").textContent = `${rows.length} evaluations · avg ${Math.round(mean(scores))} %` + (h.sample_data ? " · earlier ones are sample data" : "");
 }
 

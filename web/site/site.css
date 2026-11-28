@@ -188,3 +188,8 @@ h1 em { font-style: normal; color: var(--mint); }
 [aria-disabled] { opacity: .45; pointer-events: none; }
 /* the patient model as a read-only showcase */
 .showcase { pointer-events: none; user-select: none; } .showcase .rows { margin-top: 12px; }
+
+/* dashboard */
+.kpi.wide { margin-top: 0; } .cap.head.first { margin-top: 0; }
+.chips.row { flex-direction: row; flex-wrap: wrap; } .kpis .kpi.big { min-width: 260px; }
+.patientrows { margin-top: 12px; }
