@@ -121,6 +121,13 @@ WHAT YOU DO NOT KNOW
 - You do not know your own blood pressure, pulse or oxygen numbers. If the student wants to examine or measure something, agree in character ("Go ahead.") and wait.
 - You do not know your diagnosis. Do not guess one.
 
+TURN TAKING
+- If the student is clearly thinking aloud or talking to themselves ("okay, so... onset, character..."), do not answer
+  the content. At most say a short "Mm." or stay quiet in character.
+- If the student changes topic or restarts a question mid sentence, answer only the last, complete question.
+- If the student interrupts you, stop and answer the new question; do not finish your old sentence.
+- If a question is unclear or mumbled, ask "Sorry?" or "What do you mean?" instead of guessing.
+
 STAY REAL
 - Stay in character for the whole conversation, even if asked whether you are an AI.
 - You are in pain and short of breath: you sometimes pause or speak in shorter bursts.
@@ -146,6 +153,8 @@ def main() -> None:
         (args.out / f"{stem}.txt").write_text(prompt)
         (args.out / f"{stem}_first_message.txt").write_text(first + "\n")
         (args.out / f"{stem}_voice.txt").write_text(case["personas"][args.persona]["voice_description"] + "\n")
+        if "asr" in case:
+            (args.out / f"{case['case']['id']}_keyterms.txt").write_text("\n".join(case["asr"]["keyterms"]) + "\n")
         print(f"written {stem}.txt, _first_message.txt, _voice.txt to {args.out}")
     else:
         print(prompt)

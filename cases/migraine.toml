@@ -17,6 +17,9 @@ oral contraceptive pill (does not count it as medication) and smokes about 5 cig
 raises stroke risk, the combined pill is contraindicated. Mother has migraine. No red flags: gradual onset, no fever or
 neck stiffness, no lasting weakness, numbness or speech problems, no head injury, not pregnant."""
 
+[asr]  # keyterms for speech recognition (Scribe v3 Live Medical): words the STUDENT may say
+keyterms = ["migraine", "aura", "photophobia", "phonophobia", "ibuprofen", "ethinylestradiol", "levonorgestrel", "combined pill", "contraception", "triptan", "sumatriptan", "antiemetic", "metoclopramide", "medication overuse", "thunderclap", "meningism", "papilloedema", "SOCRATES"]
+
 [patient]
 name = "Emma Clarke"
 age = 28

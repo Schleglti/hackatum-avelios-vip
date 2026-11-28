@@ -15,6 +15,9 @@ left arm and shoulder, not relieved by rest. Shortness of breath since admission
 No known cardiovascular disease. Type 2 diabetes on insulin and metformin, no other medication. No known allergies.
 Active smoker, about 30 pack years. Father died of MI before 60, mother of colon cancer."""
 
+[asr]  # keyterms for speech recognition (Scribe v3 Live Medical): words the STUDENT may say
+keyterms = ["metformin", "insulin", "angina", "myocardial infarction", "troponin", "ECG", "pack years", "retrosternal", "radiating", "dyspnoea", "exertional", "diabetes", "antacid", "Gaviscon", "aspirin", "nitroglycerin", "SOCRATES", "Levine sign"]
+
 [patient]
 name = "Robert Miller"
 age = 65
