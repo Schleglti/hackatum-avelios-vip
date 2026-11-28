@@ -194,18 +194,28 @@ def say_as(text: str) -> str:
     return text
 
 
-def robotize(path: Path, mix: float = 0.8):
+ROBOT_MIX = 0.55                             # 0 = clean voice, 1 = full robot (0.8 was hard to understand)
+CLEAN = ROOT / "logs" / "clean_audio"        # unprocessed copies (git-ignored), so the mix can change for free
+
+
+def robotize(path: Path, mix: float = ROBOT_MIX, fresh: bool = True):
     """Slightly robotic, flat voice for the cold open: ffmpeg's FFT 'robotization' (phase set to zero), mixed with
     the original so it stays clear. Same length, so the word timings for lip sync still fit. Needs ffmpeg."""
     import shutil, subprocess
     if not shutil.which("ffmpeg"):
         print(f"  ffmpeg not found: {path.name} stays unprocessed")
         return
+    CLEAN.mkdir(parents=True, exist_ok=True)
+    clean = CLEAN / path.name
+    if fresh:
+        clean.write_bytes(path.read_bytes())   # just came from ElevenLabs: keep the clean take
+    elif not clean.exists():
+        sys.exit(f"no clean take {clean}: run `lines --only {path.stem}` once")
     tmp = path.with_suffix(".robot.mp3")
     filt = ("[0:a]asplit=2[a][b];"
             "[b]afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75[r];"
             f"[a][r]amix=inputs=2:weights='{1 - mix} {mix}':normalize=0,highpass=f=160,lowpass=f=6500[m]")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-filter_complex", filt, "-map", "[m]",
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(clean), "-filter_complex", filt, "-map", "[m]",
                     "-ar", "44100", "-b:a", "128k", str(tmp)], check=True)
     tmp.replace(path)
     print(f"  {path.name}: robotized ({int(mix * 100)} % robot)")
@@ -343,8 +353,15 @@ def main():
     c.add_argument("--voice", choices=VOICES, default="default")
     l = sub.add_parser("lines"); l.add_argument("--demo", default=str(ROOT / "demo" / "demo_lines.toml")); l.add_argument("--voice")
     l.add_argument("--only", help="comma separated line ids to (re)generate; the rest of manifest.json is kept")
+    r = sub.add_parser("robot", help="re-mix the robot voice of the cold open from the clean take (no credits)")
+    r.add_argument("--mix", type=float, default=ROBOT_MIX)
     j = sub.add_parser("demo"); j.add_argument("--demo", default=str(ROOT / "demo" / "demo_lines.toml"))
     args = ap.parse_args()
+    if args.cmd == "robot":
+        for item in EXTRA_LINES:
+            if item.get("robot"):
+                robotize(OUT / f"{item['id']}.mp3", args.mix, fresh=False)
+        return
     if args.cmd == "demo":
         return demo_json(args)
     key = load_env()
