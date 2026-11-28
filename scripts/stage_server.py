@@ -40,7 +40,8 @@ _offscript = None
 PRESENT = {"seq": 0, "cmd": None, "talk": False}   # talk: the deck is at the conversation; the iPad's Next then submits   # presentation remote; seq counts presses so a page that polls never misses one
 
 
-def offscript(body):
+def offscript_module():
+    """The avatar's server code (scripts/demo_server.py next to frontend/), loaded once with its keys (.env)."""
     """Live: what the student said off script goes to the avatar's own server code (scripts/demo_server.py next to
     frontend/): OpenAI answers as Emma, ElevenLabs speaks it; without keys in that repo's .env, canned replies."""
     global _offscript
@@ -51,7 +52,11 @@ def offscript(body):
         m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
         m.load_env(); m.SYSTEM, m.SYSTEM_SOURCE = m.build_system()
         _offscript = m
-    return _offscript.offscript_shared(body)
+    return _offscript
+
+
+def offscript(body):
+    return offscript_module().offscript_shared(body)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -88,9 +93,15 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/mode":
             self.reply(200, {"mode": MODE})
             return
+        if path == "/api/usage":  # Emma's page checks this to find her AI server (off-script replies): it is this one
+            try:
+                self.reply(200, offscript_module().usage_totals())
+            except Exception:
+                self.reply(200, {})
+            return
         if path in ("/", ""):
             self.send_response(302)
-            self.send_header("Location", "/web/hud/stage.html")
+            self.send_header("Location", "/web/site/")   # the AMI website (the pitch deck: /web/present/)
             self.end_headers()
             return
         if not path.startswith(SERVED) or ".." in path:
