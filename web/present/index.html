@@ -40,7 +40,7 @@
   .pills { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
   .pill { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--soft); font-size: 16px; }
   .pill.on { border-color: var(--mint); color: var(--mint); }
-  .stats { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .stats { margin-top: 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .stats div { border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; background: rgba(255,255,255,.03); }
   .stats b { display: block; font-size: clamp(30px, 3vw, 46px); font-weight: 700; letter-spacing: -.03em; color: var(--mint); line-height: 1.1; }
   .stats span { display: block; font-size: 18px; font-weight: 600; margin-top: 6px; }
@@ -105,15 +105,6 @@
   </div>
 </section>
 
-<section class="slide" data-k="selfcheck-intro">
-  <div class="frame"></div>
-  <div class="inner">
-    <p class="kicker">And we check the patient, too</p>
-    <h2>Fast enough, in character,<br><em>nothing made up</em>.</h2>
-    <div class="pills"><span class="pill on">Speed · reply under 1.2 s</span><span class="pill on">Character · irritable → afraid → relieved</span><span class="pill on">Consistency · 0 invented, 0 contradicted</span><span class="pill">Realism · against AgentClinic</span></div>
-  </div>
-</section>
-
 <section class="slide" data-k="ami">
   <div class="frame"></div>
   <div class="inner ami">
@@ -146,14 +137,12 @@
     <p class="kicker">Backup · how we test Emma</p>
     <h2>Measured, judged against <em>our physician</em>.</h2>
     <div class="stats">
-      <div><b>0.62 s</b><span>System delay, median</span><small>end of speech → Emma's voice · 90th percentile 1.72 s · live, 19 replies</small></div>
-      <div><b>43 / 46</b><span>Judge agrees with the physician</span><small>leaks, inventions, contradictions, jargon · 93%</small></div>
-      <div><b>37 / 38</b><span>Questions beyond the script</span><small>no invention, leak, jargon or contradiction</small></div>
-      <div><b>51 / 51</b><span>Second patient, Mr. Miller</span><small>all bank questions, judged blind</small></div>
+      <div><b>51 / 51</b><span>Second patient, Mr. Miller</span><small>all bank questions, judged blind · after the physician's decisions</small></div>
+      <div><b>37 / 38</b><span>Questions beyond the script</span><small>Emma's backup prompt · no invention, leak, jargon or contradiction</small></div>
       <div><b>25 / 25</b><span>Turn-taking</span><small>pauses, "mhm", topic changes · 9 / 10 on new scenarios</small></div>
-      <div><b>76%</b><span>Paraphrased or misheard lines</span><small>matched right · 3% wrong · 90 lines</small></div>
+      <div><b>15 / 15</b><span>Live scorer = physician</span><small>her hand evaluation, field by field · scores, milestones, unlock at 80</small></div>
     </div>
-    <p class="src">All benchmarks and reports in the repository under bench/ · physician-labelled gold set · held-out scenarios reported separately.</p>
+    <p class="src">Newest runs, 28 Nov 2026 · bench/miller, bench/offscript, bench/turntaking, src/vip/scoring.py · learner model per student recommends the next patient · 19 of 19 tests pass.</p>
   </div>
 </section>
 
@@ -202,8 +191,6 @@ const BEATS = [
   { live: () => { run("IPAD.skip = true; go('interview')"); scrollSite(".app"); } },                  // the interview: Emma loads
   { live: () => { click("full"); startEmma(); }, voice: true },                                         // full screen, mic on: talk until the next click
   { live: () => { run("focusMode(false)"); run("go(SUB ? 'result' : 'evaluating')"); scrollSite(".app"); } },   // the review of the iPad's notes
-  { slide: "selfcheck-intro" },
-  { live: () => { run("go('dashboard')"); scrollSite("#dash-model"); } },                               // the patient model's self-check
   { slide: "ami" },
   { slide: "end" },
   { slide: "bench" },   // backup for questions: one more click after "Thank you"
