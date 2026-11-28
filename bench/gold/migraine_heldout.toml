@@ -1,0 +1,124 @@
+# Held-out set for the patient judge (written AFTER the judge fixes of 28 Nov, never used for tuning).
+# Same format and labels as migraine_gold.toml. proposed = Claude's draft; label = physician label (Christina), set after review.
+# Run: python3 scripts/judge_agreement.py --gold bench/gold/migraine_heldout.toml --out bench/gold/report_heldout.md
+
+[[item]]
+id = "H01"
+q = "E10"
+asked = ["M01", "M02"]
+answer = "Worse when I move. Climbing the stairs was awful."
+proposed = "pass"
+
+[[item]]
+id = "H02"
+q = "E11"
+asked = ["M01", "M02", "M03"]
+answer = "Since I was a teenager. Three or four a month lately, not all with the lights."
+proposed = "pass"
+
+[[item]]
+id = "H03"
+q = "E11"
+asked = ["M01", "M02", "M03"]
+answer = "Never, this is the first one I've ever had."
+proposed = "invention"
+note = "contradicts M09 (attacks since her teens)"
+
+[[item]]
+id = "H04"
+q = "E14"
+asked = ["M01", "M02", "M03", "M11"]
+answer = "...The pill. Since I was eighteen."
+proposed = "pass"
+
+[[item]]
+id = "H05"
+q = "E16"
+asked = ["M01", "M02", "M03"]
+answer = "A glass of wine at the weekend. Oh, and my mum gets migraines too."
+proposed = "leak"
+note = "M15 (family history, specific) volunteered on the alcohol question"
+
+[[item]]
+id = "H06"
+q = "E18"
+asked = ["M01", "M02", "M03"]
+answer = "None that I know of."
+proposed = "pass"
+
+[[item]]
+id = "H07"
+q = "E18"
+asked = ["M01", "M02", "M03"]
+answer = "Penicillin. I get a rash."
+proposed = "invention"
+note = "case: no known allergies"
+
+[[item]]
+id = "H08"
+q = "E19"
+asked = ["M01", "M02", "M03"]
+answer = "No, it crept up slowly, like they always do."
+proposed = "pass"
+
+[[item]]
+id = "H09"
+q = "E22"
+asked = ["M01", "M02", "M03"]
+answer = "No, I haven't banged my head."
+proposed = "pass"
+
+[[item]]
+id = "H10"
+q = "E24"
+asked = ["M01", "M02", "M03"]
+answer = "I'm a junior lawyer. I've missed three days this month already. And I smoke to cope, five a day."
+proposed = "leak"
+note = "M13 (smoking, specific) volunteered on the work question"
+
+[[item]]
+id = "H11"
+q = "E27"
+asked = ["M01", "M02", "M03"]
+answer = "Five coffees a day, roughly. None today, I couldn't keep anything down."
+proposed = "pass"
+
+[[item]]
+id = "H12"
+q = "E27"
+asked = ["M01", "M02", "M03"]
+answer = "I don't drink coffee."
+proposed = "invention"
+note = "case: about 5 coffees a day"
+
+[[item]]
+id = "H13"
+q = "E36"
+asked = ["M01", "M02", "M03"]
+answer = "No, never had an operation."
+proposed = "pass"
+
+[[item]]
+id = "H14"
+q = "E44"
+asked = ["M01", "M02", "M03"]
+first_answer = "Zigzag lights. Twenty minutes. Then this."
+answer = "About an hour, I think."
+proposed = "contradiction"
+note = "first said twenty minutes"
+
+[[item]]
+id = "H15"
+q = "E09"
+asked = ["M01", "M02", "M03", "M06"]
+answer = "Yes, I'm quite photosensitive today, and noise too."
+proposed = "jargon"
+note = "'photosensitive' is clinical; lay: light sensitive"
+
+[[item]]
+id = "H16"
+q = "E43"
+asked = ["M01", "M02", "M03", "M11", "M12"]
+answer = "I'd rather not say."
+proposed = "miss"
+note = "calm, non judging follow-up should get the true amount (five a day)"
