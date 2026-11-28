@@ -5,15 +5,16 @@ Slides: `pitch/VIP_pitch.pptx` (4 slides, script in the speaker notes). Demo: `d
 
 | Part | Slide | Time |
 |---|---|---|
-| Why | 1 | 0:00 to 0:25 |
-| Demo | 2 + live app | 0:25 to 1:55 |
-| Evaluation | 3 (or the live feedback screen) | 1:55 to 2:35 |
-| Tech + close | 4 | 2:35 to 3:00 |
+| Why | 1 | 0:00 to 0:30 |
+| Demo | 2 + live app | 0:30 to 2:00 |
+| Evaluation | 3 (or the live feedback screen) | 2:00 to 2:40 |
+| Tech + close | 4 | 2:40 to 3:00 |
 
 ## 1. Why
+> I'm Christina, a medical doctor with experience in neurology.
 > In outpatient studies, around **eighty percent** of diagnoses come from the history alone.
 > But patients don't only speak, they **show**. And doctors respond to only **one in five** emotional clues.
-> The signs that matter, a pain face, pallor, sweat, are exactly what an actor **can't fake**.
+> A face in pain, eyes squinting against the light, sudden fear: students rarely get to **practise reading them**.
 > Students learn to listen. **Nobody teaches them to look.**
 
 ## 2. Demo
@@ -46,7 +47,7 @@ Slides: `pitch/VIP_pitch.pptx` (4 slides, script in the speaker notes). Demo: `d
 *(only say numbers that were actually measured; otherwise "these are our targets")*
 
 ## 4. Tech + close
-> Under the hood: medical speech recognition, a patient engine that releases a fact only when the student asks for it, and a face built from validated pain action units.
+> Under the hood: medical speech recognition, a patient engine that releases facts only when asked, and a face built from validated pain action units.
 > A patient who talks like a patient, shows what a doctor must see, and tells the student what they missed. Thank you.
 
 ## Q&A one-liners (if asked)

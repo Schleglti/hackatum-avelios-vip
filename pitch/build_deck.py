@@ -92,12 +92,12 @@ def notes(s, t):
 
 # 1 WHY ------------------------------------------------------------------------------------------------
 s = slide()
-kicker(s, "VIP · Virtual Interview Patient · hackaTUM 2026 · Avelios")
+kicker(s, "VIP · Virtual Interview Patient · Christina Schlegl, MD (neurology) · hackaTUM 2026 · Avelios")
 text(s, 100, 190, 1720, 260, [[("Students learn to listen.", WHITE, True)], [("Nobody teaches them to look.", TEAL, True)]], size=96, spacing=1.0)
 tiles = [
     ("~80%", TEAL, "of diagnoses come from the history alone", "Hampton, BMJ 1975 · Peterson, West J Med 1992"),
     ("1 in 5", MAGENTA, "emotional clues that doctors respond to (primary care)", "Levinson et al., JAMA 2000"),
-    ("Pallor. Sweat. Pain.", GOLD, "Actors cannot fake the signs students must learn to read", "Standardized patient literature"),
+    ("Pain. Light. Fear.", GOLD, "The signs students rarely get to practise reading", "Shown live by Emma"),
 ]
 for i, (big, col, label, src) in enumerate(tiles):
     x = 100 + i * 590
@@ -106,7 +106,7 @@ for i, (big, col, label, src) in enumerate(tiles):
     text(s, x + 40, 610, 480, 140, big, size=88 if len(big) < 8 else 54, color=col, bold=True, spacing=0.95)
     text(s, x + 40, 770, 480, 110, label, size=30, color=WHITE)
     text(s, x + 40, 900, 480, 40, src, size=20, color=MUTED)
-notes(s, "WHY (25 s): " + section("1. Why"))
+notes(s, "WHY (30 s): " + section("1. Why"))
 
 # 2 DEMO -----------------------------------------------------------------------------------------------
 s = slide()
@@ -174,7 +174,7 @@ text(s, 100, 600, 1720, 300, [[("A patient who talks like a patient,", WHITE, Tr
                               [("shows what a doctor must see,", TEAL, True)],
                               [("and tells the student what they missed.", WHITE, True)]], size=64, spacing=1.15)
 text(s, 100, 960, 1720, 50, "VIP · Virtual Interview Patient · github.com/Schleglti/hackatum-avelios-vip", size=24, color=MUTED)
-notes(s, "TECH + CLOSE (25 s): " + section("4. Tech + close"))
+notes(s, "TECH + CLOSE (20 s): " + section("4. Tech + close"))
 
 out = Path(__file__).with_name("VIP_pitch.pptx")
 for sl in prs.slides:
