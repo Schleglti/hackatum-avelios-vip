@@ -95,6 +95,51 @@ plus communication items (open questions, ICE, empathy, safety netting).
 
 Line for the video: *the feedback found X of Y planted errors with Z false alarms, and ranked all students correctly.*
 
+## C. Physician vs LLM scoring (analysis, 2026-11-28 18:50 CET)
+
+**Question:** can the feedback be scored by a language model when doctors only write the rubric?
+
+**Method.** Three Emma history takings (`bench/scoring/transcripts_migraine.md`, built from the scripted students, levels hidden).
+The physician (Christina) approved the rubric (`rubric_migraine.md`: five criteria 0 to 4, critical misses) and gave her verdicts
+**before** the model ran (`physician_migraine.md`). The model (Claude Sonnet) scored blind: rubric + transcripts only.
+
+**Run 1** (model gives the scores): same ranking as the physician, all planted critical errors found, but two model errors:
+T3 attentiveness 2 while its own reasoning said "arguably 0 to 1"; T1 "contraception not elicited" although Emma volunteered the pill.
+
+**Run 2** (evidence first: the model quotes per sign and per history area, `scripts/score_compute.py` counts): both errors gone.
+
+| | Physician | Model run 2 (att, que, doc, fore, emp) | Total /20 | Overlap |
+|---|---|---|---|---|
+| T2 | high, no big blunders | 4, 4, 3, 3, 4; no critical misses | 18 | yes |
+| T1 | mid; empathy weak (does not respond to cues and distress) | 2, 2, 2, 1, 0; fear dismissed, red flags, stroke risk | 7 | yes (empathy: model stricter) |
+| T3 | worst possible; light missed, thin history, misdiagnosis, attentiveness and emotion at the bottom | 0, 0, 0, 0, 0; 8 critical incl. invented fever, sinusitis | 0 | yes |
+
+**Overlap:** ranking identical (T2 > T1 > T3); 3 of 3 overall levels; 5 of 5 specific physician points found (T1 empathy, T2 no
+critical misses, T3 light missed, T3 misdiagnosis, T3 attentiveness and emotion at the bottom); all planted critical errors found.
+
+**What the LLM can do, what stays with the physician:**
+- LLM-doable: finding evidence (which sign, which question, which line in the notes), spotting invented findings and dismissed
+  emotions, applying the rubric. Counting is done by code, so a score cannot contradict its own evidence.
+- Physician: the rubric itself and its judgement calls. Two came up and were decided by the physician: a sign counts as noticed
+  when addressed aloud **or** documented; whether to explain the stroke risk depends on the patient (explain when it changes
+  behaviour or is necessary, e.g. replacing the combined pill; a plan in the notes also counts).
+
+**Limits:** pilot, 3 transcripts, 1 physician, physician verdicts qualitative (no per criterion numbers), 1 model.
+**Next:** physician scores per criterion on all 6 scripted students (Emma + Mr. Miller) and a second physician, then agreement per
+criterion; the same rubric run by the feedback pipeline (#6).
+
+## D. Against Avelios' five hard parts (review, 2026-11-28 19:38 CET)
+
+Avelios' challenge slide: "The hard part is keeping the patient real while the student steers." Our evidence per point, and the gaps.
+
+| Avelios hard part | What we have | Measured so far | Gap (review task) |
+|---|---|---|---|
+| **1 Latency**: every stage adds delay, a long pause breaks the illusion | Pre-rendered voice lines, reply about 0.3 s after the student stops, timing per persona (older patients answer slower on purpose), Speed line on the patient screen | **Measured live (2026-11-28 20:07): median 0.98 s, 90th percentile 1.97 s, max 2.32 s, system part 0.62 s** (2 runs, 19 replies, `bench/latency/report.md`); the patient screen now shows the measured run | More runs and speakers; shorten end-of-turn detection for scripted lines (slow outliers 1.3 to 1.7 s) |
+| **2 Selective disclosure**: knows the whole case, reveals only when asked, in lay language | Disclosure rule per fact (volunteered, general, specific, forgotten until cued), lay wording per persona, jargon check, fact gating for free conversation | Patient judge vs physician labels: all 46 answers labelled by the physician: **83%** on the 30-answer set, **81%** on 16 held-out answers (**37 of 45, about 82%**); 4 of 8 disagreements are physician tolerance, 3 need a language model, 1 rule gap. **Language model judge with the tolerances written into `bench/gold/rubric_patient.md` (2026-11-28 19:52): 43 of 46 (93%), exact 91%, kappa 0.85**; its 3 misses are tolerances applied too strictly (natural volunteering G02, H10; duration on a repeat H14). Optimistic, because the rubric was written from these labels; harness with 50+ questions incl. leak traps | Physician tolerance: natural volunteering (smoking as coping) and misjudged durations are realistic, the rules forbid them; encode tolerance in the rubric and let a language model apply it; full harness runs against the live model (API key) |
+| **3 Consistency**: no invented symptoms, no contradictions, even 15 minutes in | Facts only from the case file; repeat questions in the harness (phase 4); contradiction check on numbers | Rule judge catches contradictions and new numbers; invented symptoms need the language model judge | Long conversation test (40+ turns, the key questions repeated at the end); language model judge run on the gold set and the held-out set |
+| **4 Turn-taking**: students interrupt, pause, think aloud, change topic mid-sentence | End of turn after a pause, mic muted while Emma talks (no self-trigger), signal words so one misheard word does not lose a line | Matcher: script lines 9 of 9; paraphrased / misheard 76% right, 3% wrong; off-script 0 of 20 | Interruptions (barge-in) not supported yet; add fillers, thinking aloud and mid-sentence topic changes to the matcher benchmark; meaning-based fallback |
+| **5 Evaluation**: show the patient behaves correctly beyond one lucky demo run | Four rerunnable benchmarks in the repo, physician-labelled test sets, honest "pending" for anything not measured | Scoring pilot (same ranking as the physician), judge 90%, matcher 76% / 0 of 20, tests 15 of 15 | Repeated runs (N ≥ 10) of the full patient harness; second physician; numbers on the stage from real runs |
+
 ## Files
 | File | Content | Owner |
 |---|---|---|

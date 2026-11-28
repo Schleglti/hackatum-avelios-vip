@@ -336,6 +336,8 @@ function student(w, an) {
   $("curvenote").textContent = w.past_label || "";
 }
 function patient(w, se) {
+  // a live run (gichbe's demo, "session.json (reply times)", sample_data false) replaces the sample Speed value with the measured median
+  if (se && !se.sample_data && se.median_latency_s != null) w.patient.forEach(b => { if (b.kind === "seconds") { b.now = se.median_latency_s; b.detail = `median of ${se.turns.filter(t => t.latency_s != null).length} replies, measured live`; } });
   const P = w.patient, pass = b => b.kind === "check" ? b.now : b.kind === "counts" ? !b.counts.some(c => c.value) : b.now == null ? null : b.kind === "seconds" ? b.now <= b.target : b.now >= b.target;
   const ok = P.filter(b => pass(b) === true).length, pend = P.filter(b => pass(b) === null).length;
   $("ptotal").textContent = ok; $("pof").textContent = `/${P.length}`; $("ppend").textContent = pend ? `${pend} pending` : "";
