@@ -82,8 +82,8 @@ EXTRA_LINES = [
     {"id": "cold_open", "step": "0-", "events": [],
      "text": "I have a headache. It started this morning. I saw flickering lights. I take ibuprofen and the "
              "contraceptive pill. I smoke five cigarettes a day.",
-     "model": "eleven_multilingual_v2",
-     "settings": {"stability": 1.0, "similarity_boost": 0.8, "style": 0.0, "use_speaker_boost": False, "speed": 1.0}},
+     "model": "eleven_multilingual_v2", "robot": True,
+     "settings": {"stability": 1.0, "similarity_boost": 0.8, "style": 0.0, "use_speaker_boost": False, "speed": 0.95}},
 ]
 
 # Emma always speaks with ONE voice (the default voice). Soft / fear below only set the pace and the mood label;
@@ -180,6 +180,23 @@ def create(key: str, args):
     (OUT / v["file"]).write_text(json.dumps({"voice_id": r["voice_id"], "from_preview": args.pick,
                                              "description": v["description"]}, indent=1))
     print(f"voice_id {r['voice_id']} saved to {(OUT / v['file']).relative_to(ROOT)}")
+
+
+def robotize(path: Path, mix: float = 0.5):
+    """Slightly robotic, flat voice for the cold open: ffmpeg's FFT 'robotization' (phase set to zero), mixed with
+    the original so it stays clear. Same length, so the word timings for lip sync still fit. Needs ffmpeg."""
+    import shutil, subprocess
+    if not shutil.which("ffmpeg"):
+        print(f"  ffmpeg not found: {path.name} stays unprocessed")
+        return
+    tmp = path.with_suffix(".robot.mp3")
+    filt = ("[0:a]asplit=2[a][b];"
+            "[b]afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75[r];"
+            f"[a][r]amix=inputs=2:weights='{1 - mix} {mix}':normalize=0,highpass=f=160,lowpass=f=6500[m]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-filter_complex", filt, "-map", "[m]",
+                    "-ar", "44100", "-b:a", "128k", str(tmp)], check=True)
+    tmp.replace(path)
+    print(f"  {path.name}: robotized ({int(mix * 100)} % robot)")
 
 
 def words_from_alignment(al: dict) -> dict:
@@ -295,8 +312,10 @@ def lines(key: str, args):
             print(f"  {item['id']}: audio {audio_len:.1f} s but text ends at {spoken_end:.1f} s -> retry")
         f = OUT / f"{item['id']}.mp3"
         f.write_bytes(audio)
+        if item.get("robot"):
+            robotize(f)
         timing = words_from_alignment(al)
-        manifest["lines"].append({**{k: v for k, v in item.items() if k not in ("model", "settings")},
+        manifest["lines"].append({**{k: v for k, v in item.items() if k not in ("model", "settings", "robot")},
                                   "audio": f"audio/emma/{f.name}", **timing})
         print(f"{item['id']:<22} {vkey:<7} {len(timing['words']):>2} words  {item['text']}")
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))

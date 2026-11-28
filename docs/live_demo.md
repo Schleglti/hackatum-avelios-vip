@@ -36,8 +36,10 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
 ## Cold open (flat patient, then alive)
 `demo/cold_open.md`, live in the same page instead of a video (same avatar, camera and room for sure, and the jury
 sees the frozen patient come alive without a cut). **C** (or ❄ Cold open): every idle animation, gaze shift, blink and
-micro expression off, eyes straight ahead, no pain face; she reads all facts at once in Emma's voice with no emotion
-(`audio/emma/cold_open.mp3`) and freezes on the last frame. **A** (or ✨ Come alive, or Start demo): everything comes
+micro expression off; head, gaze, lids, brows and breathing pinned to 0 at once (robot still and upright, only the
+mouth moves for lip sync); she reads all facts at once in Emma's voice with no emotion, slightly robotic
+(`audio/emma/cold_open.mp3`: eleven_multilingual_v2, full stability, then ffmpeg robotization 50 %, see
+`robotize()` in `scripts/gen_emma_voice.py`) and freezes on the last frame. **A** (or ✨ Come alive, or Start demo): everything comes
 back with a blink and a breath. `?cold=1` opens the page already flat. From the stage / website iframe:
 `postMessage({type: 'vip', cmd: 'flat' | 'cold' | 'alive' | 'start' | 'next'})` (e.g. stage key 1 = `cold`,
 key 3 = `alive`). Backup video: record this with QuickTime as `demo/cold_open.mp4`.

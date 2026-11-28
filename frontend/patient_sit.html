@@ -538,7 +538,8 @@
       // postMessage({ type: 'vip', cmd: 'flat' | 'cold' | 'alive' | 'start' | 'next' }).
       head.animMoods.flat = { baseline: {}, speech: { deltaRate: 0, deltaPitch: 0, deltaVolume: 0 },
                               anims: [{ name: 'pose', delay: 1e9, dt: [], vs: {} }] };   // keep the seated pose
-      let flatState = null, frozen = false, coldRun = 0;
+      let flatState = null, frozen = false, coldRun = 0, flatPinned = [];
+      const FLAT_PIN = /^(head|body|eyes?|brow|cheek|nose|chest)|^eyeBlink|^eyeSquint|^eyeWide|^eyeLook/;
       function goFlat() {
         if (flatState) return;
         stopHandAnim(head); if (heldCue) lowerHand(heldCue.name);
@@ -554,6 +555,14 @@
         head.mtRandomized = ['__flat'];
         head.volumeHeadVelocity = 0;            // no head bobbing with the voice
         Object.assign(head.opt, { avatarIdleEyeContact: 1, avatarSpeakingEyeContact: 1, avatarIdleHeadMove: 0, avatarSpeakingHeadMove: 0 });
+        // Robot still at once: pin head, body, gaze, lids, brows, cheeks and breathing to 0 (fixed values beat every
+        // animation) and jump there now instead of easing, so she does not drift or drop her head. The mouth stays
+        // free for lip sync.
+        flatPinned = Object.keys(head.mtAvatar).filter(mt => FLAT_PIN.test(mt));
+        for (const mt of flatPinned) {
+          head.setFixedValue(mt, 0);
+          Object.assign(head.mtAvatar[mt], { value: 0, applied: 0, base: null, v: 0, needsUpdate: true });
+        }
         log('cold open', 'flat patient');
       }
       async function coldOpen() {
@@ -570,6 +579,8 @@
         coldRun++;
         if (frozen) { head.start(); frozen = window.__frozen = false; }
         if (!flatState) return;
+        for (const mt of flatPinned) head.setFixedValue(mt, null);   // let her move again
+        flatPinned = [];
         head.mtRandomized = flatState.randomized;
         head.volumeHeadVelocity = flatState.vol;
         flatState.opt.forEach(([k, v]) => { head.opt[k] = v; });
