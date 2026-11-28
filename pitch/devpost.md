@@ -1,6 +1,6 @@
 # VIP · Virtual Interview Patient
 
-> Version 2026-11-28 21:00 CET (draft for Devpost; update this line when the text changes)
+> Version 2026-11-28 21:29 CET (draft for Devpost; update this line when the text changes)
 
 **Tagline:** A virtual patient who talks like a patient, shows what a doctor must see, and tells the student what they missed.
 
@@ -26,7 +26,7 @@ VIP is a virtual patient you can actually talk to, and an evaluation of both sid
 
 **Then both sides are scored:**
 
-- **The student:** Attentiveness (signs noticed and addressed), Questioning (what was asked), Documentation (what made it into the notes), Foresight (raising the stroke risk unprompted), Empathy (meeting her fear). A total score with a learning curve across sessions, and the critical misses named plainly: *red flags never asked*, *aura asked but not written down*. Clinical milestones (all four signs seen, her fear met) instead of points, and at 80/100 the next, harder patient unlocks: the same story told by a different personality.
+- **The student:** Attentiveness (signs noticed and addressed), Questioning (what was asked), Documentation (what made it into the notes), Foresight (raising the stroke risk unprompted), Empathy (meeting her fear). A total score with a learning curve across sessions, and the critical misses named plainly: *red flags never asked*, *aura asked but not written down*. Clinical milestones (all four signs seen, her fear met) instead of points, and at 80/100 the next patient unlocks (Mr. Miller, a sceptic with chest pain; then Emma again, exhausted). A simple learning layer remembers what the student keeps missing: a part of the history that was skipped comes back as the focus of the next session until it has been written down three sessions in a row, and a running mastery per skill decides which patient to practise next.
 - **The patient model:** Speed (reply time per turn), Character (stays in persona), Consistency (nothing invented, nothing contradicted, nothing told before it was asked), Realism (clinician rating, compared with published benchmarks).
 
 ## How it answers the challenge
@@ -81,7 +81,7 @@ It is not only *what* is said. Ten seconds of a surgeon's tone of voice, beyond 
 - A case editor for teachers: a new patient is one file, a new personality is a handful of traits.
 - More cases where looking matters: chest pain, stroke mimics, the patient who downplays everything.
 - The language model judge validated on more physician labelled conversations, and a clinician realism study.
-- Learning curves across real practice sessions, as a training companion next to simulated patient actors.
+- Learning curves across real practice sessions, as a training companion next to simulated patient actors; today the learning layer keeps one shared history, separate histories per student need no login, just a name.
 
 ## Built with
 

@@ -1,6 +1,6 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 21:00 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-28 21:29 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
@@ -112,11 +112,13 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 | Isn't she slow sometimes? | "The system answers in about half a second. When you ask about the pill, she hesitates on purpose, because real patients do: in conversation research, long pauses go with reluctant answers." |
 | Is the iPad connected? | "Yes, the app sends the notes to the evaluation. On stage we show the prepared page so wifi can't break the demo." |
 | How do you know the scoring is right? | "Doctors write the rubric, a model scores. In a blind pilot I scored three history takings myself; the model, using my rubric, ranked them exactly like me and found every critical error. It has to quote its evidence first, so a score can't contradict its reasons." |
+| Does it adapt to the student? | "Yes. VIP remembers what you keep missing: whatever you skipped comes back as your focus next time, until you've written it down three times in a row. And it suggests the next patient only once your skills are there." |
 | What's next? | "A case editor for teachers: a new patient is one file, a new personality a handful of traits." |
 
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
+| 2026-11-28 21:29 | Christina | Q&A: learning layer (focus comes back until it sticks; next patient when ready) |
 | 2026-11-28 21:00 | Christina | Score card shows milestones and the next unlocked patient (visual only, no extra words) |
 | 2026-11-28 20:52 | Christina | Oberarzt: 'Did you look?' shows what she showed and when; new beat 'And next time?' with two coaching tips (about +3 s) |
 | 2026-11-28 20:09 | Christina | Q&A: hesitation is realism (system delay about half a second) |

@@ -70,3 +70,12 @@ Every iPad **Send** to `scripts/stage_server.py` is also scored in the backgroun
   (`tests/test_scoring.py`). Limits: keyword matching; a question asked off-script fires no fact event, so a correct note on it counts
   as documented, a wrong one as invented. Optional `"student"` in the POST body keeps separate histories.
 - By hand: `uv run python -m vip.scoring --notes notes.json --session web/hud/data/session.json --no-save`
+
+### Learner model per student (no login): `src/vip/learner.py` (in `score_live.json` under `learning`)
+
+Rules, no training needed, works from the first session. No login or user management (out of scope in the Avelios brief): for now **one shared history** (`logs/progress_default.json`); separate students later just send a name (`"student"` in the POST body); state in `logs/progress_<name>.json` (key `learner`).
+- `mastery`: running average per skill (recent sessions weigh more, alpha 0.4); `readiness` = mean of them; `weakest` + a goal.
+- `focus`: up to 3 notes fields not yet mastered (critical first, most often missed); a field is `mastered` after 3 documented
+  sessions in a row, so a missed field keeps coming back until it sticks.
+- `next_session`: same patient again until readiness reaches the unlock score (80), then the unlocked patient played least.
+- Website idea (progress panel, no login): mastery bars, "Focus next time" chips, mastered fields as ticks, the recommended next patient.
