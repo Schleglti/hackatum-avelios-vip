@@ -1,0 +1,64 @@
+# Keeps the board status in sync (https://github.com/users/Schleglti/projects/1), so nobody has to move cards by hand.
+#   started  -> Doing : issue assigned · branch with the issue number in its name (e.g. 20-ipad) · commit mentioning #20 · PR referencing it
+#   closed   -> Done (completed) or Never (not planned) · reopened -> Todo
+# "Doing" only moves forward from Todo (or empty), so a commit never pulls a Done card back.
+# Needs the repository secret PROJECT_TOKEN: a token with the `project` and `repo` scopes (the default GITHUB_TOKEN cannot
+# write to a user-owned project).
+name: project status
+on:
+  issues:
+    types: [assigned, closed, reopened]
+  create:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: No token, nothing to do
+        if: env.GH_TOKEN == ''
+        run: echo "Secret PROJECT_TOKEN is missing; see the comment at the top of this file."
+      - name: Issue events
+        if: env.GH_TOKEN != '' && github.event_name == 'issues'
+        env:
+          ACTION: ${{ github.event.action }}
+          N: ${{ github.event.issue.number }}
+          REASON: ${{ github.event.issue.state_reason }}
+        run: |
+          case "$ACTION" in
+            assigned) .github/scripts/set_status.sh "$N" Doing "Todo," ;;
+            closed)   if [ "$REASON" = "not_planned" ]; then .github/scripts/set_status.sh "$N" Never; else .github/scripts/set_status.sh "$N" Done; fi ;;
+            reopened) .github/scripts/set_status.sh "$N" Todo ;;
+          esac
+      - name: Branch created with an issue number
+        if: env.GH_TOKEN != '' && github.event_name == 'create' && github.event.ref_type == 'branch'
+        env:
+          REF: ${{ github.event.ref }}
+        run: |
+          N=$(printf '%s' "$REF" | grep -oE '(^|[/_-])[0-9]{1,4}([/_-]|$)' | head -1 | tr -dc '0-9' || true)
+          [ -n "$N" ] && .github/scripts/set_status.sh "$N" Doing "Todo," || echo "no issue number in $REF"
+      - name: Commits mentioning issues
+        if: env.GH_TOKEN != '' && github.event_name == 'push'
+        env:
+          MSGS: ${{ toJSON(github.event.commits.*.message) }}
+        run: |
+          for N in $(printf '%s' "$MSGS" | grep -oE '#[0-9]{1,4}' | tr -d '#' | sort -u); do
+            .github/scripts/set_status.sh "$N" Doing "Todo," || true
+          done
+      - name: Pull request referencing issues
+        if: env.GH_TOKEN != '' && github.event_name == 'pull_request'
+        env:
+          TEXT: ${{ github.event.pull_request.title }} ${{ github.event.pull_request.body }} ${{ github.event.pull_request.head.ref }}
+        run: |
+          for N in $(printf '%s' "$TEXT" | grep -oE '#[0-9]{1,4}' | tr -d '#' | sort -u); do
+            .github/scripts/set_status.sh "$N" Doing "Todo," || true
+          done

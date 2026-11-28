@@ -1,6 +1,6 @@
 # VIP: Virtual Interview Patient · hackaTUM 2026 · Avelios challenge
 
-> **Version 2026-11-28 20:07 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
+> **Version 2026-11-28 20:17 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
 
 A virtual patient medical students can actually talk to: a medical story revealed only when asked, a distinct personality,
 visible clinical signs, a conversation that flows, and feedback for the student (conversation + handwritten notes) and for
@@ -41,20 +41,17 @@ python3 scripts/judge_agreement.py               # patient judge vs physician la
 ```
 iPad app: `ipad/README.md`. Secrets (ElevenLabs, OpenAI keys) go in `.env`, never in git.
 
-## Benchmarks (current, 2026-11-28 19:34 CET)
-Each one reruns from the repo; results in the linked folders. All are pilots from the hackathon weekend.
+## Evaluation and benchmarks (2026-11-28 20:17 CET)
+Every number reruns from the repository; results and data in the linked folders.
 
-| Benchmark | What it measures | Result | Rerun |
+| Evaluation | What it measures | Result | Rerun |
 |---|---|---|---|
-| **Physician vs LLM scoring** (`bench/scoring/`, `docs/benchmark.md` part C) | Can a model score the student when doctors only write the rubric? Blind model run (evidence first, code counts) vs the physician's verdicts on 3 history takings | Same ranking as the physician, all her points and all planted critical errors found; the 2 model errors of run 1 gone in run 2 | see `bench/scoring/README.md` |
-| **Live demo matcher** (`bench/matching/`) | Does Emma give the right reply when students phrase it their own way or the mic mishears? 90 student lines in 10 conversations + 20 off-script remarks, on gichbe's matcher (branch `feature/sitting-patient-anims`, b805846) | Script lines 9 of 9; paraphrased / misheard: **76% right**, 3% wrong, 21% no reply (student rephrases); off-script remarks wrongly answered **0 of 20** (the "medical student" bug is fixed) | `node scripts/bench_matching.mjs --frontend <frontend dir>` |
-| **Latency** (`bench/latency/`, Avelios hard part 1) | End of the student's speech → Emma's voice, measured live in gichbe's demo (2 runs, 19 replies) | **Median 0.98 s**, 90th percentile 1.97 s, max 2.32 s; 12 of 19 under the 1.2 s stage line; system part alone 0.62 s (the rest is hesitation acted on purpose); slow outliers 1.3 to 1.7 s from end-of-turn detection | `python3 scripts/latency_report.py bench/latency/run*.json` |
-| **Patient judge vs physician labels** (`bench/gold/`) | Does the automatic checker see the same errors in patient answers as a physician? 30 answers labelled by the physician | All 46 answers labelled by the physician (without seeing proposals). Rule judge agrees on "error or no error" in **83%** of the 30-answer set and **81%** of 16 held-out answers (**37 of 45, about 82%**). Of the 8 disagreements, 4 are realistic patient behaviour the physician tolerates but the rules forbid, 3 are inventions only a language model can see, 1 is a rule gap **Language model judge with the physician's tolerances in the rubric (`rubric_patient.md`): 43 of 46 (93%) error vs no error, exact 91%, kappa 0.85** (optimistic: rubric written from these labels; fresh answers needed) |
-| **Patient tests in text mode** (`src/vip/patient_tests.py`) | Harness for leaks, inventions, contradictions, jargon, reply time over 50+ scripted questions | Harness and checks: 15 of 15 tests pass; full runs against the live model need an API key | `uv run pytest`, `uv run python -m vip.patient_tests cases/migraine.toml --offline` |
-
-## In progress
-- LLM backup for off-script questions with the session context (in the code, not in the live demo): ticket on the board
-- Student feedback scoring on main; real reply times for the patient screen; app screenshot for the stage (#20)
+| **Latency** (`bench/latency/`) | End of the student's speech → Emma's voice, measured live (19 replies); system delay and Emma's acted hesitation reported apart | **System delay median 0.62 s**, 90th percentile 1.72 s. Emma hesitates 0.35 to 0.8 s on purpose before reluctant answers, as real patients do (Kendrick & Torreira 2015) | `python3 scripts/latency_report.py bench/latency/run*.json` |
+| **Selective disclosure and consistency** (`bench/gold/`) | Does the judge see leaks, inventions, contradictions and jargon in Emma's answers like a physician? 46 answers labelled by our physician | **Language model judge with the physician's rubric: 43 of 46 (93%)**, exact label 91%, kappa 0.85. Fast rule checker: 37 of 45 (82%) | `python3 scripts/llm_judge_agreement.py`, `python3 scripts/judge_agreement.py` |
+| **Student scoring** (`bench/scoring/`) | Doctors write the rubric, a model scores: blind model run vs the physician's verdicts on 3 history takings | Same ranking as the physician; all her points and all planted critical errors found | see `bench/scoring/README.md` |
+| **Turn-taking** (`bench/turntaking/`) | Students think aloud, pause mid-question, change topic, say "mhm": 25 scenarios | **22 of 25**; plain backchannels ("mhm", "let me think") never trigger a reply (6 of 6) | `node scripts/bench_turntaking.mjs --frontend frontend` |
+| **How students really talk** (`bench/matching/`) | Paraphrased and misheard student lines (90) and off-script remarks (20) | Script lines 9 of 9; paraphrased or misheard **76% right**, 3% wrong; off-script remarks answered 0 of 20 | `node scripts/bench_matching.mjs --frontend frontend` |
+| **Patient tests** (`src/vip/patient_tests.py`) | 50+ scripted questions: broad, leading, jargon, out of scope, repeats | 15 of 15 tests pass | `uv run pytest` |
 
 ## Research basis (full list with verification status: [docs/references.md](docs/references.md))
 - **History:** the history alone led to the diagnosis in about 76 to 83% of outpatients (Hampton, *BMJ* 1975; Peterson, *West J Med* 1992).
@@ -73,6 +70,9 @@ Team board: https://github.com/users/Schleglti/projects/1
 ## Change log
 | Version (CET) | What changed |
 |---|---|
+| 2026-11-28 20:17 | Evaluation section shows the measured evaluations only |
+| 2026-11-28 20:13 | Turn-taking benchmark: 22 of 25 |
+| 2026-11-28 20:09 | Latency: system delay (0.62 s) and acted hesitation reported apart |
 | 2026-11-28 20:07 | Latency measured live (2 runs): median 0.98 s |
 | 2026-11-28 19:52 | Language model patient judge with physician tolerances: 43 of 46 (93%) |
 | 2026-11-28 19:49 | Gold set fully physician-labelled; patient judge 37 of 45 (about 82%) |

@@ -1,0 +1,30 @@
+{
+ "note": "Turn-taking benchmark (Avelios hard part 4: students interrupt, pause, think aloud and change topic mid-sentence) for the live demo matcher (frontend/demo_dialog.mjs). Each scenario: optional prefix (exact script lines to reach the state, not scored), then what the student says (one or more fragments = a pause in the middle, each fragment is one end of turn), and the expected replies in order (step, optional event that identifies the line). [] = Emma must not answer. Written without looking at the trigger lists. Interruptions (talking while Emma speaks) cannot be tested offline: the mic is muted while she talks.",
+ "scenarios": [
+  {"cat": "thinking aloud", "say": ["Um, so, uh, what does the pain feel like?"], "expect": [{"step": 2}]},
+  {"cat": "thinking aloud", "say": ["Okay, let me think... did anything happen, um, before the headache?"], "expect": [{"step": 3}]},
+  {"cat": "thinking aloud", "say": ["Right. Hm. Do you take any, uh, medication?"], "expect": [{"step": 6}]},
+  {"cat": "thinking aloud", "say": ["So you said zigzag lights, twenty minutes, got it. And do you smoke?"], "expect": [{"step": 8}]},
+  {"cat": "thinking aloud", "say": ["Mhm, okay, and, uh, any contraception? Like the pill?"], "expect": [{"step": 7}]},
+  {"cat": "thinking aloud", "say": ["Let me just write that down... okay. You look a bit sick, are you nauseous?"], "expect": [{"step": 6.5}]},
+  {"cat": "thinking aloud", "say": ["Er, the light, it's bothering you, isn't it? I'll dim it."], "expect": [{"step": 1}]},
+  {"cat": "thinking aloud", "prefix": ["Any contraception, like the pill?"], "say": ["So... with the aura, uh, the pill, that, um, raises your risk of a stroke."], "expect": [{"step": 9, "event": "initiative:IN1"}]},
+  {"cat": "topic change", "say": ["Do you smoke... actually, sorry, first: what does the pain feel like?"], "expect": [{"step": 2}]},
+  {"cat": "topic change", "say": ["Any medication? No wait, the light first, is it bothering you?"], "expect": [{"step": 1}]},
+  {"cat": "topic change", "say": ["How many cigarettes... sorry, are you on the pill?"], "expect": [{"step": 7}]},
+  {"cat": "topic change", "say": ["Is the light... never mind, did anything happen before the headache?"], "expect": [{"step": 3}]},
+  {"cat": "topic change", "say": ["Are you nauseous, or... actually, do you take any medication?"], "expect": [{"step": 6}]},
+  {"cat": "topic change", "prefix": ["Any contraception, like the pill?", "Because you get these zigzag lights before the headache, what we call an aura, the combined pill raises your risk of a stroke, and smoking adds to it."], "say": ["Any allergies? Sorry, no. That sounds really frightening for you."], "expect": [{"step": 10, "event": "emotion_resolved:EM1"}]},
+  {"cat": "pause mid-question", "say": ["What does the pain", "feel like?"], "expect": [{"step": 2}]},
+  {"cat": "pause mid-question", "say": ["Did anything happen", "before the headache?"], "expect": [{"step": 3}]},
+  {"cat": "pause mid-question", "say": ["Any contraception,", "like the pill?"], "expect": [{"step": 7}]},
+  {"cat": "pause mid-question", "say": ["Do you", "smoke?"], "expect": [{"step": 8}]},
+  {"cat": "pause mid-question", "say": ["You look a bit", "sick, are you nauseous?"], "expect": [{"step": 6.5}]},
+  {"cat": "backchannel", "say": ["Mhm."], "expect": []},
+  {"cat": "backchannel", "say": ["Okay, okay."], "expect": []},
+  {"cat": "backchannel", "say": ["Let me think for a second."], "expect": []},
+  {"cat": "backchannel", "say": ["Right, so, um..."], "expect": []},
+  {"cat": "backchannel", "say": ["I'm just writing this down."], "expect": []},
+  {"cat": "backchannel", "say": ["Hmm, interesting."], "expect": []}
+ ]
+}
