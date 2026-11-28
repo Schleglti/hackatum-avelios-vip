@@ -212,6 +212,11 @@
       if (r.ok) { await sitDown(head, SIT); src = SIT; } else sitDownBuiltin(head);
     } catch (e) { sitDownBuiltin(head); }
     status.textContent = 'Seated (' + src + ')';
+    { // frames per second next to the status (bottom left), to see if the graphics are too heavy for this computer
+      const base = status.textContent; let n = 0;
+      const tick = () => { n++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+      setInterval(() => { status.textContent = `${base} · ${n} fps`; status.style.color = n < 40 ? '#ff8a6a' : ''; n = 0; }, 1000);
+    }
     // Once the pose has settled, add the chair and lower the camera to the head.
     waitForPose(head).then(() => {
       const chair = addChair(head, THREE);
@@ -219,11 +224,12 @@
       if (P.get('hairfix') !== '0') fixHairClipping(head, THREE);   // hair tips over the shoulders stay on top of the shirt (?look=flat too)
       // Realistic look: portrait lighting, materials, soft shadows (look.mjs). ?look=flat = the look before it.
       if (P.get('look') !== 'flat') {
-        applyRealisticLook(head, THREE, { room: ROOM === 'hospital' });
+        applyRealisticLook(head, THREE, { room: ROOM === 'hospital', shadows: P.get('shadows') !== '0' });
+        if (P.get('pr')) head.renderer.setPixelRatio(+P.get('pr'));   // render resolution (1 = half the pixels on retina)
         shadowsOnProps(chair); shadowsOnProps(roomObj);
-        if (P.get('ao') !== '0') addAmbientOcclusion(head, THREE, {     // ?ao=0: no ambient occlusion
+        if (P.get('ao') === '1' || P.get('ao') === 'force') addAmbientOcclusion(head, THREE, {   // ?ao=1: ambient occlusion (heavier)
           force: P.get('ao') === 'force', q: JSON.parse(P.get('aoq') || '{}') });
-        if (P.get('grain') !== '0') addCameraFeel(document.getElementById('avatar'));
+        if (P.get('grain') === '1') addCameraFeel(document.getElementById('avatar'));   // ?grain=1: vignette + film grain
       }
       const view = P.get('view') || 'upper';             // ?view=head | upper | full
       // A little further away than the default framing (?zoomout=0 for the old one); fitView accounts for it.
@@ -799,11 +805,12 @@
         isVoiceActive: () => vad.on && performance.now() - vad.lastVoiceAt < 450,
         maxHoldMs: +(P.get('hold') || 2500),
         onStall: () => log('mic', 'still hearing a voice but no words for 2.5 s: restarting the recogniser'),
+        onHold: ms => { if (ms > 200) log('mic', `waited ${(ms / 1000).toFixed(1)} s longer: the mic still heard a voice (noisy room? ?hold=0 turns this off)`); },
         onInterim: t => { if (t) { heard.textContent = '… ' + t; preReact(t); } },
         // Turn end (ms of silence before Emma answers):
         //  - a scripted line whose signal word was heard (bold signal words sit at the END of the lines): 350, at once;
-        //    but if less than 60 % of that line was said ("That sounds really frightening..."), 1200: the student
-        //    is probably still talking;
+        //    but if 4+ words of that line still follow the heard signal word ("That sounds really frightening...",
+        //    "...the light is really bothering you" before "Let me dim it"), 1200: the student is still talking;
         //  - only fillers ("alright", "okay so", "um"): 2500, they merge with what comes next, never answered;
         //  - off script, under 4 words: 1500; longer: 900.
         // Tunable: ?quick=&partial=&filler=&offshort=&offwait=&silence= (ms).
@@ -811,8 +818,7 @@
         isComplete: t => {
           t = stripEcho(t);
           const m = dialog.match(t);
-          if (m) return (m.line.example && nWords(m.line.example) >= 5 && lineProgress(t, m.line) < 0.6)
-            ? +(P.get('partial') || 1200) : true;
+          if (m) { const rest = dialog.wordsAfterSignal(m); return rest != null && rest >= 4 ? +(P.get('partial') || 1200) : true; }
           if (fillerOnly(t)) return +(P.get('filler') || 2500);
           if (dialog.beginningOf(t)) return +(P.get('preamble') || 2500);   // the start of a scripted line: wait for the rest
           return nWords(t) < 4 ? +(P.get('offshort') || 1500) : +(P.get('offwait') || 900);

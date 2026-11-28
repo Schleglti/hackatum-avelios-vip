@@ -7,7 +7,7 @@
 // (that was what made her look like plastic). Materials: skin with a faint sheen, wet eyes, hair with a soft
 // highlight along the strands, glasses with a little gloss. Soft shadows from the key light.
 
-export function applyRealisticLook(head, THREE, { room = false } = {}) {
+export function applyRealisticLook(head, THREE, { room = false, shadows = true } = {}) {
   const r = head.renderer, scene = head.scene;
   const H = head.armature.getObjectByName('Head');
   const at = H.getWorldPosition(new THREE.Vector3());
@@ -29,10 +29,10 @@ export function applyRealisticLook(head, THREE, { room = false } = {}) {
   dir(0xffe6d0, 0.35, 0, -1.2, 1.5);                             // bounce from below (lap / desk)
 
   // soft shadows from the key light (chin on the neck, arms on the body, body on the chair)
-  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-  key.castShadow = true;
+  r.shadowMap.enabled = shadows; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  key.castShadow = shadows;
   Object.assign(key.shadow, { bias: -0.0004, normalBias: 0.03, radius: 4 });
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1.4, near: 0.1, far: 8 });
 
   // --- materials ---

@@ -23,7 +23,8 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
    student who answers right away does not lose the first words) and ignores everything until 0.15 s after it;
    words from the end of her line glued to the start of the student's are cut off.
    The recogniser runs on Google's servers and sometimes stalls for seconds while the student keeps talking; the
-   mic level decides: while it still hears a voice the turn does not end (up to 2.5 s more), then the recogniser
+   mic level decides for an unfinished line (no signal word yet): while it still hears a voice the turn does not end
+   (up to 2.5 s more; a complete scripted line is answered at once, also in a noisy room), then the recogniser
    is restarted once (words heard so far kept) and gets 4 s more. The rest of a question she already answered
    ("...like the pill" after "Any contraception") is ignored, not sent off script.
 4. **Matching** (`frontend/demo_dialog.mjs`, rules also in the header of `demo_lines.toml`):
@@ -65,8 +66,8 @@ in `demo_server.py` (short, JSON; thinking aloud gets only "Mm."): from her stor
 so lip sync works. Story facts the reply reveals come back as IDs and are logged like scripted ones (`fact:M04`);
 a scripted step that would reveal the same fact counts as done (never her fear or the initiative).
 Turn end: the bold signal words sit at the END of each student line, so once one is heard Emma answers after 0.35 s
-of silence; if a synonym matched but less than 60 % of the line was said ("That sounds really frightening..."),
-she waits 1.2 s; only fillers ("alright", "okay so", "um") are never answered and merge with what follows (2.5 s);
+of silence; if 4 or more words of the scripted line still follow the heard signal word ("That sounds really
+frightening...", "...the light is really bothering you" before "Let me dim it"), she waits 1.2 s; only fillers ("alright", "okay so", "um") are never answered and merge with what follows (2.5 s);
 the start of a scripted line said before its signal word ("I am sorry to hear about your headaches.", 3+ words,
 70 % of them in that line) waits 2.5 s for the rest and is never answered off script; an off-script line of under
 4 words waits 1.5 s; a longer line with no signal word waits 0.9 s, so a pause in
@@ -99,7 +100,8 @@ page also posts it to the parent window (`{type: 'vip-session', session}`).
   chair. Skin with a warm sheen at the edges (light under the skin), eyes with a glossy cornea. Ambient occlusion
   (GTAO: soft contact shadows under the hair and glasses, around the eyes, between arms and body); it switches
   itself off if the browser drops under 40 fps (60 fps on an M2 Pro at 1080p retina), `?ao=0` forces it off.
-  Soft vignette and a faint film grain (`?grain=0` off).
+  Soft vignette and a faint film grain (`?grain=1`). AO and grain are OFF by default (lighter: `?ao=1`, `?grain=1`);
+  shadows 1024 px (`?shadows=0` off), render resolution `?pr=1.5`. The status line (bottom left) shows the fps.
   `?look=flat` = the look before it; the whole state before it is git tag `look-before-realism`.
 - Hair over the shoulders: the front hair tips below the chin are drawn 4 cm closer to the camera so they stay on
   top of the shirt instead of sinking into it (`fixHairClipping` in `look.mjs`, invisible at this lens; `?hairfix=0` off).

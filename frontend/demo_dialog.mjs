@@ -125,6 +125,25 @@ export class DemoDialog {
   }
 
   /**
+   * How many words of the scripted student line still follow the last heard signal word. Signal words at the end
+   * ("...let me dim it", "how many cigarettes a day") leave 0 to 3: the student is done; one earlier in the line
+   * ("That sounds really frightening...", "...the light is really bothering you") leaves more: more is coming.
+   * null if none of them is in the example.
+   */
+  wordsAfterSignal(m) {
+    const ex = tokens(m.line.example);
+    if (!ex.length || !m.trigger || m.trigger.startsWith('~')) return null;
+    let pos = null;
+    for (const h of m.trigger.split(', ')) {
+      const t = tokens(h);
+      for (let i = 0; i + t.length <= ex.length; i++) {
+        if (t.every((w, j) => wordMatch(ex[i + j], w))) pos = Math.max(pos ?? 0, i + t.length);
+      }
+    }
+    return pos == null ? null : ex.length - pos;
+  }
+
+  /**
    * The start of a scripted student line, said before its signal word ("I am sorry to hear about your headaches."
    * before "...what the pain feels like?"): at least 3 content words, 70 % of them in an available line's example
    * (3, so a short real question like "How is your general health?" is still answered).
@@ -253,9 +272,9 @@ export class StudentListener {
    * line), the turn ends after quickMs instead of waiting for the full silence: the reply comes sooner.
    */
   constructor({ lang = 'en-GB', silenceMs = 900, quickMs = 300, isComplete = () => false, isMuted = () => false,
-                isVoiceActive = () => false, maxHoldMs = 2500, onStall = null,
+                isVoiceActive = () => false, maxHoldMs = 2500, onStall = null, onHold = null,
                 onInterim = () => {}, onUtterance = () => {}, onState = () => {}, onPause = null } = {}) {
-    Object.assign(this, { lang, silenceMs, quickMs, isComplete, isMuted, isVoiceActive, maxHoldMs, onInterim, onUtterance, onState, onPause, onStall });
+    Object.assign(this, { lang, silenceMs, quickMs, isComplete, isMuted, isVoiceActive, maxHoldMs, onInterim, onUtterance, onState, onPause, onStall, onHold });
     this.on = false;
     this.paused = false;
     this.text = '';
@@ -328,6 +347,10 @@ export class StudentListener {
     // lines, so a student who only paused is not cut off) or false (wait for the full silence).
     const quick = gotFinal && !interim.trim() ? this.isComplete(this.text.trim()) : false;
     this.holdUntil = performance.now() + (quick === true ? this.quickMs : typeof quick === 'number' ? quick : this.silenceMs) + this.maxHoldMs;
+    // Hold on the mic level only for an unfinished line: a recognised, complete scripted line is answered at once,
+    // even in a noisy room where the mic always hears something.
+    this.holdAllowed = quick !== true;
+    this.holdStart = null;
     this.timer = setTimeout(() => this.flushWhenQuiet(interim), quick === true ? this.quickMs : typeof quick === 'number' ? quick : this.silenceMs);
     if (gotFinal || interim.trim()) this.onPause?.((this.text + ' ' + interim).trim(), gotFinal);
   }
@@ -338,7 +361,8 @@ export class StudentListener {
    * better: while it still hears a voice, wait (up to maxHoldMs longer) for the words to catch up.
    */
   flushWhenQuiet(interim = '') {
-    if (this.isVoiceActive()) {
+    if (this.holdAllowed && this.isVoiceActive()) {
+      this.holdStart ??= performance.now();
       if (performance.now() < this.holdUntil) {
         this.timer = setTimeout(() => this.flushWhenQuiet(interim), 150);
         return;
@@ -356,6 +380,8 @@ export class StudentListener {
       }
     }
     this.restartedForStall = false;
+    if (this.holdStart != null) this.onHold?.(performance.now() - this.holdStart);
+    this.holdStart = null;
     this.flush(interim);
   }
 
