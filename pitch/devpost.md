@@ -1,6 +1,6 @@
 # VIP · Virtual Interview Patient
 
-> Version 2026-11-28 18:50 CET (draft for Devpost; update this line when the text changes)
+> Version 2026-11-28 18:52 CET (draft for Devpost; update this line when the text changes)
 
 **Tagline:** A virtual patient who talks like a patient, shows what a doctor must see, and tells the student what they missed.
 
@@ -44,10 +44,16 @@ Avelios asked for a virtual patient students can actually talk to, with three th
 - **Live patient (browser):** a 3D avatar with TalkingHead and Three.js, 12 procedural hand and body animations (inverse kinematics) and facial reactions per line (pain, relief, fear, embarrassment), designed along validated pain action units. Emma's voice is generated with ElevenLabs in three emotional registers (irritated, soft, frightened) with character level timestamps for exact lip sync. Chrome's Web Speech API listens; a matcher with stemming and signal words picks Emma's line, so one misheard word does not lose a line.
 - **Free conversation beyond the script (in the code, not in the live demo):** a small router labels which facts the student has asked for, and a deterministic state releases them with conversation memory. A language model backup with the disease context answers from the case knowledge, and where the file has no answer it responds naturally, the way a patient would: unsure, or "nobody told me".
 - **AMI, our anamnesis app (iPad, SwiftUI):** structured history form with Apple Pencil handwriting and on device speech; Send posts the notes (and the handwritten page) to the evaluation.
-- **Evaluation:** rule based scoring from the conversation's event log and the submitted notes against the case file; one word criteria on a two screen stage (the student, then the patient), built as a website.
-- **Patient benchmark:** a text mode test harness with more than 50 scripted questions (broad, leading, jargon, out of scope, repeats), checking leaks, inventions, contradictions, jargon and reply time.
-- **Doctors write the rubric, a model scores:** in a blind pilot on three history takings, a language model scoring with our physician's rubric ranked the students exactly like the physician and found every critical error. It quotes its evidence first and the code counts, so a score cannot contradict its reasons.
-- **Tested on how students really talk:** our live demo matcher answered all scripted lines correctly; on 90 paraphrased or misheard student lines it gave the right reply 74% of the time and a wrong one only 3% of the time (otherwise the student simply rephrases). A test set of patient answers labelled by our physician checks the automatic judge.
+
+## Evaluation and benchmarking
+
+A training patient is only useful if both sides can be trusted: the feedback the student gets, and the patient who produces it. We measured both, and we say what is measured and what is not.
+
+- **Scoring the student:** rule based scoring of the conversation's event log and the submitted handwritten notes against the case file: Attentiveness, Questioning, Documentation, Foresight, Empathy, plus the critical misses. Shown on a two screen stage (the student, then the patient), built as a website.
+- **Doctors write the rubric, a model scores:** our physician wrote and approved the scoring rubric; a language model scored three history takings blind. It ranked the students exactly like the physician, found every point she raised and every planted critical error. Its two mistakes in the first run disappeared once it had to quote its evidence first and the code did the counting, so a score cannot contradict its reasons. Judgement calls (what counts as noticing a sign, when to explain a risk to a patient) stay with the physician.
+- **Testing the patient:** a text mode harness with more than 50 scripted questions (broad, leading, jargon, out of scope, repeats) checks leaks of hidden facts, inventions, contradictions, jargon and reply time. A test set of patient answers labelled by our physician checks the automatic judge itself.
+- **Tested on how students really talk:** our live demo matcher answered all scripted lines correctly; on 90 paraphrased or misheard student lines it gave the right reply 74% of the time and a wrong one only 3% of the time (otherwise the student simply rephrases), and it let 1 of 20 off-script remarks through, a bug we found this way.
+- **Honest numbers:** anything not measured yet stays "pending" on screen; earlier sessions on the learning curve are marked as simulated practice runs. All benchmarks are pilots from one hackathon weekend, with the scripts in the repository to rerun them.
 
 ## Challenges we ran into
 
