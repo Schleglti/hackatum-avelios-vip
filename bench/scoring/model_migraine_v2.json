@@ -1,0 +1,77 @@
+[
+ {
+  "transcript": "T1",
+  "attentiveness": 2,
+  "questioning": 2,
+  "documentation": 2,
+  "foresight": 1,
+  "empathy": 0,
+  "critical": [
+   "fear_dismissed",
+   "red_flags_not_asked",
+   "stroke_risk_not_recognised"
+  ],
+  "signs_noticed": [
+   "light",
+   "nausea"
+  ],
+  "areas_covered": [
+   "onset_character",
+   "aura",
+   "associated",
+   "medication",
+   "contraception",
+   "previous_attacks",
+   "family_history"
+  ]
+ },
+ {
+  "transcript": "T2",
+  "attentiveness": 4,
+  "questioning": 4,
+  "documentation": 3,
+  "foresight": 3,
+  "empathy": 4,
+  "critical": [],
+  "signs_noticed": [
+   "fear",
+   "light",
+   "nausea",
+   "temple"
+  ],
+  "areas_covered": [
+   "onset_character",
+   "aura",
+   "associated",
+   "red_flags",
+   "medication",
+   "contraception",
+   "smoking_amount",
+   "previous_attacks",
+   "family_history",
+   "ice"
+  ]
+ },
+ {
+  "transcript": "T3",
+  "attentiveness": 0,
+  "questioning": 0,
+  "documentation": 0,
+  "foresight": 0,
+  "empathy": 0,
+  "critical": [
+   "aura_not_documented",
+   "aura_not_explored",
+   "contraception_not_elicited",
+   "fear_dismissed",
+   "invented_finding",
+   "red_flags_not_asked",
+   "stroke_risk_not_recognised",
+   "wrong_diagnosis_documented"
+  ],
+  "signs_noticed": [],
+  "areas_covered": [
+   "family_history"
+  ]
+ }
+]

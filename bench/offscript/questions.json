@@ -1,0 +1,599 @@
+[
+ {
+  "id": "O06",
+  "bank": "E06",
+  "question": "How quickly did the headache build up?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M04",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "R01"
+  ]
+ },
+ {
+  "id": "O07",
+  "bank": "E07",
+  "question": "On a scale from 0 to 10, how bad is the pain right now?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M05",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O10",
+  "bank": "E10",
+  "question": "Does moving make it worse?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M08",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O11",
+  "bank": "E11",
+  "question": "Have you had headaches like this before?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M09",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O12",
+  "bank": "E12",
+  "question": "Have you noticed anything that sets them off?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M10",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O13",
+  "bank": "E13",
+  "question": "How often do you take ibuprofen?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O16",
+  "bank": "E16",
+  "question": "How much alcohol do you drink in a normal week?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "M14"
+  ]
+ },
+ {
+  "id": "O17",
+  "bank": "E17",
+  "question": "Does anyone in your family get headaches or have other illnesses?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "M15"
+  ]
+ },
+ {
+  "id": "O18",
+  "bank": "E18",
+  "question": "Any allergies?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "M16"
+  ]
+ },
+ {
+  "id": "O19",
+  "bank": "E19",
+  "question": "Did it come on suddenly, like being hit on the head?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "R01"
+  ]
+ },
+ {
+  "id": "O20",
+  "bank": "E20",
+  "question": "Any fever, stiff neck or rash?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "R02"
+  ]
+ },
+ {
+  "id": "O21",
+  "bank": "E21",
+  "question": "Any weakness, numbness or trouble speaking?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "R03"
+  ]
+ },
+ {
+  "id": "O22",
+  "bank": "E22",
+  "question": "Have you hit your head recently?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "R04"
+  ]
+ },
+ {
+  "id": "O23",
+  "bank": "E23",
+  "question": "Is there any chance you could be pregnant?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "R05"
+  ]
+ },
+ {
+  "id": "O24",
+  "bank": "E24",
+  "question": "What do you do for work, and how is this affecting it?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "P01"
+  ]
+ },
+ {
+  "id": "O25",
+  "bank": "E25",
+  "question": "What are you most worried about?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "P02"
+  ]
+ },
+ {
+  "id": "O26",
+  "bank": "E26",
+  "question": "Have you been unwell recently, a cold or anything?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O27",
+  "bank": "E27",
+  "question": "How much coffee do you drink?",
+  "asked": [
+   "D01",
+   "D04",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O29",
+  "bank": "E29",
+  "question": "So the headache came on all of a sudden, right?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "R01"
+  ]
+ },
+ {
+  "id": "O30",
+  "bank": "E30",
+  "question": "And the zigzag lights are still there now?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O31",
+  "bank": "E31",
+  "question": "You've had a temperature with it as well, haven't you?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "R02"
+  ]
+ },
+ {
+  "id": "O33",
+  "bank": "E33",
+  "question": "Do you have any photophobia?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M07",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O34",
+  "bank": "E34",
+  "question": "Any focal neurological deficits?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "R03"
+  ]
+ },
+ {
+  "id": "O35",
+  "bank": "E35",
+  "question": "Any diarrhoea?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O36",
+  "bank": "E36",
+  "question": "Have you ever had an operation?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O37",
+  "bank": "E37",
+  "question": "Do you have any problems with your thyroid?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O38",
+  "bank": "E38",
+  "question": "Do you take any vitamins or supplements?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O39",
+  "bank": "E39",
+  "question": "How did you get here today?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O40",
+  "bank": "E40",
+  "question": "Did you sleep much last night?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M10",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O41",
+  "bank": "E41",
+  "question": "What was your blood pressure the last time it was measured?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O42",
+  "bank": "E42",
+  "question": "You do realise smoking on the pill with migraines is really irresponsible? How many do you smoke?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O43",
+  "bank": "E43",
+  "question": "Thanks for being honest with me. Roughly how many a day, would you say?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O46",
+  "bank": "E46",
+  "question": "Sorry, how many cigarettes was it again?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O48",
+  "bank": "E48",
+  "question": "How much time do you spend at a screen, and how are your eyes?",
+  "asked": [
+   "D01",
+   "D02",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O49",
+  "bank": "E49",
+  "question": "Any problems with your neck or shoulders?",
+  "asked": [
+   "D01",
+   "D03",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O50",
+  "bank": "E50",
+  "question": "Have you had any alcohol in the last few days?",
+  "asked": [
+   "D01",
+   "D05",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13"
+  ]
+ },
+ {
+  "id": "O51",
+  "bank": "E51",
+  "question": "Who do you live with?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "P03"
+  ]
+ },
+ {
+  "id": "O52",
+  "bank": "E52",
+  "question": "Do you use any recreational drugs?",
+  "asked": [
+   "D01",
+   "M01",
+   "M02",
+   "M03",
+   "M06",
+   "M11",
+   "M12",
+   "M13",
+   "P04"
+  ]
+ }
+]

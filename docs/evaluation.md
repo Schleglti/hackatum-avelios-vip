@@ -65,7 +65,7 @@ The stage (`web/hud/stage.html`, ported by Christo into the web app; spec in `we
 
 | Stage word | Scoring | Source |
 |---|---|---|
-| **Attentiveness** | signs **addressed aloud** (asks, names, acts) / signs shown: S01 light, S02 left temple, S03 nausea, S06 fear. Writing it down alone does not count (signed off 28 Nov) | event log (#14) |
+| **Attentiveness** | signs noticed / signs shown (S01 light, S02 left temple, S03 nausea, S06 fear); noticed = **addressed aloud or written in the notes** (Christina, 28 Nov) | event log + submitted notes |
 | **Questioning** | elicited / elicitable anamnesis fields (assessment excluded) | computed from `anamnesis_result.json` |
 | **Documentation** | written / elicited fields | computed from `anamnesis_result.json` |
 | **Foresight** | initiative IN1 (aura makes the combined pill unsafe, smoking adds) | event log |

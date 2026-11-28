@@ -1,0 +1,46 @@
+# Live demo: talking to Emma (how it works)
+
+Emma (migraine case, persona "pragmatist") answers the student live in the browser. Everything is pre-scripted:
+no LLM, no server. Source of truth: `pitch/script.md` and `demo/demo_lines.toml`.
+
+## Run
+```
+cd frontend && python3 -m http.server 18380
+```
+Open `http://127.0.0.1:18380/patient_sit.html` in **Google Chrome** (Brave cannot do speech recognition),
+click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a line + Enter works as a fallback.
+
+## How it works
+1. **Voice.** `scripts/gen_emma_voice.py` generates every Emma line with ElevenLabs (`eleven_v3`) into
+   `frontend/audio/emma/`. Three voices by state of mind: irritated (default), soft (guard down: relief,
+   embarrassment, nausea), frightened (stroke lines). Delivery and pace per line are set in the script (`DELIVERY`).
+2. **Lip sync.** ElevenLabs also returns the time of every character; the script turns that into word timings
+   (`manifest.json`). TalkingHead (`speakAudio`) maps the words to mouth shapes at exactly those times.
+   It works on text + timings, not on the audio itself, so audio and timings are always generated together.
+3. **Listening.** Chrome's Web Speech API transcribes the student. The mic is paused while Emma talks, and
+   anything that sounds like her own last line is ignored.
+4. **Matching** (`frontend/demo_dialog.mjs`, rules also in the header of `demo_lines.toml`):
+   words are compared by stem (feels / feeling → feel), as a prefix, or one letter off for long words.
+   Each student line has signal words (bold in `pitch/script.md`): short lines one, long lines several;
+   any one is enough. The line with the most matched signal words wins; lines are used once and follow
+   `requires` (e.g. the fear line only after the pill was mentioned). Fallback: 60 % of the scripted words.
+5. **Timing.** About half way through the student's sentence (once a signal word is heard) Emma already
+   reacts with her face; she answers ~0.3 s after the sentence ends (after a short pause on hesitant lines).
+6. **Behaviour.** `frontend/demo_reactions.mjs` holds the reaction per line (relief, pain, embarrassed look
+   away, fear, …: upper face, gaze and head only, the mouth belongs to lip sync) and hand signs tied to a word
+   of her line ("Here." and "Then this." → left temple). Events from `demo_lines.toml` are logged on screen;
+   `events_after_audio` fire after her line (nausea after "Ibuprofen. Obviously.").
+   The main animations live in `frontend/patient_anims.mjs`.
+
+## Change the script
+Edit `demo/demo_lines.toml` (text, triggers, events), then:
+```
+python3 scripts/gen_emma_voice.py lines   # new audio + word timings (costs ElevenLabs credits)
+python3 scripts/gen_emma_voice.py demo    # new matching rules (free)
+```
+Needs `ELEVENLABS_API_KEY` in `.env` (git-ignored). Hard reload the page afterwards (Cmd + Shift + R).
+
+## Troubleshooting
+- `Mic error: network` → you are not in Google Chrome (or no internet: Chrome's recogniser is online).
+- Avatar stuck on "Loading…" → the error is shown bottom left; check `chrome://gpu` (WebGL) or try incognito.
+- A line is not recognised → check the log (top right) for what was heard, and say one of its bold words.
