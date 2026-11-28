@@ -106,20 +106,34 @@ struct AskedQuestion: Identifiable, Codable, Hashable {
 /// Questions a good student writes down before the interview. Picking the case puts them on the page, typed;
 /// the answers are then noted by hand during the conversation.
 enum QuestionTemplate {
-    static func questions(for problem: Leitproblem?) -> [AskedQuestion] {
-        let list: [(String, String, String, String)] = switch problem {
+    /// (question in German and English, team field, form field)
+    static func list(for problem: Leitproblem?) -> [(LText, String, String)] {
+        switch problem {
         case .headache, .migraine: [
-            (tr("Was führt Sie heute zu uns?", "What brings you in today?"), "", "chief_complaint", "leitsymptom"),
-            (tr("Ist vor den Kopfschmerzen etwas passiert?", "Did anything happen before the headache?"), "", "aura", "ks_aura"),
-            (tr("Stören Licht oder Geräusche?", "Does light or noise bother you?"), "", "accompanying_symptoms", "ks_begleit"),
-            (tr("Ist Ihnen übel, mussten Sie erbrechen?", "Any nausea or vomiting?"), "", "accompanying_symptoms", "ks_begleit"),
-            (tr("Nehmen Sie Medikamente?", "Do you take any medication?"), "", "medication", "ks_akutmedikation"),
-            (tr("Rauchen Sie?", "Do you smoke?"), "", "smoking", "nikotin"),
-            (tr("Verhüten Sie, z. B. mit der Pille?", "Do you use contraception, the pill?"), "", "contraception", "verhuetung"),
+            (LText("Was führt Sie heute zu uns?", "What brings you in today?"), "chief_complaint", "leitsymptom"),
+            (LText("Ist vor den Kopfschmerzen etwas passiert?", "Did anything happen before the headache?"), "aura", "ks_aura"),
+            (LText("Stören Licht oder Geräusche?", "Does light or noise bother you?"), "accompanying_symptoms", "ks_begleit"),
+            (LText("Ist Ihnen übel, mussten Sie erbrechen?", "Any nausea or vomiting?"), "accompanying_symptoms", "ks_begleit"),
+            (LText("Nehmen Sie Medikamente?", "Do you take any medication?"), "medication", "ks_akutmedikation"),
+            (LText("Rauchen Sie?", "Do you smoke?"), "smoking", "nikotin"),
+            (LText("Verhüten Sie, z. B. mit der Pille?", "Do you use contraception, the pill?"), "contraception", "verhuetung"),
         ]
         default: []
         }
-        return list.map { AskedQuestion(question: $0.0, answer: $0.1, field: $0.2, note: $0.3) }
+    }
+
+    static func questions(for problem: Leitproblem?) -> [AskedQuestion] {
+        list(for: problem).map { AskedQuestion(question: $0.0.value, field: $0.1, note: $0.2) }
+    }
+
+    /// Prewritten questions follow the app language; questions the student wrote or changed stay as they are.
+    static func relocalize(_ s: inout NoteSession) {
+        let all = Leitproblem.allCases.flatMap(list(for:)).map(\.0)
+        for i in s.questions.indices where s.questions[i].note != nil {
+            if let t = all.first(where: { $0.values.values.contains(s.questions[i].question) }), t.value != s.questions[i].question {
+                s.questions[i].question = t.value
+            }
+        }
     }
 }
 

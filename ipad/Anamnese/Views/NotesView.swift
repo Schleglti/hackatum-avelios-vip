@@ -554,6 +554,8 @@ struct QuestionsEditor: View {
             }
         } header: {
             Text(tr("Fragen & Antworten", "Questions & answers")).font(.display(.title2)).foregroundStyle(Theme.ink).textCase(nil)
+                .onAppear { QuestionTemplate.relocalize(&session) }
+                .onChange(of: AppSettings.shared.language) { QuestionTemplate.relocalize(&session) }
         } footer: {
             Text(tr("Fragen vorab notieren, Antworten im Gespräch.", "Questions written beforehand, answers during the talk."))
         }
