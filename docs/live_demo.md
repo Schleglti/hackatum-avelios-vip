@@ -78,7 +78,11 @@ page also posts it to the parent window (`{type: 'vip-session', session}`).
   `patient_sit.html`).
 - Realistic look (`frontend/look.mjs`): portrait lighting (warm key front left, cool fill, rim light from behind,
   little flat ambient light), skin with a faint sheen, wet eyes, soft hair highlight, soft shadows on the body and
-  chair. `?look=flat` = the look before it; the whole state before it is git tag `look-before-realism`.
+  chair. Skin with a warm sheen at the edges (light under the skin), eyes with a glossy cornea. Ambient occlusion
+  (GTAO: soft contact shadows under the hair and glasses, around the eyes, between arms and body); it switches
+  itself off if the browser drops under 40 fps (60 fps on an M2 Pro at 1080p retina), `?ao=0` forces it off.
+  Soft vignette and a faint film grain (`?grain=0` off).
+  `?look=flat` = the look before it; the whole state before it is git tag `look-before-realism`.
 - Avelios outfit: the top is recoloured to Avelios navy (colours from avelios.com: #001233 navy, #0058dc blue),
   the white AVELIOS logo stays (`recolorTop`); `?outfit=teal` keeps the original.
 

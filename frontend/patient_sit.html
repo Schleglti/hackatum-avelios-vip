@@ -92,7 +92,7 @@
 
   <script type="module">
     import * as THREE from "three";
-    import { applyRealisticLook, shadowsOnProps } from './look.mjs';
+    import { applyRealisticLook, shadowsOnProps, addAmbientOcclusion, addCameraFeel } from './look.mjs';
     import { addHospitalRoom, orbitAroundPatient } from "./hospital_room.mjs";
     import { TalkingHead } from "talkinghead";
     import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
@@ -220,6 +220,9 @@
       if (P.get('look') !== 'flat') {
         applyRealisticLook(head, THREE, { room: ROOM === 'hospital' });
         shadowsOnProps(chair); shadowsOnProps(roomObj);
+        if (P.get('ao') !== '0') addAmbientOcclusion(head, THREE, {     // ?ao=0: no ambient occlusion
+          force: P.get('ao') === 'force', q: JSON.parse(P.get('aoq') || '{}') });
+        if (P.get('grain') !== '0') addCameraFeel(document.getElementById('avatar'));
       }
       const view = P.get('view') || 'upper';             // ?view=head | upper | full
       // A little further away than the default framing (?zoomout=0 for the old one); fitView accounts for it.

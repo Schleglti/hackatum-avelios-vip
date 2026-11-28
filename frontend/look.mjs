@@ -43,9 +43,12 @@ export function applyRealisticLook(head, THREE, { room = false } = {}) {
     o.receiveShadow = !/eye|teeth/i.test(n);
     if (!m) return;
     if (/Head|Body/.test(n) && !/Outfit/.test(n)) {      // skin: a faint sheen on nose and forehead, not clay
-      Object.assign(m, { roughness: 0.58, metalness: 0, envMapIntensity: 0.55 });
-    } else if (/^Eye/.test(n)) {                         // wet eyes: a small sharp highlight
-      Object.assign(m, { roughness: 0.04, metalness: 0, envMapIntensity: 1.3 });
+      // Physical material: a warm reddish sheen at grazing angles fakes light scattering under the skin
+      // (ears, nose, the edge of the face glow a little, like real skin against the light).
+      o.material = physical(m, { roughness: 0.58, metalness: 0, envMapIntensity: 0.55,
+        sheen: 0.35, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xff9a80) });
+    } else if (/^Eye/.test(n)) {                         // wet eyes: a glossy cornea over the iris
+      o.material = physical(m, { roughness: 0.25, metalness: 0, envMapIntensity: 1.3, clearcoat: 1, clearcoatRoughness: 0.03 });
     } else if (/Teeth/.test(n)) {
       Object.assign(m, { roughness: 0.35, envMapIntensity: 0.4 });
     } else if (/Hair/.test(n)) {                         // soft highlight along the strands
@@ -55,9 +58,88 @@ export function applyRealisticLook(head, THREE, { room = false } = {}) {
     } else if (/Outfit/.test(n)) {                       // cotton
       Object.assign(m, { roughness: 0.92, envMapIntensity: 0.3 });
     }
-    m.needsUpdate = true;
+    o.material.needsUpdate = true;
   });
   return group;
+
+  // Same material as MeshPhysicalMaterial (keeps textures, morph targets and skinning) with extra properties.
+  function physical(m, extra) {
+    if (m.isMeshPhysicalMaterial) return Object.assign(m, extra);
+    const p = new THREE.MeshPhysicalMaterial();
+    THREE.MeshStandardMaterial.prototype.copy.call(p, m);
+    p.name = m.name; p.userData = m.userData;
+    return Object.assign(p, extra);
+  }
+}
+
+/**
+ * Ambient occlusion (GTAO): soft contact shadows in creases (under the hair and glasses, around the eyes, between
+ * arms and body). TalkingHead draws each frame with head.render(); this instance gets a composer instead.
+ * Returns false if the post processing modules cannot load (the page then keeps the plain render).
+ */
+export async function addAmbientOcclusion(head, THREE, { force = false, q = {} } = {}) {
+  let EffectComposer, RenderPass, GTAOPass, OutputPass;
+  try {
+    [{ EffectComposer }, { RenderPass }, { GTAOPass }, { OutputPass }] = await Promise.all([
+      import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
+      import('three/addons/postprocessing/GTAOPass.js'), import('three/addons/postprocessing/OutputPass.js')]);
+  } catch (e) { console.warn('ambient occlusion off:', e); return false; }
+  const r = head.renderer, size = r.getSize(new THREE.Vector2());
+  const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: q.msaa ?? 4 });   // keeps MSAA
+  const composer = new EffectComposer(r, target);
+  composer.setPixelRatio(r.getPixelRatio()); composer.setSize(size.x, size.y);
+  composer.addPass(new RenderPass(head.scene, head.camera));
+  const ao = new GTAOPass(head.scene, head.camera, size.x, size.y);
+  ao.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: q.samples ?? 16 });
+  ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: q.pd ?? 16 });
+  ao.blendIntensity = 0.85;
+  composer.addPass(ao);
+  composer.addPass(new OutputPass());                       // tone mapping (ACES) and sRGB, as before
+  let w = size.x, h = size.y;
+  // Safety for a slow demo laptop: the browser's own frame rate (requestAnimationFrame; TalkingHead itself draws
+  // only ~30 times a second on purpose) under 40 per second in two 2 s windows in a row, after an 8 s warm up for
+  // shader compiling, while the tab is visible -> back to the plain render for good.
+  const plain = Object.getPrototypeOf(head).render;
+  let since = performance.now() + 8000, frames = 0, slow = 0;
+  const watch = now => {
+    if (!head.__ao) return;                                  // already off
+    if (force || document.visibilityState !== 'visible' || now < since) { if (now >= since) since = now; frames = 0; return requestAnimationFrame(watch); }
+    frames++;
+    if (now - since > 2000) {
+      const fps = frames * 1000 / (now - since);
+      slow = fps < 40 ? slow + 1 : 0;
+      if (slow >= 2) { console.warn(`ambient occlusion off: ${fps.toFixed(0)} fps`); head.render = plain; head.__ao = null; return; }
+      since = now; frames = 0;
+    }
+    requestAnimationFrame(watch);
+  };
+  requestAnimationFrame(watch);
+  head.render = function () {
+    if (!this.isRunning || this.isAvatarOnly) return;
+    r.getSize(size);
+    if (size.x !== w || size.y !== h) { w = size.x; h = size.y; composer.setPixelRatio(r.getPixelRatio()); composer.setSize(w, h); }
+    composer.render();
+  };
+  head.__composer = composer; head.__ao = ao;
+  return true;
+}
+
+/** Camera feel: a soft vignette and a very faint film grain over the avatar (CSS, costs nothing). */
+export function addCameraFeel(el) {
+  const v = document.createElement('div');
+  v.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1;' +
+    'background:radial-gradient(ellipse 75% 85% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,.28) 100%)';
+  const g = document.createElement('div');
+  const noise = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'>" +
+    "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/>" +
+    "<feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+  g.style.cssText = `position:absolute;inset:-50px;pointer-events:none;z-index:1;opacity:.05;mix-blend-mode:overlay;background:${noise};`;
+  g.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-30px,20px)' }, { transform: 'translate(20px,-25px)' }],
+            { duration: 400, iterations: Infinity, easing: 'steps(3)' });
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+  el.style.overflow = 'hidden';
+  el.append(v, g);                                          // inside the avatar box: panels stay untouched
+  return [v, g];
 }
 
 /** Chair, room and other props: receive the soft shadow too. */
