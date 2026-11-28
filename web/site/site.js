@@ -308,6 +308,15 @@ function missingFor(b, an) {
   if (!m.length) return "";
   return `<div class="miss">missing: ${m.slice(0, 3).map((f) => `<b class="${f.critical ? "c" : ""}">${esc(f.short || f.label)}</b>`).join(", ")}${m.length > 3 ? ` <span>+${m.length - 3}</span>` : ""}</div>`;
 }
+let COACH = null;
+// what counted, what was missing, what to ask next time: one criterion, from the prepared demo evaluation
+function critDetail(key) {
+  const c = COACH && COACH.criteria && COACH.criteria.find((x) => x.key === key); if (!c) return "";
+  return `<div class="cdetail"><p class="csum">${esc(c.summary)}</p>
+    ${c.did.length ? `<ul class="ev ok">${c.did.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+    ${c.missed.length ? `<ul class="ev bad">${c.missed.map((m) => `<li class="${m.critical ? "crit" : ""}">${esc(m.text)}${m.critical ? ' <span class="tag">CRITICAL</span>' : ""}</li>`).join("")}</ul>` : ""}
+    ${c.ask.map((a) => `<div class="cask"><b>“${esc(a.ask)}”</b><span>${esc(a.why)} · <small>${esc(a.source)}</small></span></div>`).join("")}</div>`;
+}
 function student(w, an) {
   liveCriteria(w, an);
   if (an) { const F = an.fields.filter((f) => f.field !== "assessment"), el = F.filter((f) => ["documented", "not_documented", "documented_wrong"].includes(f.status));
@@ -315,7 +324,11 @@ function student(w, an) {
       if (b.compute === "written" && el.length) b.now = Math.round(100 * el.filter((f) => f.status === "documented").length / el.length); });
     const nc = an.fields.filter((f) => f.critical && f.status !== "documented").length;
     $("critn").textContent = nc ? `${nc} critical missing` : ""; }
-  $("rows-student").innerHTML = w.student.map((b) => `<div class="crow"><div>${esc(b.label)}</div>${bar(b.now, 100, tone(b.now), (b.past || []).slice(-1))}<div class="v" style="color:${tone(b.now)}">${b.now}%</div>${missingFor(b, an)}</div>`).join("");
+  if (COACH && COACH.criteria) {   // the demo: scores and critical count from the prepared evaluation of this session
+    w.student.forEach((b) => { const c = COACH.criteria.find((x) => x.key === b.key); if (c) b.now = c.score; });
+    const nc = COACH.criteria.flatMap((c) => c.missed).filter((m) => m.critical).length; $("critn").textContent = nc ? `${nc} critical missing` : "";
+  }
+  $("rows-student").innerHTML = w.student.map((b) => `<details class="crit-d"><summary class="crow"><div>${esc(b.label)}</div>${bar(b.now, 100, tone(b.now), (b.past || []).slice(-1))}<div class="v" style="color:${tone(b.now)}">${b.now}%</div>${missingFor(b, an)}</summary>${critDetail(b.key)}</details>`).join("");
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, now = mean(w.student.map((b) => b.now)), k = Math.min(...w.student.map((b) => (b.past || []).length));
   $("total").textContent = Math.round(now); 
   curve([...Array(k).keys()].map((j) => mean(w.student.map((b) => b.past[j]))), now);
@@ -370,10 +383,12 @@ function drawHistory() {
   const label = { best: "Best first", worst: "Weakest first" }[so];
   $("history").innerHTML = (rows.length ? "" : `<p class="note left">No evaluation matches the search and filters.</p>`) + groups.map((g) => `<p class="dayhead">${g.d === "all" ? label : day(g.d)}</p><div class="table">${g.rows.map((r) => `
     <details class="hrow-d"><summary class="hrow ${r.today ? "today" : ""}"><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z M7 9h5 M7 12h5 M7 15h3 M15 9h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
-      <div class="c"><b>${esc(r.case)}</b><span>${esc(r.time || "")}${r.time ? " · " : ""}${verdict(r.score)} · persona: ${esc(r.persona)}${r.comment ? " · " + esc(r.comment) : ""}</span></div>
+      <div class="c"><b>${esc(r.case)}</b><span>${esc(r.time || "")}${r.time ? " · " : ""}${r.today && COACH ? COACH.verdict : verdict(r.score)} · persona: ${esc(r.persona)}${r.comment ? " · " + esc(r.comment) : ""}</span></div>
       <div class="k">${crit(r) ? `<span class="chip bad">${esc(crit(r))}</span>` : ""}</div>
       <div class="s" style="color:${tone(r.score)}">${r.score} %</div></summary>
-      <div class="hdetail">${w.student.map((b) => { const v = r.today ? b.now : b.past[r.j]; return `<div class="crow"><div>${esc(b.label)}</div>${bar(v, 100, tone(v))}<div class="v" style="color:${tone(v)}">${v}%</div></div>`; }).join("")}
+      <div class="hdetail">${COACH && (r.today || r.j === h.sessions.length - 1) ? `<p class="csum lead2">${esc(COACH.summary)}</p>` : ""}${w.student.map((b) => { const v = r.today ? b.now : b.past[r.j], full = COACH && (r.today || r.j === h.sessions.length - 1);
+        return `<details class="crit-d" ${full ? "" : "data-flat"}><summary class="crow"><div>${esc(b.label)}</div>${bar(v, 100, tone(v))}<div class="v" style="color:${tone(v)}">${v}%</div></summary>${full ? critDetail(b.key) : ""}</details>`; }).join("")}
+        ${COACH && (r.today || r.j === h.sessions.length - 1) ? `<div class="logcoach">${coachHTML(COACH)}</div>` : ""}
         ${r.today ? `<button class="btn line small" data-open-result>Open the full evaluation ›</button>` : ""}</div></details>`).join("")}</div>`).join("");
   document.querySelectorAll("[data-open-result]").forEach((b) => (b.onclick = () => go("result")));
   document.querySelectorAll(".hrow-d").forEach((d) => d.addEventListener("toggle", () => d.open && grow(d)));
@@ -457,10 +472,10 @@ function patient(w, se) {
     return `<div class="crow"><div>${esc(b.label)}</div>${mid}${v || "<div></div>"}</div>`; }).join("");
 }
 
-function coach(c) {
-  if (!c) return;
+function coach(c) { if (c) $("coach").innerHTML = coachHTML(c); }
+function coachHTML(c) {
   const li = (arr, cls) => arr.map((x) => `<li class="${cls} ${x.critical ? "crit" : ""}"><span>${esc(x.text || x)}</span>${x.critical ? '<span class="tag">CRITICAL</span>' : ""}</li>`).join("");
-  $("coach").innerHTML = `
+  return `
     <div class="verdict"><span class="vchip">${esc(c.verdict)}</span><p>${esc(c.summary)}</p></div>
     <div class="coachgrid">
       <div class="box2"><h4><i class="dot ok"></i>Went well</h4><ul>${li(c.went_well, "ok")}</ul></div>
@@ -474,7 +489,7 @@ function coach(c) {
 
 async function load() {
   const [se, an0, wk, hi, co] = (await Promise.allSettled(["session.json", "anamnesis_result.json", "walkthrough.json", "history.json", "coach_migraine.json"].map(get))).map((p) => p.status === "fulfilled" ? p.value : null);
-  coach(co);
+  COACH = co; coach(co);
   const an = evaluateSubmission(an0);
   if (wk) { student(wk, an); patient(wk, se); renderHistory(wk, hi); }
   parts(an);

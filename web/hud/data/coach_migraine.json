@@ -1,30 +1,178 @@
 {
-  "sample_data": true,
-  "verdict": "With corrections",
-  "summary": "A focused history: you noticed her light sensitivity, linked the pill, the aura and smoking to stroke risk, and met her fear. Two things would worry a consultant: the aura is missing from your written history, and you never excluded the red flags.",
-  "went_well": [
-    "Noticed her photophobia and dimmed the light before going on",
-    "Asked about medication and the pill; the combined pill with aura is the key risk in this case",
-    "Smoking documented with an amount (5 a day)",
-    "Named her fear of a stroke and answered it"
-  ],
-  "do_better": [
-    "Write down what she tells you: the aura was asked (\"flickering zigzag lines, 20 minutes\") but left the history empty",
-    "Quantify the pain (0–10) and the attack frequency; 'Ibuprofen' alone does not show the 15 days a month that point to medication overuse",
-    "End with a one-line summary and a plan: stop the combined pill, triptan, review in 4 weeks"
-  ],
-  "missed": [
-    { "text": "Aura asked but not written down", "critical": true },
-    { "text": "Red flags never asked: weakness, numbness, speech trouble during the aura", "critical": true },
-    { "text": "Pain score", "critical": false },
-    { "text": "Ibuprofen days per month (medication-overuse headache)", "critical": false }
-  ],
-  "ask_next_time": [
-    { "ask": "During the zigzag lines, did you notice weakness, numbness or trouble speaking?", "why": "Motor or speech symptoms point to a TIA or stroke, not a typical aura.", "source": "SNNOOP10 (Do et al., Neurology 2019)" },
-    { "ask": "Did the headache come on suddenly, at full strength within a minute?", "why": "A thunderclap onset needs urgent imaging to exclude subarachnoid haemorrhage.", "source": "SNNOOP10" },
-    { "ask": "On how many days a month do you take ibuprofen?", "why": "Simple analgesics on 15 or more days a month for over 3 months: medication-overuse headache.", "source": "ICHD-3 8.2" },
-    { "ask": "On a scale of 0 to 10, how bad is it right now?", "why": "Anchors severity and lets you judge the response to treatment.", "source": "Calgary–Cambridge" }
-  ],
-  "teaching_point": "Migraine with aura plus the combined pill is WHO MEC category 4: the pill must stop. Smoking adds to the stroke risk. Always write the aura down: it changes the diagnosis and the treatment.",
-  "source_note": "WHO Medical eligibility criteria for contraceptive use, 5th ed.; ICHD-3"
+ "sample_data": true,
+ "verdict": "With corrections",
+ "summary": "A focused history: you noticed her light sensitivity, linked the pill, the aura and smoking to stroke risk, and met her fear. Two things would worry a consultant: the aura is missing from your written history, and you never excluded the red flags.",
+ "went_well": [
+  "Noticed her photophobia and dimmed the light before going on",
+  "Asked about medication and the pill; the combined pill with aura is the key risk in this case",
+  "Smoking documented with an amount (5 a day)",
+  "Named her fear of a stroke and answered it"
+ ],
+ "do_better": [
+  "Write down what she tells you: the aura was asked (\"flickering zigzag lines, 20 minutes\") but left the history empty",
+  "Quantify the pain (0–10) and the attack frequency; 'Ibuprofen' alone does not show the 15 days a month that point to medication overuse",
+  "End with a one-line summary and a plan: stop the combined pill, triptan, review in 4 weeks"
+ ],
+ "missed": [
+  {
+   "text": "Aura asked but not written down",
+   "critical": true
+  },
+  {
+   "text": "Red flags never asked: weakness, numbness, speech trouble during the aura",
+   "critical": true
+  },
+  {
+   "text": "Pain score",
+   "critical": false
+  },
+  {
+   "text": "Ibuprofen days per month (medication-overuse headache)",
+   "critical": false
+  }
+ ],
+ "ask_next_time": [
+  {
+   "ask": "During the zigzag lines, did you notice weakness, numbness or trouble speaking?",
+   "why": "Motor or speech symptoms point to a TIA or stroke, not a typical aura.",
+   "source": "SNNOOP10 (Do et al., Neurology 2019)"
+  },
+  {
+   "ask": "Did the headache come on suddenly, at full strength within a minute?",
+   "why": "A thunderclap onset needs urgent imaging to exclude subarachnoid haemorrhage.",
+   "source": "SNNOOP10"
+  },
+  {
+   "ask": "On how many days a month do you take ibuprofen?",
+   "why": "Simple analgesics on 15 or more days a month for over 3 months: medication-overuse headache.",
+   "source": "ICHD-3 8.2"
+  },
+  {
+   "ask": "On a scale of 0 to 10, how bad is it right now?",
+   "why": "Anchors severity and lets you judge the response to treatment.",
+   "source": "Calgary–Cambridge"
+  }
+ ],
+ "teaching_point": "Migraine with aura plus the combined pill is WHO MEC category 4: the pill must stop. Smoking adds to the stroke risk. Always write the aura down: it changes the diagnosis and the treatment.",
+ "source_note": "WHO Medical eligibility criteria for contraceptive use, 5th ed.; ICHD-3",
+ "criteria": [
+  {
+   "key": "look",
+   "label": "Attentiveness",
+   "score": 100,
+   "summary": "You noticed what she showed before she said it.",
+   "did": [
+    "Light sensitivity: she asked for the light off, you wrote \"light sensitive\"",
+    "Left-sided pain: \"one-sided headache\" in your notes",
+    "Nausea noted (\"nauseau\")"
+   ],
+   "missed": [],
+   "ask": []
+  },
+  {
+   "key": "ask",
+   "label": "Questioning",
+   "score": 64,
+   "summary": "7 of 11 parts of the history asked. The red flags, the one thing that must never be skipped in a headache, were not asked.",
+   "did": [
+    "Presenting complaint, aura, light and noise, nausea",
+    "Medication, smoking, contraception"
+   ],
+   "missed": [
+    {
+     "text": "Red flags (weakness, numbness, speech, thunderclap onset)",
+     "critical": true
+    },
+    {
+     "text": "Pain score 0–10"
+    },
+    {
+     "text": "Earlier attacks and how often"
+    },
+    {
+     "text": "Allergies"
+    }
+   ],
+   "ask": [
+    {
+     "ask": "During the zigzag lines, did you notice weakness, numbness or trouble speaking?",
+     "why": "Motor or speech symptoms point to a TIA or stroke, not a typical aura.",
+     "source": "SNNOOP10"
+    },
+    {
+     "ask": "Did it start suddenly, at full strength within a minute?",
+     "why": "Thunderclap onset needs urgent imaging (subarachnoid haemorrhage).",
+     "source": "SNNOOP10"
+    },
+    {
+     "ask": "On a scale of 0 to 10, how bad is it right now?",
+     "why": "Anchors severity and the response to treatment.",
+     "source": "Calgary–Cambridge"
+    }
+   ]
+  },
+  {
+   "key": "write",
+   "label": "Documentation",
+   "score": 83,
+   "summary": "5 of the 6 things you asked made it into your notes. The one that didn't is the one that decides the diagnosis.",
+   "did": [
+    "one-sided headache",
+    "light sensitive · nausea",
+    "Ibuprofen",
+    "5 cigarettes/day",
+    "contraception! (underlined)"
+   ],
+   "missed": [
+    {
+     "text": "Aura: she said \"flickering zigzag lines, about twenty minutes\", the line stayed empty",
+     "critical": true
+    }
+   ],
+   "ask": [
+    {
+     "ask": "(write it down) Visual aura, zigzag lines, ~20 min, then headache",
+     "why": "The aura makes it migraine WITH aura, which changes what she may take.",
+     "source": "ICHD-3 1.2"
+    }
+   ]
+  },
+  {
+   "key": "ahead",
+   "label": "Foresight",
+   "score": 75,
+   "summary": "You linked the pill to the diagnosis. The plan that follows from it is not written yet.",
+   "did": [
+    "\"→ Migraine\" as your conclusion",
+    "Contraception marked as important (\"!\")"
+   ],
+   "missed": [
+    {
+     "text": "Plan: stop the combined pill (aura + pill = WHO MEC 4)"
+    },
+    {
+     "text": "Medication-overuse headache: ibuprofen days per month not asked"
+    }
+   ],
+   "ask": [
+    {
+     "ask": "On how many days a month do you take ibuprofen?",
+     "why": "15 or more days for 3 months points to medication-overuse headache.",
+     "source": "ICHD-3 8.2"
+    }
+   ]
+  },
+  {
+   "key": "fear",
+   "label": "Empathy",
+   "score": 100,
+   "summary": "You asked what worried her and answered it.",
+   "did": [
+    "Asked about her worries: \"That it's a stroke\"",
+    "Acknowledged it before going on"
+   ],
+   "missed": [],
+   "ask": []
+  }
+ ]
 }

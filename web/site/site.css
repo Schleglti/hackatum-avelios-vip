@@ -377,3 +377,20 @@ h1 em { font-style: normal; color: var(--mint); }
 .ask b { font-weight: 500; } .ask p { color: #3b4357; font-size: 14px; margin-top: 3px; } .ask small, .teach small { color: var(--ink2); font-size: 12px; }
 .teach { display: flex; gap: 14px; margin-top: 14px; background: #eef2ff; border: 1px solid #d6e0ff; border-radius: 12px; padding: 16px 18px; }
 .teach .ic { color: #2a5bff; width: 22px; height: 22px; flex: none; } .teach p { color: #3b4357; font-size: 14px; margin: 3px 0; }
+
+/* criteria that open to their evidence */
+.crit-d { border-bottom: 1px solid var(--hair); } .crit-d:last-child { border-bottom: 0; }
+.crit-d > summary { list-style: none; cursor: pointer; border-bottom: 0; } .crit-d > summary::-webkit-details-marker { display: none; }
+.crit-d[data-flat] > summary { cursor: default; }
+.crit-d > summary .v::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-right: 1.5px solid var(--ink2); border-bottom: 1.5px solid var(--ink2); transform: translateY(-3px) rotate(45deg); transition: transform .2s; }
+.crit-d[open] > summary .v::after { transform: translateY(0) rotate(-135deg); } .crit-d[data-flat] > summary .v::after { display: none; }
+.cdetail { padding: 0 0 16px; margin-left: min(22%, 200px); display: grid; gap: 8px; animation: in .25s ease; }
+.csum { color: var(--ink); font-size: 14.5px; line-height: 1.5; } .csum.lead2 { margin: 4px 0 8px; color: #3b4357; }
+.ev { list-style: none; display: grid; gap: 4px; } .ev li { font-size: 14px; color: #3b4357; padding-left: 22px; position: relative; }
+.ev.ok li::before { content: "✓"; position: absolute; left: 2px; color: var(--ok); font-weight: 600; }
+.ev.bad li::before { content: "✗"; position: absolute; left: 2px; color: var(--crit); font-weight: 600; } .ev.bad li.crit { color: var(--ink); font-weight: 500; }
+.cask { background: #f5f8ff; border: 1px solid #dfe7ff; border-radius: 8px; padding: 9px 12px; display: grid; gap: 2px; font-size: 14px; }
+.cask b { font-weight: 500; } .cask span { color: #3b4357; font-size: 13px; } .cask small { color: var(--ink2); }
+@media (max-width: 700px) { .cdetail { margin-left: 0; } }
+
+.logcoach { margin-top: 16px; } .logcoach .verdict { display: none; }
