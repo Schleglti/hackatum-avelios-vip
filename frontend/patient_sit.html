@@ -43,7 +43,7 @@
   <script type="module">
     import * as THREE from "three";
     import { TalkingHead } from "talkinghead";
-    import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView }
+    import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView, waitForPose }
       from "./patient_anims.mjs";
 
     // [key, animation, label, group]
@@ -101,15 +101,15 @@
       if (r.ok) { await sitDown(head, SIT); src = SIT; } else sitDownBuiltin(head);
     } catch (e) { sitDownBuiltin(head); }
     status.textContent = 'Seated (' + src + ')';
-    // Once the pose settles (~2 s), lower the camera to the head.
-    setTimeout(() => {
+    // Once the pose has settled, add the chair and lower the camera to the head.
+    waitForPose(head).then(() => {
       addChair(head, THREE);
       const view = P.get('view') || 'upper';             // ?view=head | upper | full
       if (view === 'full') head.setView('full');
       else document.getElementById('camy').value = fitView(head, standingY, view);
       window.__standingY = standingY; window.__view = view;
       window.__ready = true;
-    }, 2500);
+    });
 
     const opts = () => ({
       intensity: +document.getElementById('intensity').value,
