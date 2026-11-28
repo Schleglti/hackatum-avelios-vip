@@ -42,7 +42,7 @@ DELIVERY = {  # id: (text with [audio tags], speed)
     "opening":            ("[sighs] Hi. [impatient, clipped] Can we make this quick? It's my sinuses. I just need antibiotics.", 1.1),
     "opening_voice_only": ("[sighs] Hi. [impatient, clipped] Can we make this quick? ...Sorry, everything's so bright today. "
                            "It's my sinuses. I just need antibiotics.", 1.08),
-    "step1":              ("[long exhale] ...Yes. [relieved, softer] Thank you. That's better.", 0.95),
+    "step1":              ("[long exhale, relieved] ...Yes. [softer, warmer] Thank you. That's better.", 0.95),
     "step2":              ("[wincing] Pounding. Like someone's hammering behind my eye. [quietly] Here.", 1.0),
     "step2_voice_only":   ("[wincing] Pounding. Like someone's hammering behind my left eye.", 1.0),
     "step3":              ("[irritated, confused] Any what? [snappy] In English, please.", 1.1),
@@ -50,18 +50,19 @@ DELIVERY = {  # id: (text with [audio tags], speed)
     "step4":              ("[curt] No. No fever.", 1.1),
     "step5":              ("[impatient] A cold last week. It's my sinuses. [exasperated] Can I just get antibiotics?", 1.1),
     "step6":              ("[sighs] Ibuprofen. [deadpan, sarcastic] Obviously.", 1.05),
-    "step6.5":            ("[swallows] ...Yes. [quietly, queasy] I threw up once this morning.", 0.92),
+    "step6.5":            ("[swallows hard] ...Yes. [quietly, queasy, embarrassed] I threw up once this morning.", 0.92),
     "step6.5_voice_only": ("[quietly, queasy] Sorry. I feel sick. ...I threw up once this morning.", 0.92),
-    "step7":              ("[hesitant] ...The pill. [unsure] Does that count?", 0.95),
+    "step7":              ("[hesitant, quieter] ...The pill. [unsure] Does that count?", 0.95),
     "step8":              ("[embarrassed, quietly] ...Five a day. [awkward little laugh] I know, I know.", 0.92),
     "step8_2":            ("[embarrassed, defensive] Five a day. I know, I know.", 0.95),
-    "step9":              ("[scared] A stroke? My gran had a stroke... [worried, faster] Could that be what happened this morning?", 1.08),
-    "step9_2":            ("[quietly] My gran had one. She was 82... [scared] Wait. Could it have been a stroke? This morning?", 1.05),
+    "step9":              ("[shocked, scared] A stroke? [voice shaking] My gran had a stroke... [frightened, faster] Could that be what happened this morning?", 1.08),
+    "step9_2":            ("[quietly] My gran had one. She was 82... [suddenly scared] Wait. Could it have been a stroke? This morning?", 1.05),
     "step10":             ("[relieved exhale] Okay. [softly, warmly] Thank you. That helps.", 0.93),
-    "step10_2":           ("[anxious, insistent] Sorry, but... you didn't answer. Was it a stroke?", 1.03),
+    "step10_2":           ("[anxious, voice shaking] Sorry, but... you didn't answer. Was it a stroke?", 1.03),
     # Canned replies when the student goes off script and the live (LLM) reply is not available in time.
     "offscript_what":     ("[irritated, confused] Sorry... what was that?", 1.05),
     "offscript_back":     ("[sighs, impatient] Can we stick to my headache?", 1.08),
+    "offscript_this":     ("[impatient] Can we stick to this, please?", 1.08),
     # Thinking sounds: played at once when the student goes off script, while the live reply is being made.
     "filler_hm":          ("[thinking, short] Hm.", 1.0),
     "filler_mm":          ("[sighs, thinking] Mm...", 1.0),
@@ -72,13 +73,17 @@ DELIVERY = {  # id: (text with [audio tags], speed)
 EXTRA_LINES = [
     {"id": "offscript_what", "step": "-", "text": "Sorry... what was that?", "events": []},
     {"id": "offscript_back", "step": "-", "text": "Can we stick to my headache?", "events": []},
+    {"id": "offscript_this", "step": "-", "text": "Can we stick to this, please?", "events": []},
     {"id": "filler_hm", "step": "-", "text": "Hm.", "events": []},
     {"id": "filler_mm", "step": "-", "text": "Mm...", "events": []},
     {"id": "filler_well", "step": "-", "text": "Well...", "events": []},
     {"id": "filler_uh", "step": "-", "text": "Uh...", "events": [], "voice": "fear"},
 ]
 
-# Two voices for Emma (persona "pragmatist", cases/migraine.toml):
+# Emma always speaks with ONE voice (the default voice). Soft / fear below only set the pace and the mood label;
+# the emotion comes from the [audio tags] in DELIVERY (eleven_v3), so it is the same woman under different emotions.
+# (voice_soft.json / voice_fear.json are kept but no longer used for the audio.)
+# Moods for Emma (persona "pragmatist", cases/migraine.toml):
 #   default: the irritable lawyer.
 #   fear:    the emotional switch EM1 ("the armour cracks: drops the sarcastic tone, voice shakes, speaks faster",
 #            pitch/script.md step 9). Used for every line that starts or keeps EM1.
@@ -265,13 +270,13 @@ def lines(key: str, args):
         vkey = (item["voice"] if item.get("voice") in voice_ids else
                 "fear" if fear and "fear" in voice_ids else
                 "soft" if base in SOFT_LINES and "soft" in voice_ids else "default")
-        item["voice"] = vkey
+        item["voice"] = vkey   # the mood (pace and logging); the voice itself is always Emma's default voice
         text, speed = DELIVERY.get(item["id"], (item["text"], VOICES[vkey]["settings"]["speed"]))
         settings = {**VOICES[vkey]["settings"], "speed": speed}
         # eleven_v3 sometimes adds or repeats audio after the text. The mp3 is CBR 128 kbit/s, so its length
         # is bytes * 8 / 128000; if it runs well past the last aligned character, generate again.
         for attempt in range(4):
-            r = post(key, f"/v1/text-to-speech/{voice_ids[vkey]}/with-timestamps",
+            r = post(key, f"/v1/text-to-speech/{voice_ids['default']}/with-timestamps",
                      {"text": text, "model_id": TTS_MODEL, "voice_settings": settings},
                      "?output_format=mp3_44100_128")
             audio = base64.b64decode(r["audio_base64"])

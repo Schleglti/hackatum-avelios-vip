@@ -484,7 +484,8 @@
             if (steps.length) log('off-script', `covers scripted step ${steps.join(', ')} (marked as done)`);
           }
         } else log('off-script', 'canned reply (' + (j.fallback || 'no audio') + ')');
-        line = line || byId(['offscript_what', 'offscript_back'][cannedIdx++ % 2]);
+        // Canned line: a real sentence she did not take in -> steer back; only a short unclear bit -> "what was that?"
+        line = line || byId(nWords(said) >= 4 ? ['offscript_this', 'offscript_back'][cannedIdx++ % 2] : 'offscript_what');
         if (fillerEnds) await sleep(Math.max(0, fillerEnds - performance.now()));
         stopReaction(head, 'thinking');
         log('off-script', `answer starts ${Math.round(performance.now() - (end?.endAt ?? t0))} ms after the end of speech` + (fillerEnds ? ' (after a thinking sound)' : ''));

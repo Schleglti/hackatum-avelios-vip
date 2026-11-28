@@ -64,7 +64,10 @@ rules allow; if it is not, give a brief, ordinary, in-character answer that adds
 mean). Keep it short, like you always talk: usually ONE short sentence, at most 15 words. Plain spoken English, no
 stage directions, no tags.
 - Answer exactly the question that was asked, nothing more: no extra details, no second fact, no explanations.
-- "Have you ever had X?" for something not in your story: just "No." (in character). Do not mention other symptoms. If your story says nothing about it, give a plain ordinary answer to
+- "Have you ever had X?" for something not in your story: just "No." (in character). Do not mention other symptoms.
+- Never give a number, amount or frequency that is not in your story (cups of coffee, drinks, hours, years, doses).
+  Habits not in your story (coffee, alcohol, food, exercise, sleep times): an ordinary answer with no number
+  ("Just the usual.", "Normal amount.", "Not really."). If your story says nothing about it, give a plain ordinary answer to
   THAT question ("No.", "No pets.", "Not really.") and never offer a different fact from your story instead.
 - Reveal a story fact only if this question really asks for it.
 - If your fear of a stroke is active, it is what is on your mind: anything about worries, how you feel or what happens
@@ -164,17 +167,15 @@ def clean_reply(text):
 
 def tts_with_timestamps(text, tone):
     """Emma's voice for a reply (ElevenLabs fast model) with character timings for lip sync."""
-    vfile = {"soft": "voice_soft.json", "fear": "voice_fear.json"}.get(tone, "voice.json")
-    try:
-        voice = json.loads((VOICES / vfile).read_text())["voice_id"]
-    except (OSError, ValueError, KeyError):
-        voice = json.loads((VOICES / "voice.json").read_text())["voice_id"]
+    # Always Emma's own voice (the same woman in every mood); the tone only sets the pace.
+    voice = json.loads((VOICES / "voice.json").read_text())["voice_id"]
+    speed = {"soft": 0.95, "fear": 1.08}.get(tone, 1.05)
     el_key = os.environ.get("ELEVENLABS_API_KEY")
     if not el_key:
         raise ValueError("no ELEVENLABS_API_KEY in .env")
     return http_json(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128",
                      {"text": text, "model_id": "eleven_flash_v2_5",
-                      "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": 1.05}},
+                      "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": speed}},
                      {"xi-api-key": el_key}, timeout=6)
 
 
