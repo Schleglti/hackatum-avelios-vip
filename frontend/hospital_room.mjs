@@ -1,0 +1,97 @@
+// A hospital examination room around the seated patient (patient_sit.html?room=hospital).
+// Plain three.js primitives, no extra assets: light walls and floor, a padded hospital chair, a bed with a curtain,
+// a closed blind (she asked for the light off), a wall cabinet and an IV stand.
+// The patient sits at the origin facing +z (towards the camera); everything else is placed behind her (−z).
+
+export function addHospitalRoom(head, THREE, chair) {
+  const scene = head.scene;
+  const room = new THREE.Group(); room.name = "hospitalRoom";
+  const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
+  const box = (w, h, d, x, y, z, m, parent = room) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); parent.add(b); return b;
+  };
+  const cyl = (r, h, x, y, z, m, parent = room) => {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), m); c.position.set(x, y, z); parent.add(c); return c;
+  };
+
+  // --- shell: floor, back and side walls, ceiling glow ---
+  scene.background = new THREE.Color(0xdfe3e6);
+  const wall = mat(0xe3e6e2), trim = mat(0x7f9db4), floor = mat(0xb9bdb6, { roughness: 0.6 });
+  box(9, 0.02, 9, 0, -0.01, -2.5, floor);                       // vinyl floor
+  box(9, 3.2, 0.1, 0, 1.6, -3.6, wall);                         // back wall
+  box(0.1, 3.2, 9, -3.4, 1.6, -1.5, wall);                      // left wall
+  box(0.1, 3.2, 9, 3.4, 1.6, -1.5, wall);                       // right wall
+  box(9, 0.12, 0.02, 0, 1.0, -3.54, trim);                      // handrail stripe, typical of wards
+  box(9, 0.1, 0.02, 0, 0.05, -3.54, mat(0x7d8a96));             // skirting
+
+  // --- closed blind on the back wall (photophobia) ---
+  const blind = new THREE.Group(); blind.position.set(1.6, 1.75, -3.52);
+  box(1.4, 1.2, 0.02, 0, 0, 0, mat(0xeae6da), blind);
+  for (let i = 0; i < 12; i++) box(1.42, 0.012, 0.03, 0, -0.55 + i * 0.1, 0.012, mat(0xd8d2c2), blind);
+  box(1.5, 0.06, 0.06, 0, 0.63, 0.02, mat(0xb9bec4), blind);
+  room.add(blind);
+
+  // --- wall cabinet, sink and dispenser on the left ---
+  box(1.2, 0.6, 0.35, -1.9, 1.95, -3.38, mat(0xffffff, { roughness: 0.4 }));
+  box(1.2, 0.85, 0.5, -1.9, 0.43, -3.3, mat(0xe9ecef, { roughness: 0.5 }));
+  box(0.5, 0.06, 0.38, -1.9, 0.88, -3.28, mat(0xc7ccd1, { metalness: 0.6, roughness: 0.3 }));
+  box(0.12, 0.25, 0.08, -1.1, 1.35, -3.5, mat(0xffffff));       // disinfectant dispenser
+
+  // --- hospital bed with mattress, pillow and a curtain rail ---
+  const bed = new THREE.Group(); bed.position.set(-2.1, 0, -1.9); bed.rotation.y = Math.PI / 2;
+  const steel = mat(0xb8bec5, { metalness: 0.7, roughness: 0.35 });
+  box(2.0, 0.08, 0.9, 0, 0.55, 0, steel, bed);
+  box(1.95, 0.16, 0.88, 0, 0.67, 0, mat(0xdfe8ef), bed);        // mattress
+  box(0.4, 0.1, 0.6, -0.75, 0.8, 0, mat(0xffffff), bed);        // pillow
+  box(0.06, 0.55, 0.9, -1.0, 0.85, 0, mat(0x6f8aa3), bed);      // head board
+  box(0.06, 0.35, 0.9, 1.0, 0.75, 0, mat(0x6f8aa3), bed);       // foot board
+  for (const [x, z] of [[-0.9, -0.38], [0.9, -0.38], [-0.9, 0.38], [0.9, 0.38]]) cyl(0.025, 0.55, x, 0.27, z, steel, bed);
+  room.add(bed);
+  const curtain = mat(0xa9c8d6, { side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+  const folds = new THREE.Group(); folds.position.set(-1.05, 0, -2.4);
+  for (let i = 0; i < 14; i++) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 2.2), curtain);
+    p.position.set(0, 1.25, i * 0.12); p.rotation.y = Math.PI / 2 + (i % 2 ? 0.35 : -0.35); folds.add(p);
+  }
+  room.add(folds);
+  box(0.03, 0.03, 2.2, -1.05, 2.4, -1.75, steel);               // curtain rail
+
+  // --- IV stand next to the bed ---
+  cyl(0.015, 1.9, -1.05, 0.95, -0.9, steel);
+  cyl(0.22, 0.03, -1.05, 0.03, -0.9, steel);
+  box(0.12, 0.2, 0.04, -1.05, 1.75, -0.9, mat(0xeaf4ff, { transparent: true, opacity: 0.7 }));
+
+  // --- the chair: hospital visitor chair instead of the wooden box (vinyl seat and back, steel frame) ---
+  if (chair) chair.traverse((o) => {
+    if (!o.isMesh) return;
+    const leg = o.geometry.parameters && o.geometry.parameters.width < 0.1;
+    o.material = leg ? steel : mat(0x3f6e8c, { roughness: 0.55 });
+  });
+
+  // --- light: soft ceiling light and a cool fill from the window side ---
+  const lamp = new THREE.PointLight(0xfff6ea, 1.5, 8, 2); lamp.position.set(0, 3.0, -1.2); room.add(lamp);
+  const fill = new THREE.HemisphereLight(0xf4f8ff, 0xd8d6cf, 0.15); room.add(fill);
+
+  // soft focus on the background: a light fog so the room reads as depth, Emma stays sharp
+  scene.fog = new THREE.Fog(0xdfe3e6, 6, 16);
+  scene.add(room);
+  return room;
+}
+
+/** Drag to look around her: orbit around Emma herself (she sits behind the default orbit point), keeping the framing. */
+export function orbitAroundPatient(head, done) {
+  const c = head.controls; if (!c) return;
+  // TalkingHead's camera glide (setView) moves the orbit point while it runs: wait until it has finished
+  if (head.cameraClock !== null && head.cameraClock < 1000) return setTimeout(() => orbitAroundPatient(head, done), 100);
+  // the middle of her upper body: between hips and head (seated she leans back, the head is behind the hips)
+  const hp = head.armature.getObjectByName("Hips").getWorldPosition(c.target.clone());
+  const hd = head.armature.getObjectByName("Head").getWorldPosition(c.target.clone());
+  const p = hp.clone().add(hd).multiplyScalar(0.5);
+  const dx = p.x - c.target.x, dz = p.z - c.target.z;
+  c.target.x += dx; c.target.z += dz;
+  head.camera.position.x += dx; head.camera.position.z += dz;
+  c.update();
+  // stay framed while dragging: rotate around her only sideways, a little up and down
+  c.minPolarAngle = Math.PI / 2 - 0.35; c.maxPolarAngle = Math.PI / 2 + 0.15;
+  if (done) done();
+}
