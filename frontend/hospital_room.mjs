@@ -40,7 +40,7 @@ export function addHospitalRoom(head, THREE, chair) {
   // --- window with open blinds on the back wall ---
   const blind = new THREE.Group(); blind.position.set(1.6, 1.75, -3.52);
   // a bright window, blinds open: daylight behind the slats (the room is bright; ask her about the light)
-  box(1.4, 1.2, 0.02, 0, 0, 0, new THREE.MeshBasicMaterial({ color: 0xfdfdf7 }), blind);
+  const pane = box(1.4, 1.2, 0.02, 0, 0, 0, new THREE.MeshBasicMaterial({ color: 0xfdfdf7 }), blind);
   for (let i = 0; i < 12; i++) box(1.42, 0.008, 0.02, 0, -0.55 + i * 0.1, 0.012, mat(0xe9e6dc), blind);
   box(1.5, 0.06, 0.06, 0, 0.63, 0.02, mat(0xb9bec4), blind);
   room.add(blind);
@@ -88,8 +88,24 @@ export function addHospitalRoom(head, THREE, chair) {
 
   // soft focus on the background: a light fog so the room reads as depth, Emma stays sharp
   scene.fog = new THREE.Fog(0xf3f6f8, 7, 18);
+  room.userData.light = { lamp, fill, pane, exposure: head.renderer.toneMappingExposure, level: 1 };
   scene.add(room);
   return room;
+}
+
+/** The room light for the story: "glare" while she shields her eyes (too bright), "dim" once the student dims it
+ *  ("...Yes. Thank you. That's better."), "normal" otherwise. Eases over ms. */
+export function setRoomLight(head, mode, ms = 1200) {
+  const room = head.scene.getObjectByName("hospitalRoom"); if (!room) return;
+  const L = room.userData.light, to = { glare: 1.9, normal: 1, dim: 0.55 }[mode] ?? 1, from = L.level, t0 = performance.now();
+  const apply = (k) => {
+    L.level = k;
+    head.renderer.toneMappingExposure = L.exposure * k;
+    L.lamp.intensity = 5 * k; L.fill.intensity = 0.7 * k;
+    L.pane.material.color.setScalar(Math.min(1, 0.55 + 0.45 * k));   // the window: glowing, or blinds half closed
+  };
+  const step = () => { const u = Math.min(1, (performance.now() - t0) / ms), e = u * (2 - u); apply(from + (to - from) * e); if (u < 1) requestAnimationFrame(step); };
+  step();
 }
 
 /** Drag to look around her, all the way round: orbit around Emma herself (she sits behind the default orbit point).

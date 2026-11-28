@@ -88,7 +88,7 @@
 
   <script type="module">
     import * as THREE from "three";
-    import { addHospitalRoom, orbitAroundPatient } from "./hospital_room.mjs";
+    import { addHospitalRoom, orbitAroundPatient, setRoomLight } from "./hospital_room.mjs";
     import { TalkingHead } from "talkinghead";
     import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
     import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims, playReaction, stopReaction } from "./demo_reactions.mjs";
@@ -256,7 +256,8 @@
     }
     const fireEvent = ev => {
       log('event', ev);
-      if (ev === 'sign_start:S01') holdHand('shieldLight');
+      if (ev === 'sign_start:S01') { holdHand('shieldLight'); setRoomLight(head, 'glare', 900); }   // too bright: she shields her eyes
+      if (ev === 'intervention:dim light') setRoomLight(head, 'dim', 2200);                          // dimmed: "That's better."
       if (ev === 'sign_start:S03') holdHand('nauseaHeld');
       if (ev === 'sign_end:S01') lowerHand('shieldLight');
       if (ev === 'sign_end:S03') {
