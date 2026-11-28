@@ -209,7 +209,7 @@
     <div class="close">A patient who talks like a patient,<br><em>shows what a doctor must see,</em><br>and tells the student what they missed.</div>
   </div>
 
-  <div id="help">1 reveal · 2 why · 3 live · 4 you (waits for the iPad; r = received) · 6 the patient · → next criterion · 5 tech · Esc hide · 0 reset</div>
+  <div id="help">1 reveal · 2 why · 3 live · 4 you (first → = notes received) · → next criterion · 6 the patient · 5 tech · Esc hide · 0 reset</div>
 <script>
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -402,6 +402,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "0") { reset(); SUB = null; fetch("/api/reset", { method: "POST" }).catch(() => {}); }
   // Oberarzt walkthrough (clickers send PageDown / PageUp): next / previous criterion; past the last one = show all
   const inEval = $("eval").classList.contains("on") || $("evalp").classList.contains("on");
+  // pitch mode: the iPad is a prop; the first → / clicker press while waiting simulates "Received" (prepared page data/app_screenshot.png)
+  if (inEval && $("eval").classList.contains("waiting") && ["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); SUB = { local: true, received_at: null }; receive(); return; }
   if (inEval && ["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); spotlight(cur + 1 >= STEPS.length ? -1 : cur + 1); }
   if (inEval && ["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); spotlight(cur - 1); }
   if (e.key === "h") { $("help").style.display = $("help").style.display === "none" ? "block" : "none"; }

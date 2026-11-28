@@ -42,11 +42,11 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 | 8 | "Do you **smoke**? Roughly how many a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
 | 9 | "Because you get symptoms before the headache, what we call an **aura**, the pill together with smoking increases your risk of a stroke." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
 | 10 | "That sounds really **frightening**. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy** |
-| 11 | *(press 4: screen 1 says "Waiting for your notes"; tap **Send** on the iPad)* | *(silent)* | **Live link**: "Received", the scan reads the handwritten notes, the score appears |
+| 11 | *(press 4: screen 1 says "Waiting for your notes"; tap **Send** on the iPad and press → on the clicker at the same moment)* | *(silent)* | "Received", the scan reads the handwritten notes, the score appears (the iPad is a prop; the stage shows the prepared page) |
 
 *(press 4)*
 
-**Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · stage page broken: the PowerPoint backup (pitch/VIP_pitch.pptx) · everything down: "Let me show you a run from this morning" and play the backup recording.
+**Live in the pitch:** speech recognition, avatar, audio. **Simulated:** the iPad link (clicker →). **Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · stage page broken: the PowerPoint backup (pitch/VIP_pitch.pptx) · everything down: "Let me show you a run from this morning" and play the backup recording.
 **Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
 ### Your notes on the iPad (write them before the pitch, tap Send in step 11)
@@ -60,7 +60,7 @@ Write exactly this, so the screen matches what you say and write (the sample eva
 Leave out on purpose: **aura** (asked, not written: critical), and nothing about pain score, past headaches, allergies, alcohol / work, **red flags** (never asked in the demo; red flags critical).
 
 ## 3. Evaluation (the Oberarzt)
-*(press 4, then tap **Send** on the iPad: "Waiting for your notes" turns into "Received", the scan reads the page, the score appears. If the link fails: press **r**. **Screen 1, you:** left the anamnesis app as it is (your handwritten notes), a scan line reads it. Right: your score with the learning curve on top, five criteria below. A teammate steps in as the **Oberarzt** (senior physician). Each question = one press of → (or the clicker): that line lights up and its bar grows from the earlier sessions to today; under Asked and Wrote it down the missing items are named. After "Overall?" the next → slides in **screen 2, the patient**: split screen, image of the avatar on the left, the model's checks and four lines on the right. The Oberarzt only asks; the screen answers. About 2 s per beat.)*
+*(press 4, then tap **Send** on the iPad together with the first → on the clicker: "Waiting for your notes" turns into "Received", the scan reads the page, the score appears. The iPad is not connected in the pitch (no wifi risk); the stage shows the prepared page `web/hud/data/app_screenshot.png`. **Screen 1, you:** left the anamnesis app as it is (your handwritten notes), a scan line reads it. Right: your score with the learning curve on top, five criteria below. A teammate steps in as the **Oberarzt** (senior physician). Each question = one press of → (or the clicker): that line lights up and its bar grows from the earlier sessions to today; under Asked and Wrote it down the missing items are named. After "Overall?" the next → slides in **screen 2, the patient**: split screen, image of the avatar on the left, the model's checks and four lines on the right. The Oberarzt only asks; the screen answers. About 2 s per beat.)*
 
 | → | Oberarzt (very brief) | Screen |
 |---|---|---|
@@ -89,4 +89,5 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 | Why not an actor? | "An actor can't be there for every student, at 11 pm, showing the same signs every time. And there are never enough of them." |
 44| Where do the facts come from? | "Every case is written by a physician: facts, what the patient reveals when, and the expected presentation." |
 | Hallucinations? | "Facts are released by our engine, not by the language model." |
+| Is the iPad connected? | "Yes, the app sends the notes to the evaluation. On stage we show the prepared page so wifi can't break the demo." |
 | What's next? | "A case editor for teachers: a new patient is one file, a new personality is six numbers." |

@@ -18,11 +18,15 @@ python3 scripts/stage_server.py
 | 1 · You (key 4) | The anamnesis app page the iPad sent (image), label "Anamnesis app (iPad) · your handwritten notes", status waiting / received hh:mm:ss / read | Score card (score today /100, delta vs last session, critical missing, learning curve) + 5 criteria: Attentiveness, Questioning, Documentation, Foresight, Empathy. Under Questioning and Documentation: "missing: ..." (critical first, max 3, +N) |
 | 2 · The patient (key 6, or → after "Overall?") | Image of the avatar (`data/avatar.png`), label "The patient · Emma Clarke, 28 · persona: irritable lawyer" | Checks passed x/4 (+ pending) + 4 rows: Speed (reply time per turn vs target), Character (emotion path), Consistency (invented / contradicted / told before asked), Realism (rating vs AgentClinic 6.7 reference, pending until rated) |
 
-## Flow (live demo)
+## Flow
+**Pitch mode (decided 28 Nov):** speech, avatar and audio are live; the iPad is a prop. On screen 1 the first → / clicker press
+while waiting simulates "Received" with the prepared page `data/app_screenshot.png`. No server or wifi needed for the pitch.
+The live link below stays in the build (and for Q&A: "the app sends the notes to the evaluation").
+
 1. Key 4: "Waiting for your notes · tap Send on the iPad", score hidden.
 2. iPad app: `POST /api/anamnesis` (JSON per `docs/anamnesis_format.md`, optional `"image": "data:image/png;base64,..."`).
 3. Stage polls `data/anamnesis_submitted.json` (700 ms): "✓ Received hh:mm:ss" (about 1 s), then a mint scan line sweeps over the page (2.4 s), then the score fades in and the bars grow from the last session to today.
-4. → / PageDown (clicker): spotlight the next criterion (others dim to 30%), bar replays last session to today. Order: the student lines, "Overall?" (score card), then screen 2 with the patient lines; lines with `"beat": false` (Foresight, Character, Realism) are shown but skipped. ← back. Fallback key r = received (uses `data/app_screenshot.png`). Key 0 = reset (`POST /api/reset`).
+4. → / PageDown (clicker): spotlight the next criterion (others dim to 30%), bar replays last session to today. Order: the student lines, "Overall?" (score card), then screen 2 with the patient lines; lines with `"beat": false` (Foresight, Character, Realism) are shown but skipped. ← back. In pitch mode the first → while waiting = received (also key r). Key 0 = reset (`POST /api/reset`).
 
 ## Data contract (`web/hud/data/`)
 | File | Written by | Used for |
