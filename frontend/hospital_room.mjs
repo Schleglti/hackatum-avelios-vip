@@ -1,6 +1,6 @@
 // A hospital examination room around the seated patient (patient_sit.html?room=hospital).
 // Plain three.js primitives, no extra assets: light walls and floor, a padded hospital chair, a bed with a curtain,
-// a closed blind (she asked for the light off), a wall cabinet and an IV stand.
+// a bright window, a wall cabinet and an IV stand.
 // The patient sits at the origin facing +z (towards the camera); everything else is placed behind her (−z).
 
 export function addHospitalRoom(head, THREE, chair) {
@@ -15,19 +15,22 @@ export function addHospitalRoom(head, THREE, chair) {
   };
 
   // --- shell: floor, back and side walls, ceiling glow ---
-  scene.background = new THREE.Color(0xdfe3e6);
-  const wall = mat(0xe3e6e2), trim = mat(0x7f9db4), floor = mat(0xb9bdb6, { roughness: 0.6 });
-  box(9, 0.02, 9, 0, -0.01, -2.5, floor);                       // vinyl floor
-  box(9, 3.2, 0.1, 0, 1.6, -3.6, wall);                         // back wall
-  box(0.1, 3.2, 9, -3.4, 1.6, -1.5, wall);                      // left wall
-  box(0.1, 3.2, 9, 3.4, 1.6, -1.5, wall);                       // right wall
+  scene.background = new THREE.Color(0xf3f6f8);
+  const wall = mat(0xf7f8f6), trim = mat(0x8fb0c8), floor = mat(0xd6dad4, { roughness: 0.5 });
+  // walls are one-sided planes facing into the room: when the camera swings behind one, it looks straight through
+  const plane = (w, h, x, y, z, ry, m) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.y = ry; room.add(p); return p; };
+  box(14, 0.02, 14, 0, -0.01, 0, floor);                        // vinyl floor
+  plane(14, 3.2, 0, 1.6, -3.6, 0, wall);                        // back wall
+  plane(14, 3.2, -5.5, 1.6, 0, Math.PI / 2, wall);              // left wall
+  plane(14, 3.2, 5.5, 1.6, 0, -Math.PI / 2, wall);              // right wall
   box(9, 0.12, 0.02, 0, 1.0, -3.54, trim);                      // handrail stripe, typical of wards
   box(9, 0.1, 0.02, 0, 0.05, -3.54, mat(0x7d8a96));             // skirting
 
-  // --- closed blind on the back wall (photophobia) ---
+  // --- window with open blinds on the back wall ---
   const blind = new THREE.Group(); blind.position.set(1.6, 1.75, -3.52);
-  box(1.4, 1.2, 0.02, 0, 0, 0, mat(0xeae6da), blind);
-  for (let i = 0; i < 12; i++) box(1.42, 0.012, 0.03, 0, -0.55 + i * 0.1, 0.012, mat(0xd8d2c2), blind);
+  // a bright window, blinds open: daylight behind the slats (the room is bright; ask her about the light)
+  box(1.4, 1.2, 0.02, 0, 0, 0, new THREE.MeshBasicMaterial({ color: 0xfdfdf7 }), blind);
+  for (let i = 0; i < 12; i++) box(1.42, 0.008, 0.02, 0, -0.55 + i * 0.1, 0.012, mat(0xe9e6dc), blind);
   box(1.5, 0.06, 0.06, 0, 0.63, 0.02, mat(0xb9bec4), blind);
   room.add(blind);
 
@@ -69,11 +72,11 @@ export function addHospitalRoom(head, THREE, chair) {
   });
 
   // --- light: soft ceiling light and a cool fill from the window side ---
-  const lamp = new THREE.PointLight(0xfff6ea, 1.5, 8, 2); lamp.position.set(0, 3.0, -1.2); room.add(lamp);
-  const fill = new THREE.HemisphereLight(0xf4f8ff, 0xd8d6cf, 0.15); room.add(fill);
+  const lamp = new THREE.PointLight(0xffffff, 5, 10, 1.5); lamp.position.set(0, 3.0, -1.2); room.add(lamp);
+  const fill = new THREE.HemisphereLight(0xffffff, 0xe8e4da, 0.7); room.add(fill);
 
   // soft focus on the background: a light fog so the room reads as depth, Emma stays sharp
-  scene.fog = new THREE.Fog(0xdfe3e6, 6, 16);
+  scene.fog = new THREE.Fog(0xf3f6f8, 7, 18);
   scene.add(room);
   return room;
 }
@@ -93,5 +96,7 @@ export function orbitAroundPatient(head, done) {
   c.update();
   // stay framed while dragging: rotate around her only sideways, a little up and down
   c.minPolarAngle = Math.PI / 2 - 0.35; c.maxPolarAngle = Math.PI / 2 + 0.15;
+  c.minAzimuthAngle = -1.4; c.maxAzimuthAngle = 1.4;   // from the front round to either side, not behind her
+  c.minDistance = 1.2; c.maxDistance = 5;
   if (done) done();
 }
