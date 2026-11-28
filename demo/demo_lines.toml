@@ -7,7 +7,7 @@
 #   4. No trigger: fall back to the scripted prompt (prompts/scripted/migraine_pragmatist.txt).
 # requires: "emotion:<id>" (emotion active) | "flag:<name>" (set by an earlier event "flag:<name>")
 # events: presentation (pass the utterance to the keyword check) | jargon:unexplained | initiative:<id> | intervention:<id> | emotion_start:<id> | emotion_resolved:<id> | emotion_missed:<id> | sign_start:<id> |
-#         sign_end:<id> | sign_once:<id> (play once) | fact:<id> | flag:<name> | tool:point_to:<location>
+#         sign_end:<id> | sign_once:<id> (play once) | fact:<id> | flag:<name> | tool:point_to:<location> | noticed:<sign id> (student addressed a sign aloud)
 # events_after_audio: same event types, fired when the patient audio has finished (silent body language after a line).
 # Each line names the criterion it shows (`shows`) and the feature it depends on (`needs`), so the team knows what to test.
 
@@ -171,12 +171,12 @@ once = true
 
 [[line]]
 step = 10
-student_example = "That sounds really frightening. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together."
+student_example = "That sounds really frightening. A headache on one side, after flickering that went away completely: that's typical for a migraine with aura. We'll find a safer contraception together."
 triggers = ["frightening", "scary", "scared", "worried", "understand", "must be", "sounds"]
 requires = ["emotion:EM1"]
 patient = "Okay. Thank you. That helps."
-events = ["emotion_resolved:EM1", "sign_end:S06", "sign_once:S10"]
-shows = "empathy: the student meets the emotion (NURSE)"
+events = ["emotion_resolved:EM1", "sign_end:S06", "sign_once:S10", "noticed:S02"]
+shows = "empathy: the student meets the emotion (NURSE); names the one sided headache aloud = S02 (left temple) noticed"
 needs = "-"
 once = true
 

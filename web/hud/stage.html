@@ -320,8 +320,8 @@ function curve(hist, now) {
 }
 function missingFor(b, an) {
   // anamnesis fields with the given statuses, critical first: max 3 names + "+N"
-  if (!an || !b.missing_status) return "";
-  const m = an.fields.filter(f => b.missing_status.includes(f.status)).sort((x, y) => (y.critical | 0) - (x.critical | 0));
+  const m = b.missing_items ? b.missing_items.map(x => ({ short: x.label, critical: x.critical }))
+    : (!an || !b.missing_status) ? [] : an.fields.filter(f => b.missing_status.includes(f.status)).sort((x, y) => (y.critical | 0) - (x.critical | 0));
   if (!m.length) return "";
   return `<div class="miss">missing: ${m.slice(0, 3).map(f => `<b class="${f.critical ? "c" : ""}">${f.short || f.label}</b>`).join(", ")}${m.length > 3 ? ` <span>+${m.length - 3}</span>` : ""}</div>`;
 }

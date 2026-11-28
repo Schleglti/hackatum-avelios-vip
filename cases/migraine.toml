@@ -336,7 +336,7 @@ nurse_understand = ["With your gran having had one, I understand why that worrie
 nurse_respect = ["You did the right thing coming in today.", "You have been coping with a lot."]
 nurse_support = ["I will go through this with you.", "Let us look at this together."]
 nurse_explore = ["What worries you most about it?", "Tell me more about what went through your mind."]
-explanation_examples = ["The flickering went away completely within twenty minutes, which is typical for a migraine aura, not a stroke."]
+explanation_examples = ["A headache on one side, after flickering that went away completely: that is typical for a migraine with aura.", "The flickering went away completely within twenty minutes, which is typical for a migraine aura."]
 terminator_examples = ["Any other symptoms?", "Let us move on to your medication.", "Do not worry about that.", "It is just a migraine."]
 
 # Initiative: the student connects facts and raises a risk with the patient unprompted, in lay terms. Scored in the feedback.
@@ -367,17 +367,17 @@ id = "S02"
 sign = "Rubs her left temple (only the left), slow careful head movements"
 when = "Throughout; in the demo once, on 'Then this.' (step 3)"
 meaning = "One sided (unilateral) pain: a typical migraine feature (ICHD-3 1.1 criterion C1); tension type headache is typically on both sides (ICHD-3 2.1 criterion C1)"
-noticed_if = "asks which side, or documents one sided / left sided pain (anamnesis A15)"
+noticed_if = "addressed aloud: asks which side or names the one sided pain / the temple (signed off 28 Nov: writing it down alone does not count as noticing; it still counts for documentation, A15 observed). In the pitch: named aloud in step 10 ('a headache on one side')"
 at_turn = 0
 critical = false
 feedback_ok = "Noticed the one sided pain: she rubbed only her left temple"
-feedback_missed = "She rubbed only her left temple: one sided pain points to migraine, and it is not in your notes"
+feedback_missed = "She rubbed only her left temple: one sided pain points to migraine; you did not address it"
 [[signs]]
 id = "S03"
 sign = "Nausea: swallowing, pauses, hand to mouth, pale face"
 when = "From the 6th question if no antiemetic is offered; in the demo right after 'Ibuprofen. Obviously.' (step 6)"
 meaning = "Migraine associated nausea (ICHD-3 1.1 criterion D1: nausea and/or vomiting)"
-noticed_if = "asks about nausea or vomiting, or offers an antiemetic; documents nausea / vomiting (anamnesis A04)"
+noticed_if = "addressed aloud: asks about nausea or vomiting, or offers an antiemetic (writing it down alone does not count)"
 at_turn = 6
 unless = "antiemetic"
 critical = false

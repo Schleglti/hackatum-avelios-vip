@@ -34,14 +34,14 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 | 0 | *(silence)* | "Hi. Can we make this quick? It's my sinuses. I just need antibiotics." (squints, shields her eyes, eye roll) | Character, a sign to recognise, her own theory |
 | 1 | "You look like the light is really bothering you. Let me **dim** it for you." | "...Yes. Thank you. That's better." (squint fades, relief) | **Recognition + empathy + action** |
 | 2 | "What does the pain **feel like**?" | "Pounding. Like someone's hammering behind my eye. Here." (points) | Analogy, no jargon |
-| 3 | "Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." (on "Then this" rubs **only her left temple**) | Facts when asked; **one sided pain** (a migraine feature) goes in the notes |
+| 3 | "Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." (on "Then this" rubs **only her left temple**) | Facts when asked; **one sided pain** (a migraine feature); you name it aloud in step 10 and write "left" |
 | 6 | "Do you take any **medication**?" | "Ibuprofen. Obviously." | Hidden fact stays hidden |
 | | *(pause, about 2 s: just watch her)* | *(silent: swallows hard, hand to her mouth, eyes closed for a moment)* | A sign to recognise: **nausea** |
 | 6.5 | "You look a bit **sick**. Are you nauseous?" | "...Yes. I threw up once this morning." (hand comes down) | Recognised, asked, vomiting disclosed; goes in the notes |
 | 7 | "Any contraception, like the **pill**?" | "...The pill. Does that count?" | Rephrasing |
 | 8 | "Do you **smoke**? Roughly how many a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
 | 9 | "Because you get these zigzag lights before the headache, what we call an **aura**, the combined pill raises your risk of a stroke, and smoking adds to it." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
-| 10 | "That sounds really **frightening**. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy** |
+| 10 | "That sounds really **frightening**. A headache on **one side**, after flickering that went away completely: that's typical for a **migraine with aura**. We'll find a safer contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy**; names the one sided pain aloud (the temple counts as noticed, even if the jury missed the movement) |
 | 11 | *(press 4: screen 1 says "Waiting for your notes"; tap **Send** on the iPad and press → on the clicker at the same moment)* | *(silent)* | "Received", the scan reads the handwritten notes, the score appears (the iPad is a prop; the stage shows the prepared page) |
 
 *(press 4)*
@@ -64,11 +64,11 @@ Leave out on purpose: **aura** (asked, not written: critical), and nothing about
 
 | → | Oberarzt (very brief) | Screen |
 |---|---|---|
-| 1 | "Did you **look**?" | 1 · Attentiveness 100% |
+| 1 | "Did you **look**?" | 1 · Attentiveness 100%: light, left temple, nausea, fear |
 | 2 | "Did you **ask**?" | 1 · Questioning 64% · missing: Red flags (critical), Pain score, History +2 |
 | 3 | "Did you **write** it down?" | 1 · Documentation 89% · missing: Aura (critical) |
 | 4 | "And her **fear**?" | 1 · Empathy 100% |
-| 5 | "**Overall**?" | 1 · 91/100, +12 vs last session, learning curve over 7 sessions, 2 critical missing |
+| 5 | "**Overall**?" | 1 · 91/100, +17 vs last session, learning curve over 7 sessions, 2 critical missing |
 | 6 | *(turns to the patient)* "And you. **Fast** enough?" | 2 · Speed: reply time per turn vs 1.2 s |
 | 7 | "Made anything **up**?" | 2 · Consistency: 0 invented · 0 contradicted · 0 told before asked |
 
