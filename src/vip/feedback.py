@@ -271,7 +271,7 @@ def fake_classifier(payload: dict) -> dict:
     student = {x["turn"]: x["text"].lower() for x in payload["transcript"] if x["role"] == "student"}
     patient = {x["turn"]: x["text"].lower() for x in payload["transcript"] if x["role"] == "patient"}
     has = lambda s, *ws: any(re.search(rf"\b{w}", s) for w in ws)
-    nurse_kw = {"name": ("scared", "worried", "frightened", "afraid", "fear"), "understand": ("i understand", "makes sense", "understandable"),
+    nurse_kw = {"name": ("scared", "scary", "worried", "frighten", "afraid", "fear"), "understand": ("i understand", "makes sense", "understandable"),
                 "respect": ("thank you for", "you did right", "brave"), "support": ("i'll help", "we'll", "i'm here", "together"),
                 "explore": ("tell me more", "what worries", "how do you feel")}
     turns = [x["turn"] for x in payload["emotion_turns"]]

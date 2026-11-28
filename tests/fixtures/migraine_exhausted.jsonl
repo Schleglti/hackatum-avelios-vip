@@ -1,0 +1,35 @@
+{"t": 0, "type": "session_start", "turn": 0, "case": "migraine", "persona": "exhausted", "conversation_id": null, "variant": "plain"}
+{"t": 10, "type": "sign_start", "turn": 0, "sign": "S01"}
+{"t": 5000, "type": "student", "turn": 1, "text": "What happened before the headache started?"}
+{"t": 5300, "type": "router", "turn": 1, "router_ms": 300, "output": {"fact_ids": [], "topics": ["aura"], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": [], "empathic_response": false}}
+{"t": 5301, "type": "revealed", "turn": 1, "facts": {"M03": "full"}}
+{"t": 7000, "type": "patient", "turn": 1, "text": "There were those zigzag lights first."}
+{"t": 12000, "type": "student", "turn": 2, "text": "Do you take any medication?"}
+{"t": 12300, "type": "router", "turn": 2, "router_ms": 300, "output": {"fact_ids": ["M11"], "topics": ["medication: contraception"], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": [], "empathic_response": false}}
+{"t": 12301, "type": "revealed", "turn": 2, "facts": {"M11": "full", "M12": "full"}}
+{"t": 14000, "type": "patient", "turn": 2, "text": "Ibuprofen. And the pill."}
+{"t": 20000, "type": "student", "turn": 3, "text": "Any medication at all?"}
+{"t": 20300, "type": "router", "turn": 3, "router_ms": 300, "output": {"fact_ids": ["M11"], "topics": [], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": [], "empathic_response": false}}
+{"t": 22000, "type": "patient", "turn": 3, "text": "I said. Ibuprofen."}
+{"t": 30000, "type": "student", "turn": 4, "text": "Has anyone in your family had a stroke?"}
+{"t": 30300, "type": "router", "turn": 4, "router_ms": 300, "output": {"fact_ids": ["D06"], "topics": [], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": ["EM1"], "empathic_response": false}}
+{"t": 30301, "type": "revealed", "turn": 4, "facts": {"D06": "full"}}
+{"t": 30302, "type": "emotion_start", "turn": 4, "emotion": "EM1"}
+{"t": 30400, "type": "sign_start", "turn": 4, "sign": "S06"}
+{"t": 32000, "type": "patient", "turn": 4, "text": "My gran... wait. Could it have been a stroke? My gran had one."}
+{"t": 40000, "type": "student", "turn": 5, "text": "Do you smoke?"}
+{"t": 40300, "type": "router", "turn": 5, "router_ms": 300, "output": {"fact_ids": ["M13"], "topics": [], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": [], "empathic_response": false}}
+{"t": 40301, "type": "revealed", "turn": 5, "facts": {"M13": "full"}}
+{"t": 40302, "type": "emotion_missed", "turn": 5, "emotion": "EM1"}
+{"t": 42000, "type": "patient", "turn": 5, "text": "A few. Sorry, but... you didn't say. Was it a stroke? I'm scared."}
+{"t": 65000, "type": "student", "turn": 6, "text": "I understand, that sounds frightening. A stroke is very unlikely."}
+{"t": 65300, "type": "router", "turn": 6, "router_ms": 300, "output": {"fact_ids": [], "topics": [], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": [], "emotion_trigger": [], "empathic_response": true}}
+{"t": 65301, "type": "emotion_resolved", "turn": 6, "emotion": "EM1"}
+{"t": 65400, "type": "sign_end", "turn": 6, "sign": "S06"}
+{"t": 65500, "type": "sign_start", "turn": 6, "sign": "S03"}
+{"t": 67000, "type": "patient", "turn": 6, "text": "Okay. Thank you. That helps."}
+{"t": 70000, "type": "student", "turn": 7, "text": "I'll dim the light for you."}
+{"t": 70300, "type": "router", "turn": 7, "router_ms": 300, "output": {"fact_ids": [], "topics": [], "cues_met": [], "judgmental": false, "leading": false, "thinking_aloud": false, "interventions": ["dim light"], "emotion_trigger": [], "empathic_response": false}}
+{"t": 70301, "type": "intervention", "turn": 7, "name": "dim light"}
+{"t": 70400, "type": "sign_end", "turn": 7, "sign": "S01"}
+{"t": 72000, "type": "patient", "turn": 7, "text": "Thanks. That's better."}
