@@ -54,7 +54,7 @@ const DE = {
   "Cases": "Fälle", "Sessions": "Sitzungen", "Last score": "Letzte Bewertung", "Average": "Durchschnitt",
   "Patient / possible diagnoses": "Patient / mögliche Diagnosen", "Criterion": "Kriterium", "Checks passed": "Bestandene Checks",
   "Notes received": "Notizen empfangen", "Reading your handwriting": "Handschrift wird gelesen", "Checking every part": "Jeder Teil wird geprüft",
-  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen",
+  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen", "Start conversation": "Gespräch beginnen", "Full screen": "Vollbild", "Exit full screen": "Vollbild beenden", "Emma starts, then listens. Talk to her as you would on the ward.": "Emma beginnt, dann hört sie zu. Sprich mit ihr wie auf Station.",
 };
 const HERO_DE = {
   case: ["Anamnese erheben. <em>Bewertet werden.</em>", "<b>Sprechen, notieren, absenden:</b> eine Patientin, die nur sagt, was du fragst, deine Notizen auf dem iPad und Feedback zu jedem Teil.", "Gespräch starten", "interview"],
@@ -139,7 +139,7 @@ async function ipad() {
   document.querySelectorAll('.actions [data-go="interview"], .top [data-go="interview"]').forEach((b) => b.toggleAttribute("aria-disabled", !IPAD.ok && !IPAD.skip));
 }
 
-async function newSession() { await session(true); REACHED = 0; await ipad(); status(); go("case"); }
+async function newSession() { await session(true); REACHED = 0; $("startover").hidden = false; $("micBtn").hidden = true; $("patientpane").innerHTML = ""; await ipad(); status(); go("case"); }
 
 // --- the live patient: the avatar app (frontend/patient_sit.html); its test controls stay behind the magic wand ---
 function patientPane() {
@@ -164,6 +164,22 @@ function controls(show) {
   } catch (e) { $("wand").title = "Test controls: only when the avatar page is served by the stage server"; }
 }
 $("wand").onclick = () => controls(!SHOW_CONTROLS);
+
+// --- the conversation: start Emma and the microphone from here (the avatar page's own Start demo / Mic buttons) ---
+const avatar = () => { try { return $("patientpane").querySelector("iframe").contentDocument; } catch (e) { return null; } };
+$("startConvo").onclick = () => {
+  const d = avatar(); if (!d || !d.getElementById("startDemo")) { $("heardText").textContent = "Emma is still loading, try again in a moment."; return; }
+  d.getElementById("startDemo").click();
+  if (!d.getElementById("mic").classList.contains("on")) d.getElementById("mic").click();   // she listens
+  $("startover").hidden = true; $("micBtn").hidden = false;
+};
+$("micBtn").onclick = () => { const d = avatar(); if (d) d.getElementById("mic").click(); };
+setInterval(() => {   // mirror the mic state and what was heard
+  const d = avatar(); if (!d || $("micBtn").hidden) return;
+  const on = d.getElementById("mic").classList.contains("on"), heard = (d.getElementById("heard") || {}).textContent || "";
+  $("micBtn").setAttribute("aria-pressed", on); $("micText").textContent = on ? "Listening" : "Mic off";
+  $("heardText").textContent = heard ? `Heard: ${heard.replace(/^…\s*/, "")}` : on ? "Listening … ask your first question" : "Mic is off: tap it to talk";
+}, 300);
 // the interview without distraction: only Emma on the screen (Esc leaves)
 function focusMode(on) {
   $("step-interview").classList.toggle("focus", on);

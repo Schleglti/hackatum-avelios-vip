@@ -227,3 +227,18 @@ h1 em { font-style: normal; color: var(--mint); }
 .filters input, .filters select { font: inherit; font-size: 15px; color: var(--ink); background: var(--white); border: 1px solid var(--hair); border-radius: 99px; padding: 8px 14px; min-height: 40px; }
 .filters input[type=search] { flex: 1; min-width: 220px; border-radius: 8px; }
 .filters select { cursor: pointer; } #fRange { display: inline-flex; gap: 6px; align-items: center; color: var(--ink2); } #fRange[hidden] { display: none; }
+
+/* start of the conversation */
+.stagewrap { position: relative; }
+.startover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; padding-bottom: 48px;
+  background: linear-gradient(transparent 55%, rgba(2,11,48,.55)); border-radius: 12px; }
+.startover[hidden] { display: none; }
+.startover p { color: #fff; font-size: 15px; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.btn.big { font-size: 20px; padding: 14px 26px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); }
+.micbtn[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); background: #eef8f2; }
+.micbtn[aria-pressed="true"]::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 1.6s infinite; }
+#step-interview.focus .stagewrap { height: 100vh; } #step-interview.focus .startover { border-radius: 0; }
+
+.btn[hidden] { display: none !important; }
+.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.btn.big .ic { width: 22px; height: 22px; }

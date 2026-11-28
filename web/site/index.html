@@ -82,12 +82,19 @@
 
           <!-- 2 · interview: Emma -->
           <section class="step" id="step-interview">
-            <button class="btn small exitfull" id="exitFull">✕ Exit full screen</button>
-            <div class="stage" id="patientpane"></div>
+            <button class="btn small exitfull" id="exitFull"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="Exit full screen">Exit full screen</span></button>
+            <div class="stagewrap">
+              <div class="stage" id="patientpane"></div>
+              <div class="startover" id="startover">
+                <button class="btn big" id="startConvo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span data-t="Start conversation">Start conversation</span></button>
+                <p data-t="Emma starts, then listens. Talk to her as you would on the ward.">Emma starts, then listens. Talk to her as you would on the ward.</p>
+              </div>
+            </div>
             <div class="dock">
-              <span class="pulse"></span><span class="docktext">Taking notes on the iPad · tap <b>Submit</b> when you are done</span>
-              <button class="btn line small" id="full" title="Only Emma on the screen; Esc to leave">⛶ Full screen</button>
-              <button class="btn line small wand" id="wand" aria-pressed="false" title="Test controls (for testing, removed later)">🪄</button>
+              <button class="btn line small micbtn" id="micBtn" aria-pressed="false" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="micText">Listening</span></button>
+              <span class="docktext" id="heardText">Taking notes on the iPad · tap <b>Submit</b> when you are done</span>
+              <button class="btn line small" id="full" title="Only Emma on the screen; Esc to leave"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-t="Full screen">Full screen</span></button>
+              <button class="btn line small wand" id="wand" aria-pressed="false" title="Test controls (for testing, removed later)" aria-label="Test controls"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
             </div>
           </section>
 
