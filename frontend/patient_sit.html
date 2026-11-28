@@ -501,6 +501,9 @@
       let offBusy = false, cannedIdx = 0, fillerIdx = 0;
       const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
       const nWords = t => norm(t).split(' ').filter(Boolean).length;
+      // Words a student says while getting ready to ask ("alright", "okay so", "um, right"): never a question.
+      const FILLERS = new Set('alright all right okay ok so right um uh erm er hmm mm well now good great then and yeah yes fine let me see thank you thanks cool sure'.split(' '));
+      const fillerOnly = t => { const w = norm(t).split(' ').filter(Boolean); return w.length > 0 && w.every(x => FILLERS.has(x)); };
       const prefetches = new Map();           // normalised text -> { text, promise, at }
       // Where the AI lives: this page's own server if it has the API (scripts/demo_server.py), else the demo server on
       // port 8770 (the page may be opened from a plain file server, e.g. :18380), or ?api=<url>. If none answers, the
@@ -553,6 +556,7 @@
         return best?.p;
       }
       async function offScript(said) {
+        if (fillerOnly(said)) { log('mic', `ignored (only a filler): "${said}"`); return; }
         if (!offBox.checked || offBusy || nWords(said) < 2) return;     // ignore noise / single words
         offBusy = true;
         mic.pause();
@@ -771,10 +775,21 @@
         lang: P.get('lang') || 'en-GB',
         isMuted: () => head.isSpeaking || performance.now() < muteUntil,
         onInterim: t => { if (t) { heard.textContent = '… ' + t; preReact(t); } },
-        // Turn end. A scripted line: 0.35 s of silence. Off script: 0.9 s, so a short pause mid sentence is not taken
-        // as the end (0.4 s was too quick, 1.3 s felt slow). Tunable: ?quick=350&offwait=900&silence=1000 (ms).
+        // Turn end (ms of silence before Emma answers):
+        //  - a scripted line whose signal word was heard (bold signal words sit at the END of the lines): 350, at once;
+        //    but if less than 60 % of that line was said ("That sounds really frightening..."), 1200: the student
+        //    is probably still talking;
+        //  - only fillers ("alright", "okay so", "um"): 2500, they merge with what comes next, never answered;
+        //  - off script, under 4 words: 1500; longer: 900.
+        // Tunable: ?quick=&partial=&filler=&offshort=&offwait=&silence= (ms).
         quickMs: +(P.get('quick') || 350), silenceMs: +(P.get('silence') || 1000),
-        isComplete: t => (dialog.match(t) ? true : nWords(t) >= 3 ? +(P.get('offwait') || 900) : false),
+        isComplete: t => {
+          const m = dialog.match(t);
+          if (m) return (m.line.example && nWords(m.line.example) >= 5 && lineProgress(t, m.line) < 0.6)
+            ? +(P.get('partial') || 1200) : true;
+          if (fillerOnly(t)) return +(P.get('filler') || 2500);
+          return nWords(t) < 4 ? +(P.get('offshort') || 1500) : +(P.get('offwait') || 900);
+        },
         onPause: (t, final) => maybePrefetch(t, final),
         onUtterance: (t, meta = {}) => {
           if (isEcho(t, lastPatient)) { log('mic', `ignored (Emma's own voice): "${t}"`); early = null; return; }

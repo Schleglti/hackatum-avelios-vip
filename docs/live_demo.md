@@ -58,7 +58,10 @@ in `demo_server.py` (short, JSON; thinking aloud gets only "Mm."): from her stor
 (or "Sorry, what?"). One or two short sentences. ElevenLabs (fast model, Emma's voice) speaks it with word timings,
 so lip sync works. Story facts the reply reveals come back as IDs and are logged like scripted ones (`fact:M04`);
 a scripted step that would reveal the same fact counts as done (never her fear or the initiative).
-Turn end: a line with a signal word ends after 0.35 s of silence; a line with none only after 0.9 s, so a pause in
+Turn end: the bold signal words sit at the END of each student line, so once one is heard Emma answers after 0.35 s
+of silence; if a synonym matched but less than 60 % of the line was said ("That sounds really frightening..."),
+she waits 1.2 s; only fillers ("alright", "okay so", "um") are never answered and merge with what follows (2.5 s);
+an off-script line of under 4 words waits 1.5 s; a longer line with no signal word waits 0.9 s, so a pause in
 the middle of a sentence is not answered with "Can we stick to this, please?" (`?quick=`, `?offwait=`, `?silence=`
 in ms to tune). Speed: the reply is requested as soon as the student pauses on a line that matches nothing (before
 the turn is over), the LLM is streamed and Emma's voice is generated as soon as the reply text is complete. Meanwhile she looks
