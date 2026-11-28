@@ -486,6 +486,11 @@ conditions = []
 lay.pragmatist = "My gran had a stroke. She was 82. Why?"
 lay.exhausted = "My gran had a stroke. She was 82."
 
+# Keyword check of a short spoken summary (live demo): an item counts as presented if any of its keywords appear.
+# Invented: any of these terms in the summary, since none of them is in the case.
+[presentation_check]
+invented_terms = ["fever", "stiff neck", "vomiting blood", "weakness on", "head injury", "pregnant", "sinusitis", "infection"]
+
 # Expected case presentation (Arztvorstellung) for the USP check: what a good presentation contains, in priority order.
 # History only (no examination, diagnosis or plan): the student presents what the conversation revealed.
 # priority: critical (missing = error) | important | optional. refs: fact / sign IDs, 'findings' or 'assessment'.
@@ -495,6 +500,7 @@ id = "P1"
 priority = "critical"
 item = "Identification and main problem: 28 year old woman, severe left sided throbbing headache since this morning"
 refs = ["M01", "M02"]
+keywords = ["migraine", "headache"]
 feedback_ok = "Main problem: left sided throbbing headache since this morning"
 feedback_missing = "Main problem not clearly stated"
 [[presentation]]
@@ -502,6 +508,7 @@ id = "P2"
 priority = "critical"
 item = "Preceded by about 20 minutes of spreading zigzag visual disturbance, fully resolved before the headache (typical aura)"
 refs = ["M03", "M04"]
+keywords = ["aura", "zigzag", "flicker", "visual"]
 feedback_ok = "Aura described: zigzag lights for 20 minutes, fully gone before the pain"
 feedback_missing = "Aura not described"
 [[presentation]]
@@ -523,6 +530,7 @@ id = "P5"
 priority = "critical"
 item = "Red flags negative: gradual onset, no fever or neck stiffness, no lasting neurological deficit, no head injury, not pregnant"
 refs = ["R01", "R02", "R03", "R04", "R05"]
+keywords = ["red flag", "weakness", "numbness", "speech", "neurolog", "sudden onset", "thunderclap"]
 feedback_ok = "Red flags excluded: sudden onset, fever, weakness, head injury, pregnancy"
 feedback_missing = "Red flags not excluded"
 [[presentation]]
@@ -530,6 +538,7 @@ id = "P6"
 priority = "critical"
 item = "Combined pill (since 18) + migraine with aura + smoking (about 5 a day): increased stroke risk"
 refs = ["M12", "M13"]
+keywords = ["stroke"]
 feedback_ok = "Stroke risk named: pill + aura + smoking"
 feedback_missing = "Stroke risk not named: pill + aura + smoking"
 [[presentation]]
@@ -537,6 +546,7 @@ id = "P7"
 priority = "important"
 item = "Ibuprofen on about 15 days a month for 3 months: risk of medication overuse headache"
 refs = ["M11"]
+keywords = ["ibuprofen", "painkiller", "overuse"]
 feedback_ok = "Painkiller overuse risk named"
 feedback_missing = "Ibuprofen on about 15 days a month not mentioned"
 [[presentation]]

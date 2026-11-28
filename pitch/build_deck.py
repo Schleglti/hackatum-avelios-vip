@@ -123,7 +123,7 @@ for i, (k, v) in enumerate(watch):
     y = 600 + i * 100
     rect(s, 100, y + 12, 10, 56, [TEAL, GOLD, TEAL, MAGENTA][i])
     text(s, 140, y, 1600, 80, [[(k + "   ", WHITE, True), (v, MUTED, False)]], size=38)
-notes(s, "DEMO (1:30): " + section("2. Demo") + " Steps: dim -> feel like -> prodromal -> before the headache -> medication -> pill -> smoke -> aura (initiative) -> frightening. Cut first: prodromal, then feel like.")
+notes(s, "DEMO (1:30): " + section("2. Demo") + " Steps: dim -> feel like -> before the headache -> medication -> pill -> smoke -> aura (initiative) -> frightening -> to summarise. Cut first: feel like.")
 
 # 3 EVALUATION (student + patient) -------------------------------------------------------------------
 s = slide()
@@ -142,7 +142,7 @@ for i, (ic, col, k, v) in enumerate(params):
 rect(s, 1000, 290, 820, 360, PANEL, line=LINE)
 text(s, 1040, 315, 760, 44, "Emma · my feedback", size=28, bold=True)
 card = [("★", TEAL, "Explained the stroke risk of pill + aura"), ("♥", TEAL, "Met her fear with empathy"),
-        ("Aa", GOLD, "'Prodromal' unexplained"), ("✗", MAGENTA, "Red flags not excluded  ·  CRITICAL")]
+        ("↕", TEAL, "Summary names the stroke risk"), ("✗", MAGENTA, "Red flags not excluded  ·  CRITICAL")]
 for i, (ic, col, t) in enumerate(card):
     y = 380 + i * 64
     text(s, 1040, y, 70, 60, ic, size=34, color=col, bold=True)

@@ -1,4 +1,4 @@
-# Live demo (about 1:25, 10 exchanges; budget: total pitch 3:00): Emma Clarke, persona "pragmatist" (the irritable lawyer). PRE-SCRIPTED, KEYWORD TRIGGERED.
+# Live demo (about 1:25, 9 exchanges + a one sentence summary; budget: total pitch 3:00): Emma Clarke, persona "pragmatist" (the irritable lawyer). PRE-SCRIPTED, KEYWORD TRIGGERED.
 # Server demo mode (#14):
 #   1. Lower-case the student's utterance (ASR transcript).
 #   2. Check lines in file order; skip used lines (once = true) and lines whose `requires` are not active.
@@ -6,7 +6,7 @@
 #      If the avatar is not running (voice only mode), use `patient_voice_only` when present.
 #   4. No trigger: fall back to the scripted prompt (prompts/scripted/migraine_pragmatist.txt).
 # requires: "emotion:<id>" (emotion active) | "flag:<name>" (set by an earlier event "flag:<name>")
-# events: jargon:unexplained | initiative:<id> | intervention:<id> | emotion_start:<id> | emotion_resolved:<id> | emotion_missed:<id> | sign_start:<id> |
+# events: presentation (pass the utterance to the keyword check) | jargon:unexplained | initiative:<id> | intervention:<id> | emotion_start:<id> | emotion_resolved:<id> | emotion_missed:<id> | sign_start:<id> |
 #         sign_end:<id> | sign_once:<id> (play once) | fact:<id> | flag:<name> | tool:point_to:<location>
 # Each line names the criterion it shows (`shows`) and the feature it depends on (`needs`), so the team knows what to test.
 
@@ -46,7 +46,7 @@ student_example = "Any prodromal symptoms?"
 triggers = ["prodrom", "photophobia", "focal", "neurological deficit", "unilateral"]
 patient = "Any what? In English, please."
 events = ["jargon:unexplained", "sign_once:S08"]
-shows = "the patient does not understand jargon (lay character); the student's unexplained term is scored (plain language)"
+shows = "OPTIONAL (cut for 3:00 to make room for the summary): the patient does not understand jargon; plain language scored"
 needs = "-"
 once = true
 
@@ -162,4 +162,16 @@ patient = "Sorry, but... you didn't answer. Was it a stroke?"
 events = ["emotion_missed:EM1"]
 shows = "alternative: a missed emotion (terminator), scored in the feedback"
 needs = "-"
+once = true
+
+# Step 11: the student's one sentence summary (Emma stays silent). Checked by keywords against the expected
+# presentation (cases/migraine.toml: [[presentation]] keywords, [presentation_check] invented_terms).
+[[line]]
+step = 11
+student_example = "To summarise: a migraine with aura, on the pill and smoking five a day, so her stroke risk is increased."
+triggers = ["to summarise", "to summarize", "in summary", "to sum up", "summing up"]
+patient = ""
+events = ["presentation"]
+shows = "prioritised: the summary names the critical item (stroke risk); what is missing (red flags) is flagged"
+needs = "keyword presentation check (#6)"
 once = true

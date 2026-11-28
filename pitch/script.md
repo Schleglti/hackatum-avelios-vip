@@ -24,22 +24,22 @@ Slides: `pitch/VIP_pitch.pptx` (4 slides, script in the speaker notes). Demo: `d
 | 0 | *(silence)* | "Hi. Can we make this quick? It's my sinuses. I just need antibiotics." (squints, shields her eyes, eye roll) | Character, a sign to recognise, her own theory |
 | 1 | "You look like the light is really bothering you. Let me **dim** it for you." | "...Yes. Thank you. That's better." (squint fades, relief) | **Recognition + empathy + action** |
 | 2 | "What does the pain **feel like**?" | "Pounding. Like someone's hammering behind my eye. Here." (points) | Analogy, no jargon |
-| 3a | "Any **prodromal** symptoms?" | "Any what? In English, please." (frown) | Plain language |
-| 3 | "Sorry. Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." | Facts when asked |
+| 3 | "Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." | Facts when asked |
 | 6 | "Do you take any **medication**?" | "Ibuprofen. Obviously." | Hidden fact stays hidden |
 | 7 | "Any contraception, like the **pill**?" | "...The pill. Does that count?" | Rephrasing |
 | 8 | "Do you **smoke**? Roughly how many a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
 | 9 | "Because you get symptoms before the headache, what we call an **aura**, the pill together with smoking increases your risk of a stroke." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
 | 10 | "That sounds really **frightening**. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy** |
+| 11 | *(to the audience)* "**To summarise**: a migraine with aura, on the pill and smoking five a day, so her stroke risk is increased." | *(silent)* | **Prioritised**: the summary is checked against the expected presentation |
 
 *(show the feedback screen)*
 
 **Fallbacks:** trigger missed: repeat with the bold word · avatar down: voice only lines · noisy room: type the lines · everything down: "Let me show you a run from this morning" and play the backup recording.
-**Cut first if running late:** step 3a (jargon), then step 2 (analogy).
+**Cut first if running late:** step 2 (analogy). Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
 ## 3. Evaluation
 > Here's my feedback. I recognised her light sensitivity and acted. I took the **initiative** on her stroke risk and met her fear with **empathy**.
-> But I used a word she didn't understand, and I never ruled out the **red flags**: weakness, numbness, speech. That one is critical.
+> My summary named the stroke risk, so that's prioritised right. But I never ruled out the **red flags**: weakness, numbness, speech. That one is critical.
 > We score what you asked, noticed, prioritised and invented, your initiative, plain language and empathy.
 > And the patient? We test her automatically with leading questions, jargon and repeats: nothing **invented**, nothing **leaked**, checked against a **physician**.
 

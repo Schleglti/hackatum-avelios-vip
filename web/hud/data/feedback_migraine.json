@@ -1,5 +1,5 @@
 {
- "title": "Emma Clarke · case presentation",
+ "title": "Emma Clarke · my feedback",
  "subtitle": "SAMPLE DATA",
  "items": [
   {
@@ -10,17 +10,17 @@
   {
    "type": "initiative",
    "text": "Explained the stroke risk of pill + aura + smoking",
-   "at": "1:20"
+   "at": "1:05"
   },
   {
    "type": "empathy",
    "text": "Met her fear with empathy (naming, support)",
-   "at": "1:30"
+   "at": "1:15"
   },
   {
-   "type": "jargon",
-   "text": "'Prodromal' unexplained (she asked); 'aura' explained well",
-   "at": "0:30"
+   "type": "prioritised_ok",
+   "text": "Summary names the stroke risk",
+   "at": "1:25"
   },
   {
    "type": "not_asked",
