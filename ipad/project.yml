@@ -1,0 +1,53 @@
+# XcodeGen spec (same setup as iDrive). Regenerate after adding/removing files:
+#   cd ios && xcodegen generate
+name: Anamnese
+options:
+  bundleIdPrefix: com.christo
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: de
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+targets:
+  Anamnese:
+    type: application
+    platform: iOS
+    sources:
+      - path: Anamnese
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.christo.anamnese
+        TARGETED_DEVICE_FAMILY: "1,2"
+        DEVELOPMENT_TEAM: 8RXUYY7278
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: Anamnese/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: AMI
+        CFBundleLocalizations: [de, en]
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIAppFonts: [HomemadeApple-Regular.ttf]
+        NSMicrophoneUsageDescription: "Das Mikrofon nimmt die Antworten des Patienten für deine Notizen auf. Audio wird nicht gespeichert."
+        NSSpeechRecognitionUsageDescription: "Die Spracherkennung schreibt deine Diktate und die Antworten des Patienten auf dem Gerät mit."
+        NSLocalNetworkUsageDescription: "Die App sendet deine Anamnese an die Web-Anwendung auf dem Laptop im selben Netzwerk."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true

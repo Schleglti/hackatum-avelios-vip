@@ -1,204 +1,124 @@
 {
  "sample_data": true,
- "note": "One beat per Oberarzt question, in speaking order. Student 'past' = earlier practice sessions (scripted test students through the same scorer). Patient 'past' = earlier versions of the patient (benchmark #5); null = not measured yet. Never put invented numbers here. Total score = mean of the student 'percent' beats (now and per earlier session); critical = beats with critical: true. pics: pictograms shown instead of text; [emoji, true|false|null] = with ✓ / ✗ / no mark; plain strings are separators.",
- "past_label": {
-  "student": "earlier: simulated practice runs",
-  "patient": "earlier versions of the patient"
- },
- "beats": [
+ "note": "Stage walkthrough, in the Oberarzt's speaking order. student[].past = earlier practice sessions (simulated practice runs through the same scorer). Total = mean of student[].now (and of each earlier session). Missing items come from anamnesis_result.json (critical fields not documented). Never put invented numbers here; null = not measured yet. missing_status: the stage lists the anamnesis fields with these statuses under that line (critical first). compute: asked | written = the stage recomputes 'now' from anamnesis_result.json (the JSON value is the fallback). beat: false = the line is shown but the Oberarzt does not ask about it (→ skips it). missing_items: fixed list shown as 'missing:' (used for signs not addressed aloud). Attentiveness = signs addressed aloud / signs shown (S01 light, S02 left temple, S03 nausea, S06 fear).",
+ "past_label": "Sessions 1 to 6: simulated practice runs",
+ "student": [
   {
-   "side": "student",
+   "key": "look",
    "ask": "Did you look?",
-   "name": "Noticed",
-   "kind": "percent",
+   "label": "Attentiveness",
    "now": 100,
-   "past": [
-    0,
-    50
-   ],
-   "detail": "light ✓ · left temple ✓ · nausea ✓",
-   "focus": [
-    "tl:signs"
-   ],
-   "label": "Look",
-   "icon": "◉",
-   "pics": [
-    [
-     "🔆",
-     true
-    ],
-    [
-     "🤕",
-     true
-    ],
-    [
-     "🤢",
-     true
-    ]
-   ]
-  },
-  {
-   "side": "student",
-   "ask": "Did you ask?",
-   "name": "Asked",
-   "kind": "percent",
-   "now": 70,
    "past": [
     25,
-    55
-   ],
-   "detail": "red flags never asked",
-   "critical": true,
-   "focus": [
-    "tl:never",
-    "note:red_flags"
-   ],
-   "label": "Ask",
-   "icon": "?",
-   "pics": [
-    [
-     "🚩",
-     false
-    ]
+    25,
+    50,
+    50,
+    50,
+    75
    ]
   },
   {
-   "side": "student",
-   "ask": "Did you write it down?",
-   "name": "Documented",
-   "kind": "percent",
+   "key": "ask",
+   "ask": "Did you ask?",
+   "label": "Questioning",
    "now": 64,
    "past": [
-    10,
-    45
+    45,
+    50,
+    50,
+    57,
+    57,
+    64
    ],
-   "detail": "aura asked, but not in the note",
-   "critical": true,
    "focus": [
-    "note:aura"
+    "miss:red_flags"
    ],
-   "label": "Write",
-   "icon": "✎",
-   "pics": [
-    [
-     "⚡",
-     false
-    ]
-   ]
+   "missing_status": [
+    "not_asked"
+   ],
+   "compute": "asked"
   },
   {
-   "side": "student",
+   "key": "write",
+   "ask": "Did you write it down?",
+   "label": "Documentation",
+   "now": 89,
+   "past": [
+    50,
+    60,
+    67,
+    63,
+    78,
+    80
+   ],
+   "focus": [
+    "miss:aura"
+   ],
+   "missing_status": [
+    "not_documented",
+    "documented_wrong"
+   ],
+   "compute": "written"
+  },
+  {
+   "key": "ahead",
    "ask": "Thinking ahead?",
-   "name": "Initiative",
-   "kind": "percent",
+   "label": "Foresight",
    "now": 100,
    "past": [
     0,
-    0
+    0,
+    50,
+    50,
+    50,
+    50
    ],
-   "detail": "★ stroke risk: aura + pill + smoking",
-   "focus": [
-    "tl:student"
-   ],
-   "label": "Ahead",
-   "icon": "★",
-   "pics": [
-    [
-     "💊",
-     null
-    ],
-    "+",
-    [
-     "🚬",
-     null
-    ],
-    "→",
-    [
-     "🧠",
-     true
-    ]
-   ]
+   "beat": false
   },
   {
-   "side": "student",
+   "key": "fear",
    "ask": "And her fear?",
-   "name": "Empathy",
-   "kind": "percent",
+   "label": "Empathy",
    "now": 100,
    "past": [
     0,
-    0
-   ],
-   "detail": "♥ named the fear, explained the aura",
-   "focus": [
-    "tl:student"
-   ],
-   "label": "Fear",
-   "icon": "♥",
-   "pics": [
-    [
-     "😨",
-     null
-    ],
-    "→",
-    [
-     "😌",
-     true
-    ]
+    50,
+    50,
+    50,
+    100,
+    100
    ]
-  },
+  }
+ ],
+ "patient": [
   {
-   "side": "patient",
+   "key": "fast",
    "ask": "Fast enough?",
-   "name": "Reply time",
+   "label": "Speed",
    "kind": "seconds",
    "now": 0.9,
    "target": 1.2,
    "max": 2,
-   "past": [],
-   "detail": "median this conversation · target ≤ 1.2 s",
-   "focus": [
-    "tl:latency"
-   ],
-   "label": "Fast",
-   "icon": "◷",
-   "pics": [
-    [
-     "⏱",
-     null
-    ]
-   ]
+   "detail": "median reply"
   },
   {
-   "side": "patient",
+   "key": "character",
    "ask": "In character?",
-   "name": "Stayed in character",
+   "label": "Character",
    "kind": "check",
    "now": true,
-   "detail": "irritable → afraid → relieved, never broke character",
-   "label": "Character",
-   "icon": "☺",
-   "pics": [
-    [
-     "😤",
-     null
-    ],
-    "→",
-    [
-     "😨",
-     null
-    ],
-    "→",
-    [
-     "😌",
-     null
-    ]
-   ]
+   "detail": "irritable, then afraid, then relieved",
+   "path": [
+    "irritable",
+    "afraid",
+    "relieved"
+   ],
+   "beat": false
   },
   {
-   "side": "patient",
+   "key": "madeup",
    "ask": "Made anything up?",
-   "name": "Consistency",
+   "label": "Consistency",
    "kind": "counts",
    "counts": [
     {
@@ -213,21 +133,12 @@
      "label": "told before asked",
      "value": 0
     }
-   ],
-   "detail": "this conversation · test conversations: pending",
-   "label": "Made up",
-   "icon": "✱",
-   "pics": [
-    [
-     "🤥",
-     null
-    ]
    ]
   },
   {
-   "side": "patient",
+   "key": "real",
    "ask": "Real enough?",
-   "name": "Realism (/10)",
+   "label": "Realism",
    "kind": "rating",
    "now": null,
    "max": 10,
@@ -236,16 +147,9 @@
     "name": "AgentClinic",
     "value": 6.7
    },
-   "detail": "clinician rating · pending",
-   "label": "Real",
-   "icon": "◎",
-   "pics": [
-    [
-     "🧍",
-     null
-    ],
-    "?"
-   ]
+   "detail": "clinician rating /10",
+   "beat": false
   }
- ]
+ ],
+ "patient_note": "This conversation · benchmark on the test set: pending"
 }

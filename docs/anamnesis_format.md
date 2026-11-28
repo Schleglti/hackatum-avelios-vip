@@ -1,7 +1,16 @@
 # Anamnesis data format (iPad app -> evaluation)
 
-The iPad app writes one JSON file per session when the student taps **Submit**, next to the demo engine's log:
-`logs/<session>_anamnesis.json`. Field names match `field` in `[[anamnesis]]` of the case file.
+When the student taps **Send**, the iPad app POSTs the notes to the stage server on the demo laptop:
+
+```
+python3 scripts/stage_server.py          # prints the address for the iPad, e.g. POST http://192.168.1.23:8000/api/anamnesis
+```
+
+`POST /api/anamnesis` with `Content-Type: application/json`, body as below, plus optional `"image": "data:image/png;base64,..."`
+(the handwritten page as the student sees it; the stage shows exactly this image). The server answers `{"ok": true, "received_at": ...}`,
+stores the body as `logs/<session>_anamnesis.json` and the image as `web/hud/data/app_submitted.png`, and the stage (key 4)
+switches from "Waiting for your notes" to "Received", scans the page and reveals the score. `POST /api/reset` clears it (stage key 0).
+CORS is open, so a web app on the iPad can call it directly. Field names match `field` in `[[anamnesis]]` of the case file.
 
 ```json
 {

@@ -101,4 +101,5 @@ Line for the video: *the feedback found X of Y planted errors with Z false alarm
 | `bench/questions/<case>.toml` | Question bank with type, target fact, expectation (Emma 57, Miller 51) | Christina + Claude |
 | `bench/students/<case>_<level>.toml` | Scripted student turns, presentation, planted errors (6 scripts, 25 planted errors; excellent = 0, so every flag there is a false alarm) | Christina + Claude |
 | `bench/labels/` | Physician labels for judge validation | Christina |
-| runner, judge, report | Code | Data scientist |
+| `src/vip/patient_tests.py` | Patient benchmark runner, checks, judge, report: `uv run python -m vip.patient_tests cases/<case>.toml --persona all --runs 10 [--variant prompt\|gated] [--offline]`; results in gitignored `results/`; tests `uv run --with pytest pytest` | Data scientist |
+| runner (student benchmark), judge validation | Code | Data scientist |

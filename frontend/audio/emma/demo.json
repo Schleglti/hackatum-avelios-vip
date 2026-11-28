@@ -40,8 +40,9 @@
    "triggers": [
     "dim",
     "light",
-    "bother",
     "bright",
+    "blinds",
+    "bother",
     "blind",
     "glare",
     "lamp",
@@ -58,7 +59,7 @@
    "once": true,
    "priority": false,
    "patient": "...Yes. Thank you. That's better.",
-   "example": "You look like the light is really bothering you. Let me dim it for you."
+   "example": "I hear you, but before we jump to conclusions: you look like the light is really bothering you. Let me dim it for you."
   },
   {
    "step": 2,
@@ -66,10 +67,13 @@
    "audio_voice_only": "step2_voice_only",
    "triggers": [
     "feel like",
+    "describe the pain",
+    "what is the pain like",
+    "what's the pain like",
+    "kind of pain",
     "pain feel",
     "pain like",
     "describe",
-    "kind of pain",
     "type of pain",
     "how does it feel"
    ],
@@ -92,8 +96,9 @@
     "prodrom",
     "photophobia",
     "focal",
-    "neurological",
-    "unilateral"
+    "neurological deficit",
+    "unilateral",
+    "neurological"
    ],
    "requires": [],
    "events": [
@@ -111,11 +116,12 @@
    "audio": "step3_2",
    "audio_voice_only": null,
    "triggers": [
-    "happen",
     "before the headache",
     "before it started",
+    "happen before",
     "anything before",
     "warning",
+    "happen",
     "first sign"
    ],
    "requires": [],
@@ -154,10 +160,11 @@
    "audio_voice_only": null,
    "triggers": [
     "caused",
-    "cause",
-    "brought it on",
+    "what brought it on",
     "think it is",
-    "your theory"
+    "your theory",
+    "cause",
+    "brought it on"
    ],
    "requires": [],
    "events": [
@@ -177,10 +184,11 @@
     "medication",
     "medicine",
     "meds",
+    "tablets",
+    "anything regularly",
     "tablet",
     "painkiller",
     "drug",
-    "anything regularly",
     "take anything"
    ],
    "requires": [],
@@ -201,13 +209,13 @@
    "audio": "step6.5",
    "audio_voice_only": "step6.5_voice_only",
    "triggers": [
-    "sick",
     "nause",
+    "sick",
     "throw up",
     "thrown up",
-    "threw up",
     "vomit",
     "queasy",
+    "threw up",
     "unwell"
    ],
    "requires": [],
@@ -228,6 +236,7 @@
    "audio_voice_only": null,
    "triggers": [
     "contracept",
+    "the pill",
     "pill",
     "birth control",
     "hormon"
@@ -249,8 +258,8 @@
    "audio_voice_only": null,
    "triggers": [
     "smoke",
-    "how many",
     "cigarette",
+    "how many",
     "tobacco",
     "vape"
    ],
@@ -296,6 +305,11 @@
    "audio_voice_only": null,
    "triggers": [
     "aura",
+    "stroke risk",
+    "risk of a stroke",
+    "risk of stroke",
+    "increases your risk",
+    "raises your risk",
     "pill",
     "smoke",
     "risk",
@@ -315,7 +329,7 @@
    "once": true,
    "priority": false,
    "patient": "A stroke? My gran had a stroke... Could that be what happened this morning?",
-   "example": "Because you get symptoms before the headache, what we call an aura, the pill together with smoking increases your risk of a stroke."
+   "example": "Because you get these zigzag lights before the headache, what we call an aura, the combined pill raises your risk of a stroke, and smoking adds to it."
   },
   {
    "step": 9,
@@ -342,15 +356,17 @@
    "audio": "step10",
    "audio_voice_only": null,
    "triggers": [
-    "frighten",
-    "flicker",
-    "typical",
-    "safer",
+    "frightening",
     "scary",
     "scared",
     "worried",
     "understand",
     "must be",
+    "sounds",
+    "frighten",
+    "flicker",
+    "typical",
+    "safer",
     "sound",
     "went away"
    ],
@@ -360,13 +376,14 @@
    "events": [
     "emotion_resolved:EM1",
     "sign_end:S06",
-    "sign_once:S10"
+    "sign_once:S10",
+    "noticed:S02"
    ],
    "events_after_audio": [],
    "once": true,
    "priority": false,
    "patient": "Okay. Thank you. That helps.",
-   "example": "That sounds really frightening. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together."
+   "example": "That sounds really frightening. A headache on one side, after flickering that went away completely: that's typical for a migraine with aura. We'll find a safer contraception together."
   },
   {
    "step": 10,
@@ -375,9 +392,10 @@
    "triggers": [
     "allerg",
     "anything else",
-    "other symptom",
+    "other symptoms",
     "any other",
-    "move on"
+    "move on",
+    "other symptom"
    ],
    "requires": [
     "emotion:EM1"

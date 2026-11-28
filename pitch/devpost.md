@@ -1,0 +1,82 @@
+# VIP · Virtual Interview Patient
+
+> Version 2026-11-28 17:27 CET (draft for Devpost; update this line when the text changes)
+
+**Tagline:** A virtual patient who talks like a patient, shows what a doctor must see, and tells the student what they missed.
+
+## Inspiration
+
+Around 80% of diagnoses come from the history alone, and in neurology the history *is* the diagnosis. Yet students practise history taking with simulated patient actors: expensive, hard to schedule, a handful of slots, so every session counts and students arrive nervous. What is missing is practice on demand, as often as you want, at 11 pm, with no one watching.
+
+Existing virtual patients have a second problem: they answer everything up front, in textbook language, with a flat face. Real patients don't. They downplay, forget, get irritated, and they *show* things: they squint at the light, rub one temple, swallow because they feel sick. Patients give clues in about every second visit, and doctors respond to only a fraction of them. Nobody teaches students to look.
+
+## What it does
+
+VIP is a virtual patient you can actually talk to, and an evaluation of both sides of the conversation.
+
+**Meet Emma Clarke, 28, a junior lawyer with a headache and no patience.** The student speaks; Emma answers live with her own voice, face and body:
+
+- She thinks it is her sinuses and wants antibiotics (her own theory, a realistic confounder).
+- She squints and shields her eyes until the student notices and dims the light, then visibly relaxes.
+- She rubs only her left temple (one sided pain), and swallows hard with her hand to her mouth after a broad question (nausea), so the student has to look, not only listen.
+- She says "Ibuprofen. Obviously." to "any medication?" and only mentions the pill when asked directly; the smoking comes out with a sheepish "I know, I know."
+- When the student explains that with her aura the combined pill raises her stroke risk, her armour cracks: "A stroke? My gran had a stroke..." A brief fear that only an empathic answer resolves.
+
+**The student takes notes by hand on an iPad** in our anamnesis app and taps Send. The notes go into the evaluation together with the conversation.
+
+**Then both sides are scored:**
+
+- **The student:** Attentiveness (signs noticed and addressed), Questioning (what was asked), Documentation (what made it into the notes), Foresight (raising the stroke risk unprompted), Empathy (meeting her fear). A total score with a learning curve across sessions, and the critical misses named plainly: *red flags never asked*, *aura asked but not written down*.
+- **The patient model:** Speed (reply time per turn), Character (stays in persona), Consistency (nothing invented, nothing contradicted, nothing told before it was asked), Realism (clinician rating, compared with published benchmarks).
+
+## How it answers the challenge
+
+Avelios asked for a virtual patient students can actually talk to, with three things. VIP delivers all three, plus feedback:
+
+1. **A medical background story.** Every case is a file written by a physician: symptoms, history, medication, life story, red flag negatives, ideas, concerns and expectations. Each fact has a disclosure rule (volunteered, on a broad question, only when asked specifically, forgotten until cued), because real patients rarely say everything up front.
+2. **A distinct personality.** Emma the irritable pragmatist, on same medical facts. Personality shapes wording, timing and voice; signs and emotions show in the face and body.
+3. **A conversation that flows.** Live speech in, lay language out ("pounding, like someone's hammering behind my eye", never "photophobia"), at conversation speed, with natural turn taking.
+4. **Feedback.** For the student and for the patient model, grounded in the case file.
+
+## How we built it
+
+- **Cases as data:** TOML case files (facts, disclosure, lay wording per persona, signs with timing, emotions with empathic and non empathic responses, NURSE examples, the expected anamnesis with critical items). A physician authored and reviewed every fact.
+- **Live patient (browser):** a 3D avatar with TalkingHead and Three.js, 12 procedural hand and body animations (inverse kinematics) and facial reactions per line (pain, relief, fear, embarrassment), designed along validated pain action units. Emma's voice is generated with ElevenLabs in three emotional registers (irritated, soft, frightened) with character level timestamps for exact lip sync. Chrome's Web Speech API listens; a matcher with stemming and signal words picks Emma's line, so one misheard word does not lose a line.
+- **Free conversation beyond the script (in the code, not in the live demo):** a small router labels which facts the student has asked for, and a deterministic state releases them with conversation memory. A language model backup with the disease context answers from the case knowledge, and where the file has no answer it responds naturally, the way a patient would: unsure, or "nobody told me".
+- **AMI, our anamnesis app (iPad, SwiftUI):** structured history form with Apple Pencil handwriting and on device speech; Send posts the notes (and the handwritten page) to the evaluation.
+- **Evaluation:** rule based scoring from the conversation's event log and the submitted notes against the case file; one word criteria on a two screen stage (the student, then the patient), built as a website.
+- **Patient benchmark:** a text mode test harness with more than 50 scripted questions (broad, leading, jargon, out of scope, repeats), checking leaks, inventions, contradictions, jargon and reply time.
+- **Tested on how students really talk:** our live demo matcher answered all scripted lines correctly; on 90 paraphrased or misheard student lines it gave the right reply 74% of the time and a wrong one only 3% of the time (otherwise the student simply rephrases). A test set of patient answers labelled by our physician checks the automatic judge.
+
+## Challenges we ran into
+
+- Making a language model *not* say things. Prompt only patients leak hidden facts and invent symptoms; fact gating and disclosure rules fixed that.
+- Non verbal signs that a jury can see from three metres: a squint, a one sided temple rub and nausea had to be unmistakable without becoming theatre.
+- Speech recognition in a noisy hall: we moved from single trigger words to several signal words per line with stemming and synonyms.
+- Honest numbers under time pressure: anything not measured stays "pending" on screen.
+
+## Accomplishments that we're proud of
+
+- A patient who reacts to *what the student does*, not only to what they say: dim the light and her face relaxes; ignore her fear and she asks again.
+- Evaluation of the conversation *and* of the student's handwritten notes, so "asked but never written down" becomes visible.
+- Medical content a physician would sign: diagnostic criteria (ICHD-3), contraception guidance (US MEC 2024: migraine with aura rules out the combined pill), red flags, and a scored empathy moment (NURSE).
+- Benchmarks we can explain: how often Emma answers right when students phrase things their own way, and a physician-labelled test set for the judge.
+
+## What we learned
+
+It is not only *what* is said. Ten seconds of a surgeon's tone of voice, beyond the words, predicted who had been sued (Ambady et al., Surgery 2002), and clinical judgements rest largely on non verbal cues (Schmid Mast, Patient Educ Couns 2007). A virtual patient for training has to show, not only tell, and the feedback has to tell students what they did not see.
+
+## What's next
+
+- A case editor for teachers: a new patient is one file, a new personality is a handful of traits.
+- More cases where looking matters: chest pain, stroke mimics, the patient who downplays everything.
+- The language model judge validated on more physician labelled conversations, and a clinician realism study.
+- Learning curves across real practice sessions, as a training companion next to simulated patient actors.
+
+## Built with
+
+Python · JavaScript · Three.js · TalkingHead · ElevenLabs (text to speech, agents) · Web Speech API · Swift · SwiftUI · Apple Pencil · OpenAI compatible LLM · TOML · HTML/CSS
+
+## Evidence
+
+Hampton et al., BMJ 1975 · Peterson et al., West J Med 1992 · ICHD-3, Cephalalgia 2018 · US Medical Eligibility Criteria for Contraceptive Use, MMWR 2024 · Levinson et al., JAMA 2000 · Ambady et al., Surgery 2002 · Schmid Mast, Patient Educ Couns 2007 · Back et al., CA Cancer J Clin 2005 (NURSE) · AgentClinic, arXiv 2405.07960. Full list: `docs/references.md`.

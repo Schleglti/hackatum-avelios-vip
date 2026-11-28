@@ -50,7 +50,7 @@ Keys stay in `.env` (`OPENAI_API_KEY`, `ELEVENLABS_API_KEY`), never in the brows
 
 **Budget:** every call is logged to `logs/offscript_usage.jsonl` and printed by the server (tokens, estimated USD,
 ElevenLabs characters, timings, running total); `GET /api/usage` returns the totals. Hard limits in `.env`:
-`VIP_OFFSCRIPT_BUDGET_USD` (default 0.50), `VIP_OFFSCRIPT_MAX_PER_MIN` (default 6); max 90 output tokens, the long
+`VIP_OFFSCRIPT_BUDGET_USD` (default 0.50), `VIP_OFFSCRIPT_MAX_PER_MIN` (default 20; early and final requests of one line share a call); max 90 output tokens, the long
 prompt is cached by OpenAI (cached tokens are logged) and an identical line is answered from our cache.
 
 ## Timer and reply latency
