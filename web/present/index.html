@@ -52,6 +52,10 @@
   .stats b { display: block; font-size: clamp(30px, 3vw, 46px); font-weight: 700; letter-spacing: -.03em; color: var(--mint); line-height: 1.1; }
   .stats span { display: block; font-size: 18px; font-weight: 600; margin-top: 6px; }
   .stats small { display: block; color: var(--soft); font-size: 14px; margin-top: 4px; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4vw; margin-top: 10px; }
+  .three b { display: block; font-size: clamp(80px, 9vw, 140px); font-weight: 700; color: var(--mint); line-height: 1; letter-spacing: -.05em; }
+  .three span { display: block; font-size: clamp(24px, 2.2vw, 34px); font-weight: 600; margin-top: 18px; }
+  .three small { display: block; color: var(--soft); font-size: 18px; margin-top: 6px; }
   .ami { display: grid; grid-template-columns: 1fr auto; gap: 6vw; align-items: center; }
   .ami .appicon { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.45); margin-bottom: 24px; display: block; }
   .ami .list { margin-top: 30px; }
@@ -85,7 +89,6 @@
   <div class="inner">
     <p class="kicker">AMI · Virtual Interview Patient</p>
     <h1>Take the history.<br><em>Get it scored.</em></h1>
-    <p class="lead">A patient who only tells you what you ask, your notes on the iPad, and a senior who goes through every part with you.</p>
   </div>
 </section>
 
@@ -94,10 +97,8 @@
   <div class="inner row">
     <div class="big">83%</div>
     <div>
-      <p class="kicker">Why it matters</p>
-      <h2>of diagnoses are made from the <em>history</em> alone.</h2>
-      <p class="lead">Examination added the answer in 7 more patients, lab tests in another 7. The conversation decides. Yet students practise it rarely: on actors, on each other, with no one scoring what they missed.</p>
-      <p class="src">Hampton JR et al. Relative contributions of history-taking, physical examination, and laboratory investigation to diagnosis and management of medical outpatients. BMJ 1975;2:486–489 (66 of 80 new patients).</p>
+      <h2>of diagnoses come from the <em>history</em>.</h2>
+      <p class="src">Hampton et al., BMJ 1975 · 66 of 80 patients</p>
     </div>
   </div>
 </section>
@@ -105,12 +106,23 @@
 <section class="slide" data-k="what">
   <div class="frame"></div>
   <div class="inner">
-    <p class="kicker">What we built</p>
-    <h2>A real conversation, a real note, <em>real feedback</em>.</h2>
+    <h2>Talk. Note. <em>Get scored.</em></h2>
     <div class="cards">
-      <div class="card"><div class="ic">◉</div><b>Emma, the patient</b><p>Speaks, listens and shows her symptoms: she shields her eyes from the light, holds her temple, feels sick. She only tells what you ask.</p></div>
-      <div class="card"><div class="ic">✎</div><b>AMI on the iPad</b><p>You write the history as on the ward: in the German Anamnesebogen or the international format, by hand, by voice or typed.</p></div>
-      <div class="card"><div class="ic">✓</div><b>The senior's review</b><p>Did you look, ask, write it down, think ahead, meet her fear? Scored against the case, part by part.</p></div>
+      <div class="card"><div class="ic">◉</div><b>Emma</b><p>A patient who only tells what you ask.</p></div>
+      <div class="card"><div class="ic">✎</div><b>AMI</b><p>Your notes on the iPad, as on the ward.</p></div>
+      <div class="card"><div class="ic">✓</div><b>The review</b><p>Every part scored against the case.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-k="three">
+  <div class="frame"></div>
+  <div class="inner">
+    <p class="kicker">What it does</p>
+    <div class="three">
+      <div><b>1</b><span>Simulates the patient</span><small>voice, face, only what you ask</small></div>
+      <div><b>2</b><span>Takes your notes</span><small>in the clinic's format, on the iPad</small></div>
+      <div><b>3</b><span>Scores the history</span><small>what you saw, asked, wrote, missed</small></div>
     </div>
   </div>
 </section>
@@ -120,13 +132,9 @@
   <div class="inner ami">
     <div>
       <img class="appicon" src="img/ami-icon.png" alt="">
-      <p class="kicker">The extra app</p>
-      <h2>AMI: <em>everything we built</em> runs through it.</h2>
-      <ul class="list">
-        <li><span>1</span><div>Questions in the clinic's format<small>Anamnesebogen or international history</small></div></li>
-        <li><span>2</span><div>Answers by pen, voice or keyboard<small>handwriting stays as written</small></div></li>
-        <li><span>3</span><div>Next question, then Submit<small>the notes arrive on the website for the review</small></div></li>
-      </ul>
+      <p class="kicker">The app</p>
+      <h2>AMI on the iPad.</h2>
+      <p class="lead">Question by question, then Submit.</p>
     </div>
     <div class="ipad"><img src="img/ami-answers.png" alt="AMI on the iPad: questions with handwritten answers, Next question and Submit"></div>
   </div>
@@ -135,8 +143,7 @@
 <section class="slide" data-k="end">
   <div class="frame"></div>
   <div class="inner">
-    <p class="kicker">AMI</p>
-    <h1>Practise the 83%<br><em>before you meet the patient.</em></h1>
+    <h1>Practise the 83%<br><em>before the patient.</em></h1>
     <p class="lead">Thank you.</p>
   </div>
 </section>
@@ -144,15 +151,15 @@
 <section class="slide" data-k="bench">
   <div class="frame"></div>
   <div class="inner">
-    <p class="kicker">Backup · how we test Emma</p>
-    <h2>Measured, judged against <em>our physician</em>.</h2>
+    <p class="kicker">How we test it</p>
+    <h2>Double-blind, against <em>our physician</em>.</h2>
     <div class="stats">
-      <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>51/51</b></div><span>Second patient, Mr. Miller</span><small>all bank questions, judged blind · after the physician's decisions</small></div>
-      <div><div class="ring" style="--off:8.9"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>37/38</b></div><span>Questions beyond the script</span><small>no invention, leak, jargon or contradiction</small></div>
-      <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>25/25</b></div><span>Turn-taking</span><small>pauses, "mhm", topic changes · 9 / 10 on new scenarios</small></div>
-      <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>15/15</b></div><span>Live scorer = physician</span><small>her hand evaluation, field by field · unlock at 80</small></div>
+      <div><div class="ring" style="--off:13.3"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>49/51</b></div><span>Second patient, Mr. Miller</span><small>all 51 bank questions</small></div>
+      <div><div class="ring" style="--off:8.9"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>37/38</b></div><span>Questions beyond the script</span><small>no invention, leak or jargon</small></div>
+      <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>25/25</b></div><span>Turn-taking</span><small>pauses, "mhm", topic changes</small></div>
+      <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>15/15</b></div><span>Live scorer = physician</span><small>field by field</small></div>
     </div>
-    <p class="src">Newest runs, 28 Nov 2026 · bench/miller, bench/offscript, bench/turntaking, src/vip/scoring.py · learner model per student recommends the next patient · 19 of 19 tests pass.</p>
+    <p class="src">Double-blinded labels · rubric fixed before each run · bench/ in the repo · 19 of 19 tests pass</p>
   </div>
 </section>
 
@@ -200,10 +207,12 @@ const BEATS = [
   { live: () => { run("go('case')"); scrollSite(".app"); } },                                          // the website: the case
   { live: () => { run("IPAD.skip = true; go('interview')"); scrollSite(".app"); } },                  // the interview: Emma loads
   { live: () => { click("full"); startEmma(); }, voice: true },                                         // full screen, mic on: talk until the next click
-  { live: () => { run("focusMode(false)"); run("go(SUB ? 'result' : 'evaluating')"); scrollSite(".app"); } },   // the review of the iPad's notes
+  { live: () => { run("focusMode(false)"); run("go(SUB ? 'result' : 'evaluating')"); scrollSite(".app"); } },   // the scanner and the evaluation of the iPad's notes
+  { live: () => { run("go('dashboard')"); scrollSite("#dash-progress"); } },                            // progress over the sessions
+  { slide: "three" },
   { slide: "ami" },
+  { slide: "bench" },
   { slide: "end" },
-  { slide: "bench" },   // backup for questions: one more click after "Thank you"
 ];
 let at = -1;
 function show(i) {
