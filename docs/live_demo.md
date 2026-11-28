@@ -56,6 +56,13 @@ back with a blink and a breath. `?cold=1` opens the page already flat. From the 
 `postMessage({type: 'vip', cmd: 'flat' | 'cold' | 'alive' | 'start' | 'next'})` (e.g. stage key 1 = `cold`,
 key 3 = `alive`). Backup video: record this with QuickTime as `demo/cold_open.mp4`.
 
+## Speech recognition offline (weak Wi-Fi)
+Chrome 139+ can recognise speech on the laptop itself (no internet, no Google round trip). The panel shows
+"Speech: on-device ✓" or "Speech: cloud"; click **⬇ Offline speech** once while the internet is good (the English
+pack downloads in ~10 s and stays), after that the page uses it automatically. `?asr=cloud` forces Google's cloud,
+`?lang=en-US` another language pack. Our key words can be boosted (`?boost=1`); off by default, because a strong
+boost made it "hear" contraception and migraine that were never said.
+
 ## Off script (AI native)
 If the student says something that matches no signal word (and it is more than one word), the page sends it with
 the whole conversation so far to `scripts/demo_server.py`. A small OpenAI model (`gpt-5.4-nano`, falls back to `gpt-4.1-mini`; `VIP_OFFSCRIPT_MODEL` in `.env`) answers as Emma with

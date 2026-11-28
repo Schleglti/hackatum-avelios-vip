@@ -67,6 +67,10 @@
       <button class="go" id="startDemo">▶ Start demo</button>
       <button class="mic" id="mic">🎤 Mic: OFF</button>
     </div>
+    <div class="row" id="asrRow" style="align-items:center;font-size:12px">
+      <span id="asrState" style="flex:1">Speech: …</span>
+      <button class="alt" id="asrInstall" style="display:none">⬇ Offline speech</button>
+    </div>
     <div class="row">
       <button class="alt" id="coldOpen" title="demo/cold_open.md · key C">❄ Cold open (flat)</button>
       <button class="alt" id="comeAlive" title="key A">✨ Come alive</button>
@@ -799,6 +803,12 @@
       const micBtn = document.getElementById('mic');
       const listener = new StudentListener({
         lang: P.get('lang') || 'en-GB',
+        // Words the on-device recogniser could catch more readily (the signal words). OFF by default: with boost 3 it
+        // "heard" contraception and migraine in speech that had neither (a false step 7). ?boost=1 to try it.
+        phrases: ['dim', 'let me dim it', 'feels like', 'medication', 'nauseous', 'contraception', 'the pill',
+                  'how many cigarettes a day', 'aura', 'stroke', 'smoking adds to it', 'safer contraception', 'together',
+                  'migraine', 'zigzag lights', 'headache', 'frightening', 'flickering', 'ibuprofen'].map(t => [t, +(P.get('boost') ?? 0)])
+                  .filter(([, b]) => b > 0),
         isMuted: () => head.isSpeaking || performance.now() < muteUntil,
         // The mic level still hears the student (within 0.45 s): do not end the turn yet, even if the recogniser has
         // delivered no new words (it stalls now and then). At most 2.5 s extra (?hold=ms), in case of a noisy room.
@@ -847,6 +857,34 @@
       mic.resume = () => { if (!offBusy) listener.resume(); };
       if (!StudentListener.supported()) { micBtn.disabled = true; micBtn.textContent = '🎤 not supported (use Chrome)'; }
       if (navigator.brave) heard.innerHTML = '<span class="miss">Brave cannot do speech recognition: open this page in Google Chrome</span> (typing below still works)';
+      // --- Speech recognition: on-device (offline, fast on a weak Wi-Fi) when Chrome has the language pack, else
+      // Google's cloud. ?asr=cloud forces the cloud, ?asr=local only on-device. The pack is downloaded once with
+      // "⬇ Offline speech" (needs internet that one time, ~ a minute). On-device also gets our key words (phrases).
+      const asrState = document.getElementById('asrState'), asrInstall = document.getElementById('asrInstall');
+      const ASR = P.get('asr') || 'auto';
+      async function refreshAsr() {
+        const st = await StudentListener.localStatus(listener.lang);
+        const local = ASR !== 'cloud' && st === 'available';
+        if (local !== listener.local) { listener.setLocal(local); log('mic', local ? 'on-device speech recognition (offline)' : 'cloud speech recognition (needs internet)'); }
+        asrState.textContent = local ? 'Speech: on-device ✓ (offline, fast)'
+          : st === 'downloading' ? 'Speech: cloud (offline pack downloading…)'
+          : st === 'downloadable' ? 'Speech: cloud (needs good internet)'
+          : 'Speech: cloud (no offline pack for ' + listener.lang + ')';
+        asrState.style.color = local ? '#8fe3b0' : '#ffb38a';
+        asrInstall.style.display = ASR !== 'cloud' && (st === 'downloadable' || st === 'downloading') ? '' : 'none';
+        asrInstall.disabled = st === 'downloading';
+        return st;
+      }
+      asrInstall.addEventListener('click', async () => {
+        asrInstall.disabled = true; asrState.textContent = 'Speech: downloading the offline pack…';
+        log('mic', 'downloading the on-device speech pack for ' + listener.lang);
+        const ok = await StudentListener.installLocal(listener.lang);
+        log('mic', ok ? 'on-device speech pack ready' : 'could not download the on-device pack (stays on the cloud)');
+        refreshAsr();
+      });
+      refreshAsr();
+      setInterval(() => { if (asrInstall.disabled) refreshAsr(); }, 3000);
+
       micBtn.addEventListener('click', async () => {
         await head.audioCtx.resume();
         if (listener.on) { listener.stop(); vad.stop(); micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF'; }

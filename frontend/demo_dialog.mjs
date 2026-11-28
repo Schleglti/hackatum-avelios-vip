@@ -258,6 +258,25 @@ export class DemoDialog {
 export class StudentListener {
   static supported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
 
+  /** On-device recognition for this language: 'available' | 'downloadable' | 'downloading' | 'unavailable'. */
+  static async localStatus(lang) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR?.available || !('processLocally' in SR.prototype)) return 'unavailable';
+    try { return await SR.available({ langs: [lang], processLocally: true }); } catch (_) { return 'unavailable'; }
+  }
+
+  /** Download the on-device language pack (needs internet once and a click). Resolves true when it is ready. */
+  static async installLocal(lang) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    try { return await SR.install({ langs: [lang], processLocally: true }); } catch (_) { return false; }
+  }
+
+  /** Switch between on-device and cloud while listening (takes effect on a fresh session). */
+  setLocal(on) {
+    this.local = on;
+    if (this.on) { const was = this.paused; this.stop(); this.start(); if (was) this.pause(); }
+  }
+
   static FATAL = {
     'network': 'the browser cannot reach its speech service (Brave and some Chromium browsers never can: use Google Chrome, Edge or Safari)',
     'not-allowed': 'microphone permission denied (allow it in the address bar)',
@@ -273,7 +292,10 @@ export class StudentListener {
    */
   constructor({ lang = 'en-GB', silenceMs = 900, quickMs = 300, isComplete = () => false, isMuted = () => false,
                 isVoiceActive = () => false, maxHoldMs = 2500, onStall = null, onHold = null,
-                onInterim = () => {}, onUtterance = () => {}, onState = () => {}, onPause = null } = {}) {
+                onInterim = () => {}, onUtterance = () => {}, onState = () => {}, onPause = null,
+                local = false, phrases = [] } = {}) {
+    this.local = local;          // on-device recognition (Chrome 139+: no internet, no Google round trip)
+    this.phrases = phrases;      // [[phrase, boost]]: words to recognise more readily (on-device only)
     Object.assign(this, { lang, silenceMs, quickMs, isComplete, isMuted, isVoiceActive, maxHoldMs, onInterim, onUtterance, onState, onPause, onStall, onHold });
     this.on = false;
     this.paused = false;
@@ -307,15 +329,24 @@ export class StudentListener {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     this.rec = new SR();
     this.rec.lang = this.lang;
+    if (this.local && 'processLocally' in this.rec) {
+      this.rec.processLocally = true;
+      if (this.phrases.length && 'phrases' in this.rec && window.SpeechRecognitionPhrase) {
+        try { this.rec.phrases = this.phrases.map(([t, b]) => new SpeechRecognitionPhrase(t, b)); } catch (_) {}
+      }
+    }
     this.rec.continuous = true;
     this.rec.interimResults = true;
     this.rec.onresult = e => { if (!this.paused) this.result(e); };
     this.rec.onerror = e => {
+      if (e.error === 'phrases-not-supported') { this.phrases = []; return; }   // works without them
       // Fatal errors stop listening (no restart loop); 'no-speech' / 'aborted' are normal and ignored.
       if (StudentListener.FATAL[e.error]) { this.on = false; this.onState('error: ' + e.error + ' - ' + StudentListener.FATAL[e.error]); }
     };
     // Chrome ends a session after some silence or ~1 min: restart (after a short pause) while we are on.
+    const rec = this.rec;
     this.rec.onend = () => {
+      if (rec !== this.rec) return;          // an old session (after a switch between on-device and cloud)
       if (this.on && !this.paused) setTimeout(() => { if (this.on && !this.paused) { try { this.rec.start(); } catch (_) {} } }, 250);
       else if (!this.on) this.onState('off');
     };
