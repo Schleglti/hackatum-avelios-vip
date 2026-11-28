@@ -14,11 +14,12 @@ struct AnamneseApp: App {
                 .environment(dictation)
                 .environment(settings)
                 .environment(\.locale, settings.locale)
+                .onOpenURL { store.join($0) }
                 // While AMI is open it checks in with the Mac every 3 s, so the website knows the iPad is ready.
                 .task(id: phase == .active) {
                     guard phase == .active else { return }
                     while !Task.isCancelled {
-                        if let api = try? APIClient(store.serverURL) { try? await api.checkIn() }
+                        if let api = try? APIClient(store.serverURL) { try? await api.checkIn(code: store.sessionCode) }
                         try? await Task.sleep(for: .seconds(3))
                     }
                 }

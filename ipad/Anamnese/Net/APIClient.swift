@@ -139,21 +139,21 @@ extension APIClient {
 
     /// Sends the notes and a picture of the page to the stage server; the website on the Mac shows "Received" and the evaluation.
     /// "AMI is open": the website waits for this before the interview starts.
-    func checkIn() async throws {
-        struct Body: Encodable { var device: String }
-        try await post("api/ipad", Body(device: await UIDevice.current.name))
+    func checkIn(code: String) async throws {
+        struct Body: Encodable { var device: String; var code: String }
+        try await post("api/ipad", Body(device: await UIDevice.current.name, code: code))
     }
 
-    @MainActor func sendToStage(_ s: NoteSession) async throws {
+    @MainActor func sendToStage(_ s: NoteSession, code: String = "") async throws {
         // `asked`: the parts a question was written for, so the evaluation can tell "asked, not written down" from "never asked"
-        struct Body: Encodable { var session, `case`, submitted_at: String; var fields: [String: String]; var asked: [String]; var image: String? }
+        struct Body: Encodable { var session, `case`, submitted_at: String; var fields: [String: String]; var asked: [String]; var code: String; var image: String? }
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime, .withDashSeparatorInDate]
         let png = NotesPage.png(s)
         let body = Body(session: iso.string(from: s.created).replacingOccurrences(of: ":", with: "-"),
                         case: s.problem == .chestPain ? "miller" : "migraine",
                         submitted_at: iso.string(from: .now), fields: Self.teamFields(s),
-                        asked: Array(Set(s.questions.compactMap(\.field))).sorted(),
+                        asked: Array(Set(s.questions.compactMap(\.field))).sorted(), code: code,
                         image: png.map { "data:image/png;base64," + $0.base64EncodedString() })
         try await post("api/anamnesis", body)
     }

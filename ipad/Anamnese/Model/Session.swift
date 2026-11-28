@@ -178,6 +178,17 @@ final class Store {
     var examiner = UserDefaults.standard.string(forKey: "examiner") ?? "" {
         didSet { UserDefaults.standard.set(examiner, forKey: "examiner") }
     }
+    /// The practice session on the website this iPad has joined (4 digits); sent with every check-in and Submit.
+    var sessionCode = UserDefaults.standard.string(forKey: "sessionCode") ?? "" {
+        didSet { UserDefaults.standard.set(sessionCode, forKey: "sessionCode") }
+    }
+
+    /// ami://join?server=…&code=… from the website's QR code: remember both, the website then shows "joined".
+    func join(_ url: URL) {
+        guard url.scheme == "ami", let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return }
+        if let server = items.first(where: { $0.name == "server" })?.value, server.hasPrefix("http") { serverURL = server }
+        if let code = items.first(where: { $0.name == "code" })?.value, code.count == 4, code.allSatisfy(\.isNumber) { sessionCode = code }
+    }
 
     private let file = URL.documentsDirectory.appending(path: "sessions.json")
 
