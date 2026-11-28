@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMI · Pitch</title>
+<link rel="icon" type="image/png" href="../site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- The pitch: slides around the live website. Not linked from the website or the app.
+     → / Space / click: next · ← back · F full screen · Home: start. The iPad's slide buttons (headache case) do the same via /api/present. -->
+<style>
+  :root { --navy0:#020b30; --navy1:#061650; --line:#13296e; --dot:#2a4aa8; --mint:#19e6b0; --blue:#2a5bff;
+          --ink:#0b1430; --ink2:#6b7385; --hair:#e7e9ee; --soft:#b9c3e0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font: 18px/1.5 Inter, -apple-system, system-ui, sans-serif; letter-spacing: -.01em; -webkit-font-smoothing: antialiased;
+         background: radial-gradient(120% 90% at 85% 100%, var(--navy1) 0%, var(--navy0) 60%); color: #fff; cursor: default; }
+  .slide { position: absolute; inset: 0; display: grid; place-items: center; padding: 6vh 8vw; opacity: 0; pointer-events: none;
+           transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1); transform: translateY(14px); }
+  .slide.on { opacity: 1; transform: none; pointer-events: auto; }
+  /* the navy band's frame: thin lines with diamonds where they cross */
+  .frame { position: absolute; inset: 7vh 6vw; border: 1px solid var(--line); pointer-events: none; }
+  .frame::before, .frame::after { content: ""; position: absolute; width: 8px; height: 8px; background: var(--dot); transform: rotate(45deg); }
+  .frame::before { top: -5px; left: -5px; } .frame::after { bottom: -5px; right: -5px; }
+  .inner { position: relative; width: min(1180px, 100%); }
+  .kicker { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); font-weight: 600; margin-bottom: 22px; }
+  h1 { font-size: clamp(44px, 6.2vw, 96px); line-height: 1.02; font-weight: 600; letter-spacing: -.035em; }
+  h1 em, h2 em { font-style: normal; color: var(--mint); }
+  h2 { font-size: clamp(34px, 4vw, 60px); line-height: 1.08; font-weight: 600; letter-spacing: -.03em; }
+  .lead { margin-top: 26px; font-size: clamp(18px, 1.6vw, 24px); color: var(--soft); max-width: 760px; }
+  .src { margin-top: 34px; font-size: 14px; color: #7f8bb3; }
+  .big { font-size: clamp(120px, 17vw, 260px); font-weight: 700; letter-spacing: -.06em; line-height: .9; color: var(--mint); }
+  .row { display: grid; grid-template-columns: auto 1fr; gap: 6vw; align-items: center; }
+  .cards { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { border: 1px solid var(--line); border-radius: 18px; padding: 26px 26px 28px; background: rgba(255,255,255,.03); }
+  .card b { display: block; font-size: 22px; font-weight: 600; margin: 14px 0 8px; }
+  .card p { color: var(--soft); font-size: 16px; }
+  .card .ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: rgba(25,230,176,.12); color: var(--mint); font-size: 22px; }
+  .pills { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--soft); font-size: 16px; }
+  .pill.on { border-color: var(--mint); color: var(--mint); }
+  .ami { display: grid; grid-template-columns: 1fr 1.1fr; gap: 6vw; align-items: center; }
+  .ami img { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 20px 60px rgba(0,0,0,.35); margin-bottom: 26px; background: #fff; }
+  .list { list-style: none; display: grid; gap: 16px; }
+  .list li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; font-size: 20px; }
+  .list li span { color: var(--mint); font-weight: 600; }
+  .list li small { display: block; color: var(--soft); font-size: 16px; }
+
+  /* the live website */
+  #live { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .6s ease; background: #fff; }
+  #live.on { opacity: 1; pointer-events: auto; }
+  #live iframe { width: 100%; height: 100%; border: 0; display: block; }
+  /* what Emma heard, so everyone sees the voice being processed */
+  #heard { position: absolute; left: 50%; bottom: 28px; transform: translate(-50%, 20px); max-width: min(900px, 86vw); padding: 12px 20px 12px 16px;
+           border-radius: 16px; background: rgba(2,11,48,.86); color: #fff; font-size: 18px; display: flex; gap: 12px; align-items: center;
+           opacity: 0; transition: opacity .3s, transform .3s; backdrop-filter: blur(8px); pointer-events: none; }
+  #heard.on { opacity: 1; transform: translate(-50%, 0); }
+  #heard i { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); flex: none; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
+  /* a caption over the live site (self-check) */
+  #cap { position: absolute; bottom: 24px; left: 24px; transform: translateY(10px); padding: 10px 18px; border-radius: 999px; background: var(--navy0);
+         color: #fff; font-size: 16px; opacity: 0; transition: .35s; pointer-events: none; white-space: nowrap; }
+  #cap.on { opacity: 1; transform: none; }
+  #cap b { color: var(--mint); font-weight: 600; }
+
+  .dots { position: fixed; right: 26px; bottom: 22px; display: flex; gap: 6px; z-index: 5; }
+  .dots i { width: 7px; height: 7px; border-radius: 4px; background: #ffffff40; transition: .3s; }
+  .dots i.on { width: 22px; background: var(--mint); }
+  body.lit .dots i { background: #0b143026; } body.lit .dots i.on { background: var(--blue); }
+  @media (prefers-reduced-motion: reduce) { .slide, #live, #heard, #cap { transition: none; } #heard i { animation: none; } }
+</style>
+</head>
+<body>
+
+<section class="slide" data-k="title">
+  <div class="frame"></div>
+  <div class="inner">
+    <p class="kicker">AMI · Virtual Interview Patient</p>
+    <h1>Take the history.<br><em>Get it scored.</em></h1>
+    <p class="lead">A patient who only tells you what you ask, your notes on the iPad, and a senior who goes through every part with you.</p>
+  </div>
+</section>
+
+<section class="slide" data-k="why">
+  <div class="frame"></div>
+  <div class="inner row">
+    <div class="big">83%</div>
+    <div>
+      <p class="kicker">Why it matters</p>
+      <h2>of diagnoses are made from the <em>history</em> alone.</h2>
+      <p class="lead">Examination added the answer in 7 more patients, lab tests in another 7. The conversation decides. Yet students practise it rarely: on actors, on each other, with no one scoring what they missed.</p>
+      <p class="src">Hampton JR et al. Relative contributions of history-taking, physical examination, and laboratory investigation to diagnosis and management of medical outpatients. BMJ 1975;2:486–489 (66 of 80 new patients).</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-k="what">
+  <div class="frame"></div>
+  <div class="inner">
+    <p class="kicker">What we built</p>
+    <h2>A real conversation, a real note, <em>real feedback</em>.</h2>
+    <div class="cards">
+      <div class="card"><div class="ic">◉</div><b>Emma, the patient</b><p>Speaks, listens and shows her symptoms: she shields her eyes from the light, holds her temple, feels sick. She only tells what you ask.</p></div>
+      <div class="card"><div class="ic">✎</div><b>AMI on the iPad</b><p>You write the history as on the ward: in the German Anamnesebogen or the international format, by hand, by voice or typed.</p></div>
+      <div class="card"><div class="ic">✓</div><b>The senior's review</b><p>Did you look, ask, write it down, think ahead, meet her fear? Scored against the case, part by part.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-k="selfcheck-intro">
+  <div class="frame"></div>
+  <div class="inner">
+    <p class="kicker">And we check the patient, too</p>
+    <h2>Fast enough, in character,<br><em>nothing made up</em>.</h2>
+    <div class="pills"><span class="pill on">Speed · reply under 1.2 s</span><span class="pill on">Character · irritable → afraid → relieved</span><span class="pill on">Consistency · 0 invented, 0 contradicted</span><span class="pill">Realism · against AgentClinic</span></div>
+  </div>
+</section>
+
+<section class="slide" data-k="ami">
+  <div class="frame"></div>
+  <div class="inner ami">
+    <div>
+      <img src="../site/ami-cap.png" alt="">
+      <p class="kicker">The extra app</p>
+      <h2>AMI: <em>everything we built</em> runs through it.</h2>
+    </div>
+    <ul class="list">
+      <li><span>1</span><div>Joins the session<small>QR code or 4-digit code from the website</small></div></li>
+      <li><span>2</span><div>Notes in the clinic's format<small>Anamnesebogen or international history, parts picked per case</small></div></li>
+      <li><span>3</span><div>Pen, voice and handwriting<small>Apple Pencil, on-device speech, pain marked on the body</small></div></li>
+      <li><span>4</span><div>One tap to Submit<small>The website scores the notes and the conversation together</small></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-k="end">
+  <div class="frame"></div>
+  <div class="inner">
+    <p class="kicker">AMI</p>
+    <h1>Practise the 83%<br><em>before you meet the patient.</em></h1>
+    <p class="lead">Thank you.</p>
+  </div>
+</section>
+
+<div id="live"><iframe id="site" src="../site/index.html#case" allow="microphone; autoplay; fullscreen" title="The AMI website"></iframe>
+  <div id="cap"></div>
+  <div id="heard"><i></i><span id="heardTxt"></span></div>
+</div>
+<div class="dots" id="dots"></div>
+
+<script>
+// Beats: each click goes one step. Slides, then the live website in its real steps, then slides again.
+const $ = (id) => document.getElementById(id);
+const S = (k) => document.querySelector(`.slide[data-k="${k}"]`);
+const site = () => $("site").contentWindow;
+const run = (code) => { try { return site().eval(code); } catch (e) { console.warn("site:", e); } };
+const click = (id) => { try { site().document.getElementById(id)?.click(); } catch (e) {} };
+let heardTimer = null;
+
+function live(on) { $("live").classList.toggle("on", on); document.body.classList.toggle("lit", on); }
+function cap(html) { $("cap").innerHTML = html || ""; $("cap").classList.toggle("on", !!html); }
+function heard(on) {
+  clearInterval(heardTimer); $("heard").classList.remove("on");
+  if (!on) return;
+  heardTimer = setInterval(() => {   // mirror the website's "Heard:" line while the conversation runs
+    let t = ""; try { t = site().document.getElementById("heardText")?.textContent.trim() || ""; } catch (e) {}
+    $("heardTxt").textContent = t.replace(/^Heard:\s*/i, "");
+    $("heard").classList.toggle("on", !!t);
+  }, 250);
+}
+
+const BEATS = [
+  { slide: "title" },
+  { slide: "why" },
+  { slide: "what" },
+  { live: () => run("go('case')"), cap: "The website · pick the case" },
+  { live: () => run("IPAD.skip = true; go('interview')"), cap: "The interview" },
+  { live: () => { click("startConvo"); click("full"); }, voice: true },                 // mic on, Emma full screen: talk until the next click
+  { live: () => { run("focusMode(false)"); run("go(SUB ? 'result' : 'evaluating')"); }, cap: "Notes from the iPad → the senior's review" },
+  { slide: "selfcheck-intro" },
+  { live: () => { run("go('dashboard')"); setTimeout(() => { try { site().document.getElementById("dash-model")?.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 400); },
+    cap: "<b>New</b> · the patient model checks itself" },
+  { slide: "ami" },
+  { slide: "end" },
+];
+let at = -1;
+function show(i) {
+  i = Math.max(0, Math.min(BEATS.length - 1, i)); if (i === at) return;
+  at = i; const b = BEATS[i];
+  document.querySelectorAll(".slide").forEach((s) => s.classList.toggle("on", !b.live && s.dataset.k === b.slide));
+  live(!!b.live); cap(b.cap); heard(!!b.voice);
+  if (b.live) b.live();
+  $("dots").innerHTML = BEATS.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("");
+}
+const next = () => show(at + 1), back = () => show(at - 1);
+
+document.addEventListener("keydown", (e) => {
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); next(); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); back(); }
+  if (e.key === "Home") show(0);
+  if (e.key === "f" || e.key === "F") document.documentElement.requestFullscreen?.().catch(() => {});
+});
+document.addEventListener("click", (e) => { if (!$("live").classList.contains("on")) next(); });
+
+// Remote: the iPad's slide buttons (and anyone else) POST /api/present; we follow every press since the page opened.
+let seen = null;
+async function poll() {
+  try {
+    const r = await (await fetch("/api/present", { cache: "no-store" })).json();
+    if (seen === null) seen = r.seq;
+    else if (r.seq !== seen) { seen = r.seq; if (r.cmd === "next") next(); else if (r.cmd === "back") back(); else if (r.cmd === "home") show(0); }
+  } catch (e) {}
+  setTimeout(poll, 300);
+}
+// The site inside listens for keys too; forward the presenter keys from it so focus inside the iframe does not trap them.
+$("site").addEventListener("load", () => {
+  try { site().document.addEventListener("keydown", (e) => { const clicker = ["PageDown", "PageUp"].includes(e.key), arrow = ["ArrowRight", "ArrowLeft"].includes(e.key) && e.altKey;   // clickers send PageDown/Up
+      if ((clicker || arrow) && e.target.tagName !== "INPUT") { e.preventDefault(); e.key === "PageUp" || e.key === "ArrowLeft" ? back() : next(); } }); } catch (e) {}
+});
+show(0); poll();
+</script>
+</body>
+</html>

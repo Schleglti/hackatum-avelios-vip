@@ -37,6 +37,7 @@ SERVED = ("/web/", "/demo/", "/frontend/")  # frontend/: the avatar page the web
 MAX_BYTES = 15 * 1024 * 1024
 MODE = "demo" if "--demo" in sys.argv else "live"   # the website and the iPad ask for it (GET /api/mode, check-in reply)
 _offscript = None
+PRESENT = {"seq": 0, "cmd": None}   # presentation remote; seq counts presses so a page that polls never misses one
 
 
 def offscript(body):
@@ -81,6 +82,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path == "/api/present":  # the presentation polls this: how many next/back presses so far (laptop or iPad)
+            self.reply(200, PRESENT)
+            return
         if path == "/api/mode":
             self.reply(200, {"mode": MODE})
             return
@@ -100,6 +104,16 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         global MODE
         path = self.path.split("?")[0]
+        if path == "/api/present":  # presentation remote: {"cmd": "next" | "back" | "home"} from the iPad or the slides page
+            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                cmd = json.loads(self.rfile.read(n) or b"{}").get("cmd") if 0 <= n <= 1024 else None
+            except Exception:
+                cmd = None
+            if cmd in ("next", "back", "home"):
+                PRESENT.update(seq=PRESENT["seq"] + 1, cmd=cmd)
+            self.reply(200, PRESENT)
+            return
         if path == "/api/reset":
             for f in (SUB, IMG, os.path.join(DATA, "score_live.json")):
                 if os.path.exists(f):
