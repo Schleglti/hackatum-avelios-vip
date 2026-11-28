@@ -20,6 +20,7 @@
 		78C8F3B57B735A952AAA93A0 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45673F9E5A61ECE36064B4A9 /* Theme.swift */; };
 		7996E1A0B88445F0391ED7AE /* StartViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE29A86EAD6BB4F1CA6DD02 /* StartViews.swift */; };
 		829FA1879F40B1E539B11BFE /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89C23CA5DB096132B9247AF /* AppSettings.swift */; };
+		85D36FA120EC2D3970016877 /* Export.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F92DC245CF7B4F7085108E6 /* Export.swift */; };
 		988F327903E23C1649D47CC3 /* AnamneseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4726A88D3DE04EFD9E27EB3B /* AnamneseApp.swift */; };
 		9B217DF1818246DC43C86246 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A036900A2677598937EBA5E /* APIClient.swift */; };
 		A737462BE8E9E15B179CFDA7 /* NotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A6E178C90E4EF5D6930774 /* NotesView.swift */; };
@@ -32,6 +33,7 @@
 /* Begin PBXFileReference section */
 		09EE3CE096C0F6FC94C8B20B /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
 		0ACAF2A4ECE3147BEA23D09F /* EvaluationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvaluationViews.swift; sourceTree = "<group>"; };
+		0F92DC245CF7B4F7085108E6 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
 		3BD77DAE9041A067ABB2404C /* HomemadeApple-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "HomemadeApple-Regular.ttf"; sourceTree = "<group>"; };
 		45673F9E5A61ECE36064B4A9 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		4726A88D3DE04EFD9E27EB3B /* AnamneseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnamneseApp.swift; sourceTree = "<group>"; };
@@ -61,6 +63,7 @@
 				734A200DDA8795C1C2A4998A /* BodyMapField.swift */,
 				D53F37927932FFF76B399A56 /* DemoSubmitFlow.swift */,
 				0ACAF2A4ECE3147BEA23D09F /* EvaluationViews.swift */,
+				0F92DC245CF7B4F7085108E6 /* Export.swift */,
 				A5A6E178C90E4EF5D6930774 /* NotesView.swift */,
 				FB0B5D625E4FA8EF80A24EF2 /* ScorecardView.swift */,
 				EAE29A86EAD6BB4F1CA6DD02 /* StartViews.swift */,
@@ -245,6 +248,7 @@
 				45874E537B7BFCFEDAC9A387 /* DemoSubmitFlow.swift in Sources */,
 				2BC35A62D8D1EBCB78883AB4 /* Dictation.swift in Sources */,
 				00717514A60EE4593EE320A8 /* EvaluationViews.swift in Sources */,
+				85D36FA120EC2D3970016877 /* Export.swift in Sources */,
 				C19C8BA723F970897089DF1B /* Handwriting.swift in Sources */,
 				A737462BE8E9E15B179CFDA7 /* NotesView.swift in Sources */,
 				D5C7CC1EBB362CC45A4981A3 /* Samples.swift in Sources */,

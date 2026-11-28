@@ -273,6 +273,7 @@ struct EvaluationsView: View {
             HStack(alignment: .firstTextBaseline) {
                 PageTitle(title: s.patientLabel, subtitle: s.templates.map(\.title).joined(separator: " + "))
                 Spacer()
+                ShareMenu(session: s).buttonStyle(.glass)
                 if s.isSample != true {
                     Button { Task { await fetch(s) } } label: {
                         Label(loading ? tr("Lädt …", "Loading …") : tr("Auswertung abrufen", "Fetch evaluation"), systemImage: "arrow.down.circle")

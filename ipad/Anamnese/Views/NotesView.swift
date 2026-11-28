@@ -72,6 +72,8 @@ struct NotesView: View {
                 Text(session.wrappedValue.templates.map(\.title).joined(separator: " + ")).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
+            ShareMenu(session: session.wrappedValue)
+                .buttonStyle(.glass)
             Button {
                 if session.wrappedValue.isDemo == true {
                     demoSubmitting = true
@@ -288,6 +290,22 @@ struct FieldEditor: View {
         Binding(get: { session.values[field.id] ?? "" }, set: { session.values[field.id] = $0 })
     }
 
+    /// What you noted for this field during the interview, not yet in the write-up: tap to take it over.
+    @ViewBuilder private var fromNotes: some View {
+        let notes = session.questions.filter { $0.note == field.id && !$0.answer.isEmpty && !text.wrappedValue.localizedCaseInsensitiveContains($0.answer) }.map(\.answer)
+        if !notes.isEmpty {
+            Button {
+                text.wrappedValue = ([text.wrappedValue] + notes).filter { !$0.isEmpty }.joined(separator: ", ")
+            } label: {
+                Label(tr("Aus deinen Notizen: ", "From your notes: ") + notes.joined(separator: ", "), systemImage: "arrow.down.doc")
+                    .font(.subheadline).foregroundStyle(Theme.med)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Theme.med.opacity(0.1), in: .capsule)
+            }
+            .buttonStyle(.borderless)
+        }
+    }
+
     private var drawing: Binding<Data?> {
         Binding(get: { session.drawings?[field.id] }, set: { d in
             var all = session.drawings ?? [:]
@@ -299,6 +317,7 @@ struct FieldEditor: View {
     var body: some View {
         switch field.kind {
         case .line:
+            VStack(alignment: .trailing, spacing: 6) {
             HStack(spacing: 10) {
                 Text(field.label).foregroundStyle(Theme.ink)
                 // Writing with the Apple Pencil straight into the field turns it into text (Scribble).
@@ -308,6 +327,8 @@ struct FieldEditor: View {
                     .focused($focused)
                     .onChange(of: focused) { _, f in typeDemoNote(f) }
                 accessories
+            }
+            fromNotes
             }
             if pen { pad }
         case .text:
@@ -321,6 +342,7 @@ struct FieldEditor: View {
                     .lineLimit(3...14)
                     .focused($focused)
                     .onChange(of: focused) { _, f in typeDemoNote(f) }
+                fromNotes
             }
             .padding(.vertical, 2)
             if pen { pad }

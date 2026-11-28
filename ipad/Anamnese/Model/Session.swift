@@ -99,25 +99,27 @@ struct AskedQuestion: Identifiable, Codable, Hashable {
     var asked = Date()
     /// The anamnesis field this question fills (`[[anamnesis]]` in the team's case file), for prewritten questions.
     var field: String?
+    /// The form field this answer feeds when the notes are written up afterwards (the "homework").
+    var note: String?
 }
 
 /// Questions a good student writes down before the interview. Picking the case puts them on the page, typed;
 /// the answers are then noted by hand during the conversation.
 enum QuestionTemplate {
     static func questions(for problem: Leitproblem?) -> [AskedQuestion] {
-        let list: [(String, String, String)] = switch problem {
+        let list: [(String, String, String, String)] = switch problem {
         case .headache, .migraine: [
-            (tr("Was führt Sie heute zu uns?", "What brings you in today?"), "", "chief_complaint"),
-            (tr("Ist vor den Kopfschmerzen etwas passiert?", "Did anything happen before the headache?"), "", "aura"),
-            (tr("Stören Licht oder Geräusche?", "Does light or noise bother you?"), "", "accompanying_symptoms"),
-            (tr("Ist Ihnen übel, mussten Sie erbrechen?", "Any nausea or vomiting?"), "", "accompanying_symptoms"),
-            (tr("Nehmen Sie Medikamente?", "Do you take any medication?"), "", "medication"),
-            (tr("Rauchen Sie?", "Do you smoke?"), "", "smoking"),
-            (tr("Verhüten Sie, z. B. mit der Pille?", "Do you use contraception, the pill?"), "", "contraception"),
+            (tr("Was führt Sie heute zu uns?", "What brings you in today?"), "", "chief_complaint", "leitsymptom"),
+            (tr("Ist vor den Kopfschmerzen etwas passiert?", "Did anything happen before the headache?"), "", "aura", "ks_aura"),
+            (tr("Stören Licht oder Geräusche?", "Does light or noise bother you?"), "", "accompanying_symptoms", "ks_begleit"),
+            (tr("Ist Ihnen übel, mussten Sie erbrechen?", "Any nausea or vomiting?"), "", "accompanying_symptoms", "ks_begleit"),
+            (tr("Nehmen Sie Medikamente?", "Do you take any medication?"), "", "medication", "ks_akutmedikation"),
+            (tr("Rauchen Sie?", "Do you smoke?"), "", "smoking", "nikotin"),
+            (tr("Verhüten Sie, z. B. mit der Pille?", "Do you use contraception, the pill?"), "", "contraception", "verhuetung"),
         ]
         default: []
         }
-        return list.map { AskedQuestion(question: $0.0, answer: $0.1, field: $0.2) }
+        return list.map { AskedQuestion(question: $0.0, answer: $0.1, field: $0.2, note: $0.3) }
     }
 }
 
