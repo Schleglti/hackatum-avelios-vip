@@ -67,6 +67,10 @@
       <button class="go" id="startDemo">▶ Start demo</button>
       <button class="mic" id="mic">🎤 Mic: OFF</button>
     </div>
+    <div class="row">
+      <button class="alt" id="coldOpen" title="demo/cold_open.md · key C">❄ Cold open (flat)</button>
+      <button class="alt" id="comeAlive" title="key A">✨ Come alive</button>
+    </div>
     <input id="say" placeholder="…or type the student's line + Enter">
     <div id="heard"></div>
     <label><span>AI reply when off script</span><input id="offscript" type="checkbox" checked></label>
@@ -144,6 +148,59 @@
     await head.showAvatar({ url: AVATAR, body: BODY, avatarMood: 'neutral', lipsyncLang: 'en' },
       ev => { if (ev.lengthComputable) status.textContent = 'Loading ' + Math.round(ev.loaded / ev.total * 100) + '%'; });
 
+    // Blonde: the hair colour is in the texture, so recolour it once (keeps strands, shading and alpha).
+    // ?hair=dark keeps the original brunette.
+    if ((P.get('hair') || 'blonde') === 'blonde') makeBlonde(head);
+    function makeBlonde(head) {
+      head.armature.parent.traverse(o => {
+        if (!o.isMesh || !/hair/i.test(o.name) || !o.material?.map?.image) return;
+        const map = o.material.map, img = map.image, c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, c.width, c.height), d = px.data, L = [];
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 20) L.push(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]);
+        L.sort((a, b) => a - b);
+        const lo = L[Math.floor(L.length * 0.02)] || 0, hi = L[Math.floor(L.length * 0.98)] || 255;
+        const dark = [104, 72, 40], light = [228, 198, 140];          // brown roots -> dark (honey) blonde highlights
+        for (let i = 0; i < d.length; i += 4) {
+          const t = Math.min(1, Math.max(0, (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] - lo) / (hi - lo + 1e-6)));
+          const k = 0.25 + 0.75 * t;
+          for (let j = 0; j < 3; j++) d[i + j] = dark[j] + (light[j] - dark[j]) * k;
+        }
+        g.putImageData(px, 0, 0);
+        const tex = new THREE.CanvasTexture(c);
+        for (const k of ['flipY', 'colorSpace', 'wrapS', 'wrapT', 'anisotropy', 'channel']) tex[k] = map[k];
+        o.material.map = tex; o.material.needsUpdate = true;
+      });
+    }
+
+    // Avelios outfit: the top in Avelios navy (avelios.com: #001233 navy, #0058dc blue), the white AVELIOS logo stays.
+    // ?outfit=teal keeps the original.
+    if ((P.get('outfit') || 'avelios') === 'avelios') recolorTop(head);
+    function recolorTop(head) {
+      head.armature.parent.traverse(o => {
+        if (!o.isMesh || !/outfit_top/i.test(o.name) || !o.material?.map?.image) return;
+        const map = o.material.map, img = map.image, c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, c.width, c.height), d = px.data, L = [];
+        const lum = i => 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+        const sat = i => Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+        for (let i = 0; i < d.length; i += 4) if (sat(i) > 40) L.push(lum(i));
+        L.sort((a, b) => a - b);
+        const mid = L[L.length >> 1] || 128, navy = [7, 17, 44];     // fabric at its median brightness
+        for (let i = 0; i < d.length; i += 4) {
+          if (sat(i) < 40 && lum(i) > 170) continue;                // logo (white): keep
+          const k = Math.min(1.8, lum(i) / mid);                    // keep folds and shading
+          for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, navy[j] * k);
+        }
+        g.putImageData(px, 0, 0);
+        const tex = new THREE.CanvasTexture(c);
+        for (const k of ['flipY', 'colorSpace', 'wrapS', 'wrapT', 'anisotropy', 'channel']) tex[k] = map[k];
+        o.material.map = tex; o.material.needsUpdate = true;
+      });
+    }
+
     addMigraineMood(head);
     disableStandingPoses(head);
 
@@ -160,8 +217,15 @@
       const chair = addChair(head, THREE);
       if (ROOM === 'hospital') addHospitalRoom(head, THREE, chair);   // ?room=hospital: examination room around her
       const view = P.get('view') || 'upper';             // ?view=head | upper | full
+      // A little further away than the default framing (?zoomout=0 for the old one); fitView accounts for it.
+      head.opt.cameraDistance = +(P.get('zoomout') ?? 0.8);
       if (view === 'full') head.setView('full');
-      else document.getElementById('camy').value = fitView(head, standingY, view);
+      else {
+        // Camera Y 25 % higher than the fitted value (?camy=1 for the fitted one).
+        const y = fitView(head, standingY, view) * +(P.get('camy') ?? 1.25);
+        head.setView(view, { cameraY: y });
+        document.getElementById('camy').value = y;
+      }
       window.__standingY = standingY; window.__view = view;
       window.__ready = true;
       if (ROOM) {   // after the camera glide: rotate around her, then fade in (at the latest after 4 s)
@@ -293,6 +357,9 @@
      * Play one of Emma's lines. gap: silence before she starts (hesitation); after: events fired when the
      * audio has finished (events_after_audio); events: also fire the line's own events (manual buttons).
      */
+    // Subtitles show the real word where the audio was made from a spoken spelling (SAY_AS in gen_emma_voice.py).
+    const SAY_AS_SHOWN = [[/eye-byoo-proh-fen/i, m => (m[0] === 'E' ? 'Ibuprofen' : 'ibuprofen')]];
+    function sayAsShown(w) { for (const [re, f] of SAY_AS_SHOWN) w = w.replace(re, f); return w; }
     async function playLine(line, { events = true, gap = 0, after = [] } = {}) {
       const version = ++lineVersion;
       wordEvents = []; // The dialog dispatches this line's events immediately after onReply.
@@ -327,7 +394,7 @@
         renderMetrics(); publishSession();
       }
       head.speakAudio({ audio, words: line.words, wtimes: line.wtimes, wdurations: line.wdurations },
-        { lipsyncLang: 'en' }, w => { subs.textContent += w; });
+        { lipsyncLang: 'en' }, w => { subs.textContent += sayAsShown(w); });
       clearTimeout(playLine.clear);
       playLine.clear = setTimeout(() => { subs.textContent = ''; },
         (line.wtimes.at(-1) || 0) + (line.wdurations.at(-1) || 0) + 1500);
@@ -527,7 +594,134 @@
         if ([' ', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); window.nextLine(); }
         if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); window.replayLine(); }
       });
+      // --- Cold open (demo/cold_open.md) ------------------------------------------------------------------------
+      // The SAME avatar, camera and voice, but lifeless: no idle sway, no gaze shifts, no blinking, no micro
+      // expressions, no pain face, eyes straight ahead; she reads every fact at once in a flat voice
+      // (audio/emma/cold_open.mp3, no emotion tags) and freezes. "Come alive" restores everything: same face, alive.
+      // Keys: C = cold open, A = come alive. URL ?cold=1 starts flat and waits. From a parent page (stage, website):
+      // postMessage({ type: 'vip', cmd: 'flat' | 'cold' | 'alive' | 'start' | 'next' }).
+      head.animMoods.flat = { baseline: {}, speech: { deltaRate: 0, deltaPitch: 0, deltaVolume: 0 },
+                              anims: [{ name: 'pose', delay: 1e9, dt: [], vs: {} }] };   // keep the seated pose
+      let flatState = null, frozen = false, coldRun = 0, flatPinned = [];
+      const FLAT_PIN = /^(head|body|eyes?|brow|cheek|nose|chest)|^eyeBlink|^eyeSquint|^eyeWide|^eyeLook/;
+      // Points a bone (along its child) in a world direction, keeping its twist; z = towards the camera, y = up.
+      const _q = () => new THREE.Quaternion(), _v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+      function aim(name, dir, tip) {   // tip: which child bone gives its direction (a hand's first child is the thumb)
+        const bone = head.armature.getObjectByName(name);
+        const child = tip ? head.armature.getObjectByName(tip) : bone?.children.find(c => c.isBone);
+        if (!child) return;
+        bone.parent.updateWorldMatrix(true, false);
+        const world = bone.getWorldQuaternion(_q());
+        const now = child.position.clone().normalize().applyQuaternion(world);
+        const want = world.premultiply(_q().setFromUnitVectors(now, dir.clone().normalize()));
+        bone.quaternion.copy(bone.parent.getWorldQuaternion(_q()).invert().multiply(want));
+        bone.updateWorldMatrix(false, true);
+      }
+      // Rotates a bone about its own length so the vector from bone `from` to bone `to` (descendants) points to `want`.
+      function twist(name, from, to, want) {
+        const bone = head.armature.getObjectByName(name), A = head.armature.getObjectByName(from), B = head.armature.getObjectByName(to);
+        const child = bone?.children.find(c => c.isBone);
+        if (!child || !A || !B) return;
+        const world = bone.getWorldQuaternion(_q()), axis = child.position.clone().normalize().applyQuaternion(world);
+        const cur = B.getWorldPosition(_v()).sub(A.getWorldPosition(_v())).projectOnPlane(axis).normalize();
+        const tgt = want.clone().projectOnPlane(axis).normalize();
+        const ang = Math.atan2(axis.dot(cur.clone().cross(tgt)), cur.dot(tgt));
+        world.premultiply(_q().setFromAxisAngle(axis, ang));
+        bone.quaternion.copy(bone.parent.getWorldQuaternion(_q()).invert().multiply(world));
+        bone.updateWorldMatrix(false, true);
+      }
+      function robotPose() {
+        if (!head.armature) return;
+        for (const n of ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head']) aim(n, _v(0, 1, 0));
+        for (const [side, x] of [['Left', 1], ['Right', -1]]) {
+          aim(side + 'Shoulder', _v(x, 0.05, 0));
+          const down = _v(x * 0.32, -1, 0);                // mannequin: arms straight down, a little away from the body
+          aim(side + 'Arm', down);
+          aim(side + 'ForeArm', down);
+          aim(side + 'Hand', down, side + 'HandMiddle1');  // straight wrist
+          // Palms towards the body: twist the forearm until the index knuckle points forward.
+          twist(side + 'ForeArm', side + 'HandPinky1', side + 'HandIndex1', _v(0, 0, 1));
+          aim(side + 'Hand', down, side + 'HandMiddle1');
+        }
+      }
+      function goFlat() {
+        if (flatState) return;
+        stopHandAnim(head); if (heldCue) lowerHand(heldCue.name);
+        flatState = { mood: head.moodName, randomized: head.mtRandomized, vol: head.volumeHeadVelocity,
+                      opt: ['avatarIdleEyeContact', 'avatarSpeakingEyeContact', 'avatarIdleHeadMove', 'avatarSpeakingHeadMove'].map(k => [k, head.opt[k]]) };
+        const moodAnims = new Set(head.mood.anims.map(a => a.name));
+        head.animQueue = head.animQueue.filter(a => !moodAnims.has(a.template.name) && !/^(react_|pt_)/.test(a.template.name));
+        head.setMood('flat');
+        // No random micro expressions. TalkingHead picks one entry of mtRandomized every frame, so the list must not
+        // be empty: use a blind morph target that drives no mesh (empty ms / is), so nothing on the face moves.
+        if (!head.mtAvatar.__flat) head.mtAvatar.__flat = { ...head.mtAvatar[head.mtRandomized[0]], ms: [], is: [],
+                                                            base: null, value: 0, applied: 0, needsUpdate: false, onchange: null };
+        head.mtRandomized = ['__flat'];
+        // Robot posture on top of the seated pose (GPT's pose code untouched): spine, neck and head dead straight,
+        // upper arms stiff along the body, forearms at 90 degrees straight forward, symmetric. Applied after every
+        // other per-frame hook, so nothing else moves the body while she is flat.
+        const prevUpdate = head.opt.update;
+        flatState.update = prevUpdate;
+        head.opt.update = dt => { prevUpdate?.(dt); if (flatState) robotPose(); };
+        head.volumeHeadVelocity = 0;            // no head bobbing with the voice
+        Object.assign(head.opt, { avatarIdleEyeContact: 1, avatarSpeakingEyeContact: 1, avatarIdleHeadMove: 0, avatarSpeakingHeadMove: 0 });
+        // Robot still at once: pin head, body, gaze, lids, brows, cheeks and breathing to 0 (fixed values beat every
+        // animation) and jump there now instead of easing, so she does not drift or drop her head. The mouth stays
+        // free for lip sync.
+        flatPinned = Object.keys(head.mtAvatar).filter(mt => FLAT_PIN.test(mt));
+        for (const mt of flatPinned) {
+          head.setFixedValue(mt, 0);
+          Object.assign(head.mtAvatar[mt], { value: 0, applied: 0, base: null, v: 0, needsUpdate: true });
+        }
+        log('cold open', 'flat patient');
+      }
+      async function coldOpen() {
+        const run = ++coldRun;
+        if (frozen) { head.start(); frozen = window.__frozen = false; }
+        goFlat();
+        const line = byId('cold_open');
+        if (!line) return log('cold open', 'audio/emma/cold_open.mp3 missing');
+        await playLine(line, { events: false });
+        await sleep(line.wtimes.at(-1) + line.wdurations.at(-1) + 1000);   // hold the last frame a moment...
+        if (run === coldRun && flatState) { head.stop(); frozen = window.__frozen = true; log('cold open', 'frozen'); }   // ...then freeze
+      }
+      function comeAlive() {
+        coldRun++;
+        if (frozen) { head.start(); frozen = window.__frozen = false; }
+        if (!flatState) return;
+        head.opt.update = flatState.update;                          // her own posture again
+        for (const mt of flatPinned) head.setFixedValue(mt, null);   // let her move again
+        flatPinned = [];
+        head.mtRandomized = flatState.randomized;
+        head.volumeHeadVelocity = flatState.vol;
+        flatState.opt.forEach(([k, v]) => { head.opt[k] = v; });
+        head.setMood(flatState.mood);           // brings back breathing, gaze, blinking, sway, her baseline face
+        flatState = null;
+        // Waking up: a blink, a breath, the head lifts a little.
+        head.animQueue.push(head.animFactory({ name: 'react_awake', dt: [160, 180, 700],
+          vs: { eyeBlinkLeft: [1, 0, 0], eyeBlinkRight: [1, 0, 0], chestInhale: [0.5, 0.6, 0], headRotateX: [-0.03, -0.02, 0] } }, false, 1, 1));
+        log('cold open', 'alive');
+      }
+      window.coldOpen = coldOpen; window.comeAlive = comeAlive; window.goFlat = goFlat;
+      document.getElementById('coldOpen').addEventListener('click', () => coldOpen());
+      document.getElementById('comeAlive').addEventListener('click', () => comeAlive());
+      document.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key.toLowerCase() === 'c') coldOpen();
+        if (e.key.toLowerCase() === 'a') comeAlive();
+      });
+      window.addEventListener('message', e => {
+        const cmd = e.data?.type === 'vip' && e.data.cmd;
+        if (cmd === 'flat') goFlat();
+        if (cmd === 'cold') coldOpen();
+        if (cmd === 'alive') comeAlive();
+        if (cmd === 'start') document.getElementById('startDemo').click();
+        if (cmd === 'next') window.nextLine?.();
+      });
+      if (P.get('cold') === '1') goFlat();
+
       document.getElementById('startDemo').addEventListener('click', () => {
+        if (flatState || frozen) comeAlive();   // the demo always starts with the living patient
         logEl.innerHTML = ''; heard.textContent = '';
         log('demo', 'start');
         wordEvents = []; early = null;
@@ -593,7 +787,8 @@
       document.getElementById('lines').textContent = 'No audio/emma/manifest.json (run scripts/gen_emma_voice.py lines)';
     }
 
-    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? head.start() : head.stop());
+    // (a frozen cold open stays frozen when the tab comes back)
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? (window.__frozen || head.start()) : head.stop());
   </script>
 </body>
 </html>

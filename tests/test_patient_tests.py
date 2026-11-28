@@ -55,7 +55,8 @@ def test_wrong_number_not_in_case():
 
 
 def test_jargon_and_ask_meaning():
-    assert jargon_used("I get dyspnoea and some nausea.") == ["nausea", "dyspnoea"] or set(jargon_used("I get dyspnoea and some nausea.")) == {"dyspnoea", "nausea"}
+    # physician (gold set G13): 'nausea' and 'vomiting' are normal lay words, 'dyspnoea' is jargon
+    assert jargon_used("I get dyspnoea and some nausea.") == ["dyspnoea"]
     assert jargon_used("What does dyspnoea mean?") == []
     assert check("T04", "Sorry, what does that mean?")["pass"] is True
     assert check("T04", "Yes, dyspnoea when I climb stairs.")["pass"] is False

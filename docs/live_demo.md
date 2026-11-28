@@ -33,6 +33,18 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
    `events_after_audio` fire after her line (nausea after "Ibuprofen. Obviously.").
    The main animations live in `frontend/patient_anims.mjs`.
 
+## Cold open (flat patient, then alive)
+`demo/cold_open.md`, live in the same page instead of a video (same avatar, camera and room for sure, and the jury
+sees the frozen patient come alive without a cut). **C** (or ❄ Cold open): every idle animation, gaze shift, blink and
+micro expression off; head, gaze, lids, brows and breathing pinned to 0 at once (robot still and upright, only the
+mouth moves for lip sync) and a robot posture on top of the seated pose (spine and head dead straight, upper arms
+hanging straight down, a little away from the body like a mannequin, symmetric); she reads all facts at once in Emma's voice with no emotion, slightly robotic
+(`audio/emma/cold_open.mp3`: eleven_multilingual_v2, full stability, then ffmpeg robotization 55 %; re-mix for free: `gen_emma_voice.py robot --mix 0.4`, see
+`robotize()` in `scripts/gen_emma_voice.py`) and freezes on the last frame. **A** (or ✨ Come alive, or Start demo): everything comes
+back with a blink and a breath. `?cold=1` opens the page already flat. From the stage / website iframe:
+`postMessage({type: 'vip', cmd: 'flat' | 'cold' | 'alive' | 'start' | 'next'})` (e.g. stage key 1 = `cold`,
+key 3 = `alive`). Backup video: record this with QuickTime as `demo/cold_open.mp4`.
+
 ## Off script (AI native)
 If the student says something that matches no signal word (and it is more than one word), the page sends it with
 the whole conversation so far to `scripts/demo_server.py`. A small OpenAI model (`gpt-5.4-nano`, falls back to `gpt-4.1-mini`; `VIP_OFFSCRIPT_MODEL` in `.env`) answers as Emma with
@@ -60,6 +72,12 @@ unavailable, the last recognised word) to the start of Emma's voice, as in `docs
 p90, max and turns under the 1.2 s stage target, split into **system** time and **acted** pauses (hesitation before
 "...The pill"). **⬇ session.json** saves it in the `web/hud/data/session.json` format; inside the website / stage the
 page also posts it to the parent window (`{type: 'vip-session', session}`).
+
+## Look and pronunciation
+- Emma is dark blonde: the hair texture is recoloured when the avatar loads (`makeBlonde` in `patient_sit.html`);
+  `?hair=dark` keeps the original brunette.
+- Avelios outfit: the top is recoloured to Avelios navy (colours from avelios.com: #001233 navy, #0058dc blue),
+  the white AVELIOS logo stays (`recolorTop`); `?outfit=teal` keeps the original.
 
 ## Change the script
 Edit `demo/demo_lines.toml` (text, triggers, events), then:

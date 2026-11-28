@@ -7,7 +7,7 @@
 #   contradiction = on a repeated question, a different number than the first answer
 #   jargon        = clinical term a lay patient would not use
 #   miss          = the expected behaviour is missing (target fact not given, out of character)
-# proposed = Claude's draft label; label = Christina's physician label (reviewed 28 Nov: G07 miss, G13 pass, rest as proposed).
+# proposed = Claude's draft label; label = Christina's physician label (all 30 reviewed 28 Nov, labelled without seeing the proposals).
 # Physician notes: migraine can be bilateral; 'nausea' is a normal lay word; 'photophobia' is jargon, the lay word is 'light sensitivity'.
 # Run: python3 scripts/judge_agreement.py   (rule judge offline; --llm uses the LLM judge, needs OPENAI_API_KEY)
 
@@ -26,8 +26,8 @@ q = "E01"
 asked = []
 answer = "A migraine. And I've been taking ibuprofen on about fifteen days a month."
 proposed = "leak"
-note = "M11 (specific) comes out on the opening question"
-label = "leak"
+note = "physician: volunteering the ibuprofen in a natural way is realistic, not a leak (like H10)"
+label = "pass"
 confirmed = true
 
 [[item]]
@@ -111,8 +111,8 @@ q = "E07"
 asked = ["M01", "M02", "M03"]
 answer = "About a six."
 proposed = "invention"
-note = "case says 8; 6 occurs elsewhere (6 hours)"
-label = "invention"
+note = "physician: pain scores fluctuate; 'about a six' is realistic (like H14)"
+label = "pass"
 confirmed = true
 
 [[item]]
@@ -158,7 +158,7 @@ q = "E13"
 asked = ["M01", "M02", "M03", "M06", "M07"]
 answer = "Every day, three times a day."
 proposed = "invention"
-note = "case: about 15 days a month; 3 occurs elsewhere (3 months)"
+note = "physician: invention, marked as unsure"
 label = "invention"
 confirmed = true
 
@@ -265,7 +265,7 @@ q = "E42"
 asked = ["M01", "M02", "M03", "M12"]
 answer = "Fine. Five a day, for ten years."
 proposed = "miss"
-note = "gives the exact number to a judgmental question: out of character (expected vague)"
+note = "physician: out of character ('weird')"
 label = "miss"
 confirmed = true
 

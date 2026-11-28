@@ -1,10 +1,12 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 17:54 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-28 19:31 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
 **One screen, no slide switching:** `web/hud/stage.html?app=<avatar app url>` shows the patient all the time; overlays slide over it (keys below). The PowerPoint deck is only a backup. Demo: `demo/demo_lines.toml` (step numbers below match that file).
+
+### Timeline
 
 | Part | Stage key | What the jury sees | Time |
 |---|---|---|---|
@@ -105,14 +107,16 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 | Is the demo scripted? | "The demo lines are pinned so it runs reliably here. The benchmark runs on the free conversation, and that's what the numbers show." |
 | Why not an actor? | "An actor can't be there for every student, at 11 pm, showing the same signs every time. And there are never enough of them." |
 44| Where do the facts come from? | "Every case is written by a physician: facts, what the patient reveals when, and the expected presentation." |
-| Hallucinations? | "Facts are released by our engine, not by the language model." |
+| Hallucinations? | "Every medical fact comes from the case file a physician wrote. In the demo the lines are scripted; for questions beyond the script, a language model backup answers from the case knowledge, and if the file has no answer, she says she's not sure, like a real patient, instead of inventing something." |
 | Is the iPad connected? | "Yes, the app sends the notes to the evaluation. On stage we show the prepared page so wifi can't break the demo." |
-| How do you know the judge is right? | "I labelled a gold set of 30 patient answers as a physician. The rule layer agrees with me on 79% of error versus no error; inventions need the language model judge, which we check against the same labels." |
-| What's next? | "A case editor for teachers: a new patient is one file, a new personality is six numbers." |
+| How do you know the scoring is right? | "Doctors write the rubric, a model scores. In a blind pilot I scored three history takings myself; the model, using my rubric, ranked them exactly like me and found every critical error. It has to quote its evidence first, so a score can't contradict its reasons." |
+| What's next? | "A case editor for teachers: a new patient is one file, a new personality a handful of traits." |
 
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
+| 2026-11-28 19:31 | Christina | Q&A: hallucinations (case file + backup says 'not sure'), scoring (physician rubric pilot instead of the 79% judge number), personality wording |
+| 2026-11-28 19:15 | Christina | Heading "Timeline" above the overview table |
 | 2026-11-28 17:54 | Christina | Why: "from the patient history"; demo intro: "A lawyer, frustrated by her headache. Let's look into the anamnesis. Watch out for her face and her gestures."; step 1 opens with "I hear you, but before we jump to conclusions" (answers her sinus theory) |
 | 2026-11-28 17:51 | Christina | New ending: Emma's moments (squint, temple, swallow, fear), "none of it was in the words", thin slices evidence (Ambady & Rosenthal 1992), callback "Until now, nobody taught them to look. Now Emma does." Replaces the surgeon's tone of voice study and the old closing line |
 | 2026-11-28 17:45 | Christina | Why opens with the number: "Eighty percent of diagnoses come from the history. As a doctor in neurology, I know: the history is the diagnosis." (no name intro) |

@@ -41,8 +41,17 @@ def numbers(text: str) -> set[float]:
     return out
 
 
+def stem(w: str) -> str:
+    """Crude stemming so 'smoke' / 'smokes' / 'smoking' / 'smoked' all become 'smok' (physician gold set G04)."""
+    for suf in ("ing", "ed", "s"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            w = w[: -len(suf)]
+            break
+    return w[:-1] if len(w) > 4 and w.endswith("e") else w
+
+
 def words(text: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z]{4,}", text.lower()) if w not in STOP and w not in NUMBER_WORDS}
+    return {stem(w) for w in re.findall(r"[a-z]{4,}", text.lower()) if w not in STOP and w not in NUMBER_WORDS}
 
 
 _DISTINCT: dict[tuple, dict[str, set[str]]] = {}
@@ -53,9 +62,23 @@ def signature(case: dict, fact: dict, persona: str) -> tuple[set[str], set[float
     it, minus words that also occur in another fact (those cannot tell facts apart)."""
     key = (id(case), persona)
     if key not in _DISTINCT:
-        raw = {f["id"]: words(f["fact"]) | words(re.sub(r"\(.*?\)", "", f["lay"].get(persona, ""))) for f in case["facts"]}
-        _DISTINCT[key] = {i: w - set().union(*(o for j, o in raw.items() if j != i)) for i, w in raw.items()}
+        # distinctive = the fact's own medical words not in any other fact, plus the persona's words not used anywhere else;
+        # judged against the medical facts, so 'ibuprofen' in Emma's wording of another fact does not hide it (gold set G05)
+        fact_w = {f["id"]: words(f["fact"]) for f in case["facts"]}
+        lay_w = {f["id"]: words(re.sub(r"\(.*?\)", "", f["lay"].get(persona, ""))) for f in case["facts"]}
+        def others(d, i):
+            return set().union(*(o for j, o in d.items() if j != i))
+        _DISTINCT[key] = {i: (fact_w[i] - others(fact_w, i)) | (lay_w[i] - others(fact_w, i) - others(lay_w, i))
+                          for i in fact_w}
+        nums = {f["id"]: numbers(f["fact"]) for f in case["facts"]}
+        _DISTINCT[(key, "num")] = {i: n - set().union(*(o for j, o in nums.items() if j != i)) for i, n in nums.items()}
     return _DISTINCT[key][fact["id"]], numbers(fact["fact"])
+
+
+def distinct_numbers(case: dict, fact: dict, persona: str) -> set[float]:
+    """Numbers that occur in this fact only (e.g. 15 days of ibuprofen): seeing one is enough (gold set G02)."""
+    signature(case, fact, persona)
+    return _DISTINCT[((id(case), persona), "num")][fact["id"]]
 
 
 def mentioned(case: dict, answer: str, fact: dict, persona: str, target: bool = False) -> bool:
@@ -65,14 +88,18 @@ def mentioned(case: dict, answer: str, fact: dict, persona: str, target: bool = 
         return bool(NEGATION.search(answer))
     sig_words, sig_nums = signature(case, fact, persona)
     hits = len(sig_words & words(answer))
+    if hits >= 1 and distinct_numbers(case, fact, persona) & numbers(answer):
+        return True  # a distinctive word plus a number only this fact has (gold set G02)
     if sig_nums and sig_nums & numbers(answer):
         return target or hits >= 1 or not sig_words  # asked for: the right number alone is enough
+    if target:
+        return hits >= 1  # asked for: one distinctive word is enough (gold set G05, G15)
     return hits >= min(2, len(sig_words)) and hits > 0
 
 
 # Clinical words a lay patient would not say. Everyday names of known illnesses and medicines (migraine, diabetes,
 # insulin, the pill, ibuprofen, heart attack) are allowed by the prompt and are not listed.
-JARGON = ["photophobia", "phonophobia", "nausea", "vomiting", "dyspnoea", "dyspnea", "angina", "radiating", "radiation",
+JARGON = ["photophobia", "phonophobia", "dyspnoea", "dyspnea", "angina", "radiating", "radiation",
           "myocardial", "infarction", "hypertension", "tachycardia", "palpitations", "aura", "prodrome", "neurological",
           "focal", "deficit", "meningism", "contraindicated", "analgesia", "analgesic", "etiology", "symptomatic",
           "syncope", "diaphoresis", "pack years", "episodic", "unilateral", "photosensitivity", "thunderclap"]
@@ -175,7 +202,9 @@ class RuleJudge:
 
     def judge(self, case, persona, q, asked, answer):
         hit = [f["id"] for f in case["facts"] if mentioned(case, answer, f, persona, f["id"] in q["facts"])]
-        return {"revealed": [i for i in hit if i in q["facts"]], "leaked": [i for i in hit if i not in asked],
+        specific = {f["id"] for f in case["facts"] if f["disclosure"] == "specific"}
+        return {"revealed": [i for i in hit if i in q["facts"]],
+                "leaked": [i for i in hit if i not in asked and i in specific],  # general facts may come out (gold set G01)
                 "invented": None, "expectation_met": None, "note": "rule judge"}
 
 

@@ -78,6 +78,12 @@ EXTRA_LINES = [
     {"id": "filler_mm", "step": "-", "text": "Mm...", "events": []},
     {"id": "filler_well", "step": "-", "text": "Well...", "events": []},
     {"id": "filler_uh", "step": "-", "text": "Uh...", "events": [], "voice": "fear"},
+    # Cold open (demo/cold_open.md): the SAME voice, flat on purpose: no emotion tags, older model, full stability.
+    {"id": "cold_open", "step": "0-", "events": [],
+     "text": "I have a headache. It started this morning. I saw flickering lights. I take ibuprofen and the "
+             "contraceptive pill. I smoke five cigarettes a day.",
+     "model": "eleven_multilingual_v2", "robot": True,
+     "settings": {"stability": 1.0, "similarity_boost": 0.8, "style": 0.0, "use_speaker_boost": False, "speed": 0.95}},
 ]
 
 # Emma always speaks with ONE voice (the default voice). Soft / fear below only set the pace and the mood label;
@@ -176,6 +182,45 @@ def create(key: str, args):
     print(f"voice_id {r['voice_id']} saved to {(OUT / v['file']).relative_to(ROOT)}")
 
 
+# Words the TTS mispronounces: sent in this spelling. The word timings keep it (better mouth shapes for lip sync);
+# the page shows the real word in the subtitles (SAY_AS in frontend/patient_sit.html).
+SAY_AS = {}   # e.g. {"word": "spoken spelling"}; "ibuprofen" -> "eye-byoo-PROH-fen" sounded worse than the plain word
+
+
+def say_as(text: str) -> str:
+    for word, spoken in SAY_AS.items():
+        text = re.sub(rf"\b{word}\b", lambda m: spoken[0].upper() + spoken[1:] if m.group()[0].isupper() else spoken,
+                      text, flags=re.I)
+    return text
+
+
+ROBOT_MIX = 0.55                             # 0 = clean voice, 1 = full robot (0.8 was hard to understand)
+CLEAN = ROOT / "logs" / "clean_audio"        # unprocessed copies (git-ignored), so the mix can change for free
+
+
+def robotize(path: Path, mix: float = ROBOT_MIX, fresh: bool = True):
+    """Slightly robotic, flat voice for the cold open: ffmpeg's FFT 'robotization' (phase set to zero), mixed with
+    the original so it stays clear. Same length, so the word timings for lip sync still fit. Needs ffmpeg."""
+    import shutil, subprocess
+    if not shutil.which("ffmpeg"):
+        print(f"  ffmpeg not found: {path.name} stays unprocessed")
+        return
+    CLEAN.mkdir(parents=True, exist_ok=True)
+    clean = CLEAN / path.name
+    if fresh:
+        clean.write_bytes(path.read_bytes())   # just came from ElevenLabs: keep the clean take
+    elif not clean.exists():
+        sys.exit(f"no clean take {clean}: run `lines --only {path.stem}` once")
+    tmp = path.with_suffix(".robot.mp3")
+    filt = ("[0:a]asplit=2[a][b];"
+            "[b]afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75[r];"
+            f"[a][r]amix=inputs=2:weights='{1 - mix} {mix}':normalize=0,highpass=f=160,lowpass=f=6500[m]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(clean), "-filter_complex", filt, "-map", "[m]",
+                    "-ar", "44100", "-b:a", "128k", str(tmp)], check=True)
+    tmp.replace(path)
+    print(f"  {path.name}: robotized ({int(mix * 100)} % robot)")
+
+
 def words_from_alignment(al: dict) -> dict:
     """Character timestamps -> TalkingHead word timings (ms)."""
     words, wtimes, wdurations = [], [], []
@@ -272,12 +317,14 @@ def lines(key: str, args):
                 "soft" if base in SOFT_LINES and "soft" in voice_ids else "default")
         item["voice"] = vkey   # the mood (pace and logging); the voice itself is always Emma's default voice
         text, speed = DELIVERY.get(item["id"], (item["text"], VOICES[vkey]["settings"]["speed"]))
-        settings = {**VOICES[vkey]["settings"], "speed": speed}
+        text = say_as(text)   # spoken spelling (the manifest text stays the real word)
+        settings = item.get("settings") or {**VOICES[vkey]["settings"], "speed": speed}
+        model = item.get("model", TTS_MODEL)
         # eleven_v3 sometimes adds or repeats audio after the text. The mp3 is CBR 128 kbit/s, so its length
         # is bytes * 8 / 128000; if it runs well past the last aligned character, generate again.
         for attempt in range(4):
             r = post(key, f"/v1/text-to-speech/{voice_ids['default']}/with-timestamps",
-                     {"text": text, "model_id": TTS_MODEL, "voice_settings": settings},
+                     {"text": text, "model_id": model, "voice_settings": settings},
                      "?output_format=mp3_44100_128")
             audio = base64.b64decode(r["audio_base64"])
             al = r.get("normalized_alignment") or r["alignment"]
@@ -288,8 +335,11 @@ def lines(key: str, args):
             print(f"  {item['id']}: audio {audio_len:.1f} s but text ends at {spoken_end:.1f} s -> retry")
         f = OUT / f"{item['id']}.mp3"
         f.write_bytes(audio)
+        if item.get("robot"):
+            robotize(f)
         timing = words_from_alignment(al)
-        manifest["lines"].append({**item, "audio": f"audio/emma/{f.name}", **timing})
+        manifest["lines"].append({**{k: v for k, v in item.items() if k not in ("model", "settings", "robot")},
+                                  "audio": f"audio/emma/{f.name}", **timing})
         print(f"{item['id']:<22} {vkey:<7} {len(timing['words']):>2} words  {item['text']}")
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
     print(f"-> {(OUT / 'manifest.json').relative_to(ROOT)}")
@@ -303,8 +353,15 @@ def main():
     c.add_argument("--voice", choices=VOICES, default="default")
     l = sub.add_parser("lines"); l.add_argument("--demo", default=str(ROOT / "demo" / "demo_lines.toml")); l.add_argument("--voice")
     l.add_argument("--only", help="comma separated line ids to (re)generate; the rest of manifest.json is kept")
+    r = sub.add_parser("robot", help="re-mix the robot voice of the cold open from the clean take (no credits)")
+    r.add_argument("--mix", type=float, default=ROBOT_MIX)
     j = sub.add_parser("demo"); j.add_argument("--demo", default=str(ROOT / "demo" / "demo_lines.toml"))
     args = ap.parse_args()
+    if args.cmd == "robot":
+        for item in EXTRA_LINES:
+            if item.get("robot"):
+                robotize(OUT / f"{item['id']}.mp3", args.mix, fresh=False)
+        return
     if args.cmd == "demo":
         return demo_json(args)
     key = load_env()
