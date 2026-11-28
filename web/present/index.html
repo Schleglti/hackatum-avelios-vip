@@ -207,7 +207,9 @@ const BEATS = [
   { live: () => { run("go('case')"); scrollSite(".app"); } },                                          // the website: the case
   { live: () => { run("IPAD.skip = true; go('interview')"); scrollSite(".app"); } },                  // the interview: Emma loads
   { live: () => { click("full"); startEmma(); }, voice: true },                                         // full screen, mic on: talk until the next click
-  { live: () => { run("focusMode(false)"); run("go(SUB ? 'result' : 'evaluating')"); scrollSite(".app"); } },   // the scanner and the evaluation of the iPad's notes
+  // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
+  // not yet: the waiting page, and the website plays it the moment the iPad submits.
+  { live: () => { run("focusMode(false)"); run("SUB ? evaluate() : go('evaluating')"); scrollSite(".app"); } },
   { live: () => { run("go('dashboard')"); scrollSite("#dash-progress"); } },                            // progress over the sessions
   { slide: "three" },
   { slide: "ami" },
