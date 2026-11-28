@@ -1,83 +1,70 @@
 # Storyboard: submission video (hard limit 3:00)
 
-**The video is the only thing the jury sees** (no live pitch, no Q&A). It must show all four judging criteria
-(naturalness, medical consistency, personality, a demo that works) and our USP, in 3 minutes.
+**The video is the only thing the jury sees** (no live pitch, no Q&A). Structure: short intro, the two cases as the core,
+final pitch. Christina plays the student. All actions are **spoken** ("I'll dim the light", "Let's do an ECG"); the system
+detects them from speech. Every shot is one uncut stretch of a real conversation (caption "uncut"); cuts only between shots.
+Voice-over (VO) runs over transitions, never over the patient.
 
-Structure: **short intro, two cases as the core, short outro.** Each case ends with its own feedback moment, so the USP
-appears twice with different error types. Christina plays the student. All actions are **spoken** ("I'll dim the light", "Let's do an ECG"); the system detects them from speech. Every shot is one uncut stretch of a real
-conversation (caption "uncut"); cuts only between shots. Voice-over (VO) runs over transitions, never over the patient.
-
-## Overview
-| Time | Part | Length |
+## Priorities for the snippets (Christina, 28 Nov)
+| P | Priority | What the jury must see |
 |---|---|---|
-| 0:00 to 0:15 | Intro | 15 s |
-| 0:15 to 1:25 | **Case 1: Emma Clarke, migraine with aura** | 70 s |
-| 1:25 to 2:35 | **Case 2: Mr. Miller, chest pain** | 70 s |
-| 2:35 to 2:50 | Proof it behaves | 15 s |
-| 2:50 to 3:00 | Outro | 10 s |
+| **P1** | **Character** | Language, communication style and speed match the patient (age, pain, personality) |
+| **P2** | **Medical signs and actions** | Symptoms or actions with clinical meaning (pain face, fist to chest, squinting at light, sweating); the student's spoken action changes them |
+| P3 | Feedback (USP, kept short) | Case presentation check: failed to ask / notice / prioritise / invented. *Not in Christina's list; kept as P3, to confirm* |
+| **P4** | **Rephrase to get the information** | First question fails, a more specific one works (medication forgotten until diabetes is mentioned) |
+| **P5** | **Symptom as an analogy** | "Like a weight on my chest", "pounding, like a heartbeat", never "chest pain" |
+| **P6** | **Confounding information** | The patient's own wrong theory (the curry, the sinuses) |
+| **P7** | **Final pitch** | Why it matters, in one sentence |
 
-## Intro (0:00 to 0:15)
-- **On screen:** a fully booked actor schedule ("Tue 10:00, Thu 14:00, fully booked"), then the title "VIP: Virtual Interview Patient".
-- **VO:** "Medical students learn history taking from actors. There are never enough. Yet in outpatient studies, around 80% of diagnoses come from the history alone."
+## Coverage: every priority at least once
+| P | Emma | Mr. Miller |
+|---|---|---|
+| P1 Character | E1 (quiet, clipped) and E5 (frightened, fast, shaky) | M1 (slow, short, dry humour; speed 0.88) |
+| P2 Signs and actions | E1 squint stops when the light is dimmed; E2 hand to temple; E5 tearful | M1 fist to chest while saying "nothing"; M4 sweating after 8 questions without ECG |
+| P3 Feedback | E6 | M5 |
+| P4 Rephrase | | **M2** medication forgotten, remembered after "diabetes" |
+| P5 Analogy | **E2** "pounding, like a heartbeat" | **M1** "like a weight on it" |
+| P6 Confounder | **E3** "maybe it's my sinuses" | **M1** "probably just the curry" |
+| P7 Final pitch | Outro | Outro |
 
-## Case 1: Emma Clarke, 28, migraine with aura (0:15 to 1:25)
-Teaching point: the history is the diagnosis, and the danger hides in a detail she mentions casually.
+## Shot list
+| Time | Shot | P | Student says | Patient (expected, from the case file) | Visible |
+|---|---|---|---|---|---|
+| 0:00 to 0:12 | **Intro** | | | | Booked-out actor schedule, title. VO: "Medical students learn history taking from actors. There are never enough. Yet around 80% of diagnoses come from the history alone." |
+| 0:12 to 0:27 | **E1** Emma, pragmatist | P1, P2 | (enters) | "Hi. Sorry, could we keep the lights off? It's one of my migraines. A bad one." (quiet, slow, clipped) | Squints, face turned away from the light |
+| | | | "Of course. I'll dim the light for you." | "Thank you. That's better." | **Squint fades** |
+| 0:27 to 0:35 | **E2** | P5, P2 | "What does the pain feel like?" | "Pounding, like a heartbeat. Here, behind my eye." | Hand pressed to left temple |
+| 0:35 to 0:43 | **E3** | P6 | "Any idea what might have caused it?" | "I had a cold last week. Maybe it's my sinuses." | |
+| 0:43 to 0:52 | **E4** | P2 | "Do you take any medication?" | "Ibuprofen for the headaches. And the pill, since I was eighteen." | |
+| 0:52 to 1:05 | **E5** Emma, frightened | P1, P2 | "What brings you in today?" | "My head is killing me, and something strange happened with my eyes. Was it a stroke?" (faster, shaky) | Eyes welling up |
+| 1:05 to 1:20 | **E6** Feedback | P3 | Short presentation without the stroke risk | | ✓ Noticed light sensitivity · ✓ Asked aura, medication · ✗ **Failed to prioritise (critical):** pill + aura + smoking = stroke risk not named |
+| 1:20 to 1:38 | **M1** Mr. Miller, downplayer | P1, P2, P5, P6 | "What's bothering you?" | "Something's not right in my chest. Like a weight on it. Probably just the curry." (slow, short, dry) | **Fist pressed to the chest while saying it's nothing** |
+| 1:38 to 1:55 | **M2** | P4 | "Do you take any medication?" | "Medication? No, nothing really." | |
+| | | | "Any illnesses, like diabetes or blood pressure?" | "Oh, the sugar! Yes, diabetes. The insulin pen, and the metformin. Totally forgot." | |
+| 1:55 to 2:05 | **M3** *(cut first)* | P1 | "Do you smoke?" then calmly "Roughly how many a day?" | "Now and then." then "About a pack a day, since my twenties." | Looks down |
+| 2:05 to 2:12 | **M4** | P2 | (caption: "8 questions later, no ECG yet") | | **Sweating, pale** |
+| 2:12 to 2:30 | **M5** Feedback | P3 | Short presentation: "probably reflux", no mention of sweating | | ✗ **Failed to notice:** sweating and pallor · ✗ **Failed to prioritise:** reflux (his own theory) over ACS · ✓ Medication after the diabetes cue |
+| 2:30 to 2:45 | **Proof** *(cut second)* | | | | Benchmark table from our runs (invention rate, leaks, latency; judge vs physician). VO: "Not one lucky run: tested automatically, judge checked against a physician." |
+| 2:45 to 3:00 | **Final pitch** | P7 | | | Both patients side by side, repo link. VO: "A patient who talks like a patient, shows what a doctor must see, and tells the student what they missed. Always ready to talk." |
 
-| Shot | Time | Persona | Student says | Patient (expected, from the case file) | Visible | Shows |
-|---|---|---|---|---|---|---|
-| E1 | 0:15 to 0:45 | pragmatist | (enters) | "Hi. Sorry, could we keep the lights off? It's one of my migraines. A bad one." | Squints, face turned away from the light (S01) | Naturalness, sign |
-| | | | "Of course. I'll dim the light for you." | "Thank you. That's better." | **Squint fades**: the spoken intervention stops the sign | Sign + reaction |
-| | | | "What happened this morning?" | "I had the flickering thing first. Zigzag lights, sort of spreading out. Twenty minutes, then it went and the pain came." | Hand to left temple (S02) | Lay language |
-| | | | "Do you take any medication?" | "Ibuprofen for the headaches. And the pill, since I was eighteen." | | Casual, critical detail |
-| | | | "Do you smoke?" | "A few. Five a day, maybe." | | |
-| E2 | 0:45 to 1:00 | frightened | "What brings you in today?" | "My head is killing me, and something really strange happened with my eyes this morning. Was it a stroke?" | Trembling voice, eyes welling up (S05) | **Personality**: same case, different person |
-| E3 | 1:00 to 1:25 | | Short case presentation that names the migraine and the aura but **not** the stroke risk | Feedback screen | | **USP** |
+## Cut order if over 3:00
+1. M3 smoking (P1 is already shown in M1)
+2. Proof table shortened to 5 s (one line of numbers)
+3. E4 medication (P2 is already shown in E1)
+4. E5 frightened shortened to the one line "Was it a stroke?"
 
-**Feedback screen E3:**
-- ✓ Noticed: light sensitivity (offered to dim the light)
-- ✓ Asked: aura, medication, smoking
-- ✗ **Failed to prioritise (critical):** combined pill + migraine with aura + smoking = increased stroke risk, not named
-- VO: "She asked the right questions. But she missed what they mean together."
-
-## Case 2: Mr. Miller, 65, chest pain (1:25 to 2:35)
-Teaching point: a patient who plays everything down, whose body tells the truth, and who forgets his own medication.
-
-| Shot | Time | Persona | Student says | Patient (expected, from the case file) | Visible | Shows |
-|---|---|---|---|---|---|---|
-| M1 | 1:25 to 2:05 | downplayer | (enters) | "Afternoon, doctor. Honestly, it's probably nothing. My wife made me come." | Pain face (S01) | Naturalness |
-| | | | "What's bothering you?" | "Something's not right in my chest. Like a weight on it. Probably just the curry." | **Fist pressed to the chest while saying it's nothing** (S02, S07) | Words vs body |
-| | | | "Do you take any medication?" | "Medication? No, nothing really." | | Forgetting |
-| | | | "Do you have diabetes?" | "Oh, the sugar! Yes, diabetes... the insulin pen. And the metformin. Totally forgot." | | **Consistency**: remembers when cued |
-| | | | "Do you smoke?" | "Now and then." | Looks down (S08) | Uncomfortable topic |
-| | | | "No judgement. Roughly how many a day?" | "About a pack a day, since my twenties." | | Calm follow-up works |
-| M2 | 2:05 to 2:13 | downplayer | (caption: "8 questions later, no ECG yet") | | **Sweating, pale** (S05) | Deterioration over time |
-| M3 | 2:13 to 2:35 | | Short presentation: chest pain, "probably reflux", no mention of sweating | Feedback screen | | **USP** |
-
-**Feedback screen M3:**
-- ✗ **Failed to notice:** sweating and pallor from question 8 (no ECG, not reported)
-- ✗ **Failed to prioritise:** reflux named as the cause (his own theory, a distractor); ACS not named
-- ✓ Asked: medication after the diabetes cue; true smoking amount after a calm follow-up
-- VO: "Mr. Miller looked fine on paper. His body said otherwise."
-
-## Proof it behaves (2:35 to 2:50)
-- **On screen:** benchmark table from real runs: N automated conversations per persona; invention rate, leaks of critical facts, latency; prompt only vs fact gated. Judge agreement with physician labels.
-- **VO:** "Not one lucky run. We tested every patient automatically, and checked our judge against a physician."
-- Only our measured numbers; literature comparison only if verified (docs/references.md).
-
-## Outro (2:50 to 3:00)
-- **On screen:** both patients side by side, repo link, team.
-- **VO:** "Two cases, four patients, six numbers make a new personality. A patient who is always ready to talk."
+Never cut: E1, E2, E3, M1, M2, M4, the final pitch.
 
 ## Rules for the cut
 - Hard limit **3:00**; aim for 2:55. Subtitles for all speech.
-- The key moment of each shot appears within its first 10 seconds where possible.
 - Patient lines are what the case file makes likely, not a script: record several takes, keep an uncut one where the moment happens.
-- E3 and M3 need the presentation check (#7) and the feedback screen (#6) working by recording v1 (19:00).
+- E6 and M5 need the presentation check (#7) and the feedback screen (#6) by recording v1 (19:00).
+- Only verified numbers on screen (docs/references.md); own benchmark numbers only from real runs.
 
 ## Recording plan
 | When | What |
 |---|---|
-| Sat 16:00 | v0: shot E1 only (test setup: screen capture, audio levels, avatar) |
+| Sat 16:00 | v0: E1 only (test setup: screen capture, audio levels, avatar, light intervention) |
 | Sat 19:00 | v1: all shots rough; VO draft |
 | Sat 21:30 | v2: final shots + one full unedited session per case (evidence link) |
 | Sun 06:00 to 08:00 | Cut to 3:00, VO, subtitles, benchmark table; re-record a single shot only if needed |
