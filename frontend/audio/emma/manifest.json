@@ -648,7 +648,7 @@
   {
    "id": "step8_2",
    "step": 8,
-   "text": "Five a day. I know, I know.",
+   "text": "...Five a day. I know, I know.",
    "events": [
     "fact:M13",
     "sign_end:S09",
@@ -666,7 +666,7 @@
    "voice": "soft",
    "audio": "audio/emma/step8_2.mp3",
    "words": [
-    "Five",
+    "...Five",
     "a",
     "day.",
     "I",
@@ -675,22 +675,22 @@
     "know."
    ],
    "wtimes": [
-    222,
-    280,
-    380,
-    680,
-    768,
-    1120,
-    1264
+    129,
+    200,
+    320,
+    1200,
+    1504,
+    1880,
+    1968
    ],
    "wdurations": [
-    18,
+    31,
     40,
-    260,
+    320,
+    240,
+    336,
     40,
-    272,
-    80,
-    656
+    272
    ]
   },
   {
