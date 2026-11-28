@@ -1,6 +1,6 @@
 # VIP: Virtual Interview Patient · hackaTUM 2026 · Avelios challenge
 
-> **Version 2026-11-28 20:47 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
+> **Version 2026-11-28 21:23 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
 
 A virtual patient medical students can actually talk to: a medical story revealed only when asked, a distinct personality,
 visible clinical signs, a conversation that flows, and feedback for the student (conversation + handwritten notes) and for
@@ -49,10 +49,11 @@ Every number reruns from the repository; results and data in the linked folders.
 | **Latency** (`bench/latency/`) | End of the student's speech → Emma's voice, measured live (19 replies); system delay and Emma's acted hesitation reported apart | **System delay median 0.62 s**, 90th percentile 1.72 s. Emma hesitates 0.35 to 0.8 s on purpose before reluctant answers, as real patients do (Kendrick & Torreira 2015) | `python3 scripts/latency_report.py bench/latency/run*.json` |
 | **Selective disclosure and consistency** (`bench/gold/`) | Does the judge see leaks, inventions, contradictions and jargon in Emma's answers like a physician? 46 answers labelled by our physician | **Language model judge with the physician's rubric: 43 of 46 (93%)**, exact label 91%, kappa 0.85. Fast rule checker: 37 of 45 (82%) | `python3 scripts/llm_judge_agreement.py`, `python3 scripts/judge_agreement.py` |
 | **Beyond the script** (`bench/offscript/`) | 38 questions outside the demo script, answered by Emma's backup prompt, judged blind with the physician-validated rubric | **37 of 38 correct** (no invention, leak, jargon or contradiction); the one miss (a number given to a lecture) fixed in the prompt | see `bench/offscript/report.md` |
+| **Second patient** (`bench/miller/`) | Mr. Miller (sceptic), the patient a student unlocks: all 51 bank questions, answered from his case-built prompt, judged blind with the physician-validated rubric | **49 of 51 correct**: forgets his diabetes until asked directly, no number to a lecture, the true amount to a calm follow-up; the 2 flagged answers are ordinary everyday details his prompt allows (rubric decision pending) | see `bench/miller/report.md` |
 | **Student scoring** (`bench/scoring/`) | Doctors write the rubric, a model scores: blind model run vs the physician's verdicts on 3 history takings | Same ranking as the physician; all her points and all planted critical errors found | see `bench/scoring/README.md` |
 | **Turn-taking** (`bench/turntaking/`) | Students think aloud, pause mid-question, change topic, say "mhm": 25 scenarios + 10 new ones | **22 of 25**; with the matcher patch (`patches/matcher_turntaking.patch`) **25 of 25**, and **9 of 10** on new scenarios; plain backchannels never trigger a reply | `node scripts/bench_turntaking.mjs --frontend frontend` |
 | **How students really talk** (`bench/matching/`) | Paraphrased and misheard student lines (90) and off-script remarks (20) | Script lines 9 of 9; paraphrased or misheard **76% right**, 3% wrong; off-script remarks answered 0 of 20 | `node scripts/bench_matching.mjs --frontend frontend` |
-| **Patient tests** (`src/vip/patient_tests.py`) | 50+ scripted questions: broad, leading, jargon, out of scope, repeats | 15 of 15 tests pass | `uv run pytest` |
+| **Patient tests and scorer** (`src/vip/patient_tests.py`, `src/vip/scoring.py`) | 50+ scripted questions: broad, leading, jargon, out of scope, repeats. Rule based scorer (scores, milestones, unlock, tips) on the live run | 18 of 18 tests pass; the scorer reproduces the physician's hand evaluation field by field (15 of 15) | `uv run pytest` |
 
 ## Research basis (full list with verification status: [docs/references.md](docs/references.md))
 - **History:** the history alone led to the diagnosis in about 76 to 83% of outpatients (Hampton, *BMJ* 1975; Peterson, *West J Med* 1992).
@@ -71,6 +72,7 @@ Team board: https://github.com/users/Schleglti/projects/1
 ## Change log
 | Version (CET) | What changed |
 |---|---|
+| 2026-11-28 21:23 | Mr. Miller benchmark (49 of 51); live scorer `src/vip/scoring.py` (scores, milestones, unlock, tips) runs in the background on every Send |
 | 2026-11-28 20:47 | Off-script backup benchmark (37 of 38); matcher patch for turn-taking (25 of 25, 9 of 10 held-out) |
 | 2026-11-28 20:17 | Evaluation section shows the measured evaluations only |
 | 2026-11-28 20:13 | Turn-taking benchmark: 22 of 25 |

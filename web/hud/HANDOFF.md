@@ -55,3 +55,18 @@ Total score = mean of the 5 student lines; each earlier session = mean of the sa
 - **Progression on the score card** (visible at "Overall?", no extra beat): milestone badges computed from the scored criteria
   (all signs noticed, empathy 100, foresight 100, red flags asked) and the next patient unlocking at 80 (`data/progression.json`;
   dashed "unlock 80" line on the learning curve, chip "Unlocked: Mr. Miller, sceptic").
+
+## Live scoring (rules, no model): `src/vip/scoring.py`
+
+Every iPad **Send** to `scripts/stage_server.py` is also scored in the background into `web/hud/data/score_live.json`
+(git ignored, cleared by `/api/reset`). The stage itself does not read it yet (pitch stays on the prepared data); the website can.
+
+- Inputs: the submitted notes, the live demo's `session.json` (the scripted lines that played → their events from
+  `demo/demo_lines.toml`), the case file, `progression.json`, `coaching.json`, and the student's history in `logs/progress_<student>.json`.
+- Output: `student[]` (same keys as `walkthrough.json`: look, ask, write, ahead, fear, with `now` and `past`), `total`, `past_totals`,
+  `delta`, `replay` (signs shown and noticed), `fields` (status per anamnesis field, same format as `anamnesis_result.json`),
+  `milestones[]` (`won`), `unlocked_now`, `unlocked`, `next_unlock`, `tips` (max 2).
+- Check: on the pitch notes + live run 1 it reproduces the physician's hand evaluation field by field and the stage's 91
+  (`tests/test_scoring.py`). Limits: keyword matching; a question asked off-script fires no fact event, so a correct note on it counts
+  as documented, a wrong one as invented. Optional `"student"` in the POST body keeps separate histories.
+- By hand: `uv run python -m vip.scoring --notes notes.json --session web/hud/data/session.json --no-save`
