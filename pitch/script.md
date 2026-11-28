@@ -79,7 +79,7 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 
 ## 4. Tech + close
 *(press 5)*
-> You asked for three things. A **medical background story**: written by a physician, released only when asked. A **distinct personality**: in her words, her voice and her face. A **conversation that flows**: live speech, at conversation speed. And **feedback**, for the student and for the patient.
+> Built on what you asked for: **story**, **personality**, **flow**. Plus **feedback**. *(one word per card, point at it; about 4 s)*
 > And it's not only **what** is said. Ten seconds of a surgeon's **tone of voice**, beyond the words, predicted who had been sued. Patients speak with their face, their posture, their voice. **VIP trains doctors to read it.**
 > A patient who talks like a patient, shows what a doctor must see, and tells the student what they missed. Thank you.
 
