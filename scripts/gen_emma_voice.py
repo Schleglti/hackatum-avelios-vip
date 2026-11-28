@@ -62,11 +62,20 @@ DELIVERY = {  # id: (text with [audio tags], speed)
     # Canned replies when the student goes off script and the live (LLM) reply is not available in time.
     "offscript_what":     ("[irritated, confused] Sorry... what was that?", 1.05),
     "offscript_back":     ("[sighs, impatient] Can we stick to my headache?", 1.08),
+    # Thinking sounds: played at once when the student goes off script, while the live reply is being made.
+    "filler_hm":          ("[thinking, short] Hm.", 1.0),
+    "filler_mm":          ("[sighs, thinking] Mm...", 1.0),
+    "filler_well":        ("[thinking, hesitant] Well...", 1.0),
+    "filler_uh":          ("[nervous, hesitant] Uh...", 1.0),
 }
 # Lines that are not in demo_lines.toml: off-script fallbacks (step "-").
 EXTRA_LINES = [
     {"id": "offscript_what", "step": "-", "text": "Sorry... what was that?", "events": []},
     {"id": "offscript_back", "step": "-", "text": "Can we stick to my headache?", "events": []},
+    {"id": "filler_hm", "step": "-", "text": "Hm.", "events": []},
+    {"id": "filler_mm", "step": "-", "text": "Mm...", "events": []},
+    {"id": "filler_well", "step": "-", "text": "Well...", "events": []},
+    {"id": "filler_uh", "step": "-", "text": "Uh...", "events": [], "voice": "fear"},
 ]
 
 # Two voices for Emma (persona "pragmatist", cases/migraine.toml):
@@ -253,7 +262,8 @@ def lines(key: str, args):
         fear = any(e in FEAR_EVENTS for e in item["events"]) or any(
             x["id"] == item["id"].removesuffix("_voice_only") and any(e in FEAR_EVENTS for e in x["events"]) for x in todo)
         base = item["id"].removesuffix("_voice_only")
-        vkey = ("fear" if fear and "fear" in voice_ids else
+        vkey = (item["voice"] if item.get("voice") in voice_ids else
+                "fear" if fear and "fear" in voice_ids else
                 "soft" if base in SOFT_LINES and "soft" in voice_ids else "default")
         item["voice"] = vkey
         text, speed = DELIVERY.get(item["id"], (item["text"], VOICES[vkey]["settings"]["speed"]))

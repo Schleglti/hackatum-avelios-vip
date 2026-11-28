@@ -188,8 +188,8 @@ export class StudentListener {
    * line), the turn ends after quickMs instead of waiting for the full silence: the reply comes sooner.
    */
   constructor({ lang = 'en-GB', silenceMs = 900, quickMs = 300, isComplete = () => false, isMuted = () => false,
-                onInterim = () => {}, onUtterance = () => {}, onState = () => {} } = {}) {
-    Object.assign(this, { lang, silenceMs, quickMs, isComplete, isMuted, onInterim, onUtterance, onState });
+                onInterim = () => {}, onUtterance = () => {}, onState = () => {}, onPause = null } = {}) {
+    Object.assign(this, { lang, silenceMs, quickMs, isComplete, isMuted, onInterim, onUtterance, onState, onPause });
     this.on = false;
     this.paused = false;
     this.text = '';
@@ -257,8 +257,11 @@ export class StudentListener {
     }
     this.onInterim((this.text + ' ' + interim).trim());
     clearTimeout(this.timer);
-    const quick = gotFinal && !interim.trim() && this.isComplete(this.text.trim());
-    this.timer = setTimeout(() => this.flush(interim), quick ? this.quickMs : this.silenceMs);
+    // isComplete(text) -> true (end the turn after quickMs) or a number of ms (e.g. a bit longer for off-script
+    // lines, so a student who only paused is not cut off) or false (wait for the full silence).
+    const quick = gotFinal && !interim.trim() ? this.isComplete(this.text.trim()) : false;
+    this.timer = setTimeout(() => this.flush(interim), quick === true ? this.quickMs : typeof quick === 'number' ? quick : this.silenceMs);
+    if (gotFinal || interim.trim()) this.onPause?.((this.text + ' ' + interim).trim(), gotFinal);
   }
 
   flush(interim = '') {

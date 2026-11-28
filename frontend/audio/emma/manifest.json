@@ -977,6 +977,74 @@
     53,
     907
    ]
+  },
+  {
+   "id": "filler_hm",
+   "step": "-",
+   "text": "Hm.",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/filler_hm.mp3",
+   "words": [
+    "Hm."
+   ],
+   "wtimes": [
+    73
+   ],
+   "wdurations": [
+    647
+   ]
+  },
+  {
+   "id": "filler_mm",
+   "step": "-",
+   "text": "Mm...",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/filler_mm.mp3",
+   "words": [
+    "Mm..."
+   ],
+   "wtimes": [
+    760
+   ],
+   "wdurations": [
+    440
+   ]
+  },
+  {
+   "id": "filler_well",
+   "step": "-",
+   "text": "Well...",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/filler_well.mp3",
+   "words": [
+    "Well..."
+   ],
+   "wtimes": [
+    336
+   ],
+   "wdurations": [
+    784
+   ]
+  },
+  {
+   "id": "filler_uh",
+   "step": "-",
+   "text": "Uh...",
+   "events": [],
+   "voice": "fear",
+   "audio": "audio/emma/filler_uh.mp3",
+   "words": [
+    "Uh..."
+   ],
+   "wtimes": [
+    364
+   ],
+   "wdurations": [
+    676
+   ]
   }
  ]
 }

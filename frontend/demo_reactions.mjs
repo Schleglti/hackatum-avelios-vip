@@ -57,6 +57,13 @@ const R = {
     eyeBlinkLeft: [0.6, 0.9, 0.2, 0], eyeBlinkRight: [0.6, 0.9, 0.2, 0], browInnerUp: [0.4, 0.45, 0.35, 0],
     eyesRotateX: [0.2, 0.3, 0.25, 0], headRotateX: [0.04, 0.06, 0.04, 0]
   }},
+  // Thinking (A03): eyes go up and to the side, brows lift a little, head tilts; held until she speaks
+  // (stopReaction), people look away like this while they work out what to say.
+  thinking: { dt: [220, 3500, 350], vs: {
+    eyesRotateX: [-0.32, -0.3, 0], eyesRotateY: [-0.28, -0.25, 0], browInnerUp: [0.2, 0.18, 0],
+    browOuterUpLeft: [0.15, 0.12, 0], browOuterUpRight: [0.15, 0.12, 0], headRotateZ: [0.03, 0.03, 0], headRotateY: [-0.04, -0.04, 0],
+    eyeSquintLeft: [-0.1, -0.1, 0], eyeSquintRight: [-0.1, -0.1, 0]
+  }},
   // Fear stays: tense, looking at the student, waiting (A20).
   anxious: { dt: [300, 3000, 1000], vs: {
     browInnerUp: [0.6, 0.55, 0], eyeWideLeft: [0.3, 0.25, 0], eyeWideRight: [0.3, 0.25, 0],
@@ -152,6 +159,18 @@ export function playReaction(head, name, { delay = 0 } = {}) {
   };
   delay ? setTimeout(go, delay) : go();
   return true;
+}
+
+/** End a running reaction early (e.g. 'thinking' when she starts to speak); the face eases back naturally. */
+export function stopReaction(head, name) {
+  const i = head.animQueue.findIndex(a => a.template.name === 'react_' + name);
+  if (i !== -1) head.animQueue.splice(i, 1);
+  if (name && R[name]) {
+    // Ease out: a short template from the current pose back to neutral.
+    const vs = {};
+    for (const k of Object.keys(R[name].vs)) vs[k] = [R[name].vs[k][1] * 0.5, 0];
+    head.animQueue.push(head.animFactory({ name: 'react_' + name + '_out', dt: [120, 250], vs }, false, 1, 1));
+  }
 }
 
 /** Play the reaction that belongs to a scripted line. */

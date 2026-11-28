@@ -41,6 +41,10 @@ personality): from her story when it is in there, otherwise something brief and 
 (or "Sorry, what?"). One or two short sentences. ElevenLabs (fast model, Emma's voice) speaks it with word timings,
 so lip sync works. Story facts the reply reveals come back as IDs and are logged like scripted ones (`fact:M04`);
 a scripted step that would reveal the same fact counts as done (never her fear or the initiative).
+Speed: the reply is requested as soon as the student pauses on a line that matches nothing (before the turn is
+over), the LLM is streamed and Emma's voice is generated as soon as the reply text is complete. Meanwhile she looks
+up and away (thinking) and, if the answer is not ready ~0.2 s after the turn, says a short "Hm." / "Well...", so
+the first sound comes ~0.6 s after the student stops; the answer follows (~1.4 to 1.8 s).
 If that takes more than 4 s, fails, or the budget is used up, Emma says a canned line instead (never silence).
 Keys stay in `.env` (`OPENAI_API_KEY`, `ELEVENLABS_API_KEY`), never in the browser. Switch off: the panel checkbox or `?offscript=0`.
 

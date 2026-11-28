@@ -15,7 +15,7 @@ Budget guards (they spend the challenge's capped OpenAI key):
   VIP_OFFSCRIPT_MODEL       default gpt-5.4-nano (reasoning effort none: follows the rules best, ~1.1 s)
   VIP_OFFSCRIPT_FALLBACK    default gpt-4.1-mini, used when the main model errors (both are marked deprecated)
   VIP_OFFSCRIPT_BUDGET_USD  default 0.50   total estimated OpenAI spend across all logged calls; above it: canned reply
-  VIP_OFFSCRIPT_MAX_PER_MIN default 6      calls per minute
+  VIP_OFFSCRIPT_MAX_PER_MIN default 20     calls per minute (early + final requests of one line share a call)
 Every call is logged to logs/offscript_usage.jsonl (tokens, estimated USD, ElevenLabs characters, timings) and printed.
 GET /api/usage returns the totals. Standard library only.
 """
@@ -27,6 +27,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -68,8 +69,8 @@ stage directions, no tags.
 - Reveal a story fact only if this question really asks for it.
 - If your fear of a stroke is active, it is what is on your mind: anything about worries, how you feel or what happens
   next comes back to it ("The stroke thing. Was it?"), in the frightened voice (tone "fear").
-Return only JSON:
-{"reply": "<exactly what you say>", "tone": "irritated" | "soft" | "fear",
+Return only JSON, keys in this order:
+{"tone": "irritated" | "soft" | "fear", "reply": "<exactly what you say>",
  "facts": ["<id of every story fact your reply reveals, e.g. M04>"]}"""
 
 
@@ -157,6 +158,81 @@ def words_from_alignment(al):
     return {"words": words, "wtimes": wtimes, "wdurations": wdurations}
 
 
+def clean_reply(text):
+    return " ".join(re.sub(r"\[[^\]]*\]", "", str(text)).split()[:22]).strip()
+
+
+def tts_with_timestamps(text, tone):
+    """Emma's voice for a reply (ElevenLabs fast model) with character timings for lip sync."""
+    vfile = {"soft": "voice_soft.json", "fear": "voice_fear.json"}.get(tone, "voice.json")
+    try:
+        voice = json.loads((VOICES / vfile).read_text())["voice_id"]
+    except (OSError, ValueError, KeyError):
+        voice = json.loads((VOICES / "voice.json").read_text())["voice_id"]
+    el_key = os.environ.get("ELEVENLABS_API_KEY")
+    if not el_key:
+        raise ValueError("no ELEVENLABS_API_KEY in .env")
+    return http_json(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128",
+                     {"text": text, "model_id": "eleven_flash_v2_5",
+                      "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": 1.05}},
+                     {"xi-api-key": el_key}, timeout=6)
+
+
+_REPLY = re.compile(r'"reply"\s*:\s*"((?:[^"\\]|\\.)*)"')
+_TONE = re.compile(r'"tone"\s*:\s*"(\w+)"')
+
+
+def stream_chat(req, key, on_reply):
+    """Stream a chat completion. Calls on_reply(text, tone) as soon as the "reply" string is complete.
+    Returns {content, usage, reply_ms}."""
+    t = time.monotonic()
+    r = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=json.dumps(req).encode(), method="POST",
+                               headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+    content, usage, reply_ms = "", None, None
+    with urllib.request.urlopen(r, timeout=8) as resp:
+        for raw in resp:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:") or line == "data: [DONE]":
+                continue
+            d = json.loads(line[5:])
+            if d.get("usage"):
+                usage = d["usage"]
+            for ch in d.get("choices") or []:
+                content += (ch.get("delta") or {}).get("content") or ""
+            if reply_ms is None:
+                m = _REPLY.search(content)
+                if m:
+                    reply_ms = round((time.monotonic() - t) * 1000)
+                    tone = (_TONE.search(content) or [None, "irritated"])[1]
+                    on_reply(json.loads('"' + m.group(1) + '"'), tone if tone in ("irritated", "soft", "fear") else "irritated")
+    return {"content": content, "usage": usage, "reply_ms": reply_ms}
+
+
+_inflight = {}        # cache_key -> threading.Event: the same line asked twice (early + final) shares one call
+_inflight_lock = threading.Lock()
+
+
+def offscript_shared(body):
+    """offscript(), but a second request for the same line while the first is running waits for it (no double cost)."""
+    key = (str(body.get("utterance", "")).lower().strip(), bool(body.get("fear")), json.dumps(body.get("history", [])[-2:]))
+    with _inflight_lock:
+        ev = _inflight.get(key)
+        mine = ev is None
+        if mine:
+            ev = _inflight[key] = threading.Event()
+    if not mine:
+        ev.wait(timeout=10)
+        if key in _cache:
+            return {**_cache[key], "shared": True}
+    try:
+        return offscript(body)
+    finally:
+        if mine:
+            ev.set()
+            with _inflight_lock:
+                _inflight.pop(key, None)
+
+
 def offscript(body):
     t0 = time.monotonic()
     utterance = str(body.get("utterance", ""))[:300]
@@ -177,83 +253,91 @@ def offscript(body):
         return fail(f"budget reached (~${tot['est_usd']:.4f})")
     now = time.time()
     _recent[:] = [t for t in _recent if now - t < 60]
-    if len(_recent) >= int(os.environ.get("VIP_OFFSCRIPT_MAX_PER_MIN", "6")):
+    if len(_recent) >= int(os.environ.get("VIP_OFFSCRIPT_MAX_PER_MIN", "20")):
         return fail("rate limit")
-    cache_key = (utterance.lower().strip(), fear, json.dumps(history[-2:]))
+    cache_key = (utterance.lower().strip(), fear, json.dumps(body.get("history", [])[-2:]))
     if cache_key in _cache:
         entry.update(_cache[cache_key], cached=True, ms_total=round((time.monotonic() - t0) * 1000))
         log_call({k: v for k, v in entry.items() if k not in ("audio_base64", "words", "wtimes", "wdurations")})
         return _cache[cache_key]
     _recent.append(now)
 
-    # 1) The reply text (OpenAI, small model, few tokens).
+    # 1) The reply text (OpenAI, streamed). JSON order is tone, reply, facts: as soon as the reply text is complete,
+    #    Emma's voice is generated in parallel while the model is still writing the fact IDs.
     models = [os.environ.get("VIP_OFFSCRIPT_MODEL", "gpt-5.4-nano"), os.environ.get("VIP_OFFSCRIPT_FALLBACK", "gpt-4.1-mini")]
     convo = "\n".join((f"Student: {h['student']}\n" if h.get("student") else "") + f"You (Emma): {h.get('patient', '')}"
                       for h in history) or "(nothing yet)"
     user = (f"The conversation so far (your earlier answers are binding):\n{convo}\n\n"
             f"Your fear of a stroke is {'ACTIVE right now' if fear else 'not active'}.\nThe student now says: \"{utterance}\"")
+    tts_box = {}
+
+    def start_tts(text, tone):
+        def run():
+            t2 = time.monotonic()
+            try:
+                tts_box["tts"] = tts_with_timestamps(text, tone)
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as e:
+                tts_box["error"] = e.read().decode(errors="replace")[:200] if isinstance(e, urllib.error.HTTPError) else str(e)
+            tts_box["ms"] = round((time.monotonic() - t2) * 1000)
+        th = threading.Thread(target=run, daemon=True)
+        th.start()
+        tts_box.update(thread=th, text=text, tone=tone)
+
     t1 = time.monotonic()
-    r, errors = None, []
+    got, errors, model = None, [], None
     for model in dict.fromkeys(m for m in models if m):          # main model, then the fallback model
-        req = {"model": model, "response_format": {"type": "json_object"},
+        req = {"model": model, "response_format": {"type": "json_object"}, "stream": True,
+               "stream_options": {"include_usage": True},
                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
         if model.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):   # reasoning models: no temperature
             req.update(max_completion_tokens=400, reasoning_effort=os.environ.get("VIP_OFFSCRIPT_REASONING", "none"))
         else:
             req.update(max_completion_tokens=90, temperature=0.5)
         try:
-            r = http_json("https://api.openai.com/v1/chat/completions", req, {"Authorization": f"Bearer {key}"}, timeout=8)
+            got = stream_chat(req, key, on_reply=lambda text, tone: start_tts(clean_reply(text), tone))
             break
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
             detail = e.read().decode(errors="replace")[:160] if isinstance(e, urllib.error.HTTPError) else str(e)
             errors.append(f"{model}: {detail}")
-    if r is None:
+            if "thread" in tts_box:          # a partial reply from a failed stream: do not use it
+                tts_box.clear()
+    if got is None:
         return fail("openai error: " + " | ".join(errors))
     if errors:
         entry["model_errors"] = errors
     llm_ms = round((time.monotonic() - t1) * 1000)
-    u = r.get("usage", {})
+    u = got["usage"] or {}
     cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0
     price = PRICES.get(model)
     est = ((u.get("prompt_tokens", 0) - cached) * price[0] + cached * price[1] + u.get("completion_tokens", 0) * price[2]) / 1e6 \
-        if price else None
-    entry.update(model=model, prompt_tokens=u.get("prompt_tokens"), cached_tokens=cached,
-                 completion_tokens=u.get("completion_tokens"), est_usd=round(est, 6) if est is not None else None, llm_ms=llm_ms)
+        if price and u else None
+    entry.update(model=model, prompt_tokens=u.get("prompt_tokens"), cached_tokens=cached, completion_tokens=u.get("completion_tokens"),
+                 est_usd=round(est, 6) if est is not None else None, llm_ms=llm_ms, reply_ms=got["reply_ms"])
     try:
-        out = json.loads(r["choices"][0]["message"]["content"])
-        reply = " ".join(re.sub(r"\[[^\]]*\]", "", str(out.get("reply", ""))).split()[:22]).strip()
+        out = json.loads(got["content"])
+        reply = clean_reply(out.get("reply", ""))
         tone = out.get("tone") if out.get("tone") in ("irritated", "soft", "fear") else "irritated"
         facts = [f for f in out.get("facts", []) if isinstance(f, str) and re.fullmatch(r"[A-Z]+\d+", f)][:6]
     except (ValueError, KeyError, IndexError, TypeError, AttributeError):
-        reply, tone, facts = "", "irritated", []
+        reply, tone, facts = tts_box.get("text", ""), tts_box.get("tone", "irritated"), []
     if not reply:
         return fail("empty reply")
     entry.update(reply=reply, tone=tone, facts=facts)
 
-    # 2) Emma's voice for it (ElevenLabs fast model, with word timings for lip sync).
-    el_key = os.environ.get("ELEVENLABS_API_KEY")
-    vfile = {"soft": "voice_soft.json", "fear": "voice_fear.json"}.get(tone, "voice.json")
-    try:
-        voice = json.loads((VOICES / vfile).read_text())["voice_id"]
-    except (OSError, ValueError, KeyError):
-        voice = json.loads((VOICES / "voice.json").read_text())["voice_id"]
-    if not el_key:
-        return fail("no ELEVENLABS_API_KEY in .env")
-    t2 = time.monotonic()
-    try:
-        tts = http_json(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128",
-                        {"text": reply, "model_id": "eleven_flash_v2_5",
-                         "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": 1.05}},
-                        {"xi-api-key": el_key}, timeout=6)
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        detail = e.read().decode(errors="replace")[:200] if isinstance(e, urllib.error.HTTPError) else str(e)
-        return fail(f"elevenlabs error: {detail}")
-    entry.update(tts_ms=round((time.monotonic() - t2) * 1000), tts_chars=len(reply), voice=tone)
+    # 2) Emma's voice (started during the stream; started now if the stream gave no early reply).
+    if "thread" not in tts_box or tts_box.get("text") != reply:
+        start_tts(reply, tone)
+    tts_box["thread"].join(timeout=8)
+    if "tts" not in tts_box:
+        return fail("elevenlabs error: " + str(tts_box.get("error", "timeout")))
+    tts = tts_box["tts"]
+    entry.update(tts_ms=tts_box.get("ms"), tts_chars=len(reply), voice=tone)
     al = tts.get("normalized_alignment") or tts.get("alignment") or {"characters": [], "character_start_times_seconds": [],
                                                                       "character_end_times_seconds": []}
     result = {"text": reply, "tone": tone, "facts": facts, "audio_base64": tts["audio_base64"], **words_from_alignment(al),
-              "ms": {"llm": llm_ms, "tts": entry["tts_ms"]}}
-    entry["ms_total"] = round((time.monotonic() - t0) * 1000)
+              "ms": {"llm": llm_ms, "reply": got["reply_ms"], "tts": entry["tts_ms"],
+                     "total": round((time.monotonic() - t0) * 1000)}}
+    entry["ms_total"] = result["ms"]["total"]
     log_call(entry)
     _cache[cache_key] = result
     return result
@@ -291,7 +375,7 @@ class Handler(SimpleHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         except ValueError:
             return self.send_json({"error": "bad json"}, 400)
-        return self.send_json(offscript(body))
+        return self.send_json(offscript_shared(body))
 
 
 def main():
