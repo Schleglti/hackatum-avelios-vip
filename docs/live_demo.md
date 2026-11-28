@@ -29,7 +29,8 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
    a self-repair ("sorry", "actually", "no wait") only what follows counts, the last sentence is tried first, and a
    continuation of the line just answered ("Any contraception... like the pill?") does not fire the next line.
 5. **Timing.** About half way through the student's sentence (once a signal word is heard) Emma already
-   reacts with her face; she answers ~0.3 s after the sentence ends (after a short pause on hesitant lines).
+   reacts with her face; she answers ~0.4 s after the sentence ends. No extra acted pause before her voice (the
+   hesitation is in her face and in the recordings, "...The pill"); `?pauses=1` adds the old 0.2 to 0.8 s pauses.
 6. **Behaviour.** `frontend/demo_reactions.mjs` holds the reaction per line (relief, pain, embarrassed look
    away, fear, …: upper face, gaze and head only, the mouth belongs to lip sync) and hand signs tied to a word
    of her line ("Here." and "Then this." → left temple). Events from `demo_lines.toml` are logged on screen;

@@ -76,7 +76,8 @@ const R = {
  * docs/animations.md and the signs in cases/migraine.toml:
  *   react: face reaction (starts while the student is still talking, see "early reaction")
  *   delay: ms after the start of her line before the reaction (the opening waits for the light sensitivity)
- *   gap:   ms of silence before she answers (hesitation, swallowing); impatient lines answer at once
+ *   gap:   ms of silence before she answers (hesitation, swallowing); impatient lines answer at once.
+ *          Off by default in the page (the system delay is pause enough); ?pauses=1 uses them.
  * Hand signs are tied to words of her line (WORD_EVENTS) or come after it (events_after_audio).
  */
 export const LINE_BEHAVIOR = {

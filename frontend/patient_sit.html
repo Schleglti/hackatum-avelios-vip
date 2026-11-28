@@ -467,7 +467,10 @@
             const r = reactToLine(head, line.audio);
             if (r) log('react', r);
           }
-          if (id) playLine(byId(id), { events: false, gap: behaviorFor(line.audio).gap || 0,
+          // No acted pause before her voice: the system already takes ~0.4 s, the hesitation shows in her face (it
+          // starts mid sentence) and in the recordings ("...The pill"). ?pauses=1 brings the pauses back.
+          const gap = P.get('pauses') === '1' ? behaviorFor(line.audio).gap || 0 : 0;
+          if (id) playLine(byId(id), { events: false, gap,
                                        after: line.events_after_audio || [] });   // line events come from the dialog
         },
         onEvent: ev => {
