@@ -342,3 +342,5 @@ h1 em { font-style: normal; color: var(--mint); }
 .brand .brandcap { height: 24px; width: auto; }
 
 .dxpill:disabled { opacity: .45; cursor: default; }
+
+#cases.cases { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 860px; }

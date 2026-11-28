@@ -39,8 +39,10 @@ function cases() {
   const hits = DIAGNOSES.filter((d) => !qy || d.toLowerCase().includes(qy) || qy === DX.toLowerCase()).slice(0, 12);
   $("dxlist").innerHTML = open ? hits.map((d) => `<button class="dxpill ${d === DX ? "on" : ""}" data-dx="${esc(d)}" ${DX_LOCKED && d !== DX_LOCKED ? "disabled" : ""}>${esc(d)}</button>`).join("") : "";
   document.querySelectorAll("[data-dx]").forEach((b) => (b.onmousedown = (e) => { e.preventDefault(); DX = b.dataset.dx; $("cSearch").value = DX; $("cSearch").blur(); cases(); }));
-  $("cCount").textContent = `${CASES.length} patients · ${CASES.filter((c) => c.ready).length} with avatar`;
-  $("cases").innerHTML = CASES.map((c) => `<button class="casecard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}">
+  $("cCount").textContent = "";
+  // shown: Emma, and one patient below as "Avatar coming" (the rest of the library stays for the evaluations log)
+  const SHOWN = CASES.filter((c) => c.ready).concat(CASES.filter((c) => !c.ready).slice(0, 1));
+  $("cases").innerHTML = SHOWN.map((c) => `<button class="casecard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}">
       <div class="avatar" aria-hidden="true">${c.initials}</div>
       <div class="who"><b>${esc(c.name)}</b><span>${esc(c.meta)}</span><span class="tagline">persona: ${esc(c.persona.toLowerCase())}</span></div>
       <span class="state">${c.id === CASE.id ? "Selected" : c.ready ? "Select" : "Avatar coming"}</span></button>`).join("");
@@ -54,7 +56,7 @@ $("cSearch").value = DX;
 $("cSearch").addEventListener("input", cases);
 $("cSearch").addEventListener("focus", () => { $("cSearch").select(); cases(); });
 $("cSearch").addEventListener("blur", () => { $("cSearch").value = DX; setTimeout(cases, 0); });   // back to the chosen diagnosis
-$("random").onclick = () => { CASE = CASES[Math.floor(Math.random() * CASES.length)]; cases(); };   // a random patient for this diagnosis
+$("random").onclick = () => { const r = CASES.filter((c) => c.ready); CASE = r[Math.floor(Math.random() * r.length)]; cases(); };   // a random patient for this diagnosis
 
 // --- the hero text follows the step ---
 const HERO = {
