@@ -109,8 +109,11 @@ export class DemoDialog {
     this.demo.lines.forEach((line, index) => {
       if (line.once && this.used.has(index)) return;
       if (!line.requires.every(r => this.active(r))) return;
-      const hits = line.triggers.filter(t => phraseIn(tokens(t), words));
+      let hits = line.triggers.filter(t => phraseIn(tokens(t), words));
       if (!hits.length) return;
+      // A trigger inside another matched trigger of the same line ('pill' in 'the pill') is the same heard word:
+      // count it once, so synonyms listed in several forms do not inflate a line's score.
+      hits = hits.filter(h => !hits.some(o => o !== h && o.length > h.length && phraseIn(tokens(h), tokens(o))));
       const score = (line.priority ? 1000 : 0) + hits.length;
       if (!best || score > best.score) best = { index, line, trigger: hits.join(', '), score };
     });
