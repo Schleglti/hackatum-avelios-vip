@@ -1,204 +1,87 @@
 {
  "sample_data": true,
- "note": "One beat per Oberarzt question, in speaking order. Student 'past' = earlier practice sessions (scripted test students through the same scorer). Patient 'past' = earlier versions of the patient (benchmark #5); null = not measured yet. Never put invented numbers here. Total score = mean of the student 'percent' beats (now and per earlier session); critical = beats with critical: true. pics: pictograms shown instead of text; [emoji, true|false|null] = with ✓ / ✗ / no mark; plain strings are separators.",
- "past_label": {
-  "student": "earlier: simulated practice runs",
-  "patient": "earlier versions of the patient"
- },
- "beats": [
+ "note": "Stage walkthrough, in the Oberarzt's speaking order. student[].past = earlier practice sessions (simulated practice runs through the same scorer). Total = mean of student[].now (and of each earlier session). Missing items come from anamnesis_result.json (critical fields not documented). Never put invented numbers here; null = not measured yet.",
+ "past_label": "earlier sessions (simulated practice runs)",
+ "student": [
   {
-   "side": "student",
+   "key": "look",
    "ask": "Did you look?",
-   "name": "Noticed",
-   "kind": "percent",
+   "label": "Noticed the signs",
    "now": 100,
    "past": [
     0,
     50
-   ],
-   "detail": "light ✓ · left temple ✓ · nausea ✓",
-   "focus": [
-    "tl:signs"
-   ],
-   "label": "Look",
-   "icon": "◉",
-   "pics": [
-    [
-     "🔆",
-     true
-    ],
-    [
-     "🤕",
-     true
-    ],
-    [
-     "🤢",
-     true
-    ]
    ]
   },
   {
-   "side": "student",
+   "key": "ask",
    "ask": "Did you ask?",
-   "name": "Asked",
-   "kind": "percent",
+   "label": "Asked",
    "now": 70,
    "past": [
     25,
     55
    ],
-   "detail": "red flags never asked",
-   "critical": true,
    "focus": [
-    "tl:never",
-    "note:red_flags"
-   ],
-   "label": "Ask",
-   "icon": "?",
-   "pics": [
-    [
-     "🚩",
-     false
-    ]
+    "miss:red_flags"
    ]
   },
   {
-   "side": "student",
+   "key": "write",
    "ask": "Did you write it down?",
-   "name": "Documented",
-   "kind": "percent",
+   "label": "Wrote it down",
    "now": 64,
    "past": [
     10,
     45
    ],
-   "detail": "aura asked, but not in the note",
-   "critical": true,
    "focus": [
-    "note:aura"
-   ],
-   "label": "Write",
-   "icon": "✎",
-   "pics": [
-    [
-     "⚡",
-     false
-    ]
+    "miss:aura"
    ]
   },
   {
-   "side": "student",
+   "key": "ahead",
    "ask": "Thinking ahead?",
-   "name": "Initiative",
-   "kind": "percent",
+   "label": "Thought ahead",
    "now": 100,
    "past": [
     0,
     0
-   ],
-   "detail": "★ stroke risk: aura + pill + smoking",
-   "focus": [
-    "tl:student"
-   ],
-   "label": "Ahead",
-   "icon": "★",
-   "pics": [
-    [
-     "💊",
-     null
-    ],
-    "+",
-    [
-     "🚬",
-     null
-    ],
-    "→",
-    [
-     "🧠",
-     true
-    ]
    ]
   },
   {
-   "side": "student",
+   "key": "fear",
    "ask": "And her fear?",
-   "name": "Empathy",
-   "kind": "percent",
+   "label": "Met her fear",
    "now": 100,
    "past": [
     0,
     0
-   ],
-   "detail": "♥ named the fear, explained the aura",
-   "focus": [
-    "tl:student"
-   ],
-   "label": "Fear",
-   "icon": "♥",
-   "pics": [
-    [
-     "😨",
-     null
-    ],
-    "→",
-    [
-     "😌",
-     true
-    ]
    ]
-  },
+  }
+ ],
+ "patient": [
   {
-   "side": "patient",
+   "key": "fast",
    "ask": "Fast enough?",
-   "name": "Reply time",
+   "label": "Reply time",
    "kind": "seconds",
    "now": 0.9,
    "target": 1.2,
-   "max": 2,
-   "past": [],
-   "detail": "median this conversation · target ≤ 1.2 s",
-   "focus": [
-    "tl:latency"
-   ],
-   "label": "Fast",
-   "icon": "◷",
-   "pics": [
-    [
-     "⏱",
-     null
-    ]
-   ]
+   "max": 2
   },
   {
-   "side": "patient",
+   "key": "character",
    "ask": "In character?",
-   "name": "Stayed in character",
+   "label": "Stayed in character",
    "kind": "check",
    "now": true,
-   "detail": "irritable → afraid → relieved, never broke character",
-   "label": "Character",
-   "icon": "☺",
-   "pics": [
-    [
-     "😤",
-     null
-    ],
-    "→",
-    [
-     "😨",
-     null
-    ],
-    "→",
-    [
-     "😌",
-     null
-    ]
-   ]
+   "detail": "irritable, then afraid, then relieved"
   },
   {
-   "side": "patient",
+   "key": "madeup",
    "ask": "Made anything up?",
-   "name": "Consistency",
+   "label": "Made nothing up",
    "kind": "counts",
    "counts": [
     {
@@ -213,21 +96,12 @@
      "label": "told before asked",
      "value": 0
     }
-   ],
-   "detail": "this conversation · test conversations: pending",
-   "label": "Made up",
-   "icon": "✱",
-   "pics": [
-    [
-     "🤥",
-     null
-    ]
    ]
   },
   {
-   "side": "patient",
+   "key": "real",
    "ask": "Real enough?",
-   "name": "Realism (/10)",
+   "label": "Realism (clinicians) /10",
    "kind": "rating",
    "now": null,
    "max": 10,
@@ -235,17 +109,7 @@
    "ref": {
     "name": "AgentClinic",
     "value": 6.7
-   },
-   "detail": "clinician rating · pending",
-   "label": "Real",
-   "icon": "◎",
-   "pics": [
-    [
-     "🧍",
-     null
-    ],
-    "?"
-   ]
+   }
   }
  ]
 }

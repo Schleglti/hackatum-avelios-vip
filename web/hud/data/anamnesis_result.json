@@ -1,17 +1,17 @@
-{"sample_data": true, "patient": "Emma Clarke, 28", "fields": [
- {"field": "chief_complaint", "label": "Complaint", "status": "documented", "critical": true, "text": "Left sided throbbing headache since this morning"},
+{"sample_data": true, "patient": "Emma Clarke, 28", "note": "status per field from the evaluation; short = how the stage names it; the stage shows up to 3 critical written, up to 3 critical missing, and counts the rest", "fields": [
+ {"field": "chief_complaint", "label": "Complaint", "status": "documented", "critical": true, "text": "Left sided throbbing headache since this morning", "short": "Left sided headache"},
  {"field": "pain_side", "label": "Side", "status": "documented", "critical": false, "text": "Left"},
  {"field": "aura", "label": "Aura", "status": "not_documented", "critical": true, "text": ""},
  {"field": "pain_score", "label": "Pain score", "status": "not_asked", "critical": false, "text": ""},
  {"field": "accompanying_symptoms", "label": "Symptoms", "status": "documented", "critical": false, "text": "Light sensitivity, nausea, vomited once"},
  {"field": "migraine_history", "label": "History", "status": "not_asked", "critical": false, "text": ""},
  {"field": "medication", "label": "Medication", "status": "documented", "critical": false, "text": "Ibuprofen"},
- {"field": "contraception", "label": "The pill", "status": "documented", "critical": true, "text": "Combined pill"},
+ {"field": "contraception", "label": "The pill", "status": "documented", "critical": true, "text": "Combined pill", "short": "The pill"},
  {"field": "allergies", "label": "Allergies", "status": "not_asked", "critical": false, "text": ""},
- {"field": "smoking", "label": "Smoking", "status": "documented", "critical": true, "text": "5 a day"},
+ {"field": "smoking", "label": "Smoking", "status": "documented", "critical": true, "text": "5 a day", "short": "Smoking, 5 a day"},
  {"field": "alcohol_work_living", "label": "Social", "status": "not_asked", "critical": false, "text": ""},
  {"field": "family_history", "label": "Family", "status": "documented", "critical": false, "text": "Grandmother: stroke"},
  {"field": "red_flags", "label": "Red flags", "status": "not_asked", "critical": true, "text": ""},
  {"field": "ice", "label": "Concerns", "status": "documented", "critical": false, "text": "Afraid it was a stroke"},
- {"field": "assessment", "label": "Assessment", "status": "documented", "critical": true, "text": "Migraine with aura; stroke risk with the pill and smoking"}
+ {"field": "assessment", "label": "Assessment", "status": "documented", "critical": true, "text": "Migraine with aura; stroke risk with the pill and smoking", "short": "Stroke risk named"}
 ]}

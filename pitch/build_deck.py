@@ -160,7 +160,7 @@ for i, (v, l) in enumerate(tiles):
     text(s, x + 20, 750, 160, 90, v, size=56, color=TEAL, bold=True)
     text(s, x + 20, 850, 160, 70, l, size=24)
 text(s, 100, 960, 1720, 50, "Automated conversations: leading questions, jargon, repeats · judge validated against a physician's labels", size=24, color=MUTED)
-notes(s, "EVALUATION (30 s), the Oberarzt asks, the panel answers (stage.html: 4, then one arrow press per question): Did you look? Did you ask? Did you write it down? Thinking ahead? And her fear? And the patient: fast enough? In character? Made anything up? Real enough? Overall?")
+notes(s, "EVALUATION (30 s), the Oberarzt asks, the panel answers (stage.html: 4, then one arrow press per question): Did you look? Did you ask? Did you write it down? Thinking ahead? And her fear? Overall? Then the patient: fast enough? In character? Made anything up? Real enough?")
 
 # 4 TECH + CLOSE ------------------------------------------------------------------------------------
 s = slide()
