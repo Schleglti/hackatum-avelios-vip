@@ -164,21 +164,19 @@ struct NotesPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text(session.patientLabel).font(.system(size: 30, weight: .bold, design: .serif))
-            ForEach(Array(session.questions.enumerated()), id: \.element.id) { i, q in
+            ForEach(session.questions) { q in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(q.question).font(.system(size: 15, weight: .medium)).foregroundStyle(.gray)
-                    if q.answer.isEmpty {
-                        if session.questions[(i + 1)...].contains(where: { !$0.answer.isEmpty }) {
-                            Capsule().fill(Color.yellow.opacity(0.8)).frame(width: 170, height: 10).padding(.vertical, 10).padding(.leading, 6)
+                    if !q.answer.isEmpty {
+                        if Demo.ink[q.answer] != nil { Ink(text: q.answer, scale: 0.5) } else {
+                            Text(q.answer).font(.custom("HomemadeApple-Regular", size: 22)).underline(q.answer.hasSuffix("!"))
+                                .padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
                         }
-                    } else {
-                        Text(q.answer).font(.custom("HomemadeApple-Regular", size: 22)).underline(q.answer.hasSuffix("!"))
-                            .padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
             if let extra = session.extra, !extra.isEmpty {
-                Text(extra).font(.custom("HomemadeApple-Regular", size: 26)).padding(.horizontal, 6).padding(.top, 8)
+                Ink(text: extra, font: .custom("HomemadeApple-Regular", size: 26), scale: 0.5).padding(.horizontal, 6).padding(.top, 8)
             }
             ForEach(session.sections.filter { sec in sec.fields.contains(where: session.isFilled) }) { sec in
                 VStack(alignment: .leading, spacing: 4) {

@@ -61,4 +61,9 @@ enum Demo {
     static let answers = ["one-sided headache", "", "light sensitive", "nausea", "Ibuprofen", "5 cigarettes/day", "contraception!"]
     /// The student's own conclusion under the questions.
     static let extra = "→ Migraine"
+    /// The real handwriting for each note, cut line by line from that page (Assets: Handwriting/).
+    static let ink: [String: String] = [
+        "one-sided headache": "hw_complaint", "light sensitive": "hw_light", "nausea": "hw_nausea", "Ibuprofen": "hw_ibuprofen",
+        "5 cigarettes/day": "hw_cigarettes", "contraception!": "hw_contraception", "→ Migraine": "hw_migraine",
+    ]
 }
