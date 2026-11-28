@@ -14,6 +14,18 @@ Team plan, 28 Nov 2026. Structured from Christina's notes; notes marked **Check*
 
 **Budget:** ElevenLabs free API plan has 10,000 credits per month. **Check** how many agent minutes that buys; protect them for the demo and test logic in text mode (same prompt against an LLM, e.g. the Avelios OpenAI key).
 
+## Our USP: from what the patient says and shows to what the student reports
+Existing AI patients grade what the student **asked**. We evaluate the **whole clinical reasoning chain**: what the student **elicited** in the conversation, what they **observed** in the patient's clinically meaningful nonverbal signs, and what they **prioritised** in the case presentation (Arztvorstellung).
+
+| Error type | Meaning | Detected from |
+|---|---|---|
+| **Failed to ask** | Fact never elicited | Transcript vs case file |
+| **Failed to notice** | Sign shown, never addressed or reported | Signs log vs transcript and presentation |
+| **Failed to prioritise** | Elicited or observed, but missing or ranked low in the presentation | Presentation vs expected priorities |
+| **Invented** | Reported, but never elicited or shown | Presentation vs transcript and signs log |
+
+Built from differentiators 1 and 2 below; differentiator 3 (multimorbidity) makes the prioritisation step hard in a realistic way.
+
 ## Three differentiators: beyond existing AI patients
 
 ### 1. Nonverbal behaviour that carries clinical meaning
@@ -41,14 +53,16 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 | (Their hard part 5: evaluation) | Differentiator 2 + automated patient tests |
 
 ## Scope order (cut from the bottom)
-1. **Must:** Mr. Miller as ElevenLabs voice agent, selective disclosure, emotion, latency measured
+1. **Must:** voice agent (ElevenLabs), selective disclosure, emotion, latency measured
 2. **Must:** second persona, same case, clearly different personality
-3. **Must:** evaluation of the student from the transcript (coverage, omissions, closing)
-4. Differentiator 2: case presentation check
-5. Avatar with lip sync (TalkingHead sample avatar)
-6. Differentiator 1: clinical signs + state over time + logging
-7. Differentiator 3 shown in the case design (already in Mr. Miller) and in the feedback
+3. **USP:** case presentation check with all four error types (ask, notice, prioritise, invent)
+4. **USP:** clinical signs on the avatar from the state timeline, logged (works even without perfect lip sync)
+5. Student feedback page: coverage, closing, communication, reaction to signs
+6. Lip sync on the avatar
+7. Multimorbidity shown in the case design and the prioritisation feedback
 8. Not built: login, case creator UI (case file template instead), every speciality
+
+**Fallback for the USP if the avatar is late:** signs as timed, logged events shown in a simple patient view (e.g. image or short clip per sign). The evaluation logic stays identical.
 
 ## Risks
 | Risk | Mitigation |

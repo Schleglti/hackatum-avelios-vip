@@ -12,8 +12,8 @@ Input: transcript (ElevenLabs conversation), case file, signs log, student's cas
 | **Omissions** | What was never asked? | Facts not revealed, weighted by clinical importance |
 | **Active listening** | Paraphrasing, subtle signs, asking about non verbal content | Detected in student turns; reaction to logged signs |
 | **Closing** | Next steps in lay terms; checking understanding, inviting questions; safety netting (what to report immediately, e.g. worsening pain) | Present / absent |
-| **Case presentation** | Elicited vs reported in the Arztvorstellung | Reported but never elicited = **invented**; elicited but not reported = **failed to prioritise**; never elicited = **failed to ask** |
-| **Reacting to signs** | Did the student notice pain face, laboured breathing, fist to chest? | Logged sign times vs student turns |
+| **Case presentation (USP)** | Elicited and observed vs reported in the Arztvorstellung | Never elicited = **failed to ask**; sign shown but never addressed or reported = **failed to notice**; elicited or observed but missing or ranked low = **failed to prioritise**; reported but never elicited or shown = **invented** |
+| **Reacting to signs (USP)** | Did the student notice and respond to pain face, photophobia, nausea, fist to chest? | Logged sign times vs student turns (e.g. asks about the pain, dims the light, offers an antiemetic) and vs the presentation |
 
 ## B. Patient tests (beyond one lucky demo run)
 Scripted student questions in text mode, no voice credits.

@@ -26,10 +26,12 @@ Avelios' jury has likely seen this. A voice patient + checklist alone will not s
 
 ## 4. Our USP, ranked by strength and feasibility in 24 h
 
+**Team decision (28 Nov): USP = 1 + 2 combined.** We evaluate the whole chain from what the patient *says* and *shows* to what the student *reports*: failed to ask, failed to notice, failed to prioritise, invented.
+
 | Rank | USP | Strength | Feasibility | Why |
 |---|---|---|---|---|
 | 1 | **Conversation → case presentation (Arztvorstellung): failed to ask vs failed to prioritise vs invented** | Strong, no product found doing this | High: text pipeline on transcript + case file | Clinical reasoning gap named in the literature; robust in a live demo |
-| 2 | **Clinically meaningful nonverbal signs from a changing clinical state, logged, and scored whether the student reacts** | Strong, visually impressive | Medium: depends on avatar and lip sync | Pain face research exists, never combined with conversation and measurement |
+| 2 | **Clinically meaningful nonverbal signs from a changing clinical state, logged, and scored whether the student reacts** (adds "failed to notice") | Strong, visually impressive | Medium: depends on avatar; fallback without lip sync | Pain face research exists, never combined with conversation and measurement |
 | 3 | **Multimorbid cases with attribution check** | Medium alone, strong combined with USP 1 | High: content (Christina) | Competitors could add cases, but not the attribution check |
 | + | **Proof the patient behaves** (leak, consistency, invention tests) | Medium | High | Avelios named evaluation as a hard part; most apps show one demo run |
 
