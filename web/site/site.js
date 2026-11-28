@@ -202,13 +202,13 @@ function controls(show) {
   } catch (e) { $("wand").title = "Test controls: only when the avatar page is served by the stage server"; }
 }
 // settings (the sliders button): demo = Emma's lines on the arrow keys, prepared evaluation; live = microphone, real notes
-// settings (the sliders button): Emma's test controls as before, plus Demo (ticked by default: lines on the arrow keys,
-// prepared evaluation); untick it for live (microphone, real notes from the iPad, evaluation from them)
+// settings (the sliders button): Emma's test controls as before, plus Demo (off by default: you talk to Emma; tick it for
+// her lines on the arrow keys and the prepared evaluation)
 $("wand").onclick = (e) => {
   e.stopPropagation(); const open = $("wand").getAttribute("aria-expanded") !== "true";
   controls(open);
   pop($("wand"), `<label class="chk"><input type="checkbox" id="demoChk" ${LIVE ? "" : "checked"}> Demo · arrow keys</label>
-    <p class="hint">Untick for live: microphone and real notes</p>`, (p) => { p.querySelector("#demoChk").onchange = (ev) => setMode(!ev.target.checked); });
+    <p class="hint">Off: talk to Emma, real notes from the iPad</p>`, (p) => { p.querySelector("#demoChk").onchange = (ev) => setMode(!ev.target.checked); });
 };
 async function setMode(live) {
   if (live === LIVE) return;

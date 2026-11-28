@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Stage server for the pitch laptop: serves the stage page and receives the anamnesis from the iPad app.
 
-    python3 scripts/stage_server.py            # demo: port 8000, presenter keys, prepared evaluation (mocked)
-    python3 scripts/stage_server.py --live     # live: real conversation, real notes from the iPad, evaluation from them
+    python3 scripts/stage_server.py            # live (default): talk to Emma, real notes from the iPad, evaluation from them
+    python3 scripts/stage_server.py --demo     # demo: presenter keys, prepared evaluation (also: the Demo box in the settings)
     open http://localhost:8000/web/hud/stage.html
 
 The iPad app (coded separately) sends the student's notes when the student taps Send:
@@ -34,7 +34,7 @@ START = os.path.join(DATA, "conversation_start.json")  # live: the iPad started 
 SESSION = os.path.join(DATA, "session_code.json")  # the practice session the website shows; the iPad joins it with this code  # the address the iPad app needs (shown on the website for the first setup)
 SERVED = ("/web/", "/demo/", "/frontend/")  # frontend/: the avatar page the website embeds
 MAX_BYTES = 15 * 1024 * 1024
-MODE = "live" if "--live" in sys.argv else "demo"   # the website and the iPad ask for it (GET /api/mode, check-in reply)
+MODE = "demo" if "--demo" in sys.argv else "live"   # the website and the iPad ask for it (GET /api/mode, check-in reply)
 _offscript = None
 
 
