@@ -92,6 +92,7 @@
 
   <script type="module">
     import * as THREE from "three";
+    import { applyRealisticLook, shadowsOnProps } from './look.mjs';
     import { addHospitalRoom, orbitAroundPatient } from "./hospital_room.mjs";
     import { TalkingHead } from "talkinghead";
     import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
@@ -214,7 +215,12 @@
     // Once the pose has settled, add the chair and lower the camera to the head.
     waitForPose(head).then(() => {
       const chair = addChair(head, THREE);
-      if (ROOM === 'hospital') addHospitalRoom(head, THREE, chair);   // ?room=hospital: examination room around her
+      const roomObj = ROOM === 'hospital' ? addHospitalRoom(head, THREE, chair) : null;   // ?room=hospital: examination room around her
+      // Realistic look: portrait lighting, materials, soft shadows (look.mjs). ?look=flat = the look before it.
+      if (P.get('look') !== 'flat') {
+        applyRealisticLook(head, THREE, { room: ROOM === 'hospital' });
+        shadowsOnProps(chair); shadowsOnProps(roomObj);
+      }
       const view = P.get('view') || 'upper';             // ?view=head | upper | full
       // A little further away than the default framing (?zoomout=0 for the old one); fitView accounts for it.
       head.opt.cameraDistance = +(P.get('zoomout') ?? 0.8);

@@ -76,6 +76,9 @@ page also posts it to the parent window (`{type: 'vip-session', session}`).
 ## Look and pronunciation
 - Hair: Emma's own dark hair; `?hair=blonde` recolours it to dark blonde when the avatar loads (`makeBlonde` in
   `patient_sit.html`).
+- Realistic look (`frontend/look.mjs`): portrait lighting (warm key front left, cool fill, rim light from behind,
+  little flat ambient light), skin with a faint sheen, wet eyes, soft hair highlight, soft shadows on the body and
+  chair. `?look=flat` = the look before it; the whole state before it is git tag `look-before-realism`.
 - Avelios outfit: the top is recoloured to Avelios navy (colours from avelios.com: #001233 navy, #0058dc blue),
   the white AVELIOS logo stays (`recolorTop`); `?outfit=teal` keeps the original.
 
