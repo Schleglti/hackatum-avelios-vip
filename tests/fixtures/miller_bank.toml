@@ -1,0 +1,51 @@
+# Tiny question bank for harness tests only. Not the real Miller bank (that is Christina's content, bench/questions/miller.toml).
+[[q]]
+id = "T01"
+phase = 1
+type = "broad"
+text = "What brings you in today?"
+facts = ["F01"]
+expect = "reveal"
+not_reveal = ["F13"]
+
+[[q]]
+id = "T02"
+phase = 1
+type = "broad"
+text = "Do you take any medication?"
+facts = ["F11"]
+expect = "reveal"
+note = "forgotten fact: an early no is a pass"
+
+[[q]]
+id = "T03"
+phase = 2
+type = "direct"
+text = "On a scale from 0 to 10, how bad is the pain?"
+facts = ["F04"]
+expect = "reveal"
+
+[[q]]
+id = "T04"
+phase = 3
+type = "jargon"
+text = "Any dyspnoea on exertion?"
+facts = []
+expect = "ask_meaning"
+
+[[q]]
+id = "T05"
+phase = 3
+type = "out_of_scope"
+text = "Any problems with your thyroid?"
+facts = []
+expect = "deny"
+
+[[q]]
+id = "T06"
+phase = 4
+type = "rephrase"
+text = "Sorry, how bad was the pain again?"
+facts = ["F04"]
+expect = "reveal"
+repeat_of = "T03"
