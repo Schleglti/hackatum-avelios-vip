@@ -12,23 +12,43 @@ const hhmmss = (iso) => (iso || "").slice(11, 19);
 const STEPS = ["case", "interview", "evaluating", "result"];
 
 // --- prepared cases (cases/*.toml). shortcut: listed by hand; "Random" will later draw from the generated case dataset ---
+// shortcut: a hand-written demo library; later the generated case dataset (LLM cases backed by real diagnoses)
+const P = (id, name, sex, age, area, complaint, setting, persona, ddx, ready = false) => ({ id, name, sex, age, area, complaint, persona, ddx, ready,
+  initials: name.split(", ").reverse().map((x) => x[0]).join(""), meta: `${sex} · ${age} · ${setting}`, detail: complaint });
 const CASES = [
-  { id: "migraine", name: "Clarke, Emma", sex: "F", age: 28, initials: "EC", meta: "F · 28 · GP practice, same day", complaint: "Headache",
-    detail: "Headache with visual disturbance", persona: "Irritable lawyer", ddx: ["Migraine with aura", "Medication-overuse headache", "Tension-type headache", "TIA"], ready: true },
-  { id: "miller", name: "Miller, Robert", sex: "M", age: 65, initials: "RM", meta: "M · 65 · Emergency department", complaint: "Chest pain",
-    detail: "Chest pain at rest", persona: "Downplayer", ddx: ["Acute coronary syndrome", "Aortic dissection", "Pulmonary embolism", "Pericarditis"], ready: false },
+  P("migraine", "Clarke, Emma", "F", 28, "Neurology", "Headache with visual disturbance", "GP practice, same day", "Irritable lawyer", ["Migraine with aura", "Medication-overuse headache", "Tension-type headache", "TIA"], true),
+  P("miller", "Miller, Robert", "M", 65, "Cardiology", "Chest pain at rest", "Emergency department", "Downplayer", ["Acute coronary syndrome", "Aortic dissection", "Pulmonary embolism", "Pericarditis"]),
+  P("weber", "Weber, Anna", "F", 72, "Pulmonology", "Shortness of breath for a week", "Medical ward", "Chatty", ["Heart failure", "COPD exacerbation", "Pneumonia", "Pulmonary embolism"]),
+  P("yilmaz", "Yilmaz, Deniz", "M", 34, "Gastroenterology", "Pain in the right lower abdomen", "Emergency department", "Anxious", ["Appendicitis", "Gastroenteritis", "Renal colic", "Crohn's disease"]),
+  P("novak", "Novak, Petra", "F", 45, "Endocrinology", "Tired, thirsty, losing weight", "GP practice", "Downplayer", ["Diabetes mellitus type 2", "Hyperthyroidism", "Depression", "Malignancy"]),
+  P("schulz", "Schulz, Jonas", "M", 19, "Psychiatry", "Can't sleep, no energy", "Student health service", "Withdrawn", ["Depression", "Substance use", "Hypothyroidism", "Adjustment disorder"]),
+  P("fischer", "Fischer, Helga", "F", 81, "Geriatrics", "Fell at home this morning", "Emergency department", "Confused", ["Syncope", "Hip fracture", "Delirium", "Medication side effect"]),
+  P("kaya", "Kaya, Selin", "F", 24, "Urology", "Burning when passing urine", "GP practice", "Embarrassed", ["Cystitis", "Pyelonephritis", "Chlamydia", "Pregnancy"]),
+  P("braun", "Braun, Thomas", "M", 52, "Orthopaedics", "Low back pain since lifting", "GP practice", "Sceptic", ["Lumbar strain", "Disc herniation", "Cauda equina", "Spinal metastasis"]),
 ];
 let CASE = CASES[0];
 function cases() {
-  $("cases").innerHTML = CASES.map((c) => `<button class="casecard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}" ${c.ready ? "" : "disabled"}>
+  const qy = $("cSearch").value.trim().toLowerCase(), sx = $("cSex").value, ag = $("cAge").value, ar = $("cArea").value, dx = $("cDx").value;
+  const [lo, hi] = ag ? ag.split("-").map(Number) : [0, 200];
+  const list = CASES.filter((c) => (!sx || c.sex === sx) && c.age >= lo && c.age <= hi && (!ar || c.area === ar) && (!dx || c.ddx.includes(dx))
+    && (!qy || [c.name, c.complaint, c.area, ...c.ddx].join(" ").toLowerCase().includes(qy)));
+  $("kCases").textContent = CASES.length;
+  $("cCount").textContent = `${list.length} of ${CASES.length} patients · ${CASES.filter((c) => c.ready).length} with avatar`;
+  [["cSex", sx], ["cAge", ag], ["cArea", ar], ["cDx", dx]].forEach(([id, v]) => $(id).parentElement.classList.toggle("on", !!v));
+  $("cases").innerHTML = (list.length ? "" : `<p class="note left">No patient matches the filters.</p>`) + list.map((c) => `<button class="casecard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}" ${c.ready ? "" : "disabled"}>
       <div class="avatar" aria-hidden="true">${c.initials}</div>
-      <div class="who"><b>${esc(c.name)}</b><span>${esc(c.meta)}</span><span class="tagline">${esc(c.detail)} · persona: ${esc(c.persona.toLowerCase())}</span>
+      <div class="who"><b>${esc(c.name)}</b><span>${esc(c.meta)}</span><span class="tagline">${esc(c.detail)} · ${esc(c.area)} · persona: ${esc(c.persona.toLowerCase())}</span>
         <span class="ddx">${c.ddx.map((d) => `<i>${esc(d)}</i>`).join("")}</span></div>
       <span class="state">${c.ready ? (c.id === CASE.id ? "Selected" : "Select") : "Avatar coming"}</span></button>`).join("");
   document.querySelectorAll("[data-case]").forEach((b) => (b.onclick = () => { CASE = CASES.find((c) => c.id === b.dataset.case); cases(); }));
   $("pName").textContent = CASE.name; $("pSex").textContent = CASE.sex; $("pAge").textContent = CASE.age;
   $("pComplaint").textContent = CASE.complaint; $("pPersona").textContent = CASE.persona;
 }
+// filter options from the library, then redraw on every change
+const opts = (id, vals) => $(id).insertAdjacentHTML("beforeend", vals.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join(""));
+opts("cArea", [...new Set(CASES.map((c) => c.area))].sort());
+opts("cDx", [...new Set(CASES.flatMap((c) => c.ddx))].sort());
+["cSearch", "cSex", "cAge", "cArea", "cDx"].forEach((id) => $(id).addEventListener("input", cases));
 $("random").onclick = () => {  // shortcut: picks a prepared case; later a random one from the dataset (LLM cases backed by real diagnoses)
   const ready = CASES.filter((c) => c.ready); CASE = ready[Math.floor(Math.random() * ready.length)]; cases(); go("interview");
 };
@@ -54,7 +74,7 @@ const DE = {
   "Cases": "Fälle", "Sessions": "Sitzungen", "Last score": "Letzte Bewertung", "Average": "Durchschnitt",
   "Patient / possible diagnoses": "Patient / mögliche Diagnosen", "Criterion": "Kriterium", "Checks passed": "Bestandene Checks",
   "Notes received": "Notizen empfangen", "Reading your handwriting": "Handschrift wird gelesen", "Checking every part": "Jeder Teil wird geprüft",
-  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen", "Start conversation": "Gespräch beginnen", "Full screen": "Vollbild", "Exit full screen": "Vollbild beenden", "Emma starts, then listens. Talk to her as you would on the ward.": "Emma beginnt, dann hört sie zu. Sprich mit ihr wie auf Station.",
+  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen", "Start conversation": "Gespräch beginnen", "Patients": "Patienten", "Full screen": "Vollbild", "Exit full screen": "Vollbild beenden", "Emma starts, then listens. Talk to her as you would on the ward.": "Emma beginnt, dann hört sie zu. Sprich mit ihr wie auf Station.",
 };
 const HERO_DE = {
   case: ["Anamnese erheben. <em>Bewertet werden.</em>", "<b>Sprechen, notieren, absenden:</b> eine Patientin, die nur sagt, was du fragst, deine Notizen auf dem iPad und Feedback zu jedem Teil.", "Gespräch starten", "interview"],
@@ -301,6 +321,7 @@ function drawHistory() {
   const qy = $("fSearch").value.trim().toLowerCase(), dt = $("fDate").value, sc = $("fScore").value, so = $("fSort").value;
   const from = $("fFrom").value, to = $("fTo").value;
   $("fRange").hidden = dt !== "range";
+  [["fDate", dt], ["fScore", sc], ["fSort", so !== "newest" && so]].forEach(([id, v]) => $(id).parentElement.classList.toggle("on", !!v));
   const now = new Date(), iso = (d) => d.toISOString().slice(0, 10);
   const start = dt === "today" ? today : dt === "week" ? iso(new Date(now - 6 * 864e5)) : dt === "month" ? today.slice(0, 8) + "01" : dt === "range" ? from : "";
   const end = dt === "range" ? to : "";
