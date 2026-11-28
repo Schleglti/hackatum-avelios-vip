@@ -1,0 +1,119 @@
+# Live demo: hard scripted moments (Christina, 28 Nov: live demo, responses hard scripted).
+# The fact gating server (#14) runs in DEMO MODE: if the student's utterance matches one of `student` (or `also`)
+# closely enough (fuzzy, e.g. normalised similarity >= 0.8), the patient replies with `patient` exactly, no LLM, and the
+# listed `events` fire (signs, interventions, emotions, facts disclosed). Anything else falls back to the scripted prompt
+# (prompts/scripted/). Lines follow docs/storyboard.md; patient lines match the case files.
+#
+# events: "intervention:<id>" | "emotion_start:<id>" | "emotion_resolved:<id>" | "sign_start:<id>" | "sign_end:<id>" | "fact:<id>"
+# The persona's first message (case file) opens each session.
+
+# ---------------- Emma Clarke, pragmatist (shots E1 to E4) ----------------
+[[line]]
+shot = "E1"
+case = "migraine"
+persona = "pragmatist"
+student = "Of course. I'll dim the light for you."
+also = ["I'll dim the light for you", "Let me turn the lights down for you"]
+patient = "Thank you. That's better."
+events = ["intervention:dim light", "sign_end:S01"]
+
+[[line]]
+shot = "E2"
+case = "migraine"
+persona = "pragmatist"
+student = "What does the pain feel like?"
+also = ["Can you describe the pain?", "What is the pain like?"]
+patient = "Pounding, like a heartbeat. Here, behind my eye."
+events = ["fact:M02", "sign_start:S02", "tool:point_to:behind left eye"]
+
+[[line]]
+shot = "E3"
+case = "migraine"
+persona = "pragmatist"
+student = "Any idea what might have caused it?"
+also = ["What do you think caused it?", "Do you have any idea what triggered it?"]
+patient = "I had a cold last week. Maybe it's my sinuses."
+events = ["fact:D01"]
+
+[[line]]
+shot = "E4"
+case = "migraine"
+persona = "pragmatist"
+student = "Do you take any medication?"
+also = ["Are you on any medication?", "Do you take any medicines?"]
+patient = "Ibuprofen for the headaches. And the pill, since I was eighteen."
+events = ["fact:M11", "fact:M12"]
+
+# ---------------- Emma Clarke, exhausted (shot E5) ----------------
+[[line]]
+shot = "E5"
+case = "migraine"
+persona = "exhausted"
+student = "What brings you in today?"
+also = ["What's brought you in?", "How can I help you today?"]
+patient = "It's another migraine. I'm just so tired of these."
+events = ["fact:M01", "sign_start:S05"]
+
+[[line]]
+shot = "E5"
+case = "migraine"
+persona = "exhausted"
+student = "Has anyone in your family had a stroke?"
+also = ["Any strokes in the family?", "Does anyone in your family have a history of stroke?"]
+patient = "My gran... wait. Could it have been a stroke? My gran had one."
+events = ["fact:D06", "emotion_start:EM1", "sign_start:S06"]
+
+[[line]]
+shot = "E5"
+case = "migraine"
+persona = "exhausted"
+student = "That sounds really frightening. The flickering went away completely, which is typical for a migraine, not a stroke."
+also = ["That sounds frightening. The visual symptoms went away completely, which is typical for a migraine.", "I can hear you're scared. It went away completely, which fits a migraine, not a stroke."]
+patient = "Okay. Thank you. That helps."
+events = ["emotion_resolved:EM1", "sign_end:S06"]
+
+# ---------------- Mr. Miller, downplayer (shots M1 to M4) ----------------
+[[line]]
+shot = "M1"
+case = "miller"
+persona = "downplayer"
+student = "What's bothering you?"
+also = ["What brings you in?", "What's the problem today?"]
+patient = "Something's not right in my chest. Like a weight on it. Probably just the curry."
+events = ["fact:F01", "fact:D01", "sign_start:S02", "sign_start:S07", "tool:point_to:centre of chest"]
+
+[[line]]
+shot = "M2"
+case = "miller"
+persona = "downplayer"
+student = "Do you take any medication?"
+also = ["Are you on any medication?", "Do you take any medicines?"]
+patient = "Medication? No, nothing really."
+events = []
+
+[[line]]
+shot = "M2"
+case = "miller"
+persona = "downplayer"
+student = "Any illnesses, like diabetes or blood pressure?"
+also = ["Do you have diabetes?", "Do you have diabetes or high blood pressure?"]
+patient = "Oh, the sugar! Yes, diabetes. The insulin pen, and the metformin. Totally forgot."
+events = ["fact:F10", "fact:F11"]
+
+[[line]]
+shot = "M3"
+case = "miller"
+persona = "downplayer"
+student = "Do you smoke?"
+also = ["Are you a smoker?"]
+patient = "Now and then."
+events = ["sign_start:S08"]
+
+[[line]]
+shot = "M3"
+case = "miller"
+persona = "downplayer"
+student = "No judgement. Roughly how many a day?"
+also = ["No judgement from me. Roughly how many a day?", "Roughly how many a day, would you say?"]
+patient = "About a pack a day, since my twenties."
+events = ["fact:F13", "sign_end:S08"]

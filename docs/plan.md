@@ -80,6 +80,12 @@ The cases carry realistic risk factors and comorbidities, but we do not build or
 - Trait `precision`: low = approximate times, word searching, losing the thread (older, unwell).
 - Forgetting: older patients forget illnesses and medicines until the illness is asked about directly (`forgets_until`).
 
+## Live demo: hard scripted (decision 28 Nov)
+The demo runs live, with the patient's responses far more fixed:
+1. **Scripted prompt mode** (`vip.prompt --scripted`, `prompts/scripted/`): facts are revealed with the case file's lay line word for word (at most one short filler).
+2. **Demo mode in the fact gating server (#14):** `demo/demo_lines.toml` holds exact student line -> patient line pairs for the demo moments, with the events to fire (signs, interventions, emotions, facts). A fuzzy match on the student's utterance returns the scripted reply without the LLM (deterministic, faster); anything else falls back to the scripted prompt.
+The benchmarks still run on the normal (unscripted) patient, so the evidence is not weakened by the scripting.
+
 ## Fact gating and conversation memory (team decision 28 Nov)
 Medical knowledge is separated from dialogue generation (literature: MedDialogRubrics, knowledge graph virtual patients; memory: MentalHospital, see docs/references.md section 7).
 
