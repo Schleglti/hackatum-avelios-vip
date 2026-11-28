@@ -1,10 +1,12 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 17:54 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-28 19:15 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
 **One screen, no slide switching:** `web/hud/stage.html?app=<avatar app url>` shows the patient all the time; overlays slide over it (keys below). The PowerPoint deck is only a backup. Demo: `demo/demo_lines.toml` (step numbers below match that file).
+
+### Timeline
 
 | Part | Stage key | What the jury sees | Time |
 |---|---|---|---|
@@ -113,6 +115,7 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
+| 2026-11-28 19:15 | Christina | Heading "Timeline" above the overview table |
 | 2026-11-28 17:54 | Christina | Why: "from the patient history"; demo intro: "A lawyer, frustrated by her headache. Let's look into the anamnesis. Watch out for her face and her gestures."; step 1 opens with "I hear you, but before we jump to conclusions" (answers her sinus theory) |
 | 2026-11-28 17:51 | Christina | New ending: Emma's moments (squint, temple, swallow, fear), "none of it was in the words", thin slices evidence (Ambady & Rosenthal 1992), callback "Until now, nobody taught them to look. Now Emma does." Replaces the surgeon's tone of voice study and the old closing line |
 | 2026-11-28 17:45 | Christina | Why opens with the number: "Eighty percent of diagnoses come from the history. As a doctor in neurology, I know: the history is the diagnosis." (no name intro) |
