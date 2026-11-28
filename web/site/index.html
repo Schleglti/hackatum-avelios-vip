@@ -14,12 +14,12 @@
     <header class="top">
       <a class="brand" href="#case" data-go="case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.4a2 2 0 0 1 3.4 0l7.6 14.4a2.2 2.2 0 0 1-1.9 3.2 2.2 2.2 0 0 1-1.9-1.2L12 8.9l-2.7 5.3h2.4a2 2 0 0 1 0 4H7.2l-.6 1.1A2.2 2.2 0 0 1 4.7 21a2.2 2.2 0 0 1-1.9-3.2z"/></svg>AMI</a>
       <nav class="menu" aria-label="Main">
-        <a href="#case" data-go="case">Practice <span class="plus">+</span></a>
-        <a href="#evaluations" data-go="evaluations">Evaluations <span class="plus">+</span></a>
-        <a href="#dashboard" data-go="dashboard">Dashboard</a>
+        <a href="#case" data-go="case" data-tab="practice"><span data-t="Practice">Practice</span> <span class="plus">+</span></a>
+        <a href="#evaluations" data-go="evaluations" data-tab="evaluations"><span data-t="Evaluations">Evaluations</span> <span class="plus">+</span></a>
+        <a href="#dashboard" data-go="dashboard" data-tab="dashboard" data-t="Dashboard">Dashboard</a>
       </nav>
-      <span class="lang">EN <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></span>
-      <button class="btn" data-go="interview">Start interview</button>
+      <button class="lang" id="lang" aria-label="Language"><span id="langNow">EN</span> <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+      <button class="btn" data-go="interview" data-t="Start interview">Start interview</button>
     </header>
     <section class="hero">
       <h1 id="heroTitle"></h1>
@@ -42,17 +42,25 @@
         <span class="grow"></span><span class="status" id="status" aria-live="polite"></span>
       </div>
       <div class="appbody">
-        <nav class="side" aria-label="Session">
-          <p class="cap">Practice · session <span class="active">active</span></p>
-          <a href="#case" data-go="case"><i>1</i>Case</a>
-          <a href="#interview" data-go="interview"><i>2</i>Interview</a>
-          <a href="#evaluating" data-go="evaluating"><i>3</i>Evaluating</a>
-          <a href="#result" data-go="result"><i>4</i>Your evaluation</a>
-          <a href="#result" class="sub" data-pane="overview" data-jump="parts">Part by part</a>
-          <a href="#result" class="sub" data-pane="overview" data-jump="notes">Your notes page</a>
-          <p class="cap">More</p>
-          <a href="#evaluations" data-go="evaluations"><i>≡</i>Evaluations</a>
-          <a href="#dashboard" data-go="dashboard"><i>◷</i>Dashboard</a>
+        <!-- one sidebar per top-bar tab: only what belongs to that tab -->
+        <nav class="side" aria-label="Practice" data-for="practice">
+          <p class="cap"><span data-t="Practice · session">Practice · session</span> <span class="active" data-t="active">active</span></p>
+          <a href="#case" data-go="case"><i>1</i><span data-t="Case">Case</span></a>
+          <a href="#interview" data-go="interview"><i>2</i><span data-t="Interview">Interview</span></a>
+          <a href="#evaluating" data-go="evaluating"><i>3</i><span data-t="Evaluating">Evaluating</span></a>
+          <a href="#result" data-go="result"><i>4</i><span data-t="Your evaluation">Your evaluation</span></a>
+          <a href="#result" class="sub resultonly" data-pane="overview" data-jump="parts" data-t="Part by part" data-t="Part by part">Part by part</a>
+          <a href="#result" class="sub resultonly" data-pane="overview" data-jump="notes" data-t="Your notes page" data-t="Your notes page">Your notes page</a>
+        </nav>
+        <nav class="side" aria-label="Evaluations" data-for="evaluations" hidden>
+          <p class="cap" data-t="Evaluations">Evaluations</p>
+          <a href="#evaluations" data-go="evaluations" class="on"><i>≡</i><span data-t="All sessions">All sessions</span></a>
+          <p class="note left" data-t="Open a session to see its criteria.">Open a session to see its criteria.</p>
+        </nav>
+        <nav class="side" aria-label="Dashboard" data-for="dashboard" hidden>
+          <p class="cap" data-t="Dashboard">Dashboard</p>
+          <a href="#dashboard" class="on" data-scroll="dash-progress"><i>◷</i><span data-t="Your progress">Your progress</span></a>
+          <a href="#dashboard" data-scroll="dash-model"><i>◎</i><span data-t="The patient model">The patient model</span></a>
         </nav>
 
         <div class="content">
@@ -60,20 +68,21 @@
           <section class="step" id="step-case">
             <div class="ipad" id="ipad"></div>
             <div class="kpis">
-              <div class="kpi"><p class="cap">Cases</p><b>2</b></div>
-              <div class="kpi"><p class="cap">Sessions</p><b>7</b></div>
-              <div class="kpi"><p class="cap">Last score</p><b id="kLast">–</b></div>
+              <div class="kpi"><p class="cap" data-t="Cases">Cases</p><b>2</b></div>
+              <div class="kpi"><p class="cap" data-t="Sessions">Sessions</p><b>7</b></div>
+              <div class="kpi"><p class="cap" data-t="Last score">Last score</p><b id="kLast">–</b></div>
             </div>
-            <p class="cap head">Patient / possible diagnoses</p>
+            <p class="cap head" data-t="Patient / possible diagnoses">Patient / possible diagnoses</p>
             <div class="cases" id="cases"></div>
             <div class="actions">
               <button class="btn dark" data-go="interview">Start interview <span aria-hidden="true">›</span></button>
-              <button class="btn line" id="random" title="For now one of the prepared cases; later a new case from the dataset">Random patient</button>
+              <button class="btn line" id="random" title="For now one of the prepared cases; later a new case from the dataset" data-t="Random patient">Random patient</button>
             </div>
           </section>
 
           <!-- 2 · interview: Emma -->
           <section class="step" id="step-interview">
+            <button class="btn small exitfull" id="exitFull">✕ Exit full screen</button>
             <div class="stage" id="patientpane"></div>
             <div class="dock">
               <span class="pulse"></span><span class="docktext">Taking notes on the iPad · tap <b>Submit</b> when you are done</span>
@@ -90,7 +99,7 @@
                 <div class="ring" id="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/></svg><i>✓</i></div>
                 <h2 id="waitTitle">Waiting for your notes</h2>
                 <p id="waitText">Tap Submit on the iPad</p>
-                <ol class="checklist" id="checklist"><li>Notes received</li><li>Reading your handwriting</li><li>Checking every part</li><li>Scoring</li></ol>
+                <ol class="checklist" id="checklist"><li data-t="Notes received">Notes received</li><li data-t="Reading your handwriting">Reading your handwriting</li><li data-t="Checking every part">Checking every part</li><li data-t="Scoring">Scoring</li></ol>
               </div>
             </div>
           </section>
@@ -102,12 +111,12 @@
                 <div class="kpi big"><p class="cap">Score today <span class="sample" id="evalnote"></span></p><b><span id="total">–</span><small>/100</small></b>
                   <div class="chips row"><span class="chip up" id="delta"></span><span class="chip bad" id="critn"></span></div></div>
               </div>
-              <p class="cap head">Criterion</p>
+              <p class="cap head" data-t="Criterion">Criterion</p>
               <div class="table rows" id="rows-student"></div>
               <p class="legend"><span class="lg"></span>last session</p>
-              <p class="cap head" id="parts-h">Part by part</p>
+              <p class="cap head" id="parts-h" data-t="Part by part">Part by part</p>
               <div class="table parts" id="parts"></div>
-              <p class="cap head" id="notes-h">Your notes page</p>
+              <p class="cap head" id="notes-h" data-t="Your notes page">Your notes page</p>
               <div class="notespage" id="notesimg"></div>
             </div>
           </section>
@@ -120,16 +129,16 @@
 
           <!-- dashboard: progress over sessions and the patient model, apart from the flow -->
           <section class="step" id="step-dashboard">
-            <p class="cap head first">Your progress</p>
+            <p class="cap head first" id="dash-progress" data-t="Your progress">Your progress</p>
             <div class="kpis">
-              <div class="kpi"><p class="cap">Sessions</p><b id="dSessions">–</b></div>
-              <div class="kpi"><p class="cap">Average</p><b id="dAvg">–</b></div>
-              <div class="kpi"><p class="cap">Last score</p><b id="dLast">–</b></div>
+              <div class="kpi"><p class="cap" data-t="Sessions">Sessions</p><b id="dSessions">–</b></div>
+              <div class="kpi"><p class="cap" data-t="Average">Average</p><b id="dAvg">–</b></div>
+              <div class="kpi"><p class="cap" data-t="Last score">Last score</p><b id="dLast">–</b></div>
             </div>
-            <div class="kpi wide"><p class="cap">Learning curve · sessions</p><svg id="curve" viewBox="0 0 600 150" width="100%" role="img" aria-label="Score per session"></svg><p class="note" id="curvenote"></p></div>
-            <p class="cap head">The patient model · self-check <span class="sample" id="evalnotep"></span></p>
+            <div class="kpi wide"><p class="cap" data-t="Learning curve · sessions">Learning curve · sessions</p><svg id="curve" viewBox="0 0 600 150" width="100%" role="img" aria-label="Score per session"></svg><p class="note" id="curvenote"></p></div>
+            <p class="cap head" id="dash-model"><span data-t="The patient model · self-check">The patient model · self-check</span> <span class="sample" id="evalnotep"></span></p>
             <div class="scorebox">
-              <div class="kpi big"><p class="cap">Checks passed</p><b><span id="ptotal">–</span><small id="pof"></small></b><div class="chips"><span class="chip pend" id="ppend"></span></div></div>
+              <div class="kpi big"><p class="cap" data-t="Checks passed">Checks passed</p><b><span id="ptotal">–</span><small id="pof"></small></b><div class="chips"><span class="chip pend" id="ppend"></span></div></div>
               <div class="kpi"><p class="cap">Speed · character · consistency · realism</p><div class="checks" id="pchecks"></div><p class="note" id="pnote"></p></div>
             </div>
             <div class="table rows patientrows" id="rows-patient"></div>

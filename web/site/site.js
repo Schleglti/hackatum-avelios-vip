@@ -43,6 +43,33 @@ const HERO = {
   dashboard: ["Your progress, <em>at a glance.</em>", "<b>Every session and the patient model,</b> in one place: your learning curve, your evaluations, and how the virtual patient performs.", "Start interview", "interview"],
 };
 
+// --- language: EN / DE for the website text (data-t marks the English source) ---
+let LANG = "en"; try { LANG = localStorage.getItem("amiLang") || "en"; } catch (e) {}
+const DE = {
+  "Practice": "Üben", "Evaluations": "Auswertungen", "Dashboard": "Dashboard", "Start interview": "Gespräch starten",
+  "Practice · session": "Üben · Sitzung", "active": "aktiv", "Case": "Fall", "Interview": "Gespräch", "Evaluating": "Auswertung läuft",
+  "Your evaluation": "Deine Auswertung", "Part by part": "Teil für Teil", "Your notes page": "Deine Notizseite",
+  "All sessions": "Alle Sitzungen", "Open a session to see its criteria.": "Sitzung öffnen, um die Kriterien zu sehen.",
+  "Your progress": "Dein Fortschritt", "The patient model": "Das Patientenmodell", "The patient model · self-check": "Das Patientenmodell · Selbstcheck",
+  "Cases": "Fälle", "Sessions": "Sitzungen", "Last score": "Letzte Bewertung", "Average": "Durchschnitt",
+  "Patient / possible diagnoses": "Patient / mögliche Diagnosen", "Criterion": "Kriterium", "Checks passed": "Bestandene Checks",
+  "Notes received": "Notizen empfangen", "Reading your handwriting": "Handschrift wird gelesen", "Checking every part": "Jeder Teil wird geprüft",
+  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen",
+};
+const HERO_DE = {
+  case: ["Anamnese erheben. <em>Bewertet werden.</em>", "<b>Sprechen, notieren, absenden:</b> eine Patientin, die nur sagt, was du fragst, deine Notizen auf dem iPad und Feedback zu jedem Teil.", "Gespräch starten", "interview"],
+  interview: ["Sprich mit <em>Emma Clarke.</em>", "<b>Frag laut.</b> Notiere auf dem iPad wie auf Station und tippe dann auf Absenden.", "Anderen Fall wählen", "case"],
+  evaluating: ["Deine Notizen <em>werden gelesen.</em>", "<b>Jeder Teil der Anamnese</b> wird mit dem abgeglichen, was Emma gesagt hat.", "Zurück zum Gespräch", "interview"],
+  result: ["Deine Anamnese, <em>bewertet.</em>", "<b>Was du bemerkt, gefragt und notiert hast,</b> Teil für Teil, mit Fragen für das nächste Mal.", "Neues Gespräch", "case"],
+  evaluations: ["Jede Sitzung, <em>festgehalten.</em>", "<b>Alle Auswertungen über die Zeit.</b> Öffne eine, um die Kriterien zu sehen.", "Gespräch starten", "interview"],
+  dashboard: ["Dein Fortschritt <em>auf einen Blick.</em>", "<b>Alle Sitzungen und das Patientenmodell</b> an einem Ort.", "Gespräch starten", "interview"],
+};
+function applyLang() {
+  document.documentElement.lang = LANG; $("langNow").textContent = LANG.toUpperCase();
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = LANG === "de" ? DE[el.dataset.t] || el.dataset.t : el.dataset.t; });
+}
+$("lang").onclick = () => { LANG = LANG === "en" ? "de" : "en"; try { localStorage.setItem("amiLang", LANG); } catch (e) {} applyLang(); go(location.hash.slice(1) || "case"); };
+
 // --- steps ---
 function go(step) {
   const PAGES = ["evaluations", "dashboard"];
@@ -57,7 +84,12 @@ function go(step) {
     a.classList.toggle("on", a.dataset.go === step); a.classList.toggle("done", j >= 0 && j < i);
     if (j >= 0) a.toggleAttribute("aria-disabled", j > REACHED && !(j === 3 && SUB)); });
   document.querySelectorAll(".side a[data-pane]").forEach((a) => a.classList.remove("on"));
-  const [t, lead, cta, next] = HERO[step];
+  const tab = PAGES.includes(step) ? step : "practice";
+  document.querySelectorAll(".side[data-for]").forEach((n) => (n.hidden = n.dataset.for !== tab));
+  document.querySelectorAll(".menu a[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
+  document.querySelectorAll(".resultonly").forEach((a) => (a.hidden = step !== "result"));
+  if (step !== "interview") focusMode(false);
+  const [t, lead, cta, next] = (LANG === "de" && HERO_DE[step]) || HERO[step];
   $("heroTitle").innerHTML = t; $("heroLead").innerHTML = lead; $("heroCta").innerHTML = `${cta} <span aria-hidden="true">›</span>`;
   $("heroCta").onclick = () => next === "case" && step === "result" ? newSession() : go(next);
   if (location.hash !== "#" + step) history.replaceState(null, "", location.search + "#" + step);
@@ -74,6 +106,8 @@ function pane(name, jump) {
   if (jump) $(jump + "-h").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); go(b.dataset.go); }));
+document.querySelectorAll("[data-scroll]").forEach((a) => (a.onclick = (e) => { e.preventDefault();
+  document.querySelectorAll("[data-scroll]").forEach((x) => x.classList.toggle("on", x === a)); $(a.dataset.scroll).scrollIntoView({ behavior: "smooth", block: "start" }); }));
 document.querySelectorAll("[data-pane]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); pane(a.dataset.pane, a.dataset.jump); }));
 
 // --- pairing: each practice session has a 4-digit code; the iPad joins it (QR from the Camera app, or typed in AMI) ---
@@ -110,7 +144,7 @@ async function newSession() { await session(true); REACHED = 0; await ipad(); st
 // --- the live patient: the avatar app (frontend/patient_sit.html); its test controls stay behind the magic wand ---
 function patientPane() {
   let saved = null; try { if (q.get("app")) localStorage.setItem("vipApp", q.get("app")); saved = localStorage.getItem("vipApp"); } catch (e) {}
-  const src = q.get("app") || saved || "../../frontend/patient_sit.html";
+  const src = q.get("app") || saved || "../../frontend/patient_sit.html?room=hospital";
   $("patientpane").innerHTML = `<iframe src="${esc(src)}" allow="microphone; autoplay" title="Emma Clarke, the virtual patient"></iframe>`;
   $("patientpane").querySelector("iframe").onload = () => controls(false);
   if (new URL(src, location.href).origin !== location.origin) return;  // another server: no CORS for a check, trust the URL
@@ -131,7 +165,17 @@ function controls(show) {
 }
 $("wand").onclick = () => controls(!SHOW_CONTROLS);
 // the interview without distraction: only Emma on the screen (Esc leaves)
-$("full").onclick = () => { const el = $("patientpane"); (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); };
+function focusMode(on) {
+  $("step-interview").classList.toggle("focus", on);
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+$("full").onclick = () => {
+  focusMode(true);   // Emma fills the window; real full screen on top when the browser allows it
+  const el = $("step-interview"); if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+};
+$("exitFull").onclick = () => focusMode(false);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") focusMode(false); });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) focusMode(false); });
 
 // --- bars and curve ---
 function bar(now, max, c, past = [], target = null, ref = null) {
@@ -305,6 +349,6 @@ async function poll() {
   if (changed && !first) evaluate();  // a new Submit while the page is open
 }
 
-cases();
+cases(); applyLang();
 session().then(ipad).then(() => go(location.hash.slice(1) || "case"));
 poll(); setInterval(poll, 700); setInterval(() => ipad().then(status), 3000);

@@ -209,3 +209,15 @@ h1 em { font-style: normal; color: var(--mint); }
 .side a[aria-disabled] { opacity: .4; }
 
 .stage:fullscreen { border: 0; border-radius: 0; height: 100vh; } .stage:-webkit-full-screen { border-radius: 0; height: 100vh; }
+
+/* full screen: only Emma */
+.exitfull { display: none; }
+#step-interview.focus { position: fixed; inset: 0; z-index: 1000; background: #0b1230; margin: 0; padding: 0; animation: none; }
+#step-interview.focus .stage { height: 100vh; border: 0; border-radius: 0; }
+#step-interview.focus .dock { display: none; }
+#step-interview.focus .exitfull { display: inline-flex; position: fixed; top: 16px; right: 16px; z-index: 1001; background: rgba(255,255,255,.85); }
+/* the active top-bar tab */
+.menu a.on { color: #fff; } .lang { background: none; border: 0; cursor: pointer; font: inherit; }
+.side .note.left { text-align: left; margin: 8px 12px; }
+
+.side[hidden], .resultonly[hidden] { display: none !important; }
