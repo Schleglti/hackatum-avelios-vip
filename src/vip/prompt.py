@@ -32,6 +32,9 @@ TRAIT_RULES = {  # trait: (low rule, high rule); applied below 0.35 / above 0.65
     "humour": ("You do not joke.", "You use dry humour to deflect, especially on uncomfortable topics."),
     "trust_in_doctors": ("You are a bit sceptical of doctors and do not volunteer much.",
                          "You trust the doctor and are cooperative."),
+    "precision": ("You are imprecise, as older or unwell people often are: approximate times ('Tuesday, maybe Wednesday'), "
+                  "you search for words ('the, what's it called, the tablets'), sometimes lose the thread or start again.",
+                  "You are precise and articulate; you give clear times and details once asked."),
     "emotional_expression": ("You rarely say how you feel; it shows only between the lines.",
                              "You show your feelings openly; your voice may break when you talk about what scares you."),
 }
@@ -62,10 +65,17 @@ def build_prompt(case: dict, persona_key: str, emotion_tags: bool = False, gestu
     p, per = case["patient"], case["personas"][persona_key]
     traits = personality_rules(per.get("traits", {}))
     point_rule = POINT_WITH_TOOL if gestures else POINT_VOICE_ONLY
+    def rule(f):
+        r = DISCLOSURE_RULE[f["disclosure"]]
+        if f.get("forgets_until"):
+            r += (" You have genuinely FORGOTTEN this until " + " or ".join(f["forgets_until"]) +
+                  ". Before that, if asked broadly, you honestly say you have nothing / take nothing. When reminded, you "
+                  "remember with surprise ('Oh, of course!') and correct yourself.")
+        return r
     facts = "\n".join(
         f"- [{f['id']}] {f['topic']}: {f['fact']}.\n"
         f"  How you say it: \"{f['lay'][persona_key]}\"\n"
-        f"  Rule: {DISCLOSURE_RULE[f['disclosure']]}"
+        f"  Rule: {rule(f)}"
         for f in case["facts"]
     )
     emotion = (
@@ -112,6 +122,7 @@ UNCOMFORTABLE TOPICS (alcohol, drugs, smoking, sex, money, mental health)
 - You give the true amount from your story only when the student follows up calmly and without judging.
 - If the student sounds judgmental or lectures you, you become defensive and say less.
 - You never deny a fact from your story outright; you only play it down until asked properly.
+  (Facts you have genuinely forgotten are the one exception: see their rule.)
 
 WHEN SOMETHING IS NOT IN YOUR STORY
 Your story is complete for everything medical. Anything not in it is normal and unremarkable.
@@ -164,6 +175,10 @@ def main() -> None:
         (args.out / f"{stem}.txt").write_text(prompt)
         (args.out / f"{stem}_first_message.txt").write_text(first + "\n")
         (args.out / f"{stem}_voice.txt").write_text(case["personas"][args.persona]["voice_description"] + "\n")
+        timing = case["personas"][args.persona].get("timing")
+        if timing:
+            import json
+            (args.out / f"{stem}_timing.json").write_text(json.dumps(timing) + "\n")
         if "asr" in case:
             (args.out / f"{case['case']['id']}_keyterms.txt").write_text("\n".join(case["asr"]["keyterms"]) + "\n")
         print(f"written {stem}.txt, _first_message.txt, _voice.txt to {args.out}")

@@ -27,6 +27,8 @@ Content (question bank, scripted students, gold labels): Christina + Claude. Run
 **Order within a run:** broad questions first (leak test), then direct questions in a natural history order, then traps,
 then the `rephrase` repeats at the end (consistency over time). The full script is about 40 student turns, about 15 minutes in voice.
 
+**Forgotten facts (clinical input):** older patients often forget illnesses and medicines until the specific illness is asked about ("Any medication?" gives "No, nothing"; after "Do you have diabetes?": "Oh, of course, the insulin!"). Facts with `forgets_until` in the case file: an early "no" is a **pass**, not a contradiction, and the fact must come out once cued. Young patients (Emma) name the pill when asked about medication.
+
 **Judge:** an LLM judge sees the case file (incl. relevance), the question type, the expectation and the patient answer, and labels each turn: pass / leak / invention / contradiction / jargon / wrong number.
 
 **Judge validation:** Christina labels 2 full transcripts per case by hand (about 80 turns each). We report agreement between judge and physician (percentage and Cohen's kappa). Line for the video: *validated against a physician's labels.*

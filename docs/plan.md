@@ -73,6 +73,14 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 
 **Fallback for the USP if the avatar is late:** signs as timed, logged events shown in a simple patient view (e.g. image or short clip per sign). The evaluation logic stays identical.
 
+## Timing and age (Avelios hard part 1: latency)
+- Human turn gaps are about 200 ms in casual conversation (Stivers 2009, Levinson & Torreira 2015); older people speak more slowly and pause more; pain slows, anxiety speeds up.
+- Production voice agents take about 0.8 to 2 s per turn; ElevenLabs says above about 700 ms feels unnatural. For a 65 year old in pain, about 1 s is realistic; the real risk is outliers above 2 s.
+- Per persona in the case file: `speech_speed` (ElevenLabs agent speed, 0.7 to 1.2) and `target_gap_ms`. The client pads only when the system answers faster than the target, never on top of real latency.
+- The avatar shows thinking behaviour (brief gaze away, breath, frown) during the gap, so system latency reads as human hesitation.
+- Trait `precision`: low = approximate times, word searching, losing the thread (older, unwell).
+- Forgetting: older patients forget illnesses and medicines until the illness is asked about directly (`forgets_until`).
+
 ## Consistency (Avelios hard part 3: no invented symptoms, no contradictions, even 15 minutes in)
 | Layer | What | Owner |
 |---|---|---|

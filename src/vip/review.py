@@ -41,7 +41,7 @@ def render(case: dict) -> str:
     for f in case["facts"]:
         rel = f.get("relevance", "?")
         rel = f"**{rel}**" if rel == "key" else f"*{rel}*" if rel == "distractor" else rel
-        out.append(f"| {f['id']} | {rel} | {cell(f['topic'])} | {cell(f['fact'])} | {f['disclosure'][0].upper()} | "
+        out.append(f"| {f['id']} | {rel} | {cell(f['topic'])} | {cell(f['fact'])} | {f['disclosure'][0].upper()}{' (forgotten until: ' + '; '.join(f['forgets_until']) + ')' if f.get('forgets_until') else ''} | "
                    + " | ".join(cell(f["lay"][k]) for k in keys) + f" | {', '.join(f['conditions']) or '-'} |")
     if case.get("signs"):
         out += ["", "## Nonverbal signs over time", "",

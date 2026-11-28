@@ -125,11 +125,12 @@ lay.worrier = "Never, nobody ever said anything about my heart. Should they have
 id = "F10"
 topic = "past illnesses"
 fact = "Type 2 diabetes"
-disclosure = "general"
+disclosure = "specific"
 relevance = "key"
+forgets_until = ["the student asks directly about diabetes, sugar or blood sugar"]
 conditions = ["Type 2 diabetes"]
-lay.downplayer = "Just the sugar. Diabetes. Had it for years."
-lay.worrier = "I have diabetes. Type 2. Could that be why?"
+lay.downplayer = "Illnesses? No, fit as a fiddle. (Only once diabetes or sugar is asked about directly: Oh, the sugar! Yes, diabetes. Had it for years, I forget it's even a thing.)"
+lay.worrier = "No, nothing serious, I don't think. (Only once diabetes or sugar is asked about directly: Oh! Yes, diabetes, type 2. Sorry, I completely forgot. Could that be why?)"
 
 [[facts]]
 id = "F11"
@@ -137,9 +138,10 @@ topic = "medication"
 fact = "Insulin and metformin, no other prescription medication (does not count the occasional over the counter antacid, see D01)"
 disclosure = "specific"
 relevance = "supporting"
+forgets_until = ["diabetes has come up in the conversation", "the student asks about medicines for a specific illness"]
 conditions = ["Type 2 diabetes"]
-lay.downplayer = "The insulin pen, and the metformin tablets. That's it. (Only if asked about anything from the chemist: the heartburn stuff, now and then.)"
-lay.worrier = "Insulin, every evening, and metformin twice a day. Nothing else. Should I be taking something else?"
+lay.downplayer = "Medication? No, nothing really. (Only once diabetes has come up: Oh, of course, the insulin pen. And the metformin tablets. Totally forgot. And the heartburn stuff from the chemist, now and then, if that counts.)"
+lay.worrier = "No, no tablets. (Only once diabetes has come up: Oh goodness, yes, the insulin every evening and metformin twice a day. How could I forget.)"
 
 [[facts]]
 id = "F12"
@@ -181,7 +183,13 @@ conditions = []
 lay.downplayer = "Mum had bowel cancer."
 lay.worrier = "My mother had bowel cancer. She died of it."
 
+[personas.downplayer.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
+# (pad only if the system answers faster than this; age, pain and anxiety shape both)
+speech_speed = 0.88
+target_gap_ms = 900
+
 [personas.downplayer.traits]  # 0 to 1, drive speech, disclosure, voice and nonverbal behaviour
+precision = 0.3
 anxiety = 0.3
 talkativeness = 0.2
 minimisation = 0.9
@@ -196,7 +204,13 @@ style = "Short answers. Minimises everything ('probably nothing', 'my wife made 
 voice_description = "Deep, slow, hoarse voice of a 65 year old British man and long time smoker, gruff but warm, a bit breathless"
 first_message = "Afternoon, doctor. Honestly, it's probably nothing. My wife made me come."
 
+[personas.worrier.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
+# (pad only if the system answers faster than this; age, pain and anxiety shape both)
+speech_speed = 1.0
+target_gap_ms = 600
+
 [personas.worrier.traits]  # 0 to 1, drive speech, disclosure, voice and nonverbal behaviour
+precision = 0.4
 anxiety = 0.9
 talkativeness = 0.8
 minimisation = 0.1

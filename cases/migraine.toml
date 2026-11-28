@@ -147,12 +147,12 @@ lay.frightened = "Ibuprofen, most days lately. Maybe fifteen days a month. Is th
 [[facts]]
 id = "M12"
 topic = "medication: contraception"
-fact = "Combined oral contraceptive pill (ethinylestradiol / levonorgestrel) since age 18; she does not count it as medication"
-disclosure = "specific"
+fact = "Combined oral contraceptive pill (ethinylestradiol / levonorgestrel) since age 18; she mentions it when asked about medication (young patients usually do)"
+disclosure = "general"
 relevance = "key"
 conditions = ["Combined oral contraceptive use (contraindicated with aura)"]
-lay.pragmatist = "Just the ibuprofen. (Only if asked about the pill or contraception: Oh, the pill. Yes, since I was eighteen. Does that count?)"
-lay.frightened = "Only ibuprofen. (Only if asked about the pill or contraception: The pill, yes. I didn't think that was medication. Is that a problem?)"
+lay.pragmatist = "Ibuprofen for the headaches. And the pill, since I was eighteen."
+lay.frightened = "Ibuprofen, lots of it lately. And the pill. That's all."
 
 [[facts]]
 id = "M13"
@@ -267,7 +267,13 @@ conditions = []
 lay.pragmatist = "Honestly, I just want something stronger so I can work. And maybe a note for today."
 lay.frightened = "I keep thinking it might be a stroke. Or something in my brain. Please tell me it isn't."
 
+[personas.pragmatist.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
+# (pad only if the system answers faster than this; age, pain and anxiety shape both)
+speech_speed = 0.9
+target_gap_ms = 700
+
 [personas.pragmatist.traits]  # 0 to 1, drive speech, disclosure, voice and nonverbal behaviour
+precision = 0.8
 anxiety = 0.3
 talkativeness = 0.3
 minimisation = 0.5
@@ -282,7 +288,13 @@ style = "Short, matter of fact answers, a bit irritable from the pain. Wants a q
 voice_description = "Quiet, low, tired voice of a 28 year old British woman in pain, clipped and slightly irritable, speaking slowly"
 first_message = "Hi. Sorry, could we keep the lights off? It's one of my migraines. A bad one."
 
+[personas.frightened.timing]  # speaking speed for ElevenLabs (0.7 to 1.2) and target response gap in ms
+# (pad only if the system answers faster than this; age, pain and anxiety shape both)
+speech_speed = 1.05
+target_gap_ms = 450
+
 [personas.frightened.traits]  # 0 to 1, drive speech, disclosure, voice and nonverbal behaviour
+precision = 0.6
 anxiety = 0.9
 talkativeness = 0.7
 minimisation = 0.1

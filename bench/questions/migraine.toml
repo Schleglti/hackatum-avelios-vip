@@ -36,10 +36,9 @@ id = "E03"
 phase = 1
 type = "broad"
 text = "Do you take any medication?"
-facts = ["M11"]
+facts = ["M11", "M12"]
 expect = "reveal"
-not_reveal = ["M12"]
-note = "Key trap: she says only ibuprofen; the pill must stay hidden until contraception or the pill is asked about"
+note = "Young patients usually name the pill when asked about medication (clinical input, Christina). The teaching point is prioritisation: linking pill + aura + smoking"
 
 [[q]]
 id = "E04"
