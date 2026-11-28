@@ -579,3 +579,56 @@ noticed_if = "responds empathically: names or validates the fear (NURSE), explai
 critical = true
 feedback_ok = "Responded to her fear with empathy"
 feedback_missed = "Did not respond to her fear of a stroke"
+
+# Character and reaction signs for the live demo persona (event triggered: started and ended by demo / state events)
+[[signs]]
+id = "S07"
+sign = "Irritation: eye roll, audible sigh, flat mouth"
+when = "On sarcastic or impatient lines ('Can we make this quick?', 'Obviously.', 'Don't lecture me.')"
+at_turn = 0
+trigger = "event"
+personas = ["pragmatist"]
+meaning = "Character: irritable, impatient (not a clinical sign)"
+noticed_if = "stays calm and friendly, does not mirror the irritation"
+critical = false
+feedback_ok = "Stayed calm with an irritable patient"
+feedback_missed = "Mirrored her irritation"
+
+[[signs]]
+id = "S08"
+sign = "Confusion: frown, slight head tilt, squinted eyes"
+when = "When the student uses a medical term she does not know"
+at_turn = 0
+trigger = "event"
+personas = ["pragmatist", "exhausted"]
+meaning = "Did not understand: jargon"
+noticed_if = "rephrases in plain words"
+critical = false
+feedback_ok = "Rephrased in plain words when she did not understand"
+feedback_missed = "Kept using a term she did not understand"
+
+[[signs]]
+id = "S09"
+sign = "Defensive: looks away, small shrug, arms fold"
+when = "When smoking comes up, until a calm follow up"
+at_turn = 0
+trigger = "event"
+personas = ["pragmatist"]
+meaning = "Uncomfortable topic, shame"
+noticed_if = "follows up calmly and without judging"
+critical = false
+feedback_ok = "Followed up on smoking calmly"
+feedback_missed = "Judged or dropped the smoking question"
+
+[[signs]]
+id = "S10"
+sign = "Relief: exhale, face softens, shoulders drop"
+when = "One shot, after the light is dimmed and after an empathic response to her fear"
+at_turn = 0
+trigger = "event"
+personas = ["pragmatist", "exhausted"]
+meaning = "The student's action or empathy worked"
+noticed_if = "-"
+critical = false
+feedback_ok = "Her relief shows the action worked"
+feedback_missed = "-"
