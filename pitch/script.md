@@ -100,4 +100,5 @@ Not asked, but visible on screen: Foresight (screen 1), Character and Realism (s
 44| Where do the facts come from? | "Every case is written by a physician: facts, what the patient reveals when, and the expected presentation." |
 | Hallucinations? | "Facts are released by our engine, not by the language model." |
 | Is the iPad connected? | "Yes, the app sends the notes to the evaluation. On stage we show the prepared page so wifi can't break the demo." |
+| How do you know the judge is right? | "I labelled a gold set of 30 patient answers as a physician. The rule layer agrees with me on 79% of error versus no error; inventions need the language model judge, which we check against the same labels." |
 | What's next? | "A case editor for teachers: a new patient is one file, a new personality is six numbers." |
