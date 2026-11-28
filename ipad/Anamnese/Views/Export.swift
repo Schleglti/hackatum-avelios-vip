@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Share a history (and its evaluation, if any) as PDF, plain text or JSON in the team's anamnesis format.
+/// Share a history (and its evaluation, if any) as PDF, an Excel sheet, or JSON in the team's anamnesis format.
 enum Exporter {
     private static func file(_ s: NoteSession, _ ext: String) -> URL {
         let name = s.patientLabel.replacingOccurrences(of: "[^A-Za-z0-9äöüÄÖÜß ,.-]", with: "", options: .regularExpression)
@@ -56,6 +56,42 @@ enum Exporter {
         return url
     }
 
+    /// A ward-list spreadsheet (CSV, opens in Excel and Numbers): one row per question or field with a status column,
+    /// the gap a highlighter would mark as 🟨, then the evaluation as text bars.
+    static func sheet(_ s: NoteSession) -> URL {
+        let url = file(s, "csv")
+        func cell(_ v: String) -> String { "\"" + v.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        var rows: [[String]] = [[s.patientLabel, s.templates.map(\.title).joined(separator: " + "), s.created.formatted(date: .abbreviated, time: .shortened), "", ""], [],
+                                ["#", tr("Teil", "Part"), tr("Frage / Feld", "Question / field"), tr("Notiert", "Noted"), "Status"]]
+        var n = 0
+        for (i, q) in s.questions.enumerated() {
+            n += 1
+            let gap = q.answer.isEmpty && s.questions[(i + 1)...].contains { !$0.answer.isEmpty }
+            rows.append(["\(n)", tr("Fragen", "Questions"), q.question, q.answer,
+                         gap ? tr("🟨 gefragt, nicht notiert", "🟨 asked, not noted") : q.answer.isEmpty ? "–" : q.answer.hasSuffix("!") ? tr("! wichtig", "! important") : "✓"])
+        }
+        if let e = s.extra, !e.isEmpty { n += 1; rows.append(["\(n)", "Extra", tr("Einschätzung", "Your take"), e, "✓"]) }
+        for sec in s.sections {
+            for f in sec.fields where s.isFilled(f) {
+                n += 1
+                let v = f.kind == .medications ? s.medications.map(\.line).joined(separator: "; ")
+                    : f.kind == .redFlag ? (s.redFlags[f.id] ?? .notAsked).label : (s.values[f.id] ?? "")
+                rows.append(["\(n)", sec.title, f.label, v, "✓"])
+            }
+        }
+        if let sc = s.evaluation?.scorecard {
+            rows += [[], [tr("Auswertung", "Evaluation"), "\(sc.score)/100", sc.critical > 0 ? tr("\(sc.critical) kritisch fehlend", "\(sc.critical) critical missing") : "", "", ""]]
+            for b in sc.bars {
+                let filled = max(0, min(10, Int((Double(b.value) / 10).rounded())))
+                rows.append(["", b.label, String(repeating: "█", count: filled) + String(repeating: "░", count: 10 - filled) + " \(b.value) %",
+                             (b.missing ?? []).joined(separator: ", "), (b.critical ?? []).isEmpty ? "" : tr("kritisch: ", "critical: ") + (b.critical ?? []).joined(separator: ", ")])
+            }
+        }
+        // BOM so Excel reads umlauts and symbols as UTF-8.
+        try? ("\u{FEFF}" + rows.map { $0.map(cell).joined(separator: ",") }.joined(separator: "\r\n")).write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
+
     /// The team's anamnesis format (docs/anamnesis_format.md), for the website or any other tool.
     static func json(_ s: NoteSession) -> URL {
         let url = file(s, "json")
@@ -74,12 +110,12 @@ struct ShareMenu: View {
     var body: some View {
         Menu {
             Button { share(Exporter.pdf(session)) } label: { Label("PDF", systemImage: "doc.richtext") }
-            Button { share(Exporter.text(session)) } label: { Label(tr("Text", "Text"), systemImage: "text.alignleft") }
-            Button { share(Exporter.json(session)) } label: { Label("JSON", systemImage: "curlybraces") }
+            Button { share(Exporter.sheet(session)) } label: { Label("Excel", systemImage: "tablecells") }
+            Button { share(Exporter.json(session)) } label: { Label(tr("Unser Format (JSON)", "Our format (JSON)"), systemImage: "curlybraces") }
         } label: {
             Label(tr("Teilen", "Share"), systemImage: "square.and.arrow.up")
         }
-        .accessibilityLabel(Text(tr("Teilen als PDF, Text oder JSON", "Share as PDF, text or JSON")))
+        .accessibilityLabel(Text(tr("Teilen als PDF, Excel oder unser Format", "Share as PDF, Excel or our format")))
     }
 
     /// The system share sheet, anchored to the top right (an iPad needs an anchor for the popover).
