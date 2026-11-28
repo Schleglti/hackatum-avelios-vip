@@ -44,7 +44,7 @@ enum Demo {
 
     static func makeSession() -> NoteSession {
         // Only the parts her case uses.
-        var s = NoteSession(patientLabel: "Emma Clarke, 28", templateIDs: ["de-anamnese"], problem: .migraine, parts: parts)
+        var s = NoteSession(patientLabel: "Emma Clarke, 28", templateIDs: ["de-anamnese"], problem: .headache, parts: parts)
         s.isDemo = true
         s.values = [
             "name": "Emma Clarke",
@@ -53,25 +53,12 @@ enum Demo {
             "einweisung": tr("Hausarztpraxis, gleicher Tag", "GP practice, same day"),
             "hausarzt": tr("Dr. Lehmann", "Dr Lehmann"),
         ]
-        s.questions = []
         return s
     }
 
-    /// The questions asked in the demo, played one by one with "Frage hinzufügen".
-    static var script: [AskedQuestion] {
-        [
-            AskedQuestion(question: tr("Was führt Sie heute zu uns?", "What brings you in today?"),
-                          answer: tr("Kann das Licht bitte aus? … Mein Kopf platzt, links.", "Could we keep the light off? … My head is splitting, on the left.")),
-            AskedQuestion(question: tr("Ist vor den Kopfschmerzen etwas passiert?", "Did anything happen before the headache?"),
-                          answer: tr("So flackernde Zickzacklinien, vielleicht zwanzig Minuten. Dann kam der Schmerz.", "Flickering zigzag lines, maybe twenty minutes. Then the pain came.")),
-            AskedQuestion(question: tr("Nehmen Sie Medikamente?", "Do you take any medication?"),
-                          answer: tr("Nur Ibuprofen. Ziemlich oft, ehrlich gesagt.", "Just ibuprofen. Quite often, to be honest.")),
-            AskedQuestion(question: tr("Verhütung, die Pille?", "Contraception, the pill?"),
-                          answer: tr("Ach, die Pille. Zählt das?", "Oh, the pill. Does that count?")),
-            AskedQuestion(question: tr("Rauchen Sie?", "Do you smoke?"),
-                          answer: tr("Ein paar am Tag. Fünf vielleicht.", "A few a day. Five maybe.")),
-            AskedQuestion(question: tr("Das klingt beängstigend. Was macht Ihnen am meisten Sorgen?", "That sounds frightening. What worries you most?"),
-                          answer: tr("Dass es ein Schlaganfall ist.", "That it's a stroke.")),
-        ]
-    }
+    /// What the student noted per prewritten question, word for word from a real handwritten page
+    /// (Downloads/Untitled Notebook.pdf). The second answer is left empty on purpose: the aura was asked, but not written.
+    static let answers = ["one-sided headache", "", "light sensitive", "nausea", "Ibuprofen", "5 cigarettes/day", "contraception!"]
+    /// The student's own conclusion under the questions.
+    static let extra = "→ Migraine"
 }

@@ -14,6 +14,8 @@ struct NoteSession: Identifiable, Codable, Hashable {
     var medications: [Medication] = []
     var redFlags: [String: RedFlagAnswer] = [:]
     var questions: [AskedQuestion] = []
+    /// Free notes after the questions: what you make of it (e.g. "→ Migraine").
+    var extra: String?
     var status = Status.draft
     var serverCode: String?
     var submitted: Date?
@@ -33,6 +35,7 @@ struct NoteSession: Identifiable, Codable, Hashable {
         let all = templateIDs.compactMap(Templates.byID).flatMap(\.sections)
         let shown = parts ?? Set(all.filter { !$0.optional }.map(\.id)).union(problem.sections)
         hiddenSections = Set(all.map(\.id)).subtracting(shown)
+        questions = QuestionTemplate.questions(for: problem)
     }
 
     var templates: [Template] { templateIDs.compactMap(Templates.byID) }
@@ -94,6 +97,28 @@ struct AskedQuestion: Identifiable, Codable, Hashable {
     var question = ""
     var answer = ""
     var asked = Date()
+    /// The anamnesis field this question fills (`[[anamnesis]]` in the team's case file), for prewritten questions.
+    var field: String?
+}
+
+/// Questions a good student writes down before the interview. Picking the case puts them on the page, typed;
+/// the answers are then noted by hand during the conversation.
+enum QuestionTemplate {
+    static func questions(for problem: Leitproblem?) -> [AskedQuestion] {
+        let list: [(String, String, String)] = switch problem {
+        case .headache, .migraine: [
+            (tr("Was führt Sie heute zu uns?", "What brings you in today?"), "", "chief_complaint"),
+            (tr("Ist vor den Kopfschmerzen etwas passiert?", "Did anything happen before the headache?"), "", "aura"),
+            (tr("Stören Licht oder Geräusche?", "Does light or noise bother you?"), "", "accompanying_symptoms"),
+            (tr("Ist Ihnen übel, mussten Sie erbrechen?", "Any nausea or vomiting?"), "", "accompanying_symptoms"),
+            (tr("Nehmen Sie Medikamente?", "Do you take any medication?"), "", "medication"),
+            (tr("Rauchen Sie?", "Do you smoke?"), "", "smoking"),
+            (tr("Verhüten Sie, z. B. mit der Pille?", "Do you use contraception, the pill?"), "", "contraception"),
+        ]
+        default: []
+        }
+        return list.map { AskedQuestion(question: $0.0, answer: $0.1, field: $0.2) }
+    }
 }
 
 /// What came back from the web application (`GET /api/sessions/<code>/result`).

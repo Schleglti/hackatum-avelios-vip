@@ -27,7 +27,7 @@ struct NewSessionView: View {
 
     static func parts(for format: String, problem: Leitproblem) -> Set<String> {
         let all = Templates.byID(format)?.sections ?? []
-        if problem == .migraine, format == Templates.germanAnamnese.id { return Demo.parts }
+        if problem == .headache, format == Templates.germanAnamnese.id { return Demo.parts }
         return Set(all.filter { !$0.optional }.map(\.id)).union(problem.sections.filter { id in all.contains { $0.id == id } })
     }
 
@@ -59,7 +59,7 @@ struct NewSessionView: View {
             // The case on top (presets tick a typical set); the full list opens in a sheet.
             Section {
                 Picker(tr("Fall", "Case"), selection: Binding(get: { problem }, set: { problem = $0; parts = Self.parts(for: format, problem: $0) })) {
-                    ForEach(Leitproblem.allCases) { p in Text(p.label).tag(p) }
+                    ForEach(Leitproblem.choices) { p in Text(p.label).tag(p) }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -83,10 +83,10 @@ struct NewSessionView: View {
 
             Section {
                 Button {
-                    // Migräne opens the prepared case (Emma Clarke); for us, the audience sees a normal start.
-                    var s = problem == .migraine && format == Templates.germanAnamnese.id ? Demo.makeSession()
+                    // Headache opens the prepared case (Emma Clarke); for us, the audience sees a normal start.
+                    var s = problem == .headache && format == Templates.germanAnamnese.id ? Demo.makeSession()
                         : NoteSession(patientLabel: label.isEmpty ? tr("Patient", "Patient") : label, templateIDs: [format], problem: problem, parts: parts)
-                    if problem == .migraine { s.hiddenSections = Set((Templates.byID(format)?.sections ?? []).map(\.id)).subtracting(parts) }
+                    if problem == .headache { s.hiddenSections = Set((Templates.byID(format)?.sections ?? []).map(\.id)).subtracting(parts) }
                     store.sessions.append(s)
                     label = ""
                     onStart(s.id)

@@ -437,30 +437,31 @@ struct QuestionsEditor: View {
     static func scrawl(_ size: CGFloat) -> Font { .custom("HomemadeApple-Regular", size: size, relativeTo: .body) }
     static let ink = Theme.ink
 
-    /// Demo: the next scripted question types itself in, then the patient's answer. Otherwise an empty question.
-    private func addQuestion() {
-        guard session.isDemo == true else { withAnimation { session.questions.append(AskedQuestion()) }; return }
-        let script = Demo.script
-        guard session.questions.count < script.count else { return }
-        let line = script[session.questions.count]
-        let q = AskedQuestion()
-        withAnimation(.smooth) { session.questions.append(q) }
+    /// Demo: the next prewritten question gets its handwritten answer (Demo.answers; the empty one is skipped on purpose),
+    /// then the conclusion under "Extra". Otherwise "Add question" adds an empty question.
+    private var nextDemoAnswer: Int? {
+        session.questions.indices.first { $0 < Demo.answers.count && !Demo.answers[$0].isEmpty && session.questions[$0].answer.isEmpty }
+    }
+    private var demoDone: Bool { nextDemoAnswer == nil && !(session.extra ?? "").isEmpty }
+
+    private func writeNextAnswer() {
         playing = true
-        let binding = $session
+        let binding = $session, i = nextDemoAnswer
         Task {
-            func type(_ text: String, into keyPath: WritableKeyPath<AskedQuestion, String>, delay: Int) async {
-                for ch in text {
-                    if let i = binding.wrappedValue.questions.firstIndex(where: { $0.id == q.id }) {
-                        binding.wrappedValue.questions[i][keyPath: keyPath].append(ch)
-                    }
-                    try? await Task.sleep(for: .milliseconds(delay))
-                }
+            if let i {
+                for ch in Demo.answers[i] { binding.wrappedValue.questions[i].answer.append(ch); try? await Task.sleep(for: .milliseconds(45)) }
+            } else {
+                binding.wrappedValue.extra = ""
+                for ch in Demo.extra { binding.wrappedValue.extra?.append(ch); try? await Task.sleep(for: .milliseconds(60)) }
             }
-            await type(line.question, into: \.question, delay: 28)
-            try? await Task.sleep(for: .milliseconds(450))
-            await type(line.answer, into: \.answer, delay: 32)
             playing = false
         }
+    }
+
+    /// Asked, but nothing written while a later answer was: the gap a highlighter marks on paper.
+    private func missed(_ q: AskedQuestion) -> Bool {
+        guard q.answer.isEmpty, let i = session.questions.firstIndex(where: { $0.id == q.id }) else { return false }
+        return session.questions[(i + 1)...].contains { !$0.answer.isEmpty }
     }
 
     @Binding var editing: AskedQuestion.ID?
@@ -473,14 +474,21 @@ struct QuestionsEditor: View {
                     // Tap opens the whole screen for writing; the row only shows what is there.
                     Button { editing = q.id } label: {
                         VStack(alignment: .leading, spacing: 6) {
+                            // The question is prewritten, typed; the answer is what you noted during the talk.
                             Text(q.question.isEmpty ? tr("Deine Frage", "Your question") : q.question)
-                                .font(hand ? Self.scrawl(17) : .headline)
-                                .foregroundStyle(q.question.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(hand ? Self.ink : Theme.ink))
-                                .padding(.horizontal, hand ? 8 : 0).padding(.vertical, hand ? 4 : 0)
-                            Text(q.answer.isEmpty ? tr("Antwort des Patienten", "Patient's answer") : q.answer)
-                                .font(hand ? Self.scrawl(15) : .body)
-                                .foregroundStyle(q.answer.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(hand ? Self.ink.opacity(0.75) : Color.secondary))
-                                .padding(.horizontal, hand ? 8 : 0).padding(.vertical, hand ? 4 : 0)
+                                .font(.headline)
+                                .foregroundStyle(q.question.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Theme.ink))
+                            if missed(q) {
+                                Capsule().fill(Color.yellow.opacity(0.75)).frame(width: 150, height: 9)
+                                    .rotationEffect(.degrees(-0.6)).padding(.vertical, 8).padding(.leading, 6)
+                                    .accessibilityLabel(Text(tr("Gefragt, keine Antwort notiert", "Asked, no answer noted")))
+                            } else {
+                                Text(q.answer.isEmpty ? tr("Antwort", "Answer") : q.answer)
+                                    .font(hand ? Self.scrawl(17) : .body)
+                                    .underline(q.answer.hasSuffix("!"))  // what the student marked as important
+                                    .foregroundStyle(q.answer.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(hand ? Self.ink : Color.secondary))
+                                    .padding(.horizontal, hand ? 8 : 0).padding(.vertical, hand ? 4 : 0)
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
@@ -492,19 +500,32 @@ struct QuestionsEditor: View {
                 .padding(.vertical, 2)
             }
             .onDelete { session.questions.remove(atOffsets: $0) }
-            if !(session.isDemo == true && session.questions.count >= Demo.script.count) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tr("Extra", "Extra")).font(.headline).foregroundStyle(Theme.ink)
+                TextField(tr("Deine Einschätzung", "Your take on it"), text: Binding(get: { session.extra ?? "" }, set: { session.extra = $0 }), axis: .vertical)
+                    .font(session.isDemo == true ? Self.scrawl(19) : .body)
+                    .padding(.horizontal, session.isDemo == true ? 8 : 0).padding(.vertical, session.isDemo == true ? 4 : 0)
+            }
+            .padding(.vertical, 2)
+            if session.isDemo == true {
+                if !demoDone {
+                    Button { writeNextAnswer() } label: {
+                        Label(tr("Nächste Antwort notieren", "Write next answer"), systemImage: "pencil.line")
+                    }
+                    .disabled(playing)
+                }
+            } else {
                 Button {
-                    addQuestion()
-                    if session.isDemo != true { editing = session.questions.last?.id }
+                    withAnimation { session.questions.append(AskedQuestion()) }
+                    editing = session.questions.last?.id
                 } label: {
                     Label(tr("Frage hinzufügen", "Add question"), systemImage: "plus.bubble")
                 }
-                .disabled(playing)
             }
         } header: {
             Text(tr("Fragen & Antworten", "Questions & answers")).font(.display(.title2)).foregroundStyle(Theme.ink).textCase(nil)
         } footer: {
-            Text(tr("Frage antippen zum Schreiben, Antwort per Sprache aufnehmen.", "Tap a question to write, record the answer by voice."))
+            Text(tr("Fragen vorab notieren, Antworten im Gespräch. Gelb: gefragt, aber nichts notiert.", "Questions written beforehand, answers during the talk. Yellow: asked, but nothing noted."))
         }
     }
 }
@@ -584,7 +605,7 @@ struct QuestionPage: View {
                 accessory()
             }
             TextEditor(text: text)
-                .font(hand ? QuestionsEditor.scrawl(size) : (big ? .title2.weight(.semibold) : .title3))
+                .font(hand && !big ? QuestionsEditor.scrawl(size) : (big ? .title2.weight(.semibold) : .title3))  // question typed, answer by hand
                 .foregroundStyle(Theme.ink)
                 .focused($focus, equals: big)
                 .scrollContentBackground(.hidden)

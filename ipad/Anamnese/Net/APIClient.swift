@@ -115,7 +115,7 @@ extension APIClient {
         let flags = s.sections.flatMap(\.fields).filter { $0.kind == .redFlag && (s.redFlags[$0.id] ?? .notAsked) != .notAsked }
             .map { "\($0.label): \((s.redFlags[$0.id] ?? .notAsked).label)" }
         let pain = (v["beschwerden"] ?? "").range(of: #"\d+\s*/\s*10"#, options: .regularExpression).map { String((v["beschwerden"] ?? "")[$0]) }
-        return [
+        var out: [String: String] = [
             "chief_complaint": join([v["leitsymptom"]]),
             "pain_side": join([v["ks_lokalisation"]]),
             "aura": join([v["ks_aura"]]),
@@ -132,6 +132,9 @@ extension APIClient {
             "ice": "",
             "assessment": join([v["verdacht"], v["dd"], v["prozedere"]]),
         ]
+        for q in s.questions where !q.answer.isEmpty { if let f = q.field { out[f] = join([out[f], q.answer]) } }
+        out["assessment"] = join([s.extra, out["assessment"]])
+        return out
     }
 
     /// Sends the notes and a picture of the page to the stage server; the website on the Mac shows "Received" and the evaluation.
@@ -161,6 +164,22 @@ struct NotesPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text(session.patientLabel).font(.system(size: 30, weight: .bold, design: .serif))
+            ForEach(Array(session.questions.enumerated()), id: \.element.id) { i, q in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(q.question).font(.system(size: 15, weight: .medium)).foregroundStyle(.gray)
+                    if q.answer.isEmpty {
+                        if session.questions[(i + 1)...].contains(where: { !$0.answer.isEmpty }) {
+                            Capsule().fill(Color.yellow.opacity(0.8)).frame(width: 170, height: 10).padding(.vertical, 10).padding(.leading, 6)
+                        }
+                    } else {
+                        Text(q.answer).font(.custom("HomemadeApple-Regular", size: 22)).underline(q.answer.hasSuffix("!"))
+                            .padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            if let extra = session.extra, !extra.isEmpty {
+                Text(extra).font(.custom("HomemadeApple-Regular", size: 26)).padding(.horizontal, 6).padding(.top, 8)
+            }
             ForEach(session.sections.filter { sec in sec.fields.contains(where: session.isFilled) }) { sec in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(sec.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(.gray)

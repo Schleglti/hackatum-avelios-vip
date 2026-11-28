@@ -57,8 +57,10 @@ private func F(_ id: String, _ label: LText, _ hint: LText = .none, _ kind: Fiel
 /// The general problem the Anamnese starts from. It switches on the optional parts that belong to it;
 /// more can be added during the conversation.
 enum Leitproblem: String, CaseIterable, Identifiable, Codable {
-    case general, chestPain, headache, migraine
+    case general, chestPain, headache, migraine  // migraine: no longer offered, kept so older notes still open
     var id: Self { self }
+    /// The cases on the start page; Headache opens the prepared demo (Emma Clarke).
+    static let choices: [Leitproblem] = [.general, .chestPain, .headache]
     var label: String {
         switch self {
         case .general: tr("Allgemein", "General")
