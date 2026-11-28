@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP · Virtual Interview Patient</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<!-- The website: the live patient, then the evaluation of the student (from the iPad notes) and of the patient model.
+     Same data contract and look as web/hud/stage.html (see web/hud/HANDOFF.md), as a normal page instead of a pitch screen.
+     Serve with: python3 scripts/stage_server.py  ->  http://localhost:8000/web/site/   (?app=<avatar app url> overrides the patient) -->
+<header>
+  <a class="brand" href="#patient"><span class="dot"></span>VIP <small>Virtual Interview Patient</small></a>
+  <nav role="tablist">
+    <button role="tab" data-tab="patient">Patient</button>
+    <button role="tab" data-tab="you">Your history</button>
+    <button role="tab" data-tab="model">The patient model</button>
+  </nav>
+  <span class="status" id="status" aria-live="polite"></span>
+</header>
+
+<main>
+  <section id="tab-patient" class="tab">
+    <div class="leftcol">
+      <div class="label">The patient · Emma Clarke, 28 · persona: irritable lawyer</div>
+      <div class="device tall" id="patientpane"></div>
+    </div>
+    <div class="rightcol">
+      <h1>Talk to a patient who <em>talks back</em>.</h1>
+      <p class="lead">Interview Emma out loud. She only tells you what you ask for, in her own words. Take your notes on the iPad and tap <b>Send</b>: your history is scored here.</p>
+      <div class="feature"><span class="num">1</span><div><b>A medical background story</b><span>Written by a physician; facts only when asked</span></div></div>
+      <div class="feature"><span class="num">2</span><div><b>A distinct personality</b><span>In her words, her voice and her face</span></div></div>
+      <div class="feature"><span class="num">3</span><div><b>A conversation that flows</b><span>Live speech, lay language, at conversation speed</span></div></div>
+      <div class="feature"><span class="num">4</span><div><b>Feedback</b><span>For you, and for the patient model</span></div></div>
+    </div>
+  </section>
+
+  <section id="tab-you" class="tab waiting">
+    <div class="leftcol">
+      <div class="label">Anamnesis app (iPad) · your handwritten notes <span class="scanstate" id="scanstate"></span></div>
+      <div class="device" id="notepane"></div>
+    </div>
+    <div class="rightcol" id="right">
+      <div class="label" id="evalnote"></div><h2>Your history taking, <em>scored</em>.</h2>
+      <div class="card scorebox">
+        <div class="scoreleft"><div class="label">Score today</div><div class="big"><span id="total">-</span><small>/100</small></div>
+          <div class="chips"><span class="chip up" id="delta"></span><span class="chip bad" id="critn"></span></div></div>
+        <div class="scoreright"><div class="label">Learning curve · sessions</div><svg id="curve" viewBox="0 0 600 150" width="100%" role="img" aria-label="Score per session"></svg><div class="curvenote" id="curvenote"></div></div>
+      </div>
+      <div class="card rows" id="rows-student"></div>
+      <div class="legend"><span class="lg"></span>last session</div>
+    </div>
+  </section>
+
+  <section id="tab-model" class="tab">
+    <div class="leftcol">
+      <div class="label">The patient · Emma Clarke, 28 · persona: irritable lawyer</div>
+      <div class="device tall" id="avatarpane"><img src="../hud/data/avatar.png" alt="Emma Clarke" onerror="this.outerHTML='<div class=ph>Avatar image<br><small>web/hud/data/avatar.png</small></div>'"></div>
+    </div>
+    <div class="rightcol">
+      <div class="label" id="evalnotep"></div><h2>The patient is <em>scored</em> too.</h2>
+      <div class="card scorebox">
+        <div class="scoreleft"><div class="label">Checks passed</div><div class="big"><span id="ptotal">-</span><small id="pof"></small></div>
+          <div class="chips"><span class="chip pend" id="ppend"></span></div></div>
+        <div class="scoreright"><div class="label">The model</div><div class="checks" id="pchecks"></div><div class="curvenote" id="pnote"></div></div>
+      </div>
+      <div class="card rows" id="rows-patient"></div>
+    </div>
+  </section>
+</main>
+<script src="site.js"></script>
+</body></html>
