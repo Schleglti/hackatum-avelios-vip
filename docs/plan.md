@@ -58,7 +58,7 @@ Real patients rarely present with a single disease. Our cases **link facts and s
 | Naturalness | ElevenLabs agent (latency, interruptions), lay language, per sentence emotion |
 | Medical consistency | Fixed case file, disclosure rules, invented fact check in evaluation |
 | Personality | **Two personas with the same case**, different voice and behaviour |
-| A demo that works | **Recorded demo (decision 28 Nov)**: 3 to 5 min of uncut snapshots, quiet room, headset mic; live at the table only as a bonus |
+| A demo that works | **3:00 submission video** (the only submission, no live pitch): uncut snapshots, voice-over, subtitles (docs/storyboard.md) |
 | (Their hard part 5: evaluation) | Differentiator 2 + automated patient tests |
 
 ## Scope order (cut from the bottom)
@@ -118,4 +118,4 @@ student speech -> ElevenLabs (ASR, turn taking) -> OUR SERVER (custom LLM endpoi
 | Lip sync from agent audio into TalkingHead | **Check** early (first 2 h): if hard, avatar shows clinical signs and idle animation without exact lip sync |
 | Patient leaks facts or invents details | Disclosure rules in the prompt + automated leak / invention tests |
 | Loud room | Demo is submitted as a **recording** (quiet room, headset mic); text fallback for the table |
-| Recording looks cherry picked (Avelios: beyond one lucky demo run) | 3 to 5 min video of **uncut snapshots** (docs/storyboard.md); patient test statistics from N runs (#5) and the live consistency monitor in the video; one full unedited session linked as evidence |
+| Recording looks cherry picked (Avelios: beyond one lucky demo run) | 3:00 video of **uncut snapshots** (docs/storyboard.md); patient test statistics from N runs (#5) and the live consistency monitor in the video; one full unedited session linked as evidence |

@@ -9,7 +9,7 @@ A virtual patient medical students can talk to: voice, personality, a consistent
 | [docs/evaluation.md](docs/evaluation.md) | How we score the student and test the patient |
 | [docs/landscape.md](docs/landscape.md) | Existing software, gaps, our USP |
 | [docs/timeline.md](docs/timeline.md) | **Timeline**: milestones, recordings, who does what when |
-| [docs/storyboard.md](docs/storyboard.md) | **Demo video storyboard** (3 to 5 min, snapshots) |
+| [docs/storyboard.md](docs/storyboard.md) | **Submission video storyboard** (3:00, the only submission) |
 | [docs/benchmark.md](docs/benchmark.md) | **Benchmarks**: patient behaves (A) and feedback measures the student (B) |
 | [docs/references.md](docs/references.md) | **References**, each checked, with verification status |
 | [cases/review/miller.md](cases/review/miller.md) | **Review sheet** case 1: Mr. Miller, ACS + diabetes + smoking |

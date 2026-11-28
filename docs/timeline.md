@@ -1,6 +1,6 @@
 # Timeline (Sat 28 to Sun 29 Nov)
 
-Principle: **record early and often.** A safety recording exists by Saturday afternoon; the final candidate is recorded Saturday evening, before Christina sleeps (23:00 to 06:00). Sunday morning is for cutting the 3 to 5 min snapshot video (docs/storyboard.md) and the submission.
+Principle: **record early and often.** A safety recording exists by Saturday afternoon; the final candidate is recorded Saturday evening, before Christina sleeps (23:00 to 06:00). Sunday morning is for cutting the **3:00 submission video** (docs/storyboard.md; the video is the only submission, no live pitch) and submitting.
 
 ## Milestones
 | Time | Milestone | Who |
@@ -17,12 +17,12 @@ Principle: **record early and often.** A safety recording exists by Saturday aft
 | Sat 21:00 | Test statistics for the end card: invention rate, contradiction rate, latency (#5) | Data scientist |
 | Sat 21:30 | **Recording v2**: final snapshots + one full unedited session as evidence | all |
 | Sat 22:30 | Handover: what may change overnight, wake me only if | Christina |
-| Sun 06:00 to 08:00 | Cut the 3 to 5 min video, captions, test statistics; re-record single snapshots only if needed; README | Christina + team |
+| Sun 06:00 to 08:00 | Cut the 3:00 video, voice-over, subtitles, benchmark table; re-record single snapshots only if needed; README | Christina + team |
 | Sun 09:00 | **Submit** (deadline 10:00) | Christina |
 
 ## Christina
 | Time | Focus |
 |---|---|
 | 11:45 to 17:30 | **Medical content**: finish and sign off both cases, expected presentations, question bank, sign reactions |
-| 17:30 to 22:30 | **Pitch**: demo script, plays the student in the recordings, Q&A, README / submission text |
+| 17:30 to 22:30 | **Video**: script and voice-over, plays the student in the recordings, README / submission text |
 | 23:00 to 06:00 | Sleep |

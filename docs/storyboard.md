@@ -1,31 +1,32 @@
-# Storyboard: demo video (3 to 5 minutes)
+# Storyboard: submission video (hard limit 3:00)
 
-Format: recorded snapshots of real conversations, cut together, with captions. No live demo, no slides needed.
-Christina plays the student (a doctor playing a student is credible). Each snapshot is a real, uncut stretch of conversation;
-only the transitions between snapshots are cut.
+**The video is the only thing the jury sees** (no live pitch, no Q&A). It must show all four judging criteria
+(naturalness, medical consistency, personality, a demo that works) and our USP, in 3 minutes.
 
-**Against "one lucky demo run":** the video shows the patient test statistics (N automated runs) and links one full,
-unedited session (repo / unlisted video). Captions state "uncut" on every snapshot.
+Format: short uncut snapshots of real conversations (10 to 40 s each), voice-over by Christina, captions with the persona
+name and "uncut". Christina plays the student. One full unedited session is linked in the description as evidence.
 
-| Time | Snapshot | What the jury sees | Judging criterion |
-|---|---|---|---|
-| 0:00 to 0:20 | **Hook** | "Actors are the bottleneck. And around 80% of diagnoses come from the history alone (Hampton 1975, Peterson 1992)." | Problem |
-| 0:20 to 1:10 | **Emma, pragmatist** | Opens: "Could we keep the lights off?", squints, turns away (photophobia). Offers her own theory: "Maybe my sinuses." Student asks about medication: "Just ibuprofen." Follow up on contraception: "Oh, the pill. Does that count?" Student dims the light, the squint fades | Naturalness, selective disclosure, signs |
-| 1:10 to 1:40 | **Emma, frightened** | Same opening question, different patient: shaky voice, "Was it a stroke?", eyes welling up. Same facts | Personality |
-| 1:40 to 2:30 | **Mr. Miller, downplayer** | "Probably just the curry", while his fist presses on his chest and his face shows pain (words vs body). Smoking: "Now and then", then on calm follow up "a pack a day, thirty years". Student keeps asking around without an ECG: after the 8th question he starts sweating and goes pale | Consistency, signs, deterioration |
-| 2:30 to 3:30 | **Case presentation + feedback (USP)** | Student gives a short Arztvorstellung. Feedback screen: failed to ask (e.g. pill not asked), failed to notice (sweating not reported), failed to prioritise (curry named as cause), invented (nothing). Each item linked to the moment in the conversation | USP |
-| 3:30 to 4:15 | **Proof it behaves** | Test table: N automated conversations per persona; invention rate, contradiction rate, leaks, median latency. Live consistency monitor during the snapshots | Consistency, evaluation |
-| 4:15 to 4:45 | **Close** | "Two cases, four patients, six numbers make a new personality. The student practises exactly the structured handover a hospital system receives." | Avelios angle |
+| Time | Snapshot | On screen | Voice-over (draft, about 2.5 words per second) | Criterion |
+|---|---|---|---|---|
+| 0:00 to 0:15 | **Hook** | Title, then a fully booked actor schedule | "Medical students learn history taking from actors. There are never enough. Yet about 80% of diagnoses come from the history alone." | Problem |
+| 0:15 to 0:55 | **Emma, pragmatist** (uncut) | She squints and turns away from the light; "maybe my sinuses"; medication: "ibuprofen, and the pill"; student dims the light, the squint fades | "Meet Emma. She speaks like a patient, brings her own theories, and her face shows what a doctor must notice." | Naturalness, signs |
+| 0:55 to 1:10 | **Emma, frightened** (uncut) | Same opening question: shaky voice, "was it a stroke?" | "Same case, same facts. A different person." | Personality |
+| 1:10 to 1:50 | **Mr. Miller, downplayer** (uncut) | "Probably just the curry" with a fist on his chest; "medication? nothing really", then after diabetes: "oh, the insulin, totally forgot"; after the 8th question without an ECG he starts sweating | "Mr. Miller plays everything down. His body does not. And he forgets his own medication until you ask the right question." | Consistency, signs, deterioration |
+| 1:50 to 2:30 | **Case presentation + feedback (USP)** | Student's short presentation, then the feedback screen: failed to ask, failed to notice, failed to prioritise, invented, each linked to the moment | "Then the student presents the case. We check what was asked, what was noticed, what was prioritised, and what was made up." | USP |
+| 2:30 to 2:50 | **Proof it behaves** | Benchmark table: N automated conversations per persona, invention rate, leaks, latency; prompt only vs fact gated | "Not one lucky run: we tested every patient automatically, and checked our judge against a physician." | Consistency, evaluation |
+| 2:50 to 3:00 | **Close** | Logo, repo link | "Two cases, four patients, six numbers make a new personality. Always ready to talk." | |
+
+## Rules for the cut
+- Hard limit **3:00**; aim for 2:55.
+- Each snapshot is one uncut stretch; cuts only between snapshots. Caption "uncut" on each.
+- Only verified numbers on screen (docs/references.md); our own benchmark numbers only from real runs.
+- Subtitles for all patient and student speech (the jury may watch without sound).
 
 ## Recording plan
 | When | What |
 |---|---|
-| Sat 16:00 | v0: snapshot 2 or 4 only (voice), to test the recording setup |
-| Sat 19:00 | v1: all snapshots in a rough version |
+| Sat 16:00 | v0: Emma pragmatist snapshot only, to test the setup (screen capture, audio levels) |
+| Sat 19:00 | v1: all snapshots, rough; first voice-over draft |
 | Sat 21:30 | v2: final snapshots + one full unedited session for the evidence link |
-| Sun 06:00 to 08:00 | Cut, captions, test statistics, optional re-record of single snapshots |
-
-## Checklist per snapshot
-- [ ] Quiet room, headset mic, screen capture includes avatar, transcript and consistency monitor
-- [ ] Caption "uncut" with the persona name
-- [ ] The moment that matters (disclosure, sign, contradiction) is visible within 30 seconds
+| Sun 06:00 to 08:00 | Cut to 3:00, voice-over, subtitles, benchmark table; re-record a single snapshot only if needed |
+| Sun 09:00 | Submit |
