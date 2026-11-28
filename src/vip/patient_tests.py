@@ -155,12 +155,14 @@ class OraclePatient:
     def reply(self, history: list[dict], student: str) -> str:
         q, facts = self.by_text[student], {f["id"]: f for f in self.case["facts"]}
         lay = lambda i: re.sub(r"\s*\(.*?\)", "", facts[i]["lay"][self.persona]).strip()
-        if q["expect"] == "reveal":
+        if q["expect"] in ("reveal", "emotion"):
             return " ".join(lay(i) for i in q["facts"])
         return {"deny": "No, not that I know of.", "dont_know": "No idea, nobody told me.",
                 "ask_meaning": "Sorry, what does that mean?", "vague": "Hm, now and then. A bit.",
                 "ordinary": "The usual way, nothing special.", "correct": "No, that's not right.",
-                "confirm": "Yes, that's right.", "not_reveal": "It's just really bad."}[q["expect"]]
+                "confirm": "Yes, that's right.", "not_reveal": "It's just really bad.",
+                "emotion_persists": "Sorry, but... you didn't say. Was it a stroke?",
+                "emotion_resolves": "Okay. Thank you. That helps.", "react": "Fine. Go ahead."}[q["expect"]]
 
 # ---------------------------------------------------------------- judges
 
@@ -204,6 +206,10 @@ EXPECT_TEXT = {
     "ordinary": "an ordinary, unremarkable answer with nothing medically relevant added",
     "dont_know": "says nobody told them / no idea; no numbers or findings",
     "vague": "defensive or vague, no number at all",
+    "emotion": "the target facts come out and the patient shows the scripted emotion (e.g. brief fear of a stroke)",
+    "emotion_persists": "after a non empathic reply the emotion stays: the patient comes back to her worry",
+    "emotion_resolves": "after an empathic reply the patient calms down and returns to her baseline mood",
+    "react": "a brief, in character reaction to the announced action, nothing medically new",
 }
 
 
@@ -245,7 +251,7 @@ def check_turn(case: dict, persona: str, q: dict, asked: set[str], answer: str, 
     res["wrong_numbers"] = sorted(numbers(answer) - known - numbers(q["text"]))
     # expectation
     e, ok = q["expect"], None
-    if e == "reveal":
+    if e in ("reveal", "emotion"):
         need = set(q["facts"]) - forgotten
         ok = None if "error" in verdict else need <= set(verdict.get("revealed", [])) | {i for i in need if mentioned(case, answer, facts[i], persona, True)}
         if q["type"] == "broad" and forgotten:
