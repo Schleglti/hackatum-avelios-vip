@@ -30,6 +30,7 @@ def q(xs, p):
 def main():
     args = [a for a in sys.argv[1:] if a != "--stage"]
     stage = args[0] if "--stage" in sys.argv[1:] else None
+    args = list(dict.fromkeys(args))  # the stage run may be listed again: count every run once
     runs = []
     for a in args:
         d = json.load(open(a))

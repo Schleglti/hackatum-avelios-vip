@@ -1,0 +1,99 @@
+{
+ "sample_data": false,
+ "target_latency_s": 1.2,
+ "duration_s": 160.02,
+ "last_latency_s": 0.49,
+ "median_latency_s": 0.94,
+ "p90_latency_s": 1.5,
+ "max_latency_s": 1.72,
+ "system_median_latency_s": 0.5,
+ "turns": [
+  {
+   "label": "opening",
+   "kind": "patient_only",
+   "latency_s": null
+  },
+  {
+   "label": "dims the light",
+   "kind": "action",
+   "latency_s": 0.38,
+   "system_s": 0.03,
+   "acted_s": 0.35,
+   "end_of_speech": "mic level",
+   "line": "step1",
+   "icon": "🔆"
+  },
+  {
+   "label": "what does the pain feel like?",
+   "kind": "question",
+   "latency_s": 1.72,
+   "system_s": 1.72,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "step2"
+  },
+  {
+   "label": "who i see anything prior to the pain any",
+   "kind": "off_script",
+   "latency_s": 1.45,
+   "system_s": 1.45,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "offscript_this"
+  },
+  {
+   "label": "did anything happen before the headache?",
+   "kind": "question",
+   "latency_s": 0.66,
+   "system_s": 0.66,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "step3_2"
+  },
+  {
+   "label": "do you take any medication?",
+   "kind": "question",
+   "latency_s": 1.27,
+   "system_s": 1.27,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "step6"
+  },
+  {
+   "label": "you look a bit sick. are you nauseous?",
+   "kind": "question",
+   "latency_s": 1.1,
+   "system_s": 0.5,
+   "acted_s": 0.6,
+   "end_of_speech": "mic level",
+   "line": "step6.5"
+  },
+  {
+   "label": "any contraception, like the pill?",
+   "kind": "question",
+   "latency_s": 0.82,
+   "system_s": 0.17,
+   "acted_s": 0.65,
+   "end_of_speech": "mic level",
+   "line": "step7"
+  },
+  {
+   "label": "do you smoke? roughly how many a day, no",
+   "kind": "question",
+   "latency_s": 0.94,
+   "system_s": 0.14,
+   "acted_s": 0.8,
+   "end_of_speech": "mic level",
+   "line": "step8"
+  },
+  {
+   "label": "because you get these zigzag lights befo",
+   "kind": "question",
+   "latency_s": 0.49,
+   "system_s": 0.49,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "step9"
+  }
+ ]
+}

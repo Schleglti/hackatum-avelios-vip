@@ -1,6 +1,12 @@
 {
- "sample_data": true,
+ "sample_data": false,
  "target_latency_s": 1.2,
+ "duration_s": 136.22,
+ "last_latency_s": 0.23,
+ "median_latency_s": 1,
+ "p90_latency_s": 2.12,
+ "max_latency_s": 2.32,
+ "system_median_latency_s": 0.8,
  "turns": [
   {
    "label": "opening",
@@ -10,94 +16,93 @@
   {
    "label": "dims the light",
    "kind": "action",
-   "latency_s": 0.8,
+   "latency_s": 0.38,
+   "system_s": 0.03,
+   "acted_s": 0.35,
+   "end_of_speech": "mic level",
+   "line": "step1",
    "icon": "🔆"
   },
   {
-   "label": "what does it feel like?",
+   "label": "what does the pain feel like?",
    "kind": "question",
-   "latency_s": 0.9
+   "latency_s": 0.02,
+   "system_s": 0.02,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "step2"
   },
   {
-   "label": "before the headache?",
+   "label": "did anything happen before the headache?",
    "kind": "question",
-   "latency_s": 0.7
+   "latency_s": 1.74,
+   "system_s": 1.74,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "step3_2"
   },
   {
-   "label": "medication?",
+   "label": "do you take any medication?",
    "kind": "question",
-   "latency_s": 0.6
+   "latency_s": 0.03,
+   "system_s": 0.03,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "step6"
   },
   {
-   "label": "nauseous?",
+   "label": "you look a bit sick. are you nauseous?",
    "kind": "question",
-   "latency_s": 0.9,
-   "icon": "🤢"
+   "latency_s": 2.32,
+   "system_s": 1.72,
+   "acted_s": 0.6,
+   "end_of_speech": "mic level",
+   "line": "step6.5"
   },
   {
-   "label": "the pill?",
+   "label": "any contraception, like the pill?",
    "kind": "question",
-   "latency_s": 0.8
+   "latency_s": 2.1,
+   "system_s": 1.45,
+   "acted_s": 0.65,
+   "end_of_speech": "mic level",
+   "line": "step7"
   },
   {
-   "label": "smoking?",
+   "label": "do you smoke? roughly how many a day, no",
    "kind": "question",
-   "latency_s": 1.3
+   "latency_s": 1.94,
+   "system_s": 1.14,
+   "acted_s": 0.8,
+   "end_of_speech": "mic level",
+   "line": "step8"
   },
   {
-   "label": "stroke risk",
-   "kind": "initiative",
-   "latency_s": 0.9,
-   "icon": "🧠"
+   "label": "because you get these zigzag lights befo",
+   "kind": "question",
+   "latency_s": 0.98,
+   "system_s": 0.98,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "step9"
   },
   {
-   "label": "empathy",
-   "kind": "empathy",
-   "latency_s": 1.0,
-   "icon": "❤️"
+   "label": "that sounds really frightening. a headac",
+   "kind": "question",
+   "latency_s": 1.02,
+   "system_s": 0.62,
+   "acted_s": 0.4,
+   "end_of_speech": "mic level",
+   "line": "step10"
   },
   {
-   "label": "submit notes",
-   "kind": "submit",
-   "latency_s": null,
-   "icon": "📝"
-  }
- ],
- "signs": [
-  {
-   "label": "Light sensitivity",
-   "start": 0,
-   "end": 1,
-   "status": "noticed",
-   "icon": "🔆"
-  },
-  {
-   "label": "Temple",
-   "start": 3,
-   "end": 9,
-   "status": "noticed",
-   "icon": "🤕"
-  },
-  {
-   "label": "Nausea",
-   "start": 4,
-   "end": 5,
-   "status": "noticed",
-   "icon": "🤢"
-  },
-  {
-   "label": "Fear of a stroke",
-   "start": 8,
-   "end": 9,
-   "status": "noticed",
-   "icon": "😨"
-  }
- ],
- "never": [
-  {
-   "label": "Red flags never asked",
-   "critical": true,
-   "icon": "🚩"
+   "label": "yeah i've already",
+   "kind": "off_script",
+   "latency_s": 0.23,
+   "system_s": 0.23,
+   "acted_s": 0,
+   "end_of_speech": "mic level",
+   "line": "offscript_what"
   }
  ]
 }
