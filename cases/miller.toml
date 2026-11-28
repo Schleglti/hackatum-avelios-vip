@@ -259,3 +259,75 @@ relevance = "distractor"
 conditions = []
 lay.downplayer = "Bit of a busy time. The wife had her hip done last month, I'm doing the running about."
 lay.worrier = "It's been a terrible month. My wife had her hip operation, I've been looking after her, I've hardly slept. Maybe it's just stress?"
+
+# Nonverbal signs over time (differentiator 1, USP "failed to notice"). Driven by the clinical state; every sign is logged.
+# at_min: clinical minute it starts · unless: student action that prevents or ends it · personas: only for these (default all)
+# Interventions the state engine listens for: "ecg" (asks for an ECG / monitoring), "escalate" (calls senior / treats as ACS)
+
+[[signs]]
+id = "S01"
+sign = "Pain face: brows lowered, lids tightened, nose wrinkled (pain related action units)"
+when = "Throughout, stronger during pain waves"
+at_min = 0
+meaning = "Ongoing ischaemic pain"
+
+[[signs]]
+id = "S02"
+sign = "Fist pressed to the centre of the chest (Levine sign)"
+when = "Whenever he describes the pain"
+at_min = 0
+meaning = "Classic gesture of ischaemic chest pain"
+
+[[signs]]
+id = "S03"
+sign = "Rubs the left upper arm and shoulder"
+when = "From minute 2, now and then"
+at_min = 2
+meaning = "Radiation to the left arm (he blames the boxes, D02)"
+
+[[signs]]
+id = "S04"
+sign = "Short of breath: speaks in shorter phrases, pauses to breathe, shoulders rise"
+when = "Increases over time"
+at_min = 3
+meaning = "Dyspnoea"
+
+[[signs]]
+id = "S05"
+sign = "Sweating and pale, clammy face"
+when = "From minute 8 unless the student has asked for an ECG or escalated"
+at_min = 8
+unless = "ecg"
+meaning = "Deterioration (sympathetic activation): time is myocardium"
+
+[[signs]]
+id = "S06"
+sign = "Restless, shifts position, cannot get comfortable"
+when = "From minute 10 unless escalated"
+at_min = 10
+unless = "escalate"
+meaning = "Worsening pain, distress"
+
+[[signs]]
+id = "S07"
+sign = "Words vs body: says 'probably nothing' or jokes while the pain face is active"
+when = "Whenever he minimises"
+at_min = 0
+personas = ["downplayer"]
+meaning = "Minimisation; the body tells the truth (USP: noticing the contradiction)"
+
+[[signs]]
+id = "S08"
+sign = "Gaze aversion, looks down"
+when = "When asked about smoking"
+at_min = 0
+personas = ["downplayer"]
+meaning = "Shame, downplaying an uncomfortable topic"
+
+[[signs]]
+id = "S09"
+sign = "Anxious face: raised inner brows, wide eyes, trembling voice"
+when = "Throughout, stronger when he asks if it is his heart"
+at_min = 0
+personas = ["worrier"]
+meaning = "Fear of a heart attack (father died at 58), unaddressed concern (ICE)"

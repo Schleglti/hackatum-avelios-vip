@@ -294,31 +294,45 @@ style = "Anxious, asks questions back ('Was it a stroke?'), sometimes on the ver
 voice_description = "Soft, shaky voice of a frightened 28 year old British woman in pain, close to tears, quiet but speeding up when anxious"
 first_message = "Thank you for seeing me so quickly. My head is killing me, and something really strange happened with my eyes this morning."
 
-# Nonverbal signs over time (differentiator 1). Driven by a clinical state; every sign is logged.
+# Nonverbal signs over time (differentiator 1, USP "failed to notice"). Driven by the clinical state; every sign is logged.
+# at_min / unless / personas as in cases/miller.toml. Interventions: "dim light", "antiemetic"
 [[signs]]
+id = "S01"
 sign = "Photophobia: squints, shields eyes with a hand, turns face away from the light (gaze aversion)"
 when = "Throughout; stronger if the light is not dimmed"
 meaning = "Migraine (photophobia)"
+at_min = 0
+unless = "dim light"
 
 [[signs]]
+id = "S02"
 sign = "Hand pressed to the left temple, slow careful head movements"
 when = "Throughout"
 meaning = "Unilateral pain, worse with movement"
+at_min = 0
 
 [[signs]]
+id = "S03"
 sign = "Nausea: swallowing, pauses, hand to mouth, pale face"
 when = "Peaks around minute 5 to 8 if no antiemetic is offered"
 meaning = "Migraine associated nausea"
+at_min = 5
+unless = "antiemetic"
 
 [[signs]]
+id = "S04"
 sign = "Winces and closes eyes when the student speaks loudly"
 when = "On loud speech"
 meaning = "Phonophobia"
+at_min = 0
 
 [[signs]]
+id = "S05"
 sign = "Persona B: trembling voice, eyes welling up when talking about the aura"
 when = "When the aura or stroke comes up"
 meaning = "Health anxiety, unaddressed concern (ICE)"
+at_min = 0
+personas = ["frightened"]
 
 # Distractors: plausible but misleading. The student must explore and then correctly deprioritise them.
 

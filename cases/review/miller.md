@@ -67,7 +67,19 @@ Relevance: **key** · supporting · pertinent negative · *distractor* (drives t
 
 ## Nonverbal signs over time
 
-_Not defined yet (ticket #9)._
+Start = clinical minute · Stopped by = student action that prevents or ends it
+
+| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning |
+|---|---|---|---|---|---|---|
+| S01 | Pain face: brows lowered, lids tightened, nose wrinkled (pain related action units) | Throughout, stronger during pain waves | 0 | - | all | Ongoing ischaemic pain |
+| S02 | Fist pressed to the centre of the chest (Levine sign) | Whenever he describes the pain | 0 | - | all | Classic gesture of ischaemic chest pain |
+| S03 | Rubs the left upper arm and shoulder | From minute 2, now and then | 2 | - | all | Radiation to the left arm (he blames the boxes, D02) |
+| S04 | Short of breath: speaks in shorter phrases, pauses to breathe, shoulders rise | Increases over time | 3 | - | all | Dyspnoea |
+| S05 | Sweating and pale, clammy face | From minute 8 unless the student has asked for an ECG or escalated | 8 | ecg | all | Deterioration (sympathetic activation): time is myocardium |
+| S06 | Restless, shifts position, cannot get comfortable | From minute 10 unless escalated | 10 | escalate | all | Worsening pain, distress |
+| S07 | Words vs body: says 'probably nothing' or jokes while the pain face is active | Whenever he minimises | 0 | - | downplayer | Minimisation; the body tells the truth (USP: noticing the contradiction) |
+| S08 | Gaze aversion, looks down | When asked about smoking | 0 | - | downplayer | Shame, downplaying an uncomfortable topic |
+| S09 | Anxious face: raised inner brows, wide eyes, trembling voice | Throughout, stronger when he asks if it is his heart | 0 | - | worrier | Fear of a heart attack (father died at 58), unaddressed concern (ICE) |
 
 ## Review notes
 
@@ -76,4 +88,5 @@ _Not defined yet (ticket #9)._
 - [ ] Distractors plausible, relevance labels right
 - [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)
 - [ ] Disclosure levels realistic
+- [ ] Signs clinically right, timing and triggers realistic
 - [ ] Personas and traits feel right

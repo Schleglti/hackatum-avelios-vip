@@ -44,13 +44,16 @@ def render(case: dict) -> str:
         out.append(f"| {f['id']} | {rel} | {cell(f['topic'])} | {cell(f['fact'])} | {f['disclosure'][0].upper()} | "
                    + " | ".join(cell(f["lay"][k]) for k in keys) + f" | {', '.join(f['conditions']) or '-'} |")
     if case.get("signs"):
-        out += ["", "## Nonverbal signs over time", "", "| Sign | When | Clinical meaning |", "|---|---|---|"]
-        out += [f"| {cell(s['sign'])} | {cell(s['when'])} | {cell(s['meaning'])} |" for s in case["signs"]]
+        out += ["", "## Nonverbal signs over time", "",
+                "Start = clinical minute · Stopped by = student action that prevents or ends it", "",
+                "| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning |", "|---|---|---|---|---|---|---|"]
+        out += [f"| {s.get('id', '-')} | {cell(s['sign'])} | {cell(s['when'])} | {s.get('at_min', '-')} | "
+                f"{s.get('unless', '-')} | {', '.join(s.get('personas', ['all']))} | {cell(s['meaning'])} |" for s in case["signs"]]
     else:
         out += ["", "## Nonverbal signs over time", "", "_Not defined yet (ticket #9)._"]
     out += ["", "## Review notes", "", "- [ ] Facts medically correct and complete",
             "- [ ] Missing red flag / negative facts", "- [ ] Distractors plausible, relevance labels right", "- [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)",
-            "- [ ] Disclosure levels realistic", "- [ ] Personas and traits feel right", ""]
+            "- [ ] Disclosure levels realistic", "- [ ] Signs clinically right, timing and triggers realistic", "- [ ] Personas and traits feel right", ""]
     return "\n".join(out)
 
 

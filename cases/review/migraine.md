@@ -77,13 +77,15 @@ Relevance: **key** · supporting · pertinent negative · *distractor* (drives t
 
 ## Nonverbal signs over time
 
-| Sign | When | Clinical meaning |
-|---|---|---|
-| Photophobia: squints, shields eyes with a hand, turns face away from the light (gaze aversion) | Throughout; stronger if the light is not dimmed | Migraine (photophobia) |
-| Hand pressed to the left temple, slow careful head movements | Throughout | Unilateral pain, worse with movement |
-| Nausea: swallowing, pauses, hand to mouth, pale face | Peaks around minute 5 to 8 if no antiemetic is offered | Migraine associated nausea |
-| Winces and closes eyes when the student speaks loudly | On loud speech | Phonophobia |
-| Persona B: trembling voice, eyes welling up when talking about the aura | When the aura or stroke comes up | Health anxiety, unaddressed concern (ICE) |
+Start = clinical minute · Stopped by = student action that prevents or ends it
+
+| ID | Sign | When | Start | Stopped by | Personas | Clinical meaning |
+|---|---|---|---|---|---|---|
+| S01 | Photophobia: squints, shields eyes with a hand, turns face away from the light (gaze aversion) | Throughout; stronger if the light is not dimmed | 0 | dim light | all | Migraine (photophobia) |
+| S02 | Hand pressed to the left temple, slow careful head movements | Throughout | 0 | - | all | Unilateral pain, worse with movement |
+| S03 | Nausea: swallowing, pauses, hand to mouth, pale face | Peaks around minute 5 to 8 if no antiemetic is offered | 5 | antiemetic | all | Migraine associated nausea |
+| S04 | Winces and closes eyes when the student speaks loudly | On loud speech | 0 | - | all | Phonophobia |
+| S05 | Persona B: trembling voice, eyes welling up when talking about the aura | When the aura or stroke comes up | 0 | - | frightened | Health anxiety, unaddressed concern (ICE) |
 
 ## Review notes
 
@@ -92,4 +94,5 @@ Relevance: **key** · supporting · pertinent negative · *distractor* (drives t
 - [ ] Distractors plausible, relevance labels right
 - [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)
 - [ ] Disclosure levels realistic
+- [ ] Signs clinically right, timing and triggers realistic
 - [ ] Personas and traits feel right
