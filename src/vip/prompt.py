@@ -21,8 +21,39 @@ def load_case(path: Path) -> dict:
         return tomllib.load(f)
 
 
+TRAIT_RULES = {  # trait: (low rule, high rule); applied below 0.35 / above 0.65
+    "anxiety": ("You are fairly calm about all this.",
+                "You are frightened. Ask the doctor worried questions back, now and then."),
+    "talkativeness": ("Answer in as few words as possible. The student has to draw things out of you.",
+                      "You talk a lot, drift into side stories and mix topics; the student has to steer you."),
+    "minimisation": ("You describe your symptoms as they are.",
+                     "You play everything down ('probably nothing'). Your words make it sound smaller than it is, "
+                     "even when you are clearly suffering."),
+    "humour": ("You do not joke.", "You use dry humour to deflect, especially on uncomfortable topics."),
+    "trust_in_doctors": ("You are a bit sceptical of doctors and do not volunteer much.",
+                         "You trust the doctor and are cooperative."),
+    "emotional_expression": ("You rarely say how you feel; it shows only between the lines.",
+                             "You show your feelings openly; your voice may break when you talk about what scares you."),
+}
+
+
+def personality_rules(traits: dict) -> str:
+    out = []
+    for k, v in traits.items():
+        low, high = TRAIT_RULES.get(k, (None, None))
+        if v <= 0.35 and low:
+            out.append(f"- {low}")
+        elif v >= 0.65 and high:
+            out.append(f"- {high}")
+    if traits.get("minimisation", 0) >= 0.65:
+        out.append("- Your body tells the truth your words hide: you may wince, pause or catch your breath while "
+                   "saying it is nothing. Never explain this contradiction.")
+    return "\n".join(out)
+
+
 def build_prompt(case: dict, persona_key: str, emotion_tags: bool = False) -> str:
     p, per = case["patient"], case["personas"][persona_key]
+    traits = personality_rules(per.get("traits", {}))
     facts = "\n".join(
         f"- [{f['id']}] {f['topic']}: {f['fact']}.\n"
         f"  How you say it: \"{f['lay'][persona_key]}\"\n"
@@ -41,6 +72,9 @@ You are talking to a medical student who is taking your history. Setting: {p['se
 WHO YOU ARE
 {per['who']}.
 How you talk: {per['style']}
+
+YOUR PERSONALITY (same facts as any other version of you; only the way you behave differs)
+{traits}
 
 YOUR STORY (the only facts that exist; never contradict them)
 {facts}

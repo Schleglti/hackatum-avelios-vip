@@ -26,6 +26,15 @@ Existing AI patients grade what the student **asked**. We evaluate the **whole c
 
 Built from differentiators 1 and 2 below; differentiator 3 (multimorbidity) makes the prioritisation step hard in a realistic way.
 
+## Personality (judging criterion: two patients with the same disease feel different)
+Each persona has **numeric traits** (0 to 1) in the case file: anxiety, talkativeness, minimisation, humour, trust in doctors, emotional expression. The same facts, different patient. Traits drive:
+- **Speech:** generated behaviour rules in the system prompt (`vip.prompt`), wording and humour
+- **Disclosure:** a minimiser needs more specific questions; a talker volunteers in a jumble
+- **Voice and face:** voice design per persona; emotional expression scales the nonverbal signs
+- **The USP:** a minimiser's words and body **contradict** each other ("probably nothing" with a pain face). Noticing that contradiction is part of *failed to notice*
+
+Teachers can create a new personality by changing six numbers, no prompt writing.
+
 ## Three differentiators: beyond existing AI patients
 
 ### 1. Nonverbal behaviour that carries clinical meaning
