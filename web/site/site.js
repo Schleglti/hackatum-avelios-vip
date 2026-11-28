@@ -264,10 +264,35 @@ function renderHistory(w, h) {
                        persona: CASE.persona.toLowerCase(), score: Math.round(mean(w.student.map((b) => b.now))), comment: "this session", today: true });
   const verdict = (v) => v >= 75 ? "Sign-off" : v >= 55 ? "With corrections" : "Redo";
   const day = (d) => d === today ? "Today" : new Date(d + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  rows.reverse();
+  HIST = { w, h, rows, today, verdict, day, mean };
+  const scores = rows.map((r) => r.score);
+  $("dSessions").textContent = rows.length; $("dAvg").textContent = Math.round(mean(scores)); $("dLast").textContent = rows.length ? rows[0].score : "–";
+  drawHistory();
+}
+
+// filters like the app's Evaluations: search, date, score range, sort
+let HIST = null;
+function drawHistory() {
+  if (!HIST) return;
+  const { w, h, today, verdict, day, mean } = HIST;
+  const qy = $("fSearch").value.trim().toLowerCase(), dt = $("fDate").value, sc = $("fScore").value, so = $("fSort").value;
+  const from = $("fFrom").value, to = $("fTo").value;
+  $("fRange").hidden = dt !== "range";
+  const now = new Date(), iso = (d) => d.toISOString().slice(0, 10);
+  const start = dt === "today" ? today : dt === "week" ? iso(new Date(now - 6 * 864e5)) : dt === "month" ? today.slice(0, 8) + "01" : dt === "range" ? from : "";
+  const end = dt === "range" ? to : "";
+  const [lo, hi] = sc ? sc.split("-").map(Number) : [0, 100];
+  let rows = HIST.rows.filter((r) => (!start || r.date >= start) && (!end || r.date <= end) && r.score >= lo && r.score <= hi
+    && (!qy || [r.case, r.persona, r.comment, verdict(r.score)].join(" ").toLowerCase().includes(qy)));
+  const byDate = (a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""));
+  rows = so === "oldest" ? rows.sort(byDate) : so === "best" ? rows.sort((a, b) => b.score - a.score) : so === "worst" ? rows.sort((a, b) => a.score - b.score) : rows.sort((a, b) => byDate(b, a));
+  const grouped = so === "newest" || so === "oldest";
   const groups = [];
-  rows.reverse().forEach((r) => { const g = groups.find((x) => x.d === r.date); g ? g.rows.push(r) : groups.push({ d: r.date, rows: [r] }); });
+  rows.forEach((r) => { const k = grouped ? r.date : "all"; const g = groups.find((x) => x.d === k); g ? g.rows.push(r) : groups.push({ d: k, rows: [r] }); });
   const crit = (r) => r.today ? (SUB ? w.student.length && $("critn").textContent : "") : r.critical ? `${r.critical} critical missing` : "";
-  $("history").innerHTML = groups.map((g) => `<p class="dayhead">${day(g.d)}</p><div class="table">${g.rows.map((r) => `
+  const label = { best: "Best first", worst: "Weakest first" }[so];
+  $("history").innerHTML = (rows.length ? "" : `<p class="note left">No evaluation matches the search and filters.</p>`) + groups.map((g) => `<p class="dayhead">${g.d === "all" ? label : day(g.d)}</p><div class="table">${g.rows.map((r) => `
     <details class="hrow-d"><summary class="hrow ${r.today ? "today" : ""}"><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z M7 9h5 M7 12h5 M7 15h3 M15 9h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
       <div class="c"><b>${esc(r.case)}</b><span>${esc(r.time || "")}${r.time ? " · " : ""}${verdict(r.score)} · persona: ${esc(r.persona)}${r.comment ? " · " + esc(r.comment) : ""}</span></div>
       <div class="k">${crit(r) ? `<span class="chip bad">${esc(crit(r))}</span>` : ""}</div>
@@ -277,9 +302,9 @@ function renderHistory(w, h) {
   document.querySelectorAll("[data-open-result]").forEach((b) => (b.onclick = () => go("result")));
   document.querySelectorAll(".hrow-d").forEach((d) => d.addEventListener("toggle", () => d.open && grow(d)));
   const scores = rows.map((r) => r.score);
-  $("dSessions").textContent = rows.length; $("dAvg").textContent = Math.round(mean(scores)); $("dLast").textContent = rows.length ? rows[0].score : "–";
-  $("histnote").textContent = `${rows.length} evaluations · avg ${Math.round(mean(scores))} %` + (h.sample_data ? " · earlier ones are sample data" : "");
+  $("histnote").textContent = `${rows.length} of ${HIST.rows.length} evaluations` + (rows.length ? ` · avg ${Math.round(mean(scores))} %` : "") + (h.sample_data ? " · earlier ones are sample data" : "");
 }
+["fSearch", "fDate", "fScore", "fSort", "fFrom", "fTo"].forEach((id) => $(id).addEventListener("input", drawHistory));
 
 // --- the patient model (an extra, behind "How did the patient do?") ---
 function patient(w, se) {

@@ -221,3 +221,9 @@ h1 em { font-style: normal; color: var(--mint); }
 .side .note.left { text-align: left; margin: 8px 12px; }
 
 .side[hidden], .resultonly[hidden] { display: none !important; }
+
+/* filters on Evaluations, like the app's chips */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 22px; }
+.filters input, .filters select { font: inherit; font-size: 15px; color: var(--ink); background: var(--white); border: 1px solid var(--hair); border-radius: 99px; padding: 8px 14px; min-height: 40px; }
+.filters input[type=search] { flex: 1; min-width: 220px; border-radius: 8px; }
+.filters select { cursor: pointer; } #fRange { display: inline-flex; gap: 6px; align-items: center; color: var(--ink2); } #fRange[hidden] { display: none; }

@@ -123,7 +123,14 @@
 
           <!-- evaluations: the log of every session over time; open one to see its criteria -->
           <section class="step" id="step-evaluations">
-            <p class="cap head first">All evaluations <span class="sample" id="histnote"></span></p>
+            <div class="filters">
+              <input id="fSearch" type="search" placeholder="Search: patient, persona, verdict …" aria-label="Search evaluations">
+              <select id="fDate" aria-label="Date"><option value="">Any date</option><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="range">From … to …</option></select>
+              <span id="fRange" hidden><input id="fFrom" type="date" aria-label="From"> – <input id="fTo" type="date" aria-label="To"></span>
+              <select id="fScore" aria-label="Score"><option value="">Any score</option><option value="0-54">&lt; 55 %</option><option value="55-74">55–74 %</option><option value="75-100">≥ 75 %</option><option value="90-100">≥ 90 %</option></select>
+              <select id="fSort" aria-label="Sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="best">Best</option><option value="worst">Weakest</option></select>
+            </div>
+            <p class="cap head first"><span data-t="All evaluations">All evaluations</span> <span class="sample" id="histnote"></span></p>
             <div id="history"></div>
           </section>
 
