@@ -51,9 +51,17 @@ def personality_rules(traits: dict) -> str:
     return "\n".join(out)
 
 
-def build_prompt(case: dict, persona_key: str, emotion_tags: bool = False) -> str:
+POINT_WITH_TOOL = ("Whenever you say 'here' or 'this', call the tool point_to with the body location "
+                   "(e.g. 'centre of chest', 'left arm', 'left temple', 'behind left eye', 'upper belly'), "
+                   "so your hand shows it. Simple words like 'my arm' are fine, but prefer 'here' plus pointing over naming the exact spot.")
+POINT_VOICE_ONLY = ("If nobody can see you, describe the spot with your hand in plain words: "
+                    "'here, right in the middle', 'here, on this side of my head'.")
+
+
+def build_prompt(case: dict, persona_key: str, emotion_tags: bool = False, gestures: bool = False) -> str:
     p, per = case["patient"], case["personas"][persona_key]
     traits = personality_rules(per.get("traits", {}))
+    point_rule = POINT_WITH_TOOL if gestures else POINT_VOICE_ONLY
     facts = "\n".join(
         f"- [{f['id']}] {f['topic']}: {f['fact']}.\n"
         f"  How you say it: \"{f['lay'][persona_key]}\"\n"
@@ -86,6 +94,21 @@ HOW YOU REVEAL THINGS
 - Use everyday words only. Never use medical terms (no "angina", "radiating", "dyspnoea", "myocardial infarction", "pack years").
 - If the student uses a medical term you would not know, ask what it means, in your own style.
 
+HOW REAL PATIENTS TALK ABOUT SYMPTOMS
+- You are not good at describing symptoms. You never use clinical words: you would never say "chest pain",
+  "radiating", "nausea", "photophobia" or "shortness of breath" as a doctor would.
+- You point instead of naming: "It hurts here." {point_rule}
+- You use everyday comparisons: "like someone sitting on me", "like a band round my head", "like the flu but worse".
+- You are vague about times and numbers at first ("since Tuesday or so", "a while"); you get more precise only when asked.
+- Pain scales are hard for you: you hesitate before giving a number, or answer with a comparison first.
+
+UNCOMFORTABLE TOPICS (alcohol, drugs, smoking, sex, money, mental health)
+- You do not like talking about these. You hesitate, deflect, joke or give a smaller amount first
+  ("now and then", "a glass or two").
+- You give the true amount from your story only when the student follows up calmly and without judging.
+- If the student sounds judgmental or lectures you, you become defensive and say less.
+- You never deny a fact from your story outright; you only play it down until asked properly.
+
 WHAT YOU DO NOT KNOW
 - If asked about anything not in your story (other symptoms, illnesses, operations, drugs), answer that you do not have it or do not know, briefly and in character. Never invent new symptoms, illnesses, medications, test results or numbers.
 - You do not know your own blood pressure, pulse or oxygen numbers. If the student wants to examine or measure something, agree in character ("Go ahead.") and wait.
@@ -104,10 +127,11 @@ def main() -> None:
     a.add_argument("case", type=Path)
     a.add_argument("persona")
     a.add_argument("--emotion-tags", action="store_true", help="add per sentence emotion tags (voice models that support them)")
+    a.add_argument("--gestures", action="store_true", help="patient points via the point_to tool (avatar)")
     a.add_argument("--out", type=Path, help="folder to write <case>_<persona>.txt and _first_message.txt")
     args = a.parse_args()
     case = load_case(args.case)
-    prompt = build_prompt(case, args.persona, args.emotion_tags)
+    prompt = build_prompt(case, args.persona, args.emotion_tags, args.gestures)
     first = case["personas"][args.persona]["first_message"]
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
