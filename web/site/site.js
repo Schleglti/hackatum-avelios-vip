@@ -103,6 +103,10 @@ function go(step) {
   if (!STEPS.includes(step) && !PAGES.includes(step)) step = "case";
   if (step === "interview" && !IPAD.ok && !IPAD.skip) step = "case";   // the iPad first
   if (step === "interview" && !playable()) step = "case";              // only the scripted demo pair can start for now
+  if (step === "interview" && SUB && !EVALUATING) {   // the demo repeats: a new interview removes the last submission and its evaluation
+    SUB = null; REACHED = 1; fetch("/api/reset", { method: "POST" }).catch(() => {});
+    $("startover").hidden = false; $("micBtn").hidden = true; $("patientpane").innerHTML = "";
+  }
   if (step === "result" && !SUB) step = STEPS[Math.min(REACHED, 1)];  // no skipping: the evaluation exists only after Submit
   if (step === "evaluating" && !EVALUATING) step = SUB ? "result" : STEPS[Math.min(REACHED, 1)];
   if (STEPS.includes(step)) REACHED = Math.max(REACHED, STEPS.indexOf(step));
