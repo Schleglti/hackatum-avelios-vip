@@ -182,6 +182,18 @@ def create(key: str, args):
     print(f"voice_id {r['voice_id']} saved to {(OUT / v['file']).relative_to(ROOT)}")
 
 
+# Words the TTS mispronounces: sent in this spelling. The word timings keep it (better mouth shapes for lip sync);
+# the page shows the real word in the subtitles (SAY_AS in frontend/patient_sit.html).
+SAY_AS = {"ibuprofen": "eye-byoo-PROH-fen"}
+
+
+def say_as(text: str) -> str:
+    for word, spoken in SAY_AS.items():
+        text = re.sub(rf"\b{word}\b", lambda m: spoken[0].upper() + spoken[1:] if m.group()[0].isupper() else spoken,
+                      text, flags=re.I)
+    return text
+
+
 def robotize(path: Path, mix: float = 0.8):
     """Slightly robotic, flat voice for the cold open: ffmpeg's FFT 'robotization' (phase set to zero), mixed with
     the original so it stays clear. Same length, so the word timings for lip sync still fit. Needs ffmpeg."""
@@ -295,6 +307,7 @@ def lines(key: str, args):
                 "soft" if base in SOFT_LINES and "soft" in voice_ids else "default")
         item["voice"] = vkey   # the mood (pace and logging); the voice itself is always Emma's default voice
         text, speed = DELIVERY.get(item["id"], (item["text"], VOICES[vkey]["settings"]["speed"]))
+        text = say_as(text)   # spoken spelling (the manifest text stays the real word)
         settings = item.get("settings") or {**VOICES[vkey]["settings"], "speed": speed}
         model = item.get("model", TTS_MODEL)
         # eleven_v3 sometimes adds or repeats audio after the text. The mp3 is CBR 128 kbit/s, so its length

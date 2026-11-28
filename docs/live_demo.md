@@ -38,7 +38,7 @@ click **▶ Start demo**, then **🎤 Mic: ON** and follow the script. Typing a 
 sees the frozen patient come alive without a cut). **C** (or ❄ Cold open): every idle animation, gaze shift, blink and
 micro expression off; head, gaze, lids, brows and breathing pinned to 0 at once (robot still and upright, only the
 mouth moves for lip sync) and a robot posture on top of the seated pose (spine and head dead straight, upper arms
-stiff along the body, forearms straight forward, palms down, symmetric); she reads all facts at once in Emma's voice with no emotion, slightly robotic
+spread straight out to the sides like a T-pose, palms down, symmetric); she reads all facts at once in Emma's voice with no emotion, slightly robotic
 (`audio/emma/cold_open.mp3`: eleven_multilingual_v2, full stability, then ffmpeg robotization 80 %, see
 `robotize()` in `scripts/gen_emma_voice.py`) and freezes on the last frame. **A** (or ✨ Come alive, or Start demo): everything comes
 back with a blink and a breath. `?cold=1` opens the page already flat. From the stage / website iframe:
@@ -72,6 +72,13 @@ unavailable, the last recognised word) to the start of Emma's voice, as in `docs
 p90, max and turns under the 1.2 s stage target, split into **system** time and **acted** pauses (hesitation before
 "...The pill"). **⬇ session.json** saves it in the `web/hud/data/session.json` format; inside the website / stage the
 page also posts it to the parent window (`{type: 'vip-session', session}`).
+
+## Look and pronunciation
+- Emma is blonde: the hair texture is recoloured when the avatar loads (`makeBlonde` in `patient_sit.html`);
+  `?hair=dark` keeps the original brunette.
+- Words the voice mispronounces are sent to ElevenLabs in a spoken spelling (`SAY_AS` in
+  `scripts/gen_emma_voice.py`, also in `scripts/demo_server.py` for live replies): "ibuprofen" ->
+  "eye-byoo-PROH-fen". The subtitles still show "Ibuprofen" (`SAY_AS_SHOWN` in the page).
 
 ## Change the script
 Edit `demo/demo_lines.toml` (text, triggers, events), then:

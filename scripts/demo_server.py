@@ -174,7 +174,7 @@ def tts_with_timestamps(text, tone):
     if not el_key:
         raise ValueError("no ELEVENLABS_API_KEY in .env")
     return http_json(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128",
-                     {"text": text, "model_id": "eleven_flash_v2_5",
+                     {"text": re.sub(r"\bibuprofen\b", "eye-byoo-PROH-fen", text, flags=re.I), "model_id": "eleven_flash_v2_5",
                       "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": speed}},
                      {"xi-api-key": el_key}, timeout=6)
 
