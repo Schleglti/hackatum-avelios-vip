@@ -36,6 +36,7 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 | 2 | "What does the pain **feel like**?" | "Pounding. Like someone's hammering behind my eye. Here." (points) | Analogy, no jargon |
 | 3 | "Did anything happen **before the headache**?" | "Zigzag lights. Twenty minutes. Then this." | Facts when asked |
 | 6 | "Do you take any **medication**?" | "Ibuprofen. Obviously." | Hidden fact stays hidden |
+| | *(pause, about 2 s: look at her, let the jury notice she left out the pill)* | *(silent, eye roll fades)* | The gap makes the hidden fact visible |
 | 7 | "Any contraception, like the **pill**?" | "...The pill. Does that count?" | Rephrasing |
 | 8 | "Do you **smoke**? Roughly how many a day, no judgement?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
 | 9 | "Because you get symptoms before the headache, what we call an **aura**, the pill together with smoking increases your risk of a stroke." | "A stroke? My gran had a stroke... Could that be what happened this morning?" (fear) | **Initiative** + emotional switch |
@@ -65,6 +66,6 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 |---|---|
 | Is the demo scripted? | "The demo lines are pinned so it runs reliably here. The benchmark runs on the free conversation, and that's what the numbers show." |
 | Why not an actor? | "An actor can't be there for every student, at 11 pm, showing the same signs every time. And there are never enough of them." |
-| Where do the facts come from? | "Every case is written by a physician: facts, what the patient reveals when, and the expected presentation." |
+44| Where do the facts come from? | "Every case is written by a physician: facts, what the patient reveals when, and the expected presentation." |
 | Hallucinations? | "Facts are released by our engine, not by the language model." |
 | What's next? | "A case editor for teachers: a new patient is one file, a new personality is six numbers." |
