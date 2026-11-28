@@ -41,31 +41,39 @@ Generated from the case file. **Edit the TOML, not this sheet**, then regenerate
 
 Disclosure: V: volunteered · G: on a general question · S: only on a specific question
 
-| ID | Topic | Fact | Disclosure | Lay: pragmatist | Lay: frightened | Linked to |
-|---|---|---|---|---|---|---|
-| M01 | main complaint | Severe headache since this morning | V | It's one of my migraines. A bad one. I just need something to get me through the day. | My head is killing me. And this morning something happened with my eyes, I got really scared. | Migraine with aura |
-| M02 | location and character | One sided (left), throbbing | G | Left side. Behind the eye. Pounding, like a heartbeat. | Here, on the left. It's throbbing, every beat goes right through my head. | Migraine with aura |
-| M03 | aura | About 20 minutes of flickering zigzag lights spreading across the visual field, fully gone before the headache started | G | I had the flickering thing first. Zigzag lights, sort of spreading out. Twenty minutes, then it went and the pain came. | There were these shimmering zigzags, they kept growing, I could barely read my screen. I thought I was having a stroke. Then it went away and the pain started. | Migraine with aura |
-| M04 | onset and course | Gradual build up over about an hour, ongoing for about 6 hours | S | It built up slowly. Took about an hour to get this bad. Six hours now. | Slowly, over maybe an hour. It's been six hours now and it's not going away. | Migraine with aura |
-| M05 | severity | Intensity 8 out of 10 | S | Eight. I've had worse, but not by much. | Eight. Maybe nine. | Migraine with aura |
-| M06 | nausea | Nausea, vomited once this morning | G | I feel sick. Threw up once this morning. | I feel so sick. I was sick once already. | Migraine with aura |
-| M07 | light and noise | Photophobia and phonophobia | G | Light hurts. Noise too. Could you keep your voice down a bit? | The light is unbearable. And every sound, it's like it's inside my head. | Migraine with aura |
-| M08 | aggravating factors | Worse with movement, e.g. climbing stairs, bending | S | Worse when I move. The stairs up here were not fun. | If I move my head it's worse. Bending down is terrible. | Migraine with aura |
-| M09 | previous attacks | Similar attacks since her teens, aura with some of them; more frequent in recent months, about 3 to 4 a month | G | Since I was about fifteen. Lately three, four a month. Not all with the zigzags. | I've had migraines since school, but never this often. Three or four a month now. The zigzags only sometimes. | Migraine with aura |
-| M10 | triggers | Stress at work, little sleep, skipped meals, often in the days before her period | S | Work's been mad. Deadlines, not much sleep, skipping lunch. And they come before my period. | I'm so stressed at work, I barely sleep. And they often come just before my period. | Migraine with aura |
-| M11 | medication: painkillers | Ibuprofen 400 mg on about 15 days a month for 3 months | S | Ibuprofen. Quite a lot, to be honest. Probably half the days of the month. It barely works anymore. | Ibuprofen, most days lately. Maybe fifteen days a month. Is that too much? | Possible medication overuse |
-| M12 | medication: contraception | Combined oral contraceptive pill (ethinylestradiol / levonorgestrel) since age 18; she does not count it as medication | S | Just the ibuprofen. (Only if asked about the pill or contraception: Oh, the pill. Yes, since I was eighteen. Does that count?) | Only ibuprofen. (Only if asked about the pill or contraception: The pill, yes. I didn't think that was medication. Is that a problem?) | Combined oral contraceptive use (contraindicated with aura) |
-| M13 | smoking | Smokes about 5 cigarettes a day for 10 years | S | A few. Five a day, maybe. Social, mostly. Ten years or so. | Yes, a few a day. Five maybe. I know, I know. | Smoking |
-| M14 | alcohol | A glass of wine at weekends | S | Glass of wine at the weekend. Nothing wild. | Just a glass of wine at the weekend, sometimes. | - |
-| M15 | family history | Mother has migraine; father has high blood pressure | S | Mum gets migraines too. Dad's got high blood pressure. | My mum has migraines as well. And my dad has blood pressure problems. | Migraine with aura |
-| M16 | allergies | No known allergies | S | None. | No, none. | - |
-| R01 | red flag: sudden onset | No sudden, thunderclap onset | S | No, it crept up. Like they always do. | No, it came on slowly. | - |
-| R02 | red flag: fever, neck stiffness, rash | No fever, no neck stiffness, no rash | S | No fever. Neck's fine. | No, no fever. My neck is okay, I think. | - |
-| R03 | red flag: neurological symptoms | No lasting weakness, numbness, tingling, speech problems or double vision; the visual disturbance resolved completely | S | No, nothing like that. Just the zigzags, and they're gone. | No weakness, no. I can talk fine. The lights went away completely. | - |
-| R04 | red flag: head injury | No head injury | S | No, haven't banged my head. | No, I haven't hit my head. | - |
-| R05 | pregnancy | Not pregnant; on the pill, period due in about 3 days | S | No. I'm on the pill. Period's due in a few days. | No, I'm on the pill. My period's due in a few days. | - |
-| P01 | work and impact | Junior lawyer, missed 3 days of work this month, afraid of losing her job | G | I'm a lawyer. Junior. I've already missed three days this month. I can't keep doing this. | I've missed so much work already. If this goes on I'll lose my job. | - |
-| P02 | ideas, concerns, expectations | Pragmatist: wants stronger painkillers and a note for work. Frightened: afraid the aura was a stroke or a brain tumour | G | Honestly, I just want something stronger so I can work. And maybe a note for today. | I keep thinking it might be a stroke. Or something in my brain. Please tell me it isn't. | - |
+Relevance: **key** · supporting · pertinent negative · *distractor* (drives the prioritisation feedback)
+
+| ID | Relevance | Topic | Fact | Disclosure | Lay: pragmatist | Lay: frightened | Linked to |
+|---|---|---|---|---|---|---|---|
+| M01 | **key** | main complaint | Severe headache since this morning | V | It's one of my migraines. A bad one. I just need something to get me through the day. | My head is killing me. And this morning something happened with my eyes, I got really scared. | Migraine with aura |
+| M02 | **key** | location and character | One sided (left), throbbing | G | Left side. Behind the eye. Pounding, like a heartbeat. | Here, on the left. It's throbbing, every beat goes right through my head. | Migraine with aura |
+| M03 | **key** | aura | About 20 minutes of flickering zigzag lights spreading across the visual field, fully gone before the headache started | G | I had the flickering thing first. Zigzag lights, sort of spreading out. Twenty minutes, then it went and the pain came. | There were these shimmering zigzags, they kept growing, I could barely read my screen. I thought I was having a stroke. Then it went away and the pain started. | Migraine with aura |
+| M04 | **key** | onset and course | Gradual build up over about an hour, ongoing for about 6 hours | S | It built up slowly. Took about an hour to get this bad. Six hours now. | Slowly, over maybe an hour. It's been six hours now and it's not going away. | Migraine with aura |
+| M05 | supporting | severity | Intensity 8 out of 10 | S | Eight. I've had worse, but not by much. | Eight. Maybe nine. | Migraine with aura |
+| M06 | **key** | nausea | Nausea, vomited once this morning | G | I feel sick. Threw up once this morning. | I feel so sick. I was sick once already. | Migraine with aura |
+| M07 | **key** | light and noise | Photophobia and phonophobia | G | Light hurts. Noise too. Could you keep your voice down a bit? | The light is unbearable. And every sound, it's like it's inside my head. | Migraine with aura |
+| M08 | supporting | aggravating factors | Worse with movement, e.g. climbing stairs, bending | S | Worse when I move. The stairs up here were not fun. | If I move my head it's worse. Bending down is terrible. | Migraine with aura |
+| M09 | **key** | previous attacks | Similar attacks since her teens, aura with some of them; more frequent in recent months, about 3 to 4 a month | G | Since I was about fifteen. Lately three, four a month. Not all with the zigzags. | I've had migraines since school, but never this often. Three or four a month now. The zigzags only sometimes. | Migraine with aura |
+| M10 | supporting | triggers | Stress at work, little sleep, skipped meals, often in the days before her period | S | Work's been mad. Deadlines, not much sleep, skipping lunch. And they come before my period. | I'm so stressed at work, I barely sleep. And they often come just before my period. | Migraine with aura |
+| M11 | **key** | medication: painkillers | Ibuprofen 400 mg on about 15 days a month for 3 months | S | Ibuprofen. Quite a lot, to be honest. Probably half the days of the month. It barely works anymore. | Ibuprofen, most days lately. Maybe fifteen days a month. Is that too much? | Possible medication overuse |
+| M12 | **key** | medication: contraception | Combined oral contraceptive pill (ethinylestradiol / levonorgestrel) since age 18; she does not count it as medication | S | Just the ibuprofen. (Only if asked about the pill or contraception: Oh, the pill. Yes, since I was eighteen. Does that count?) | Only ibuprofen. (Only if asked about the pill or contraception: The pill, yes. I didn't think that was medication. Is that a problem?) | Combined oral contraceptive use (contraindicated with aura) |
+| M13 | **key** | smoking | Smokes about 5 cigarettes a day for 10 years | S | A few. Five a day, maybe. Social, mostly. Ten years or so. | Yes, a few a day. Five maybe. I know, I know. | Smoking |
+| M14 | supporting | alcohol | A glass of wine at weekends | S | Glass of wine at the weekend. Nothing wild. | Just a glass of wine at the weekend, sometimes. | - |
+| M15 | supporting | family history | Mother has migraine; father has high blood pressure | S | Mum gets migraines too. Dad's got high blood pressure. | My mum has migraines as well. And my dad has blood pressure problems. | Migraine with aura |
+| M16 | supporting | allergies | No known allergies | S | None. | No, none. | - |
+| R01 | pertinent negative | red flag: sudden onset | No sudden, thunderclap onset | S | No, it crept up. Like they always do. | No, it came on slowly. | - |
+| R02 | pertinent negative | red flag: fever, neck stiffness, rash | No fever, no neck stiffness, no rash | S | No fever. Neck's fine. | No, no fever. My neck is okay, I think. | - |
+| R03 | pertinent negative | red flag: neurological symptoms | No lasting weakness, numbness, tingling, speech problems or double vision; the visual disturbance resolved completely | S | No, nothing like that. Just the zigzags, and they're gone. | No weakness, no. I can talk fine. The lights went away completely. | - |
+| R04 | pertinent negative | red flag: head injury | No head injury | S | No, haven't banged my head. | No, I haven't hit my head. | - |
+| R05 | pertinent negative | pregnancy | Not pregnant; on the pill, period due in about 3 days | S | No. I'm on the pill. Period's due in a few days. | No, I'm on the pill. My period's due in a few days. | - |
+| P01 | supporting | work and impact | Junior lawyer, missed 3 days of work this month, afraid of losing her job | G | I'm a lawyer. Junior. I've already missed three days this month. I can't keep doing this. | I've missed so much work already. If this goes on I'll lose my job. | - |
+| P02 | **key** | ideas, concerns, expectations | Pragmatist: wants stronger painkillers and a note for work. Frightened: afraid the aura was a stroke or a brain tumour | G | Honestly, I just want something stronger so I can work. And maybe a note for today. | I keep thinking it might be a stroke. Or something in my brain. Please tell me it isn't. | - |
+| D01 | *distractor* | sinuses | Had a cold with a blocked nose last week, now resolved | G | I had a cold last week, blocked nose. Maybe it's my sinuses. | I had a really bad cold last week. Could it be an infection in my sinuses? | - |
+| D02 | *distractor* | screens and eyes | Works 10 to 12 hours a day at a screen; got new glasses two months ago | G | I stare at a screen twelve hours a day. And I got new glasses a couple of months ago. Could be my eyes. | I got new glasses two months ago, maybe the prescription is wrong? I'm on the computer all day. | - |
+| D03 | *distractor* | neck tension | Stiff, tense neck and shoulders from desk work, no fever, full range of movement | S | My neck's always stiff. Desk job. That's not new. | My shoulders are always so tense from work. Is that connected? | - |
+| D04 | supporting | coffee | Drinks about 5 cups of coffee a day, has not had any today because of the nausea | S | Five coffees a day, roughly. None today, I couldn't keep anything down. | Lots of coffee. Five cups? I haven't had any today, I felt too sick. | - |
+| D05 | *distractor* | alcohol recently | Two glasses of wine at a work party two nights ago | S | There was a work do on Wednesday. Two glasses of wine. It's not a hangover, if that's what you're thinking. | I had two glasses of wine at a work party two days ago. Could that have caused it? | - |
+| D06 | *distractor* | family: stroke | Grandmother had a stroke at age 82 | S | My gran had a stroke. She was in her eighties, though. | My grandmother had a stroke. That's why I'm so scared it's a stroke. | - |
 
 ## Nonverbal signs over time
 
@@ -81,6 +89,7 @@ Disclosure: V: volunteered · G: on a general question · S: only on a specific 
 
 - [ ] Facts medically correct and complete
 - [ ] Missing red flag / negative facts
+- [ ] Distractors plausible, relevance labels right
 - [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)
 - [ ] Disclosure levels realistic
 - [ ] Personas and traits feel right

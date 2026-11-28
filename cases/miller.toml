@@ -1,4 +1,5 @@
 # Case 1: Mr. Miller. Machine readable case file (source of truth for the patient and the evaluation).
+# Relevance: "key" | "supporting" | "pertinent negative" | "distractor" (for prioritisation feedback, never shown to the patient model)
 # Disclosure: "volunteered" = may say it unprompted at the start
 #             "general"     = reveal on a broad question about this topic
 #             "specific"    = reveal only on a direct, specific question
@@ -32,6 +33,7 @@ id = "F01"
 topic = "main complaint"
 fact = "Retrosternal chest pain"
 disclosure = "volunteered"
+relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Something's not right in my chest. Like a weight on it. Probably nothing."
 lay.worrier = "It's my chest, doctor, there's this awful pressure right in the middle."
@@ -41,6 +43,7 @@ id = "F02"
 topic = "onset"
 fact = "Began 12 hours ago, at rest"
 disclosure = "general"
+relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Last night. I was just sitting in front of the telly."
 lay.worrier = "Last night, around ten. I wasn't even doing anything, I was just sitting there!"
@@ -50,6 +53,7 @@ id = "F03"
 topic = "character"
 fact = "Pressure like pain"
 disclosure = "general"
+relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Pressing. Not sharp. Like someone's leaning on me."
 lay.worrier = "Like a tight band, squeezing. Heavy. It frightens me."
@@ -59,6 +63,7 @@ id = "F04"
 topic = "severity"
 fact = "Intensity 7 out of 10"
 disclosure = "specific"
+relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Seven, maybe. I'm not one to complain."
 lay.worrier = "Seven. Maybe eight. It's bad."
@@ -68,6 +73,7 @@ id = "F05"
 topic = "radiation"
 fact = "Radiates to the left arm and shoulder"
 disclosure = "specific"
+relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Now that you ask, it goes into my left arm. Shoulder too. I thought I'd slept funny."
 lay.worrier = "Yes! Down my left arm and into the shoulder. Is that bad? That's bad, isn't it?"
@@ -77,6 +83,7 @@ id = "F06"
 topic = "relieving factors"
 fact = "Not relieved by rest"
 disclosure = "specific"
+relevance = "key"
 conditions = ["Acute coronary syndrome"]
 lay.downplayer = "Sitting still doesn't help, no."
 lay.worrier = "Nothing helps. I've been lying still all night."
@@ -86,6 +93,7 @@ id = "F07"
 topic = "breathing"
 fact = "Shortness of breath since admission"
 disclosure = "general"
+relevance = "key"
 conditions = ["Acute coronary syndrome", "Active smoking", "Type 2 diabetes"]
 lay.downplayer = "Bit short of breath. That's the cigarettes."
 lay.worrier = "I can't get a proper breath in. It feels like I can't fill my lungs."
@@ -95,6 +103,7 @@ id = "F08"
 topic = "exercise tolerance"
 fact = "Reduced exercise tolerance"
 disclosure = "specific"
+relevance = "supporting"
 conditions = ["Acute coronary syndrome", "Active smoking"]
 lay.downplayer = "Stairs have been a bit of a climb lately. I'm getting old."
 lay.worrier = "I have to stop halfway up the stairs now. I never used to."
@@ -104,6 +113,7 @@ id = "F09"
 topic = "heart history"
 fact = "No known cardiovascular disease"
 disclosure = "specific"
+relevance = "pertinent negative"
 conditions = []
 lay.downplayer = "Heart's always been fine. Never had a problem."
 lay.worrier = "Never, nobody ever said anything about my heart. Should they have?"
@@ -113,6 +123,7 @@ id = "F10"
 topic = "past illnesses"
 fact = "Type 2 diabetes"
 disclosure = "general"
+relevance = "key"
 conditions = ["Type 2 diabetes"]
 lay.downplayer = "Just the sugar. Diabetes. Had it for years."
 lay.worrier = "I have diabetes. Type 2. Could that be why?"
@@ -120,10 +131,11 @@ lay.worrier = "I have diabetes. Type 2. Could that be why?"
 [[facts]]
 id = "F11"
 topic = "medication"
-fact = "Insulin and metformin, no other medication"
+fact = "Insulin and metformin, no other prescription medication (does not count the occasional over the counter antacid, see D01)"
 disclosure = "specific"
+relevance = "supporting"
 conditions = ["Type 2 diabetes"]
-lay.downplayer = "The insulin pen, and the metformin tablets. That's it."
+lay.downplayer = "The insulin pen, and the metformin tablets. That's it. (Only if asked about anything from the chemist: the heartburn stuff, now and then.)"
 lay.worrier = "Insulin, every evening, and metformin twice a day. Nothing else. Should I be taking something else?"
 
 [[facts]]
@@ -131,6 +143,7 @@ id = "F12"
 topic = "allergies"
 fact = "No known allergies"
 disclosure = "specific"
+relevance = "supporting"
 conditions = []
 lay.downplayer = "Not that I know of."
 lay.worrier = "No, no allergies. At least I don't think so."
@@ -140,6 +153,7 @@ id = "F13"
 topic = "smoking"
 fact = "Active smoker, about 30 pack years"
 disclosure = "specific"
+relevance = "key"
 conditions = ["Active smoking", "Acute coronary syndrome"]
 lay.downplayer = "I smoke, yes. Now and then. (Only if asked how much: about a pack a day, since my twenties. Thirty years, give or take.)"
 lay.worrier = "Yes, I know I shouldn't. About a pack a day, for thirty years. I've tried to stop."
@@ -149,6 +163,7 @@ id = "F14"
 topic = "family history"
 fact = "Father died of a myocardial infarction before age 60"
 disclosure = "specific"
+relevance = "key"
 conditions = ["Positive family history", "Acute coronary syndrome"]
 lay.downplayer = "My dad. Heart attack. He was 58."
 lay.worrier = "My father died of a heart attack. He was only 58. That's why I'm so scared."
@@ -158,6 +173,7 @@ id = "F15"
 topic = "family history"
 fact = "Mother died of colon cancer"
 disclosure = "specific"
+relevance = "distractor"
 conditions = []
 lay.downplayer = "Mum had bowel cancer."
 lay.worrier = "My mother had bowel cancer. She died of it."
@@ -191,3 +207,55 @@ who = "Retired primary school teacher, lives alone since his wife died, very anx
 style = "Longer answers, jumps between topics, asks the doctor questions ('Is it my heart? Am I going to die?'). Volunteers more than asked but in a jumble; the student has to structure the history."
 voice_description = "Higher, faster voice of an anxious 65 year old British man, slightly breathy and shaky, speaks quickly when scared"
 first_message = "Doctor, thank goodness. I'm so sorry to bother you, but this pain, I don't know what's happening to me."
+
+# Distractors: plausible but misleading. The student must explore and then correctly deprioritise them.
+
+[[facts]]
+id = "D01"
+topic = "indigestion"
+fact = "Occasional heartburn after big meals; had a large curry last night; takes an over the counter antacid a few times a month, took some last night without relief"
+disclosure = "volunteered"
+relevance = "distractor"
+conditions = []
+lay.downplayer = "Probably just the curry. I had a big one last night. I get heartburn sometimes, I took some of the chalky stuff."
+lay.worrier = "I did have a curry last night, could it be that? I get heartburn now and then. I took an antacid but it didn't help at all."
+
+[[facts]]
+id = "D02"
+topic = "muscle strain"
+fact = "Helped his son move house 4 days ago, carried heavy boxes, sore shoulders and upper back since"
+disclosure = "general"
+relevance = "distractor"
+conditions = []
+lay.downplayer = "Helped my lad move house on Saturday. Boxes, a sofa. Back's been sore since. Could be that."
+lay.worrier = "I carried all those boxes when my son moved, four days ago. Maybe I pulled something? My shoulders have been aching."
+
+[[facts]]
+id = "D03"
+topic = "cough"
+fact = "Morning cough with a bit of clear phlegm for years, unchanged"
+disclosure = "specific"
+relevance = "supporting"
+conditions = ["Active smoking"]
+lay.downplayer = "Bit of a cough in the mornings. Always had that. Smoker's cough."
+lay.worrier = "I cough every morning, but that's been like that for years. It's not new."
+
+[[facts]]
+id = "D04"
+topic = "previous heart check"
+fact = "Had an ECG at the GP two years ago during a routine check, told it was normal"
+disclosure = "specific"
+relevance = "distractor"
+conditions = []
+lay.downplayer = "Had one of those heart tracings at the GP a couple of years back. All fine, they said."
+lay.worrier = "They did that heart tracing at my GP two years ago and said it was normal. So it can't be my heart, can it?"
+
+[[facts]]
+id = "D05"
+topic = "stress"
+fact = "Under stress: wife was in hospital last month (hip replacement), he is caring for her at home"
+disclosure = "general"
+relevance = "distractor"
+conditions = []
+lay.downplayer = "Bit of a busy time. The wife had her hip done last month, I'm doing the running about."
+lay.worrier = "It's been a terrible month. My wife had her hip operation, I've been looking after her, I've hardly slept. Maybe it's just stress?"

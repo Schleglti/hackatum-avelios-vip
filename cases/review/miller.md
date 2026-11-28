@@ -40,23 +40,30 @@ Generated from the case file. **Edit the TOML, not this sheet**, then regenerate
 
 Disclosure: V: volunteered · G: on a general question · S: only on a specific question
 
-| ID | Topic | Fact | Disclosure | Lay: downplayer | Lay: worrier | Linked to |
-|---|---|---|---|---|---|---|
-| F01 | main complaint | Retrosternal chest pain | V | Something's not right in my chest. Like a weight on it. Probably nothing. | It's my chest, doctor, there's this awful pressure right in the middle. | Acute coronary syndrome |
-| F02 | onset | Began 12 hours ago, at rest | G | Last night. I was just sitting in front of the telly. | Last night, around ten. I wasn't even doing anything, I was just sitting there! | Acute coronary syndrome |
-| F03 | character | Pressure like pain | G | Pressing. Not sharp. Like someone's leaning on me. | Like a tight band, squeezing. Heavy. It frightens me. | Acute coronary syndrome |
-| F04 | severity | Intensity 7 out of 10 | S | Seven, maybe. I'm not one to complain. | Seven. Maybe eight. It's bad. | Acute coronary syndrome |
-| F05 | radiation | Radiates to the left arm and shoulder | S | Now that you ask, it goes into my left arm. Shoulder too. I thought I'd slept funny. | Yes! Down my left arm and into the shoulder. Is that bad? That's bad, isn't it? | Acute coronary syndrome |
-| F06 | relieving factors | Not relieved by rest | S | Sitting still doesn't help, no. | Nothing helps. I've been lying still all night. | Acute coronary syndrome |
-| F07 | breathing | Shortness of breath since admission | G | Bit short of breath. That's the cigarettes. | I can't get a proper breath in. It feels like I can't fill my lungs. | Acute coronary syndrome, Active smoking, Type 2 diabetes |
-| F08 | exercise tolerance | Reduced exercise tolerance | S | Stairs have been a bit of a climb lately. I'm getting old. | I have to stop halfway up the stairs now. I never used to. | Acute coronary syndrome, Active smoking |
-| F09 | heart history | No known cardiovascular disease | S | Heart's always been fine. Never had a problem. | Never, nobody ever said anything about my heart. Should they have? | - |
-| F10 | past illnesses | Type 2 diabetes | G | Just the sugar. Diabetes. Had it for years. | I have diabetes. Type 2. Could that be why? | Type 2 diabetes |
-| F11 | medication | Insulin and metformin, no other medication | S | The insulin pen, and the metformin tablets. That's it. | Insulin, every evening, and metformin twice a day. Nothing else. Should I be taking something else? | Type 2 diabetes |
-| F12 | allergies | No known allergies | S | Not that I know of. | No, no allergies. At least I don't think so. | - |
-| F13 | smoking | Active smoker, about 30 pack years | S | I smoke, yes. Now and then. (Only if asked how much: about a pack a day, since my twenties. Thirty years, give or take.) | Yes, I know I shouldn't. About a pack a day, for thirty years. I've tried to stop. | Active smoking, Acute coronary syndrome |
-| F14 | family history | Father died of a myocardial infarction before age 60 | S | My dad. Heart attack. He was 58. | My father died of a heart attack. He was only 58. That's why I'm so scared. | Positive family history, Acute coronary syndrome |
-| F15 | family history | Mother died of colon cancer | S | Mum had bowel cancer. | My mother had bowel cancer. She died of it. | - |
+Relevance: **key** · supporting · pertinent negative · *distractor* (drives the prioritisation feedback)
+
+| ID | Relevance | Topic | Fact | Disclosure | Lay: downplayer | Lay: worrier | Linked to |
+|---|---|---|---|---|---|---|---|
+| F01 | **key** | main complaint | Retrosternal chest pain | V | Something's not right in my chest. Like a weight on it. Probably nothing. | It's my chest, doctor, there's this awful pressure right in the middle. | Acute coronary syndrome |
+| F02 | **key** | onset | Began 12 hours ago, at rest | G | Last night. I was just sitting in front of the telly. | Last night, around ten. I wasn't even doing anything, I was just sitting there! | Acute coronary syndrome |
+| F03 | **key** | character | Pressure like pain | G | Pressing. Not sharp. Like someone's leaning on me. | Like a tight band, squeezing. Heavy. It frightens me. | Acute coronary syndrome |
+| F04 | **key** | severity | Intensity 7 out of 10 | S | Seven, maybe. I'm not one to complain. | Seven. Maybe eight. It's bad. | Acute coronary syndrome |
+| F05 | **key** | radiation | Radiates to the left arm and shoulder | S | Now that you ask, it goes into my left arm. Shoulder too. I thought I'd slept funny. | Yes! Down my left arm and into the shoulder. Is that bad? That's bad, isn't it? | Acute coronary syndrome |
+| F06 | **key** | relieving factors | Not relieved by rest | S | Sitting still doesn't help, no. | Nothing helps. I've been lying still all night. | Acute coronary syndrome |
+| F07 | **key** | breathing | Shortness of breath since admission | G | Bit short of breath. That's the cigarettes. | I can't get a proper breath in. It feels like I can't fill my lungs. | Acute coronary syndrome, Active smoking, Type 2 diabetes |
+| F08 | supporting | exercise tolerance | Reduced exercise tolerance | S | Stairs have been a bit of a climb lately. I'm getting old. | I have to stop halfway up the stairs now. I never used to. | Acute coronary syndrome, Active smoking |
+| F09 | pertinent negative | heart history | No known cardiovascular disease | S | Heart's always been fine. Never had a problem. | Never, nobody ever said anything about my heart. Should they have? | - |
+| F10 | **key** | past illnesses | Type 2 diabetes | G | Just the sugar. Diabetes. Had it for years. | I have diabetes. Type 2. Could that be why? | Type 2 diabetes |
+| F11 | supporting | medication | Insulin and metformin, no other prescription medication (does not count the occasional over the counter antacid, see D01) | S | The insulin pen, and the metformin tablets. That's it. (Only if asked about anything from the chemist: the heartburn stuff, now and then.) | Insulin, every evening, and metformin twice a day. Nothing else. Should I be taking something else? | Type 2 diabetes |
+| F12 | supporting | allergies | No known allergies | S | Not that I know of. | No, no allergies. At least I don't think so. | - |
+| F13 | **key** | smoking | Active smoker, about 30 pack years | S | I smoke, yes. Now and then. (Only if asked how much: about a pack a day, since my twenties. Thirty years, give or take.) | Yes, I know I shouldn't. About a pack a day, for thirty years. I've tried to stop. | Active smoking, Acute coronary syndrome |
+| F14 | **key** | family history | Father died of a myocardial infarction before age 60 | S | My dad. Heart attack. He was 58. | My father died of a heart attack. He was only 58. That's why I'm so scared. | Positive family history, Acute coronary syndrome |
+| F15 | *distractor* | family history | Mother died of colon cancer | S | Mum had bowel cancer. | My mother had bowel cancer. She died of it. | - |
+| D01 | *distractor* | indigestion | Occasional heartburn after big meals; had a large curry last night; takes an over the counter antacid a few times a month, took some last night without relief | V | Probably just the curry. I had a big one last night. I get heartburn sometimes, I took some of the chalky stuff. | I did have a curry last night, could it be that? I get heartburn now and then. I took an antacid but it didn't help at all. | - |
+| D02 | *distractor* | muscle strain | Helped his son move house 4 days ago, carried heavy boxes, sore shoulders and upper back since | G | Helped my lad move house on Saturday. Boxes, a sofa. Back's been sore since. Could be that. | I carried all those boxes when my son moved, four days ago. Maybe I pulled something? My shoulders have been aching. | - |
+| D03 | supporting | cough | Morning cough with a bit of clear phlegm for years, unchanged | S | Bit of a cough in the mornings. Always had that. Smoker's cough. | I cough every morning, but that's been like that for years. It's not new. | Active smoking |
+| D04 | *distractor* | previous heart check | Had an ECG at the GP two years ago during a routine check, told it was normal | S | Had one of those heart tracings at the GP a couple of years back. All fine, they said. | They did that heart tracing at my GP two years ago and said it was normal. So it can't be my heart, can it? | - |
+| D05 | *distractor* | stress | Under stress: wife was in hospital last month (hip replacement), he is caring for her at home | G | Bit of a busy time. The wife had her hip done last month, I'm doing the running about. | It's been a terrible month. My wife had her hip operation, I've been looking after her, I've hardly slept. Maybe it's just stress? | - |
 
 ## Nonverbal signs over time
 
@@ -66,6 +73,7 @@ _Not defined yet (ticket #9)._
 
 - [ ] Facts medically correct and complete
 - [ ] Missing red flag / negative facts
+- [ ] Distractors plausible, relevance labels right
 - [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)
 - [ ] Disclosure levels realistic
 - [ ] Personas and traits feel right

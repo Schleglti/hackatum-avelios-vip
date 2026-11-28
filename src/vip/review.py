@@ -35,10 +35,13 @@ def render(case: dict) -> str:
     for t in per[keys[0]].get("traits", {}):
         out.append(f"| trait: {t.replace('_', ' ')} | " + " | ".join(str(per[k]["traits"][t]) for k in keys) + " |")
     out += ["", "## Facts", "", "Disclosure: " + " · ".join(DISC.values()), "",
-            "| ID | Topic | Fact | Disclosure | " + " | ".join(f"Lay: {k}" for k in keys) + " | Linked to |",
-            "|---|---|---|---|" + "---|" * len(keys) + "---|"]
+            "Relevance: **key** · supporting · pertinent negative · *distractor* (drives the prioritisation feedback)", "",
+            "| ID | Relevance | Topic | Fact | Disclosure | " + " | ".join(f"Lay: {k}" for k in keys) + " | Linked to |",
+            "|---|---|---|---|---|" + "---|" * len(keys) + "---|"]
     for f in case["facts"]:
-        out.append(f"| {f['id']} | {cell(f['topic'])} | {cell(f['fact'])} | {f['disclosure'][0].upper()} | "
+        rel = f.get("relevance", "?")
+        rel = f"**{rel}**" if rel == "key" else f"*{rel}*" if rel == "distractor" else rel
+        out.append(f"| {f['id']} | {rel} | {cell(f['topic'])} | {cell(f['fact'])} | {f['disclosure'][0].upper()} | "
                    + " | ".join(cell(f["lay"][k]) for k in keys) + f" | {', '.join(f['conditions']) or '-'} |")
     if case.get("signs"):
         out += ["", "## Nonverbal signs over time", "", "| Sign | When | Clinical meaning |", "|---|---|---|"]
@@ -46,7 +49,7 @@ def render(case: dict) -> str:
     else:
         out += ["", "## Nonverbal signs over time", "", "_Not defined yet (ticket #9)._"]
     out += ["", "## Review notes", "", "- [ ] Facts medically correct and complete",
-            "- [ ] Missing red flag / negative facts", "- [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)",
+            "- [ ] Missing red flag / negative facts", "- [ ] Distractors plausible, relevance labels right", "- [ ] Lay wording sounds like a real patient (vague, pointing, no jargon)",
             "- [ ] Disclosure levels realistic", "- [ ] Personas and traits feel right", ""]
     return "\n".join(out)
 
