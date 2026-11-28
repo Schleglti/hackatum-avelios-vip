@@ -1,6 +1,6 @@
 # VIP: Virtual Interview Patient · hackaTUM 2026 · Avelios challenge
 
-> **Version 2026-11-28 19:38 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
+> **Version 2026-11-28 19:43 CET** · rough outline of the current state. Whoever changes the repo structure: update this line and the change log at the end.
 
 A virtual patient medical students can actually talk to: a medical story revealed only when asked, a distinct personality,
 visible clinical signs, a conversation that flows, and feedback for the student (conversation + handwritten notes) and for
@@ -48,7 +48,7 @@ Each one reruns from the repo; results in the linked folders. All are pilots fro
 |---|---|---|---|
 | **Physician vs LLM scoring** (`bench/scoring/`, `docs/benchmark.md` part C) | Can a model score the student when doctors only write the rubric? Blind model run (evidence first, code counts) vs the physician's verdicts on 3 history takings | Same ranking as the physician, all her points and all planted critical errors found; the 2 model errors of run 1 gone in run 2 | see `bench/scoring/README.md` |
 | **Live demo matcher** (`bench/matching/`) | Does Emma give the right reply when students phrase it their own way or the mic mishears? 90 student lines in 10 conversations + 20 off-script remarks, on gichbe's matcher (branch `feature/sitting-patient-anims`, b805846) | Script lines 9 of 9; paraphrased / misheard: **76% right**, 3% wrong, 21% no reply (student rephrases); off-script remarks wrongly answered **0 of 20** (the "medical student" bug is fixed) | `node scripts/bench_matching.mjs --frontend <frontend dir>` |
-| **Patient judge vs physician labels** (`bench/gold/`) | Does the automatic checker see the same errors in patient answers as a physician? 30 answers labelled by the physician | After fixing 4 rule bugs: same "error or no error" in **90%** of answers (was 79%), exact category 79%, kappa 0.68; what remains is invented content, a job for the language model judge. Held-out set of 16 new answers (`migraine_heldout.toml`) awaits physician labels | `python3 scripts/judge_agreement.py` (`--llm` with a key) |
+| **Patient judge vs physician labels** (`bench/gold/`) | Does the automatic checker see the same errors in patient answers as a physician? 30 answers labelled by the physician | After fixing 4 rule bugs: 90% "error or no error" on the 30 tuning answers (was 79%); on **16 new held-out answers 81%** (the honest number). 2 of the 3 misses are realistic patient behaviour the physician accepts but the rules forbid (volunteering smoking as coping, misjudging a duration), 1 is a contradiction only a language model sees | `python3 scripts/judge_agreement.py` (`--llm` with a key) |
 | **Patient tests in text mode** (`src/vip/patient_tests.py`) | Harness for leaks, inventions, contradictions, jargon, reply time over 50+ scripted questions | Harness and checks: 15 of 15 tests pass; full runs against the live model need an API key | `uv run pytest`, `uv run python -m vip.patient_tests cases/migraine.toml --offline` |
 
 ## In progress
@@ -72,6 +72,7 @@ Team board: https://github.com/users/Schleglti/projects/1
 ## Change log
 | Version (CET) | What changed |
 |---|---|
+| 2026-11-28 19:43 | Patient judge held-out result (81%) |
 | 2026-11-28 19:38 | Patient judge fixed (stemming, distinctive words, leaks, jargon list): 79% -> 90%; held-out set added |
 | 2026-11-28 19:34 | Benchmarks section updated to the current runs (matcher 76%, 0 of 20 off-script, scoring pilot run 2, tests 15 of 15) |
 | 2026-11-28 18:50 | Benchmarks: physician vs LLM scoring pilot added |
