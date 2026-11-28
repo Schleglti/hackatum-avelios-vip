@@ -100,7 +100,7 @@ s = slide()
 kicker(s, "VIP · Virtual Interview Patient · Christina Schlegl, MD (neurology) · hackaTUM 2026 · Avelios")
 text(s, 100, 190, 1720, 260, [[("Students learn to listen.", WHITE, True)], [("Nobody teaches them to look.", TEAL, True)]], size=96, spacing=1.0)
 tiles = [
-    ("~80%", TEAL, "of diagnoses come from the history alone", "Hampton, BMJ 1975 · Peterson, West J Med 1992"),
+    ("1 in 5", TEAL, "patient clues get a response (clues in 1 of 2 visits)", "Levinson, Gorawara-Bhat, Lamb. JAMA 2000 (primary care)"),
     ("1 in 5", MAGENTA, "emotional clues that doctors respond to (primary care)", "Levinson et al., JAMA 2000"),
     ("Pain. Light. Fear.", GOLD, "The signs students rarely get to practise reading", "Shown live by Emma"),
 ]
