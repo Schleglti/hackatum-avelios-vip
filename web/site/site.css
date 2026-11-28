@@ -347,3 +347,13 @@ h1 em { font-style: normal; color: var(--mint); }
 
 .dxlist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 860px; max-height: none; overflow: visible; margin-bottom: 6px; }
 .dxrow { padding: 12px 18px; } .dxrow .who b { font-size: 16px; } .dxlist:empty { display: none; }
+
+/* filter colours in the site's blue (no dark fills, no yellow focus) */
+.pchip.on { background: #eef2ff; border-color: #c9d6ff; color: #2a5bff; } .pchip.on .ic { color: #2a5bff; }
+.pchip[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(42,91,255,.15); border-color: #2a5bff; }
+.pchip:focus { outline: none; } .pchip:focus-visible { outline: 2px solid #2a5bff; outline-offset: 2px; }
+.seg button.on { background: #2a5bff; border-color: #2a5bff; color: #fff; }
+.seg button:not(.on):hover { border-color: #c9d6ff; background: #f5f8ff; }
+.opt.on i { border-color: #2a5bff; } .dual .fillr { background: #2a5bff; }
+.dual input::-webkit-slider-thumb { border-color: #2a5bff; } .dual input::-moz-range-thumb { border-color: #2a5bff; }
+.pop button:focus-visible { outline: 2px solid #2a5bff; outline-offset: 1px; }

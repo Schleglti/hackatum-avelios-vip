@@ -1,12 +1,48 @@
 {
-  "sample_data": true,
-  "note": "Earlier practice runs (mock). Scores come from walkthrough.json past[], so the list matches the learning curve.",
-  "sessions": [
-    { "date": "2026-11-02", "case": "Mr Miller, 58 · chest tightness", "persona": "downplayer", "critical": 5, "comment": "No red flags, no smoking history, no medication list." },
-    { "date": "2026-11-06", "case": "Emma Clarke, 28 · headache", "persona": "exhausted", "critical": 4, "comment": "Missed the pill and the aura; no pain score." },
-    { "date": "2026-11-11", "case": "Mr Miller, 58 · chest tightness", "persona": "sceptic", "critical": 3, "comment": "Asked about radiation, forgot the family history." },
-    { "date": "2026-11-15", "case": "Emma Clarke, 28 · headache", "persona": "pragmatist", "critical": 3, "comment": "Wrote the pill; red flags still not asked." },
-    { "date": "2026-11-20", "case": "Mr Miller, 58 · chest tightness", "persona": "downplayer", "critical": 2, "comment": "Good one-liner; plan missing ECG timing." },
-    { "date": "2026-11-24", "case": "Emma Clarke, 28 · headache", "persona": "irritable lawyer", "critical": 2, "comment": "Met her fear; aura asked but not written." }
-  ]
+ "sample_data": true,
+ "note": "Earlier practice runs (mock). Scores come from walkthrough.json past[], so the list matches the learning curve.",
+ "sessions": [
+  {
+   "date": "2026-11-02",
+   "case": "Emma Clarke, 28 · headache",
+   "persona": "exhausted",
+   "critical": 5,
+   "comment": "No red flags, no medication list, pill not asked."
+  },
+  {
+   "date": "2026-11-06",
+   "case": "Emma Clarke, 28 · headache",
+   "persona": "pragmatist",
+   "critical": 4,
+   "comment": "Missed the pill and the aura; no pain score."
+  },
+  {
+   "date": "2026-11-11",
+   "case": "Emma Clarke, 28 · headache",
+   "persona": "exhausted",
+   "critical": 3,
+   "comment": "Asked about the aura, forgot the family history."
+  },
+  {
+   "date": "2026-11-15",
+   "case": "Emma Clarke, 28 · headache",
+   "persona": "pragmatist",
+   "critical": 3,
+   "comment": "Wrote the pill; red flags still not asked."
+  },
+  {
+   "date": "2026-11-20",
+   "case": "Emma Clarke, 28 · headache",
+   "persona": "irritable lawyer",
+   "critical": 2,
+   "comment": "Good one-liner; plan missing the pill switch."
+  },
+  {
+   "date": "2026-11-24",
+   "case": "Emma Clarke, 28 · headache",
+   "persona": "irritable lawyer",
+   "critical": 2,
+   "comment": "Met her fear; aura asked but not written."
+  }
+ ]
 }
