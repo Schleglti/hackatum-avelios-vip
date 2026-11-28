@@ -319,6 +319,19 @@ examples = ["I'll dim the light for you", "Let me turn the lights down", "I'll c
 meaning = "Student offers medicine against the nausea"
 examples = ["I'll give you something for the nausea", "Would you like an anti-sickness tablet?", "We can give you something to stop you feeling sick"]
 
+# Emotional moments: a brief, triggered change of emotion. Each one is an "empathic opportunity" (Suchman et al. 1997):
+# the student's next turn is scored as empathic (NURSE elements, Back et al. 2005), neutral, or a terminator.
+[[emotions]]
+id = "EM1"
+personas = ["pragmatist", "exhausted"]
+emotion = "brief fear of a stroke"
+trigger = "stroke comes up: the student mentions a stroke, asks about strokes in the family (D06), or asks in a worried way about the visual disturbance or weakness"
+expression = "Drops the tired or annoyed tone for a moment, voice shakes, speaks faster: 'Wait... could it have been a stroke? My gran had one.'"
+resolves_if = "the student responds empathically: names or validates the fear, explains in plain words why it is unlikely, or offers support"
+resolved = "Calms down with relief and returns to her baseline mood: 'Okay. Thank you. That helps.'"
+unresolved = "Stays quieter and tense, and asks again a little later: 'Sorry, but... you didn't say. Was it a stroke?'"
+sign = "S06"
+
 # Nonverbal signs over time (differentiator 1, USP "failed to notice"). Driven by the clinical state; every sign is logged.
 # at_turn / unless / personas as in cases/miller.toml. Interventions: "dim light", "antiemetic"
 [[signs]]
@@ -520,3 +533,13 @@ id = "P12"
 priority = "optional"
 item = "Context and ICE: wants stronger painkillers to get back to work (pragmatist) or is burnt out and needs the attacks to stop (exhausted)"
 refs = ["P01", "P02"]
+
+[[signs]]
+id = "S06"
+sign = "Brief fear: raised inner brows, eyes wide, stops rubbing her eyes, voice shakes"
+when = "Triggered by emotion EM1 (stroke comes up), ends when the student responds empathically"
+at_turn = 0
+trigger = "emotion:EM1"
+personas = ["pragmatist", "exhausted"]
+meaning = "Fear of a stroke: an empathic opportunity"
+noticed_if = "responds empathically: names or validates the fear (NURSE), explains why a stroke is unlikely, offers support"

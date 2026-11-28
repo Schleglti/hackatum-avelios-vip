@@ -51,6 +51,9 @@ def render(case: dict) -> str:
                 f"{s.get('unless', '-')} | {', '.join(s.get('personas', ['all']))} | {cell(s['meaning'])} | {cell(s.get('noticed_if', '-'))} |" for s in case["signs"]]
     else:
         out += ["", "## Nonverbal signs over time", "", "_Not defined yet (ticket #9)._"]
+    if case.get("emotions"):
+        out += ["", "## Emotional moments (empathic opportunities)", "", "| ID | Personas | Trigger | Expression | Resolves if | If not |", "|---|---|---|---|---|---|"]
+        out += [f"| {e['id']} | {', '.join(e.get('personas', ['all']))} | {cell(e['trigger'])} | {cell(e['expression'])} | {cell(e['resolves_if'])} | {cell(e['unresolved'])} |" for e in case["emotions"]]
     if case.get("presentation"):
         out += ["", "## Expected case presentation (USP check)", "",
                 "What a good Arztvorstellung contains, in priority order. Critical items missing = error.", "",

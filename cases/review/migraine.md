@@ -89,6 +89,13 @@ Start = after this many student questions (clinical clock runs per question, not
 | S03 | Nausea: swallowing, pauses, hand to mouth, pale face | From the 6th question if no antiemetic is offered | 6 | antiemetic | all | Migraine associated nausea | asks about nausea or offers an antiemetic; reports nausea / vomiting |
 | S04 | Winces and closes eyes when the student speaks loudly | On loud speech | 0 | - | all | Phonophobia | lowers the voice or asks about noise sensitivity; reports phonophobia |
 | S05 | Heavy eyelids, slumped posture, sighs, rubs her eyes | Throughout, stronger when asked about work or sleep | 0 | - | exhausted | Exhaustion and burnout (psychosocial trigger) | asks about sleep, stress or how she is coping |
+| S06 | Brief fear: raised inner brows, eyes wide, stops rubbing her eyes, voice shakes | Triggered by emotion EM1 (stroke comes up), ends when the student responds empathically | 0 | - | pragmatist, exhausted | Fear of a stroke: an empathic opportunity | responds empathically: names or validates the fear (NURSE), explains why a stroke is unlikely, offers support |
+
+## Emotional moments (empathic opportunities)
+
+| ID | Personas | Trigger | Expression | Resolves if | If not |
+|---|---|---|---|---|---|
+| EM1 | pragmatist, exhausted | stroke comes up: the student mentions a stroke, asks about strokes in the family (D06), or asks in a worried way about the visual disturbance or weakness | Drops the tired or annoyed tone for a moment, voice shakes, speaks faster: 'Wait... could it have been a stroke? My gran had one.' | the student responds empathically: names or validates the fear, explains in plain words why it is unlikely, or offers support | Stays quieter and tense, and asks again a little later: 'Sorry, but... you didn't say. Was it a stroke?' |
 
 ## Expected case presentation (USP check)
 

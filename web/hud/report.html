@@ -9,8 +9,8 @@
   .item { display: grid; grid-template-columns: 70px 300px 1fr 200px; align-items: center; gap: 20px;
           padding: 20px 0; border-top: 1px solid var(--line); font-size: 30px; }
   .icon { font-size: 40px; text-align: center; } .type { font-weight: 800; letter-spacing: .03em; font-size: 24px; text-transform: uppercase; }
-  .asked .icon, .asked .type, .noticed .icon, .noticed .type { color: var(--teal); }
-  .not_noticed .icon, .not_noticed .type, .not_asked .icon, .not_asked .type, .invented .icon, .invented .type { color: var(--magenta); }
+  .asked .icon, .asked .type, .noticed .icon, .noticed .type, .empathy .icon, .empathy .type { color: var(--teal); }
+  .not_noticed .icon, .not_noticed .type, .not_asked .icon, .not_asked .type, .invented .icon, .invented .type, .missed_emotion .icon, .missed_emotion .type { color: var(--magenta); }
   .prioritised .icon, .prioritised .type { color: var(--gold); }
   .crit { font-size: 20px; color: var(--magenta); border: 1px solid var(--magenta); border-radius: 8px; padding: 2px 8px; margin-left: 10px; vertical-align: middle; }
   .replay { font-size: 22px; color: var(--muted); text-align: right; } .replay b { color: var(--text); }
@@ -22,9 +22,10 @@
 </div>
 <script>
 // Reads data/feedback_<case>.json (written by the presentation check, #7).
-// type: asked | noticed | not_asked | not_noticed | prioritised | invented ; at: "1:52" moment in the video ; thumb: optional image
+// type: asked | noticed | not_asked | not_noticed | prioritised | invented | empathy | missed_emotion ; at: "1:52" moment in the video ; thumb: optional image
 const TYPES = { asked: ["✓", "Asked"], noticed: ["✓", "Noticed"], not_asked: ["✗", "Not asked"],
-                not_noticed: ["👁", "Not noticed"], prioritised: ["↕", "Mis-prioritised"], invented: ["✱", "Invented"] };
+                not_noticed: ["👁", "Not noticed"], prioritised: ["↕", "Mis-prioritised"], invented: ["✱", "Invented"],
+                empathy: ["♥", "Empathy"], missed_emotion: ["♡", "Missed emotion"] };
 const c = new URLSearchParams(location.search).get("case") || "miller";
 (async () => {
   const f = await (await fetch(`data/feedback_${c}.json?t=` + Date.now())).json();

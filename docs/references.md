@@ -58,6 +58,13 @@ Caveat for the pitch: these are outpatient studies with referral letters; say "a
 | S7 | Doctor-R1: Mastering Clinical Inquiry with Experiential Agentic Reinforcement Learning. arXiv:[2510.04284](https://arxiv.org/pdf/2510.04284) | Rule based + LLM judge filtering for persona adherence and gradual disclosure | verified (title, arXiv ID) |
 | S8 | Large Language Model-Based Virtual Patients for Simulated Clinical Learning: A Scoping Review. [ResearchGate](https://www.researchgate.net/publication/402526352_Large_Language_Model-Based_Virtual_Patients_for_Simulated_Clinical_Learning_A_Scoping_Review) | 11 of 21 studies report hallucinations; factual inaccuracies 22% of student detractors | verified (title); journal not listed here |
 
+## 8. Empathy in the medical interview
+
+| # | Reference | Used for | Status |
+|---|---|---|---|
+| E1 | Suchman AL, Markakis K, Beckman HB, Frankel R. A model of empathic communication in the medical interview. *JAMA* 1997;277(8):678-682. [PubMed 9039890](https://pubmed.ncbi.nlm.nih.gov/9039890/) | Empathic opportunity: an explicit expression of emotion by the patient; responses can be empathic or terminate the opportunity | verified (title, journal, volume, PubMed); author list from the citation, check on PubMed |
+| E2 | Back AL, Arnold RM, Baile WF, Tulsky JA, Fryer-Edwards K. Approaching difficult communication tasks in oncology. *CA Cancer J Clin* 2005;55(3):164-177 | NURSE: Name, Understand, Respect, Support, Explore (empathic response types we score) | verified via several secondary sources; original not retrieved, check wording of the five components |
+
 ## 5. Technology documentation (vendor sources, accessed 28 Nov 2026)
 
 | # | Source | Used for |

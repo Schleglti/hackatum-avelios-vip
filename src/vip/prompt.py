@@ -65,6 +65,11 @@ def build_prompt(case: dict, persona_key: str, emotion_tags: bool = False, gestu
     p, per = case["patient"], case["personas"][persona_key]
     traits = personality_rules(per.get("traits", {}))
     point_rule = POINT_WITH_TOOL if gestures else POINT_VOICE_ONLY
+    emos = [e for e in case.get("emotions", []) if persona_key in e.get("personas", [persona_key])]
+    emotional = ("\nEMOTIONAL MOMENTS (brief changes from your usual mood)\n" + "\n".join(
+        f"- When {e['trigger']}: {e['expression']}\n"
+        f"  If {e['resolves_if']}: {e['resolved']}\n"
+        f"  If not: {e['unresolved']}" for e in emos) + "\n") if emos else ""
     def rule(f):
         r = DISCLOSURE_RULE[f["disclosure"]]
         if f.get("forgets_until"):
@@ -150,7 +155,7 @@ TURN TAKING
 - If the student interrupts you, stop and answer the new question; do not finish your old sentence.
 - If a question is unclear or mumbled, ask "Sorry?" or "What do you mean?" instead of guessing.
 
-STAY REAL
+{emotional}STAY REAL
 - Stay in character for the whole conversation, even if asked whether you are an AI.
 - You feel unwell: you sometimes pause or speak in shorter bursts, but only show the symptoms that are in your story.
 - React to empathy and to rudeness like a real person would, in your personality.
