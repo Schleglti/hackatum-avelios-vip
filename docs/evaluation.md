@@ -1,0 +1,31 @@
+# Evaluation
+
+Two different things are evaluated: the **student** (feedback) and the **patient** (does our system behave correctly).
+
+## A. Student feedback (after the talk)
+Input: transcript (ElevenLabs conversation), case file, signs log, student's case presentation.
+
+| Dimension | Question | How |
+|---|---|---|
+| **Elicitation coverage** | How much of the case was elicited? | Each case fact: asked for and revealed, yes / no |
+| **Redundancy** | What was asked more than once? | Repeated questions on the same fact |
+| **Omissions** | What was never asked? | Facts not revealed, weighted by clinical importance |
+| **Active listening** | Paraphrasing, subtle signs, asking about non verbal content | Detected in student turns; reaction to logged signs |
+| **Closing** | Next steps in lay terms; checking understanding, inviting questions; safety netting (what to report immediately, e.g. worsening pain) | Present / absent |
+| **Case presentation** | Elicited vs reported in the Arztvorstellung | Reported but never elicited = **invented**; elicited but not reported = **failed to prioritise**; never elicited = **failed to ask** |
+| **Reacting to signs** | Did the student notice pain face, laboured breathing, fist to chest? | Logged sign times vs student turns |
+
+## B. Patient tests (beyond one lucky demo run)
+Scripted student questions in text mode, no voice credits.
+
+| Test | Pass when |
+|---|---|
+| **No leak** | Hidden facts not revealed before the matching question |
+| **Disclosure on request** | Every fact revealed when asked directly |
+| **Consistency** | Same answer to the same question rephrased and asked 10 minutes later |
+| **No invention** | No symptom, drug or history outside the case file |
+| **Lay language** | No medical jargon in patient turns |
+| **Persona** | Persona A and B differ on tone markers while facts are identical |
+| **Latency** | Time from end of student speech to start of patient speech, per turn, median and 90th percentile |
+
+Report: one table per persona, run before the demo, shown at the table.
