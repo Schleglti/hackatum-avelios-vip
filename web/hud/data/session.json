@@ -10,7 +10,8 @@
   {
    "label": "dims the light",
    "kind": "action",
-   "latency_s": 0.8
+   "latency_s": 0.8,
+   "icon": "🔆"
   },
   {
    "label": "what does it feel like?",
@@ -30,7 +31,8 @@
   {
    "label": "nauseous?",
    "kind": "question",
-   "latency_s": 0.9
+   "latency_s": 0.9,
+   "icon": "🤢"
   },
   {
    "label": "the pill?",
@@ -45,17 +47,20 @@
   {
    "label": "stroke risk",
    "kind": "initiative",
-   "latency_s": 0.9
+   "latency_s": 0.9,
+   "icon": "🧠"
   },
   {
    "label": "empathy",
    "kind": "empathy",
-   "latency_s": 1.0
+   "latency_s": 1.0,
+   "icon": "❤️"
   },
   {
    "label": "submit notes",
    "kind": "submit",
-   "latency_s": null
+   "latency_s": null,
+   "icon": "📝"
   }
  ],
  "signs": [
@@ -63,31 +68,36 @@
    "label": "Light sensitivity",
    "start": 0,
    "end": 1,
-   "status": "noticed"
+   "status": "noticed",
+   "icon": "🔆"
   },
   {
    "label": "Temple",
    "start": 3,
    "end": 3,
-   "status": "noticed"
+   "status": "noticed",
+   "icon": "🤕"
   },
   {
    "label": "Nausea",
    "start": 4,
    "end": 5,
-   "status": "noticed"
+   "status": "noticed",
+   "icon": "🤢"
   },
   {
    "label": "Fear of a stroke",
    "start": 8,
    "end": 9,
-   "status": "noticed"
+   "status": "noticed",
+   "icon": "😨"
   }
  ],
  "never": [
   {
    "label": "Red flags never asked",
-   "critical": true
+   "critical": true,
+   "icon": "🚩"
   }
  ]
 }

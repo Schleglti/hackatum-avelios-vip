@@ -44,7 +44,7 @@
   .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.4vh 1vw; }
   .tile .v { font-size: 2.2vw; font-weight: 800; color: var(--teal); } .tile .l { font-size: 1vw; color: var(--muted); }
   /* evaluation: split screen, note (left) + both scorecards (right); the Oberarzt walks through the beats */
-  #eval.split { left: 0; width: 100vw; border-left: 0; padding: 3vh 2vw; display: grid; grid-template-columns: 30vw 1fr; gap: 2.2vw; }
+  #eval.split { left: 0; width: 100vw; border-left: 0; padding: 3vh 2vw; display: grid; grid-template-columns: 30vw minmax(0, 1fr); gap: 2.2vw; }
   .note { font-size: 1vw; color: var(--warn); font-weight: 600; margin-left: 1vw; }
   .device { background: #1c2b48; border-radius: 22px; padding: 1.2vh .7vw; height: 94vh; display: flex; flex-direction: column; }
   .device iframe { flex: 1; border: 0; border-radius: 14px; background: #fff; }
@@ -52,34 +52,47 @@
   .paper h4 { font-size: 1.25vw; margin-bottom: .3vh; } .paper .who { font-size: .85vw; color: #5b6b85; margin-bottom: 1.2vh; }
   .nl { display: grid; grid-template-columns: 6.2vw 1fr auto; gap: .6vw; align-items: center; padding: 1.1vh .4vw; border-top: 1px solid #dde3ec; font-size: .95vw; border-radius: 6px; transition: box-shadow .3s, background .3s; }
   .nl .k { color: #5b6b85; font-size: .78vw; } .nl .t { font-weight: 600; } .nl .t.empty { color: #8a97ab; font-style: italic; font-weight: 400; }
-  .badge { font-size: .72vw; font-weight: 800; border-radius: 6px; padding: .2vh .4vw; white-space: nowrap; }
+  .badge { font-size: 1vw; font-weight: 900; border-radius: 50%; width: 1.6vw; height: 1.6vw; display: grid; place-items: center; }
   .badge.documented { background: var(--ok); color: #0b1324; } .badge.not_documented, .badge.documented_wrong { background: var(--warn); color: #0b1324; }
   .badge.not_asked, .badge.invented { background: var(--crit); color: #fff; }
   .nl.focus { background: #fff3c4; box-shadow: 0 0 0 3px var(--warn); }
-  .right { min-width: 0; display: flex; flex-direction: column; }
-  .right h2 { font-size: 2.3vw; margin-bottom: .5vh; }
-  .vizlabel { font-size: .85vw; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1vh 0 .4vh; }
+  .right { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 16vw; grid-template-rows: auto auto 1fr; align-content: start; gap: 1.4vh 1.8vw; }
+  .right h2 { grid-column: 1 / -1; font-size: 2vw; }
+  .inchip { display: inline-flex; align-items: center; gap: .5vw; font-size: .9vw; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .inchip i { font-style: normal; font-size: 1.2vw; }
+  .paper .inchip { color: #5b6b85; margin-bottom: .8vh; }
   .viz { width: 100%; height: auto; display: block; } .viz text { font-family: inherit; }
   .viz g { transition: opacity .35s; } .viz.dim g { opacity: .25; } .viz.dim g.focus { opacity: 1; }
-  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; margin-top: 1.5vh; }
-  .sides h3 { font-size: 1.15vw; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .6vh; }
-  .beat { padding: .9vh .6vw; border-radius: 10px; transition: opacity .35s, background .35s; }
-  .beats.dim .beat { opacity: .28; } .beats.dim .beat.on { opacity: 1; background: rgba(255,255,255,.06); }
-  .bhead { display: grid; grid-template-columns: 1fr auto; align-items: baseline; font-size: 1.05vw; }
-  .bhead .ask { display: block; font-size: .8vw; color: var(--muted); font-style: italic; } .bhead b { font-size: 1.15vw; }
-  .bval { font-size: 1.4vw; font-weight: 800; font-variant-numeric: tabular-nums; } .bval.pending { font-size: 1vw; color: var(--muted); font-weight: 600; }
-  .track { position: relative; height: 1.1vh; background: var(--line); border-radius: 6px; margin: .7vh 0 .5vh; }
+  /* score column: note + conversation flow into the score */
+  .score { grid-column: 2; grid-row: 2 / 4; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 2vh 1.2vw; display: flex; flex-direction: column; transition: opacity .35s, box-shadow .35s; }
+  .score .eq { font-size: 1vw; color: var(--muted); font-weight: 700; } .score .eq i { font-style: normal; font-size: 1.3vw; color: var(--text); }
+  .score .big { font-size: 5.5vw; font-weight: 800; line-height: 1; margin-top: 1vh; font-variant-numeric: tabular-nums; } .score .big small { font-size: 1.4vw; color: var(--muted); font-weight: 600; }
+  .score .critn { color: var(--crit); font-weight: 800; font-size: 1.1vw; margin: .6vh 0 1.4vh; }
+  .score .sub2 { font-size: .75vw; color: var(--muted); margin-top: .4vh; }
+  .score .pat { margin-top: auto; border-top: 1px solid var(--line); padding-top: 1.2vh; font-size: 1vw; } .score .pat b { color: var(--ok); }
+  .dimall .score { opacity: .28; } .dimall .score.on { opacity: 1; box-shadow: 0 0 0 3px var(--ok); }
+  #curve .seg { stroke-dasharray: 400; stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s ease; } .still #curve .seg { transition: none; }
+  .score .curvebox { width: 100%; }
+  /* criterion tiles: icon + one word (= the Oberarzt's word) + value + past-to-now bar */
+  .side { display: grid; grid-template-columns: 3vw 1fr; align-items: stretch; gap: .8vw; }
+  .side .who { font-size: 2.2vw; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); align-self: center; }
+  .tiles { display: grid; gap: .6vw; } #t-student { grid-template-columns: repeat(5, minmax(0, 1fr)); } #t-patient { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tl { background: var(--panel); border: 1px solid var(--line); border-top: 6px solid var(--neutral); border-radius: 14px; padding: 2.2vh .8vw 2vh; transition: opacity .35s, transform .35s; }
+  .tl .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
+  .pics { display: flex; align-items: center; justify-content: center; gap: .4vw; min-height: 10vh; margin-bottom: 1.2vh; }
+  .pic { position: relative; font-size: 2.1vw; line-height: 1; } .pic b { position: absolute; right: -.5vw; bottom: -.4vh; font-size: .95vw; color: #0b1324; border-radius: 50%; width: 1.35vw; height: 1.35vw; display: grid; place-items: center; font-weight: 900; }
+  .pics.many .pic { font-size: 1.55vw; } .pics.many .sep { font-size: 1vw; } .pics.many { gap: .2vw; }
+  .sep { font-size: 1.4vw; color: var(--muted); font-weight: 800; }
+  #t-patient .pic, #t-student .pic { filter: none; } .tl .v { font-size: 1.35vw; font-weight: 800; font-variant-numeric: tabular-nums; } .tl .v.pending { font-size: .85vw; color: var(--muted); }
+  .tl .w { white-space: nowrap; font-size: 1.35vw; font-weight: 800; } .tl .top { margin-bottom: .8vh; gap: .5vw; }
+  .dimall .tl { opacity: .28; } .dimall .tl.on { opacity: 1; transform: translateY(-.6vh); }
+  .track { position: relative; height: .9vh; background: var(--line); border-radius: 6px; }
   .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--neutral); transition: width 1.1s cubic-bezier(.3,.7,.2,1), background .6s .5s; }
   .fill.pending { background: none; border: 2px dashed var(--neutral); top: -2px; bottom: -2px; }
-  .ghost { position: absolute; top: -.6vh; width: 3px; height: 2.3vh; background: var(--neutral); border-radius: 2px; opacity: .85; }
-  .target { position: absolute; top: -.9vh; bottom: -.9vh; width: 0; border-left: 2px dashed var(--warn); }
-  .ref { position: absolute; top: -.7vh; bottom: -.7vh; width: 3px; background: var(--neutral); }
-  .reflabel { position: absolute; top: 1.6vh; font-size: .7vw; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
-  .bdetail { font-size: .85vw; color: var(--muted); } .bdetail.bcrit { color: var(--crit); font-weight: 700; }
-  .counts { display: flex; gap: 1.6vw; margin: .5vh 0 .3vh; } .counts div { font-size: .8vw; color: var(--muted); } .counts b { font-size: 1.9vw; color: var(--ok); margin-right: .3vw; } .counts b.bad { color: var(--crit); }
-  .legend { font-size: .8vw; color: var(--muted); margin-top: .4vh; display: flex; align-items: center; gap: .5vw; }
+  .ghost { position: absolute; top: -.5vh; width: 3px; height: 1.9vh; background: var(--neutral); border-radius: 2px; opacity: .85; }
+  .target { position: absolute; top: -.8vh; bottom: -.8vh; width: 0; border-left: 2px dashed var(--warn); }
+  .ref { position: absolute; top: -.6vh; bottom: -.6vh; width: 3px; background: var(--neutral); }
   .still, .still * { transition: none !important; }
-  .lg { display: inline-block; width: 3px; height: 1.8vh; background: var(--neutral); }
   /* tech panel */
   .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; margin-bottom: 5vh; }
   .box { background: var(--panel); border: 1px solid var(--line); border-top: 5px solid var(--teal); border-radius: 12px; padding: 2vh 1vw; opacity: 0; transform: translateY(2vh); transition: all .5s ease; }
@@ -107,13 +120,21 @@
 
   <div id="eval" class="layer panel split">
     <div class="device" id="notepane"></div>
-    <div class="right">
+    <div class="right" id="right">
       <h2>Both sides are scored <span id="evalnote" class="note"></span></h2>
-      <div class="vizlabel">The conversation</div>
-      <svg id="timeline" class="viz" viewBox="0 0 1000 175" preserveAspectRatio="xMidYMid meet"></svg>
-      <div class="sides beats" id="beats">
-        <div><h3>The student</h3><div id="b-student"></div><div class="legend"><span class="lg"></span><span id="pl-student"></span></div></div>
-        <div><h3>The patient</h3><div id="b-patient"></div><div class="legend"><span class="lg"></span><span id="pl-patient"></span></div></div>
+      <div><div class="inchip"><i>🎙</i></div>
+        <svg id="timeline" class="viz" viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="score" id="score">
+        <div class="eq"><i>📝</i> + <i>🎙</i> →</div>
+        <div class="big"><span id="total">-</span><small>/100</small></div>
+        <div class="critn" id="critn"></div>
+        <svg id="curve" viewBox="0 0 300 190" width="100%" style="margin-top:2vh"></svg>
+        <div class="sub2" id="curvenote"></div>
+        <div class="pat" id="patsum"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2.4vh;justify-content:start;margin-top:2vh">
+        <div class="side"><div class="who">🧑‍⚕️</div><div class="tiles" id="t-student"></div></div>
+        <div class="side"><div class="who">🤒</div><div class="tiles" id="t-patient"></div></div>
       </div>
     </div>
   </div>
@@ -146,31 +167,33 @@ const COL = { ok: "#12a888", warn: "#d9a21f", crit: "#e0408a", neutral: "#8a97ab
 const KIND = { question: ["●", COL.text, "asks"], action: ["◆", COL.ok, "acts"], initiative: ["★", COL.ok, "initiative"],
                empathy: ["♥", COL.ok, "empathy"], submit: ["✎", COL.text, "submits notes"], patient_only: ["", COL.muted, ""] };
 function timeline(d) {
-  // x = turn; lanes: student actions (top), signs the patient shows (middle), never asked (own row), patient reply time (bottom)
-  const W = 1000, L = 115, R = 10, n = d.turns.length, x = i => L + (i + 0.5) * (W - L - R) / n;
-  let g = `<g id="tl-student"><text x="0" y="26" fill="${COL.muted}" font-size="13">Student</text>`;
-  d.turns.forEach((t, i) => { const k = KIND[t.kind] || KIND.question; if (k[0]) g += `<text x="${x(i)}" y="28" text-anchor="middle" font-size="18" fill="${k[1]}"><title>${t.label}</title>${k[0]}</text>`;
-    if (t.kind !== "question" && t.kind !== "patient_only") g += `<text x="${x(i)}" y="45" text-anchor="middle" font-size="10.5" fill="${COL.muted}">${t.label}</text>`; });
-  g += `</g><g id="tl-signs"><text x="0" y="76" fill="${COL.muted}" font-size="13">Patient shows</text>`;
-  d.signs.forEach(sg => { const lbl = `${sg.label} ${sg.status === "noticed" ? "✓" : "✗"}`, x0 = x(sg.start) - 14,
-      x1 = Math.max(x(sg.end) + 14, x0 + lbl.length * 6.6 + 20), c = sg.status === "noticed" ? COL.ok : COL.crit;
-    g += `<rect x="${x0}" y="62" width="${x1 - x0}" height="20" rx="10" fill="${c}"><title>${sg.label}: ${sg.status}</title></rect><text x="${x0 + 10}" y="76" font-size="11.5" font-weight="700" fill="#0b1324">${lbl}</text>`; });
+  // pictograms, no reading: x = turn; lanes: you (actions), the patient (signs, ✓ = you noticed), never asked, reply time
+  const W = 1000, L = 70, R = 10, n = d.turns.length, x = i => L + (i + 0.5) * (W - L - R) / n, step = (W - L - R) / n;
+  const lane = (y, e) => `<text x="22" y="${y}" text-anchor="middle" font-size="26">${e}</text>`;
+  let g = `<g id="tl-student">${lane(34, "🧑‍⚕️")}`;
+  d.turns.forEach((t, i) => { if (t.kind === "patient_only") return;
+    g += t.icon ? `<text x="${x(i)}" y="36" text-anchor="middle" font-size="26"><title>${t.label}</title>${t.icon}</text>`
+                : `<circle cx="${x(i)}" cy="27" r="6" fill="${COL.text}"><title>${t.label}</title></circle>`; });
+  g += `</g><g id="tl-signs">${lane(92, "🤒")}`;
+  d.signs.forEach(sg => { const ok = sg.status === "noticed", c = ok ? COL.ok : COL.crit, x0 = x(sg.start) - step * .42, x1 = Math.max(x(sg.end) + step * .42, x0 + 62);
+    g += `<rect x="${x0}" y="70" width="${x1 - x0}" height="32" rx="16" fill="${c}" opacity=".9"><title>${sg.label}: ${sg.status}</title></rect>
+      <text x="${x0 + 10}" y="94" font-size="22">${sg.icon || ""}</text><text x="${x1 - 12}" y="93" text-anchor="end" font-size="20" font-weight="800" fill="#0b1324">${ok ? "✓" : "✗"}</text>`; });
   g += `</g><g id="tl-never">`;
-  (d.never || []).forEach((m, j) => g += `<text x="${W - R}" y="${102 + j * 15}" text-anchor="end" font-size="12" font-weight="700" fill="${COL.crit}">✗ ${m.label}</text>`);
-  g += `</g><g id="tl-latency"><text x="0" y="150" fill="${COL.muted}" font-size="13">Reply time</text>`;
-  const base = 168, hmax = 42, vmax = Math.max(d.target_latency_s * 1.6, ...d.turns.map(t => t.latency_s || 0)), bw = (W - L - R) / n * 0.36;
+  (d.never || []).forEach((m, j) => g += `<text x="${W - R}" y="${94 + j * 30}" text-anchor="end" font-size="22"><title>${m.label}</title>${m.icon || ""}<tspan fill="${COL.crit}" font-weight="800"> ✗</tspan></text>`);
+  g += `</g><g id="tl-latency">${lane(160, "⏱")}`;
+  const base = 172, hmax = 44, vmax = Math.max(d.target_latency_s * 1.6, ...d.turns.map(t => t.latency_s || 0)), bw = step * 0.36;
   d.turns.forEach((t, i) => { if (t.latency_s == null) return; const h = t.latency_s / vmax * hmax, over = t.latency_s > d.target_latency_s;
     g += `<rect x="${x(i) - bw / 2}" y="${base - h}" width="${bw}" height="${h}" rx="4" fill="${over ? COL.warn : COL.ok}"><title>${t.label}: ${t.latency_s} s</title></rect>`; });
   const ty = base - d.target_latency_s / vmax * hmax;
-  g += `<line x1="${L}" x2="${W - R}" y1="${ty}" y2="${ty}" stroke="${COL.warn}" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${L}" y="${ty - 4}" font-size="10" fill="${COL.warn}">target ${d.target_latency_s} s</text>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${ty}" y2="${ty}" stroke="${COL.warn}" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${W - R}" y="${ty - 4}" text-anchor="end" font-size="12" fill="${COL.warn}">${d.target_latency_s} s</text>`;
   g += `<line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="${COL.line}" stroke-width="1"/></g>`;
   $("timeline").innerHTML = g;
 }
 function note(a) {
   // left pane: the student's note. ?notes=<url> shows the real iPad app instead (no field highlights then)
   if (q.get("notes")) { $("notepane").innerHTML = `<iframe src="${q.get("notes")}"></iframe>`; return; }
-  const B = { documented: "✓ written", not_documented: "✎ asked, not written", documented_wrong: "≠ wrong", not_asked: "✗ never asked", invented: "✱ invented" };
-  $("notepane").innerHTML = `<div class="paper"><h4>Anamnesis</h4><div class="who">${a.patient || ""} · submitted from the iPad</div>` +
+  const B = { documented: "✓", not_documented: "✎", documented_wrong: "≠", not_asked: "✗", invented: "✱" };
+  $("notepane").innerHTML = `<div class="paper"><div class="inchip">📝</div><h4>Anamnesis</h4><div class="who">${a.patient || ""} · submitted from the iPad</div>` +
     a.fields.map(f => `<div class="nl" id="note-${f.field}"><div class="k">${f.label}${f.critical ? " ●" : ""}</div>
       <div class="t${f.text ? "" : " empty"}">${f.text || "empty"}</div><span class="badge ${f.status}">${B[f.status]}</span></div>`).join("") + `</div>`;
 }
@@ -181,41 +204,69 @@ function tone(b) {
   if (b.kind === "rating") return b.now >= b.target ? COL.ok : COL.warn;
   return b.now < 50 ? COL.crit : b.now < 75 ? COL.warn : COL.ok;
 }
-function beatHTML(b, i) {
+function pics(list) {
+  return (list || []).map(p => typeof p === "string" ? `<span class="sep">${p}</span>`
+    : `<span class="pic">${p[0]}${p[1] === true ? `<b style="background:${COL.ok}">✓</b>` : p[1] === false ? `<b style="background:${COL.crit}">✗</b>` : ""}</span>`).join("");
+}
+function tileHTML(b, i) {
   const max = b.max || 100, unit = b.kind === "percent" ? "%" : b.kind === "seconds" ? " s" : "";
-  let val = "", body = "";
-  if (b.kind === "counts") {
-    body = `<div class="counts">${b.counts.map(c => `<div><b class="${c.value ? "bad" : ""}">${c.value}</b>${c.label}</div>`).join("")}</div>`;
-  } else if (b.kind === "check") {
-    val = b.now ? `<span class="bval" style="color:${COL.ok}">✓</span>` : `<span class="bval" style="color:${COL.crit}">✗</span>`;
-  } else {
-    val = b.now == null ? `<span class="bval pending">pending</span>` : `<span class="bval">${b.now}${unit}</span>`;
-    body = `<div class="track">${b.now == null ? `<div class="fill pending" style="width:100%"></div>` : `<div class="fill" data-now="${pct(b.now, max)}" data-tone="${tone(b)}"></div>`}
-      ${(b.past || []).filter(v => v != null).map(v => `<div class="ghost" style="left:calc(${pct(v, max)}% - 1px)"></div>`).join("")}
-      ${b.target != null ? `<div class="target" style="left:${pct(b.target, max)}%"></div>` : ""}
-      ${b.ref ? `<div class="ref" style="left:${pct(b.ref.value, max)}%"></div><div class="reflabel" style="left:${pct(b.ref.value, max)}%">${b.ref.name} ${b.ref.value}</div>` : ""}</div>`;
-  }
-  return `<div class="beat" id="beat-${i}"><div class="bhead"><div><span class="ask">“${b.ask}”</span><b>${b.name}</b></div>${val}</div>${body}
-    <div class="bdetail${b.critical ? " bcrit" : ""}">${b.critical ? "✗ " : ""}${b.detail || ""}${b.critical ? " · critical" : ""}</div></div>`;
+  let v, bar = "", c = COL.ok;
+  if (b.kind === "counts") { const n = b.counts.reduce((a, x) => a + x.value, 0); v = n; c = n ? COL.crit : COL.ok; }
+  else if (b.kind === "check") { v = b.now ? "✓" : "✗"; c = b.now ? COL.ok : COL.crit; }
+  else if (b.now == null) { v = "…"; c = COL.neutral; }
+  else { v = b.now + unit; c = tone(b); }
+  if (["percent", "seconds", "rating"].includes(b.kind)) bar = `<div class="track">${b.now == null ? `<div class="fill pending" style="width:100%"></div>` : `<div class="fill" data-now="${pct(b.now, max)}" data-tone="${c}"></div>`}
+      ${(b.past || []).filter(x => x != null).map(x => `<div class="ghost" style="left:calc(${pct(x, max)}% - 1px)"></div>`).join("")}
+      ${b.target != null ? `<div class="target" style="left:${pct(b.target, max)}%"></div>` : ""}${b.ref ? `<div class="ref" style="left:${pct(b.ref.value, max)}%"></div>` : ""}</div>`;
+  if (b.critical) c = COL.crit;
+  return `<div class="tl" id="beat-${i}" style="border-top-color:${c}" title="${b.name}: ${b.detail || ""}">
+    <div class="pics${(b.pics || []).length > 3 ? " many" : ""}">${pics(b.pics)}</div>
+    <div class="top"><span class="w">${b.label || b.name}</span><span class="v" style="color:${c}">${v}</span></div>${bar}</div>`;
 }
 function grow(el, from) {  // replay a bar from the last earlier session to now
   const f = el.querySelector(".fill[data-now]"); if (!f) return;
   f.style.transition = "none"; f.style.width = from + "%"; f.style.background = COL.neutral; void f.offsetWidth;
   f.style.transition = ""; f.style.width = f.dataset.now + "%"; f.style.background = f.dataset.tone;
 }
+function curve(hist, now) {
+  // learning curve of the total score: earlier sessions (grey) -> now (teal)
+  const pts = [...hist, now], n = pts.length, X = i => 30 + i * (255 / Math.max(1, n - 1)), Y = v => 160 - v * 1.4;
+  let g = `<line x1="24" x2="292" y1="160" y2="160" stroke="${COL.line}"/><line x1="24" x2="292" y1="20" y2="20" stroke="${COL.line}" stroke-dasharray="3 4"/>
+    <text x="0" y="164" font-size="11" fill="${COL.muted}">0</text><text x="0" y="24" font-size="11" fill="${COL.muted}">100</text>`;
+  for (let i = 1; i < n; i++) g += `<line class="${i === n - 1 ? "seg" : ""}" x1="${X(i - 1)}" y1="${Y(pts[i - 1])}" x2="${X(i)}" y2="${Y(pts[i])}" stroke="${i === n - 1 ? COL.ok : COL.neutral}" stroke-width="3" stroke-linecap="round"/>`;
+  pts.forEach((v, i) => { const last = i === n - 1;
+    g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${last ? 8 : 5}" fill="${last ? COL.ok : COL.neutral}" stroke="#13203a" stroke-width="2"/>
+      <text x="${X(i)}" y="182" text-anchor="middle" font-size="12" fill="${COL.muted}">${last ? "now" : i + 1}</text>
+      <text x="${X(i)}" y="${Y(v) - 13}" text-anchor="middle" font-size="${last ? 15 : 12}" font-weight="700" fill="${last ? COL.text : COL.muted}">${Math.round(v)}</text>`; });
+  $("curve").innerHTML = g;
+}
 function beats(w) {
   BEATS = w.beats; cur = -1;
-  ["student", "patient"].forEach(sd => { $("b-" + sd).innerHTML = BEATS.map((b, i) => b.side === sd ? beatHTML(b, i) : "").join("");
-    $("pl-" + sd).textContent = (w.past_label || {})[sd] || ""; });
+  ["student", "patient"].forEach(sd => $("t-" + sd).innerHTML = BEATS.map((b, i) => b.side === sd ? tileHTML(b, i) : "").join(""));
   BEATS.forEach((b, i) => grow($("beat-" + i), 0));
+  // total = mean of the student percent beats; same for each earlier session
+  const sp = BEATS.filter(b => b.side === "student" && b.kind === "percent"), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const now = mean(sp.map(b => b.now)), k = Math.min(...sp.map(b => (b.past || []).length));
+  const hist = [...Array(k).keys()].map(j => mean(sp.map(b => b.past[j])));
+  $("total").textContent = Math.round(now); curve(hist, now);
+  const nc = BEATS.filter(b => b.critical).length; $("critn").textContent = nc ? `🚩 ${nc} critical` : "";
+  $("curvenote").textContent = (w.past_label || {}).student || "";
+  const pb = BEATS.filter(b => b.side === "patient"), ok = pb.filter(b => b.kind === "check" ? b.now : b.kind === "counts" ? !b.counts.some(c => c.value) : b.now != null && tone(b) === COL.ok).length,
+        pend = pb.filter(b => b.now == null && b.kind !== "counts" && b.kind !== "check").length;
+  $("patsum").innerHTML = `🤒 <b>${ok}/${pb.length} ✓</b>${pend ? ` · ${pend} …` : ""}`;
+  BEATS.push({ side: "total", ask: "Overall?" });   // last beat: the learning curve
 }
 function spotlight(i) {
   // i = -1: everything visible; else only beat i (+ its focus in the timeline and the note)
   cur = Math.max(-1, Math.min(BEATS.length - 1, i));
-  document.querySelectorAll(".beat.on, .nl.focus, .viz g.focus").forEach(e => e.classList.remove("on", "focus"));
-  $("beats").classList.toggle("dim", cur >= 0); $("timeline").classList.toggle("dim", cur >= 0);
+  document.querySelectorAll(".tl.on, .score.on, .nl.focus, .viz g.focus").forEach(e => e.classList.remove("on", "focus"));
+  $("right").classList.toggle("dimall", cur >= 0); $("timeline").classList.toggle("dim", cur >= 0);
   if (cur < 0) return;
-  const b = BEATS[cur], el = $("beat-" + cur); el.classList.add("on");
+  const b = BEATS[cur];
+  if (b.side === "total") { $("score").classList.add("on"); const s = document.querySelector("#curve .seg");
+    if (s) { s.style.transition = "none"; s.style.strokeDashoffset = 400; void s.getBoundingClientRect(); s.style.transition = ""; s.style.strokeDashoffset = 0; }
+    return; }
+  const el = $("beat-" + cur); el.classList.add("on");
   const last = (b.past || []).filter(v => v != null).pop(); grow(el, last != null ? pct(last, b.max || 100) : 0);
   (b.focus || []).forEach(f => { const [k, id] = f.split(":"); const t = $((k === "tl" ? "tl-" : "note-") + id); if (t) t.classList.add("focus"); });
 }

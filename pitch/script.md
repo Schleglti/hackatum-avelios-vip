@@ -9,7 +9,7 @@ Speaker: Christina (also plays the student). About 2.3 words per second. **Bold*
 | Cold open | **1** | Cover slides away, flat patient, freezes | 0:00 to 0:20 |
 | Why | **2** | Banner over the frozen patient: 80% · neurology · face, posture, voice · "Nobody teaches them to look." | 0:20 to 0:40 |
 | Demo | **3** | The same patient, alive; live ticker for the patient (reply time, consistency) | 0:40 to 2:10 |
-| Evaluation | **4**, then → per question | Split screen: the iPad note + both scorecards; the Oberarzt asks, the screen answers criterion by criterion | 2:10 to 2:40 |
+| Evaluation | **4**, then → per question | Split screen: iPad note 📝 + conversation 🎙 → score; the Oberarzt asks, the screen answers in pictograms | 2:10 to 2:40 |
 | Tech + close | **5** | Panel: how it works + closing line | 2:40 to 3:00 |
 
 ## 0. Cold open
@@ -50,22 +50,23 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 **Cut first if running late:** step 2 (analogy). **If the cold open clip is not ready:** skip section 0 and start with section 1. Optional extra if ahead of time: the jargon moment ("Any **prodromal** symptoms?" gives "Any what? In English, please.").
 
 ## 3. Evaluation (the Oberarzt)
-*(press 4: split screen. Left: the note Christina just submitted on the iPad. Right: the conversation timeline and both scorecards. A teammate steps in as the **Oberarzt** (senior physician, white coat). Each question = one press of → (or the clicker): the panel spotlights that criterion, replays its bar from the earlier practice sessions to now, and marks the matching line in the note or the timeline. The Oberarzt only asks; the screen answers. Leave about 2 s per beat for the jury to read.)*
+*(press 4: split screen. Left: the note Christina just submitted on the iPad (📝). Right: the conversation as pictograms (🎙), one tile per criterion, and the total score with the learning curve. Note + conversation → score. A teammate steps in as the **Oberarzt** (senior physician, white coat). Each question = one press of → (or the clicker): that tile lights up, its bar grows from the earlier sessions to now, and the matching line in the note or lane in the timeline lights up. **The Oberarzt only asks; the screen answers in pictures. Nobody reads text.** About 2 s per beat.)*
 
-| → | Oberarzt (very brief) | The screen shows |
-|---|---|---|
-| 1 | "Did you **look**?" | Noticed: light ✓ · left temple ✓ · nausea ✓ (signs light up in the timeline) |
-| 2 | "Did you **ask**?" | Asked 70%: **red flags never asked, critical** (note line Red flags lights up) |
-| 3 | "**Written** down?" | Documented: **aura asked, but not in the note** (note line Aura lights up) |
-| 4 | "Thinking **ahead**?" | Initiative ★ stroke risk: aura + pill + smoking |
-| 5 | "And her **fear**?" | Empathy ♥ |
-| 6 | *(turns to the screen)* "And the patient. **Fast** enough?" | Reply time per turn vs the 1.2 s target |
-| 7 | "In **character**?" | Irritable → afraid → relieved |
-| 8 | "Made anything **up**?" | 0 invented · 0 contradicted · 0 told before asked |
-| 9 | "**Real** enough?" | Realism vs AgentClinic 6.7 (pending until rated) |
+| → | Oberarzt (very brief) | Tile (word = what he says) | The jury sees |
+|---|---|---|---|
+| 1 | "Did you **look**?" | Look | 🔆 🤕 🤢 all ✓ (signs light up in the timeline) |
+| 2 | "Did you **ask**?" | Ask | 🚩 ✗ red flags never asked |
+| 3 | "Did you **write** it down?" | Write | ⚡ ✗ aura empty in the note (note line lights up) |
+| 4 | "Thinking **ahead**?" | Ahead | 💊 + 🚬 → 🧠 ✓ stroke risk |
+| 5 | "And her **fear**?" | Fear | 😨 → 😌 ✓ |
+| 6 | *(turns to the screen)* "And the patient. **Fast** enough?" | Fast | ⏱ bars under the 1.2 s line |
+| 7 | "In **character**?" | Character | 😤 → 😨 → 😌 ✓ |
+| 8 | "Made anything **up**?" | Made up | 🤥 0 |
+| 9 | "**Real** enough?" | Real | pending until rated (AgentClinic 6.7 as reference) |
+| 10 | "**Overall**?" | score | 87/100, learning curve from earlier sessions, 🚩 2 critical |
 
 *(one more → shows everything again; then press 5)*
-**Cut if running late:** beats 4 and 7 (the panel still shows them). **Only real numbers:** the grey "earlier" marks are the scripted test students (student) and earlier versions of the patient (benchmark); anything not measured stays "pending".
+**Cut if running late:** beats 4, 7 and 9 (the tiles still show them). **Only real numbers:** the earlier points of the learning curve are simulated practice runs (scripted test students through the same scorer); anything not measured stays "…".
 
 ## 4. Tech + close
 *(press 5)*
