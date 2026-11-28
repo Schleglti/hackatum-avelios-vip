@@ -50,6 +50,8 @@ DELIVERY = {  # id: (text with [audio tags], speed)
     "step4":              ("[curt] No. No fever.", 1.1),
     "step5":              ("[impatient] A cold last week. It's my sinuses. [exasperated] Can I just get antibiotics?", 1.1),
     "step6":              ("[sighs] Ibuprofen. [deadpan, sarcastic] Obviously.", 1.05),
+    "step6.5":            ("[swallows] ...Yes. [quietly, queasy] I threw up once this morning.", 0.92),
+    "step6.5_voice_only": ("[quietly, queasy] Sorry. I feel sick. ...I threw up once this morning.", 0.92),
     "step7":              ("[hesitant] ...The pill. [unsure] Does that count?", 0.95),
     "step8":              ("[embarrassed, quietly] ...Five a day. [awkward little laugh] I know, I know.", 0.92),
     "step8_2":            ("[embarrassed, defensive] Five a day. I know, I know.", 0.95),
@@ -73,6 +75,14 @@ VOICES = {
         # Calm delivery: higher stability, little style (more style made her sound close to sobbing).
         "settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": SPEECH_SPEED},
     },
+    "soft": {
+        "file": "voice_soft.json", "previews": "previews_soft",
+        "description": ("Young British woman, 28, when her guard drops: quiet, tired, softer and warmer, a little "
+                        "embarrassed or relieved, natural and understated, not dramatic, not crying"),
+        "sample": ("...Yes. Thank you. That's better. ...The pill. Does that count? ...Five a day. I know, I know. "
+                   "...Yes. I threw up once this morning. Okay. Thank you. That helps."),
+        "settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": 0.95},
+    },
     "fear": {
         "file": "voice_fear.json", "previews": "previews_fear",
         "description": ("Young British woman, 28, suddenly frightened: the sarcasm is gone, her voice is quiet, slightly "
@@ -83,6 +93,9 @@ VOICES = {
     },
 }
 FEAR_EVENTS = ("emotion_start:EM1", "emotion_missed:EM1")
+# Lines where her guard is down (relief, embarrassment, nausea) use the soft voice; the irritated
+# default voice keeps the sarcastic / impatient lines (pitch/script.md, persona "pragmatist").
+SOFT_LINES = {"step1", "step6.5", "step7", "step8", "step8_2", "step10"}
 
 
 def load_env():
@@ -191,7 +204,8 @@ def demo_json(args):
         out["lines"].append({"step": ln["step"], "audio": lid,
                              "audio_voice_only": (lid + "_voice_only") if lid and ln.get("patient_voice_only") else None,
                              "triggers": [t.lower() for t in ln.get("triggers", [])], "requires": ln.get("requires", []),
-                             "events": ln.get("events", []), "once": ln.get("once", False),
+                             "events": ln.get("events", []), "events_after_audio": ln.get("events_after_audio", []),
+                             "once": ln.get("once", False),
                              "patient": ln.get("patient", ""), "example": ln.get("student_example", "")})
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "demo.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
@@ -220,7 +234,9 @@ def lines(key: str, args):
         # Fear lines: the EM1 line itself and its voice only variant (same id prefix).
         fear = any(e in FEAR_EVENTS for e in item["events"]) or any(
             x["id"] == item["id"].removesuffix("_voice_only") and any(e in FEAR_EVENTS for e in x["events"]) for x in todo)
-        vkey = "fear" if fear and "fear" in voice_ids else "default"
+        base = item["id"].removesuffix("_voice_only")
+        vkey = ("fear" if fear and "fear" in voice_ids else
+                "soft" if base in SOFT_LINES and "soft" in voice_ids else "default")
         item["voice"] = vkey
         text, speed = DELIVERY.get(item["id"], (item["text"], VOICES[vkey]["settings"]["speed"]))
         settings = {**VOICES[vkey]["settings"], "speed": speed}

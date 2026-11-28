@@ -157,7 +157,7 @@ export class StudentListener {
     // Chrome ends a session after some silence or ~1 min: restart (after a short pause) while we are on.
     this.rec.onend = () => {
       if (this.on && !this.paused) setTimeout(() => { if (this.on && !this.paused) { try { this.rec.start(); } catch (_) {} } }, 250);
-      else this.onState('off');
+      else if (!this.on) this.onState('off');
     };
     this.on = true;
     this.rec.start();

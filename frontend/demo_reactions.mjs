@@ -52,6 +52,11 @@ const R = {
     eyeSquintLeft: [-0.3, -0.3, 0], eyeSquintRight: [-0.3, -0.3, 0], browDownLeft: [-0.25, -0.2, 0], browDownRight: [-0.25, -0.2, 0],
     headRotateX: [-0.04, -0.02, 0], chestInhale: [0.5, 0.3, 0]
   }},
+  // Queasy: swallows, eyes close for a moment, looks down (nausea admitted).
+  queasy: { dt: [300, 500, 900, 900], vs: {
+    eyeBlinkLeft: [0.6, 0.9, 0.2, 0], eyeBlinkRight: [0.6, 0.9, 0.2, 0], browInnerUp: [0.4, 0.45, 0.35, 0],
+    eyesRotateX: [0.2, 0.3, 0.25, 0], headRotateX: [0.04, 0.06, 0.04, 0]
+  }},
   // Fear stays: tense, looking at the student, waiting (A20).
   anxious: { dt: [300, 3000, 1000], vs: {
     browInnerUp: [0.6, 0.55, 0], eyeWideLeft: [0.3, 0.25, 0], eyeWideRight: [0.3, 0.25, 0],
@@ -59,13 +64,63 @@ const R = {
   }}
 };
 
-/** Reaction for each scripted line (audio id in audio/emma/manifest.json). Step 3 jargon uses 'confused'. */
-export const LINE_REACTIONS = {
-  opening: ['irritation', 1600],   // after the light sensitivity has started
-  step1: 'relief', step2: 'pain', step3_2: 'recall', step4: 'headShake', step5: 'irritation',
-  step6: 'irritation', step7: 'hesitant', step8: 'embarrassed', step8_2: 'embarrassed',
-  step9: 'fear', step9_2: 'fear', step10: 'relief', step10_2: 'anxious'
+/**
+ * Behaviour per scripted line (audio id in audio/emma/manifest.json), from pitch/script.md,
+ * docs/animations.md and the signs in cases/migraine.toml:
+ *   react: face reaction (starts while the student is still talking, see "early reaction")
+ *   delay: ms after the start of her line before the reaction (the opening waits for the light sensitivity)
+ *   gap:   ms of silence before she answers (hesitation, swallowing); impatient lines answer at once
+ * Hand signs are tied to words of her line (WORD_EVENTS) or come after it (events_after_audio).
+ */
+export const LINE_BEHAVIOR = {
+  opening:   { react: 'irritation', delay: 1600 },       // S07 eye roll after "Can we make this quick?"
+  step1:     { react: 'relief', gap: 350 },               // S10: squint fades, exhale, small nod
+  step2:     { react: 'pain' },                           // + touches her left temple on "Here." (A14)
+  step3:     { },                                         // S08 confusion comes from its event
+  step3_2:   { react: 'recall' },                         // + rubs ONLY her left temple on "Then this." (A11)
+  step4:     { react: 'headShake' },
+  step5:     { react: 'irritation' },
+  step6:     { react: 'irritation' },                     // + after the line: nausea, hand to mouth (A21)
+  'step6.5': { react: 'queasy', gap: 600 },               // swallows, then admits it; hand comes down
+  step7:     { react: 'hesitant', gap: 650 },
+  step8:     { react: 'embarrassed', gap: 800 },          // S09: looks away, a little ashamed
+  step8_2:   { react: 'embarrassed', gap: 300 },
+  step9:     { react: 'fear' },                           // S06 / EM1: the armour cracks, no hesitation
+  step9_2:   { react: 'fear', gap: 200 },
+  step10:    { react: 'relief', gap: 400 },               // S10 after empathy
+  step10_2:  { react: 'anxious' }
 };
+export const LINE_REACTIONS = LINE_BEHAVIOR;              // (old name)
+
+/** Events that happen on a word of her line instead of at its start. */
+export const WORD_EVENTS = {
+  'tool:point_to:behind left eye': 'here',               // "...behind my eye. Here."
+  'sign_once:S02': 'then'                                 // "...Then this."
+};
+
+export function behaviorFor(audioId) {
+  return LINE_BEHAVIOR[(audioId || '').replace(/_voice_only$/, '')] || {};
+}
+
+/**
+ * Left temple hand signs for the demo, added at runtime as extra entries of patient_anims.mjs HAND_ANIMS
+ * (that file is not changed; its arm driver plays them). Same contact model as its 'templeRub', mirrored to
+ * the LEFT temple: only the left side hurts (one sided pain, A11).
+ */
+export function registerDemoHandAnims(HAND_ANIMS) {
+  const leftTemple = { b: 'Head', o: [0.079, 0.110, 0.057], f: [-0.18, 0.78, -0.58], p: [-0.91, -0.06, -0.40], migraine: 'temple' };
+  HAND_ANIMS.templeRubLeft = {   // A11: 2 to 3 small circles, about 2 s, left side of the face tenser
+    face: { dt: [400, 1800, 700], vs: {
+      browDownLeft: [0.45, 0.45, 0], browDownRight: [0.2, 0.2, 0], eyeSquintLeft: [0.35, 0.35, 0], eyeSquintRight: [0.12, 0.12, 0],
+      eyeBlinkLeft: [0.3, 0.3, 0], headRotateZ: [-0.03, -0.03, 0]
+    }},
+    steps: [[0, { L: { ...leftTemple, rub: { y: 0.006, z: 0.004, hz: 1.2 } }, ms: 750 }], [2400, { L: null, ms: 950 }]]
+  };
+  HAND_ANIMS.touchLeftTemple = { // A14 "Here.": fingers on the left temple, behind the eye, held 1.5 s
+    face: { dt: [350, 1500, 600], vs: { browDownLeft: [0.35, 0.35, 0], eyeSquintLeft: [0.3, 0.3, 0] } },
+    steps: [[0, { L: leftTemple, ms: 650 }], [2100, { L: null, ms: 900 }]]
+  };
+}
 
 /** Play a reaction (by name) on the TalkingHead instance. */
 export function playReaction(head, name, { delay = 0 } = {}) {
@@ -92,9 +147,8 @@ export function playReaction(head, name, { delay = 0 } = {}) {
 
 /** Play the reaction that belongs to a scripted line. */
 export function reactToLine(head, audioId) {
-  const r = LINE_REACTIONS[(audioId || '').replace(/_voice_only$/, '')];
-  if (!r) return null;
-  const [name, delay] = Array.isArray(r) ? r : [r, 0];
-  playReaction(head, name, { delay });
-  return name;
+  const b = behaviorFor(audioId);
+  if (!b.react) return null;
+  playReaction(head, b.react, { delay: b.delay || 0 });
+  return b.react;
 }

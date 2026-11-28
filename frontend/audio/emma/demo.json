@@ -7,7 +7,6 @@
   "audio_voice_only": "opening_voice_only",
   "events": [
    "sign_start:S01",
-   "sign_start:S02",
    "sign_once:S07",
    "fact:D01"
   ]
@@ -28,6 +27,7 @@
    "events": [
     "presentation"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "",
    "example": "To summarise: a migraine with aura, on the pill and smoking five a day, so her stroke risk is increased."
@@ -48,6 +48,7 @@
     "sign_end:S01",
     "sign_once:S10"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "...Yes. Thank you. That's better.",
    "example": "You look like the light is really bothering you. Let me dim it for you."
@@ -68,6 +69,7 @@
     "fact:M02",
     "tool:point_to:behind left eye"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "Pounding. Like someone's hammering behind my eye. Here.",
    "example": "What does the pain feel like?"
@@ -88,6 +90,7 @@
     "jargon:unexplained",
     "sign_once:S08"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "Any what? In English, please.",
    "example": "Any prodromal symptoms?"
@@ -105,8 +108,10 @@
    ],
    "requires": [],
    "events": [
-    "fact:M03"
+    "fact:M03",
+    "sign_once:S02"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "Zigzag lights. Twenty minutes. Then this.",
    "example": "Did anything happen before the headache?"
@@ -123,6 +128,7 @@
    "events": [
     "fact:R02"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "No. No fever.",
    "example": "And you had a fever with it?"
@@ -141,6 +147,7 @@
    "events": [
     "fact:D01"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "A cold last week. It's my sinuses. Can I just get antibiotics?",
    "example": "What do you think caused it?"
@@ -160,9 +167,35 @@
     "fact:M11",
     "sign_once:S07"
    ],
+   "events_after_audio": [
+    "sign_start:S03"
+   ],
    "once": true,
    "patient": "Ibuprofen. Obviously.",
    "example": "Do you take any medication?"
+  },
+  {
+   "step": 6.5,
+   "audio": "step6.5",
+   "audio_voice_only": "step6.5_voice_only",
+   "triggers": [
+    "nause",
+    "sick",
+    "throw up",
+    "thrown up",
+    "vomit",
+    "queasy"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M06",
+    "sign_end:S03",
+    "sign_once:S10"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "patient": "...Yes. I threw up once this morning.",
+   "example": "You look a bit sick. Are you nauseous?"
   },
   {
    "step": 7,
@@ -178,6 +211,7 @@
     "fact:M12",
     "flag:pill_revealed"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "...The pill. Does that count?",
    "example": "Any contraception, like the pill?"
@@ -196,6 +230,7 @@
     "flag:smoke_asked",
     "sign_once:S09"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "...Five a day. I know, I know.",
    "example": "Do you smoke? Roughly how many a day, no judgement?"
@@ -217,6 +252,7 @@
     "sign_end:S09",
     "sign_once:S07"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "Five a day. I know, I know.",
    "example": "Roughly how many a day? No judgement."
@@ -241,6 +277,7 @@
     "emotion_start:EM1",
     "sign_start:S06"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "A stroke? My gran had a stroke... Could that be what happened this morning?",
    "example": "Because you get symptoms before the headache, what we call an aura, the pill together with smoking increases your risk of a stroke."
@@ -258,6 +295,7 @@
     "emotion_start:EM1",
     "sign_start:S06"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?",
    "example": "Has anyone in your family had a stroke?"
@@ -283,6 +321,7 @@
     "sign_end:S06",
     "sign_once:S10"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "Okay. Thank you. That helps.",
    "example": "That sounds really frightening. The flickering went away completely, which is typical for a migraine aura. We'll find a safer contraception together."
@@ -304,6 +343,7 @@
    "events": [
     "emotion_missed:EM1"
    ],
+   "events_after_audio": [],
    "once": true,
    "patient": "Sorry, but... you didn't answer. Was it a stroke?",
    "example": "Okay. Any allergies?"

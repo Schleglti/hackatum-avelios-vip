@@ -84,7 +84,8 @@
     import * as THREE from "three";
     import { TalkingHead } from "talkinghead";
     import { DemoDialog, StudentListener, lineProgress, isEcho } from "./demo_dialog.mjs";
-    import { reactToLine } from "./demo_reactions.mjs";
+    import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims } from "./demo_reactions.mjs";
+    import { HAND_ANIMS } from "./patient_anims.mjs";
     import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView, waitForPose }
       from "./patient_anims.mjs";
 
@@ -195,10 +196,13 @@
     // Each line plays with TalkingHead's speakAudio() using ElevenLabs word timings (exact lip sync),
     // shows a subtitle and fires the line's events from demo/demo_lines.toml.
     // Events that already have an animation trigger it; all events are logged with a timestamp.
+    registerDemoHandAnims(HAND_ANIMS);   // left temple signs for the demo (played by patient_anims' arm driver)
     const EVENT_ANIMS = {
-      'sign_start:S01': 'photophobia',   // A10 light sensitivity (face only for now)
-      'sign_start:S02': 'templeRub',     // A11 hand to the temple
-      'sign_once:S08':  'confused',      // A15 confusion at jargon
+      'sign_start:S01': 'photophobia',                    // A10 light sensitivity (face)
+      'sign_once:S02': 'templeRubLeft',                   // A11 rubs ONLY the left temple, on "Then this."
+      'tool:point_to:behind left eye': 'touchLeftTemple', // A14 "Here." (behind the left eye)
+      'sign_start:S03': 'handOverMouth',                  // A21 nausea, after "Ibuprofen. Obviously."
+      'sign_once:S08': 'confused',                        // A15 confusion at jargon
     };
     const logEl = document.getElementById('log'), subs = document.getElementById('subs');
     const t0 = performance.now();
@@ -219,19 +223,33 @@
       log('event', ev);
       if (EVENT_ANIMS[ev]) playPatientAnim(head, EVENT_ANIMS[ev], opts());
     };
-    async function playLine(line, { events = true } = {}) {
+    let wordEvents = [];                     // events to fire on a word of the next line (WORD_EVENTS)
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    /**
+     * Play one of Emma's lines. gap: silence before she starts (hesitation); after: events fired when the
+     * audio has finished (events_after_audio); events: also fire the line's own events (manual buttons).
+     */
+    async function playLine(line, { events = true, gap = 0, after = [] } = {}) {
+      mic.pause();                           // do not listen while Emma talks (her voice comes back via the speakers)
+      clearTimeout(playLine.resume);
       await head.audioCtx.resume();          // browsers start audio only after a click
       const audio = await loadAudio(line.audio);
+      if (events) for (const ev of line.events) WORD_EVENTS[ev] ? wordEvents.push(ev) : fireEvent(ev);
+      if (gap) await sleep(gap);
       head.stopSpeaking();
       subs.textContent = '';
-      log('patient', `${line.id}: "${line.text}"`);
-      if (events) line.events.forEach(fireEvent);
+      log('patient', `${line.id}: "${line.text}"` + (gap ? ` (after ${gap} ms)` : ''));
       lastPatient = line.text;
-      // Do not listen while Emma talks (her voice would come back through the speakers).
-      mic.pause();
-      muteUntil = performance.now() + audio.duration * 1000 + 450;
-      clearTimeout(playLine.resume);
-      playLine.resume = setTimeout(() => mic.resume(), audio.duration * 1000 + 450);
+      // Signs tied to a word of the line ("Here.", "Then this.") start exactly on that word.
+      for (const ev of wordEvents.splice(0)) {
+        const i = line.words.findIndex(w => w.toLowerCase().replace(/[^a-z]/g, '') === WORD_EVENTS[ev]);
+        const at = i >= 0 ? line.wtimes[i] : 0;
+        setTimeout(() => fireEvent(ev), at);
+      }
+      const dur = audio.duration * 1000;
+      muteUntil = performance.now() + dur + 450;
+      playLine.resume = setTimeout(() => mic.resume(), dur + 450);
+      if (after.length) setTimeout(() => after.forEach(fireEvent), dur + 150);
       head.speakAudio({ audio, words: line.words, wtimes: line.wtimes, wdurations: line.wdurations },
         { lipsyncLang: 'en' }, w => { subs.textContent += w; });
       clearTimeout(playLine.clear);
@@ -274,7 +292,7 @@
         early = { index: m.index, line: m.line, events: new Set() };
         const r = reactToLine(head, m.line.audio);
         log('early', `step ${m.line.step} at ~${Math.round(Math.min(1, lineProgress(text, m.line)) * 100)}% ("${m.trigger}")` + (r ? ` -> ${r}` : ''));
-        for (const ev of m.line.events) if (VISUAL.test(ev)) { early.events.add(ev); fireEvent(ev); }
+        for (const ev of m.line.events) if (VISUAL.test(ev) && !WORD_EVENTS[ev]) { early.events.add(ev); fireEvent(ev); }
       };
       const dialog = new DemoDialog(demo, {
         onReply: (line, said, trigger) => {
@@ -287,10 +305,12 @@
             const r = reactToLine(head, line.audio);
             if (r) log('react', r);
           }
-          if (id) playLine(byId(id), { events: false });   // events are fired by the dialog
+          if (id) playLine(byId(id), { events: false, gap: behaviorFor(line.audio).gap || 0,
+                                       after: line.events_after_audio || [] });   // line events come from the dialog
         },
         onEvent: ev => {
           if (early?.events.has(ev)) { log('event', ev + ' (already shown)'); return; }
+          if (WORD_EVENTS[ev]) { wordEvents.push(ev); log('event', `${ev} (on "${WORD_EVENTS[ev]}")`); return; }
           fireEvent(ev);
         },
         onMiss: said => {
