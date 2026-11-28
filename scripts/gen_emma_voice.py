@@ -184,7 +184,7 @@ def create(key: str, args):
 
 # Words the TTS mispronounces: sent in this spelling. The word timings keep it (better mouth shapes for lip sync);
 # the page shows the real word in the subtitles (SAY_AS in frontend/patient_sit.html).
-SAY_AS = {"ibuprofen": "eye-byoo-PROH-fen"}
+SAY_AS = {}   # e.g. {"word": "spoken spelling"}; "ibuprofen" -> "eye-byoo-PROH-fen" sounded worse than the plain word
 
 
 def say_as(text: str) -> str:

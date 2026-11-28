@@ -76,9 +76,6 @@ page also posts it to the parent window (`{type: 'vip-session', session}`).
 ## Look and pronunciation
 - Emma is blonde: the hair texture is recoloured when the avatar loads (`makeBlonde` in `patient_sit.html`);
   `?hair=dark` keeps the original brunette.
-- Words the voice mispronounces are sent to ElevenLabs in a spoken spelling (`SAY_AS` in
-  `scripts/gen_emma_voice.py`, also in `scripts/demo_server.py` for live replies): "ibuprofen" ->
-  "eye-byoo-PROH-fen". The subtitles still show "Ibuprofen" (`SAY_AS_SHOWN` in the page).
 
 ## Change the script
 Edit `demo/demo_lines.toml` (text, triggers, events), then:
