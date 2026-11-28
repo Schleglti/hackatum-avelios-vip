@@ -27,28 +27,34 @@ const CASES = [
   P("braun", "Braun, Thomas", "M", 52, "Orthopaedics", "Low back pain since lifting", "GP practice", "Sceptic", ["Lumbar strain", "Disc herniation", "Cauda equina", "Spinal metastasis"]),
 ];
 let CASE = CASES[0];
+// patient and diagnosis are separate: any diagnosis can be given to any patient (later from the case generator).
+// For the demo only Emma with migraine with aura is scripted, so that pair is preselected and the only one that starts.
+const DIAGNOSES = [...new Set(CASES.flatMap((c) => c.ddx))].sort();
+let DX = "Migraine with aura";
+const playable = () => CASE.ready && DX === "Migraine with aura";
 function cases() {
-  // what you practise is the diagnosis; the patient (avatar, persona) is how it is presented
   const qy = $("cSearch").value.trim().toLowerCase();
-  const list = CASES.filter((c) => !qy || [c.ddx[0], c.complaint, c.area, c.name].join(" ").toLowerCase().includes(qy));
   $("kCases").textContent = CASES.length;
-  $("cCount").textContent = `${list.length} of ${CASES.length} · ${CASES.filter((c) => c.ready).length} with a patient ready`;
-  $("cases").innerHTML = (list.length ? "" : `<p class="note left">Nothing matches.</p>`) + list.map((c) => `<button class="dxcard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}">
-      <span class="area">${esc(c.area)}</span>
-      <b>${esc(c.ddx[0])}</b>
-      <span class="sym">“${esc(c.complaint)}”</span>
-      <span class="who2 ${c.ready ? "" : "soon"}"><i class="avatar sm ${c.ready ? "" : "ghost"}">${c.initials}</i>${esc(c.name.split(", ").reverse().join(" "))}, ${c.age} · ${esc(c.persona.toLowerCase())}${c.ready ? "" : " · avatar coming"}</span>
-      ${c.id === CASE.id ? `<span class="tick" aria-label="Selected"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : ""}</button>`).join("");
+  $("cases").innerHTML = CASES.map((c) => `<button class="casecard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}">
+      <div class="avatar" aria-hidden="true">${c.initials}</div>
+      <div class="who"><b>${esc(c.name)}</b><span>${esc(c.meta)}</span><span class="tagline">persona: ${esc(c.persona.toLowerCase())}</span></div>
+      <span class="state">${c.id === CASE.id ? "Selected" : c.ready ? "Select" : "Avatar coming"}</span></button>`).join("");
+  const dxs = DIAGNOSES.filter((d) => !qy || d.toLowerCase().includes(qy));
+  $("dxlist").innerHTML = `<button class="dxpill rnd" data-dx="__random">Random</button>` +
+    dxs.map((d) => `<button class="dxpill ${d === DX ? "on" : ""}" data-dx="${esc(d)}">${esc(d)}</button>`).join("");
+  $("cCount").textContent = `${CASES.length} patients · ${DIAGNOSES.length} diagnoses`;
   document.querySelectorAll("[data-case]").forEach((b) => (b.onclick = () => { CASE = CASES.find((c) => c.id === b.dataset.case); cases(); }));
+  document.querySelectorAll("[data-dx]").forEach((b) => (b.onclick = () => {
+    DX = b.dataset.dx === "__random" ? DIAGNOSES[Math.floor(Math.random() * DIAGNOSES.length)] : b.dataset.dx; cases(); }));
   $("pName").textContent = CASE.name; $("pSex").textContent = CASE.sex; $("pAge").textContent = CASE.age;
-  $("pComplaint").textContent = CASE.complaint; $("pPersona").textContent = CASE.persona;
-  // only patients with an avatar can be interviewed for now
-  document.querySelectorAll('.actions [data-go="interview"]').forEach((b) => b.toggleAttribute("data-noavatar", !CASE.ready));
-  $("avatarNote").hidden = CASE.ready;
+  $("pComplaint").textContent = DX; $("pPersona").textContent = CASE.persona;
+  $("pairNote").textContent = playable() ? "" : !CASE.ready ? `${CASE.name.split(", ").reverse().join(" ")}'s avatar is coming.` + " For the demo: Emma Clarke with migraine with aura."
+    : `Emma with ${DX.toLowerCase()} needs the case generator. For the demo: migraine with aura.`;
+  document.querySelectorAll('.actions [data-go="interview"]').forEach((b) => b.toggleAttribute("data-noavatar", !playable()));
 }
 $("cSearch").addEventListener("input", cases);
-$("random").onclick = () => {  // shortcut: picks a prepared case; later a random one from the dataset (LLM cases backed by real diagnoses)
-  const ready = CASES.filter((c) => c.ready); CASE = ready[Math.floor(Math.random() * ready.length)]; cases(); go("interview");
+$("random").onclick = () => {  // randomize both: any patient, any diagnosis (shortcut: only the demo pair can start for now)
+  CASE = CASES[Math.floor(Math.random() * CASES.length)]; DX = DIAGNOSES[Math.floor(Math.random() * DIAGNOSES.length)]; cases();
 };
 
 // --- the hero text follows the step ---
@@ -72,7 +78,7 @@ const DE = {
   "Cases": "Fälle", "Sessions": "Sitzungen", "Last score": "Letzte Bewertung", "Average": "Durchschnitt",
   "Patient / possible diagnoses": "Patient / mögliche Diagnosen", "Criterion": "Kriterium", "Checks passed": "Bestandene Checks",
   "Notes received": "Notizen empfangen", "Reading your handwriting": "Handschrift wird gelesen", "Checking every part": "Jeder Teil wird geprüft",
-  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen", "Start conversation": "Gespräch beginnen", "Patients": "Patienten", "What do you want to practise?": "Was möchtest du üben?", "Full screen": "Vollbild", "Exit full screen": "Vollbild beenden", "Emma starts, then listens. Talk to her as you would on the ward.": "Emma beginnt, dann hört sie zu. Sprich mit ihr wie auf Station.",
+  "Scoring": "Bewertung", "Random patient": "Zufälliger Patient", "Learning curve · sessions": "Lernkurve · Sitzungen", "Start conversation": "Gespräch beginnen", "Patients": "Patienten", "What do you want to practise?": "Was möchtest du üben?", "Patient": "Patient", "Diagnosis": "Diagnose", "Randomize both": "Beides zufällig", "Full screen": "Vollbild", "Exit full screen": "Vollbild beenden", "Emma starts, then listens. Talk to her as you would on the ward.": "Emma beginnt, dann hört sie zu. Sprich mit ihr wie auf Station.",
 };
 const HERO_DE = {
   case: ["Anamnese erheben. <em>Bewertet werden.</em>", "<b>Sprechen, notieren, absenden:</b> eine Patientin, die nur sagt, was du fragst, deine Notizen auf dem iPad und Feedback zu jedem Teil.", "Gespräch starten", "interview"],
@@ -93,7 +99,7 @@ function go(step) {
   const PAGES = ["evaluations", "dashboard"];
   if (!STEPS.includes(step) && !PAGES.includes(step)) step = "case";
   if (step === "interview" && !IPAD.ok && !IPAD.skip) step = "case";   // the iPad first
-  if (step === "interview" && !CASE.ready) step = "case";             // no avatar yet for this patient
+  if (step === "interview" && !playable()) step = "case";              // only the scripted demo pair can start for now
   if (step === "result" && !SUB) step = STEPS[Math.min(REACHED, 1)];  // no skipping: the evaluation exists only after Submit
   if (step === "evaluating" && !EVALUATING) step = SUB ? "result" : STEPS[Math.min(REACHED, 1)];
   if (STEPS.includes(step)) REACHED = Math.max(REACHED, STEPS.indexOf(step));

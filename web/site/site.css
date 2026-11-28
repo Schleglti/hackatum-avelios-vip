@@ -314,3 +314,13 @@ h1 em { font-style: normal; color: var(--mint); }
 .dxcard .who2.soon { color: var(--ink2); }
 [data-noavatar] { opacity: .45; pointer-events: none; }
 .soonnote { margin: 0 0 12px; color: var(--warn); } .soonnote[hidden] { display: none; }
+
+.dxsearch { font: inherit; font-size: 14px; width: 100%; max-width: 420px; height: 36px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 8px; margin-bottom: 10px; color: var(--ink); }
+.dxlist { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; max-height: 150px; overflow-y: auto; }
+.dxpill { font: inherit; font-size: 13.5px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--hair); background: var(--white); color: #3b4357; cursor: pointer; }
+.dxpill:hover { border-color: #cfd5e2; } .dxpill.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.dxpill.rnd { border-style: dashed; color: #2a5bff; border-color: #9fb4ff; }
+.soonnote:empty { display: none; }
+.cases { max-height: none; }
+
+#cases.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }

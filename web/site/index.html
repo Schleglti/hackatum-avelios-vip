@@ -63,12 +63,12 @@
               <div class="kpi"><p class="cap" data-t="Sessions">Sessions</p><b>7</b></div>
               <div class="kpi"><p class="cap" data-t="Last score">Last score</p><b id="kLast">–</b></div>
             </div>
-            <p class="cap head"><span data-t="What do you want to practise?">What do you want to practise?</span> <span class="sample" id="cCount"></span></p>
-            <div class="filters">
-              <input id="cSearch" type="search" placeholder="Search a diagnosis, symptom or specialty …" aria-label="Search diagnoses">
-            </div>
-            <div class="cases dxgrid" id="cases"></div>
-            <p class="note left soonnote" id="avatarNote" hidden>This patient's avatar is coming. For the demo, choose Migraine with aura (Emma Clarke).</p>
+            <p class="cap head"><span data-t="Patient">Patient</span> <span class="sample" id="cCount"></span></p>
+            <div class="cases" id="cases"></div>
+            <p class="cap head"><span data-t="Diagnosis">Diagnosis</span> <span class="sample">any diagnosis for any patient</span></p>
+            <input id="cSearch" class="dxsearch" type="search" placeholder="Search a diagnosis …" aria-label="Search diagnoses">
+            <div class="dxlist" id="dxlist"></div>
+            <p class="note left soonnote" id="pairNote"></p>
             <div class="actions">
               <button class="btn dark" data-go="interview">Start interview <span aria-hidden="true">›</span></button>
               <button class="btn line" id="random" title="For now one of the prepared cases; later a new case from the dataset" data-t="Random patient">Random patient</button>
