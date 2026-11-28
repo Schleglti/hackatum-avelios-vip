@@ -42,9 +42,10 @@ function cases() {
   $("cCount").textContent = "";
   // shown: Emma, and one patient below as "Avatar coming" (the rest of the library stays for the evaluations log)
   const SHOWN = CASES.filter((c) => c.ready).concat(CASES.filter((c) => !c.ready).slice(0, 1));
-  $("cases").innerHTML = SHOWN.map((c) => `<button class="casecard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}">
+  $("cases").innerHTML = SHOWN.map((c) => `<button class="casecard ${c.id === CASE.id ? "picked" : ""}" data-case="${c.id}" ${c.ready ? "" : "disabled"}>
       <div class="avatar" aria-hidden="true">${c.initials}</div>
-      <div class="who"><b>${esc(c.name)}</b><span>${esc(c.meta)}</span><span class="tagline">persona: ${esc(c.persona.toLowerCase())}</span></div>
+      <div class="who"><b>${esc(c.name)}</b><span>${esc(c.meta)}</span><span class="tagline">${esc(c.complaint)} · persona: ${esc(c.persona.toLowerCase())}</span>
+        <span class="ddx">${c.ddx.map((d) => `<i>${esc(d)}</i>`).join("")}</span></div>
       <span class="state">${c.id === CASE.id ? "Selected" : c.ready ? "Select" : "Avatar coming"}</span></button>`).join("");
   document.querySelectorAll("[data-case]").forEach((b) => (b.onclick = () => { CASE = CASES.find((c) => c.id === b.dataset.case); cases(); }));
   $("pName").textContent = CASE.name; $("pSex").textContent = CASE.sex; $("pAge").textContent = CASE.age;
