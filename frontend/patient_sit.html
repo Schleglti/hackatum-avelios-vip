@@ -2,13 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>VIP – seated patient, 5 animations</title>
+  <title>VIP – seated patient animations</title>
   <style>
     body, html { margin:0; height:100%; background:#1d1f22; color:#eee; font-family: system-ui, sans-serif; }
     #avatar { position:absolute; inset:0 0 0 0; }
-    #panel { position:absolute; left:12px; top:12px; display:flex; flex-direction:column; gap:6px; max-width:240px; }
-    #panel button { padding:8px 10px; border:0; border-radius:6px; background:#2f6feb; color:#fff; cursor:pointer; text-align:left; }
+    #panel { position:absolute; left:12px; top:12px; display:flex; flex-direction:column; gap:5px; width:380px; max-width:calc(100vw - 24px); max-height:calc(100vh - 50px); overflow-y:auto; }
+    #panel .grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+    #panel h4 { margin:6px 0 0; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; opacity:.6; }
+    #panel button { padding:6px 8px; border:0; border-radius:6px; background:#2f6feb; color:#fff; cursor:pointer; text-align:left; font-size:12.5px; }
+    #panel button.hand { background:#1f8a5b; }
     #panel button.alt { background:#444; }
+    #panel kbd { font:inherit; opacity:.7; margin-right:4px; }
     #panel label { font-size:13px; display:flex; justify-content:space-between; gap:8px; }
     #status { position:absolute; left:12px; bottom:12px; font-size:13px; opacity:.8; }
   </style>
@@ -23,11 +27,11 @@
 <body>
   <div id="avatar"></div>
   <div id="panel">
-    <button data-anim="confused">1 · Confusion</button>
-    <button data-anim="lookAround">2 · Disorientation (looks around)</button>
-    <button data-anim="photophobia">3 · Photophobia</button>
-    <button data-anim="painWince">4 · Pain wave</button>
-    <button data-anim="fatigue">5 · Exhaustion (heavy blink)</button>
+    <h4>Face</h4>
+    <div class="grid" id="faceAnims"></div>
+    <h4>Hands &amp; body</h4>
+    <div class="grid" id="handAnims"></div>
+    <h4>Controls</h4>
     <button class="alt" id="mood">Mood: neutral → migraine</button>
     <button class="alt" id="auto">Auto demo: OFF</button>
     <label>Intensity <input id="intensity" type="range" min="0.3" max="1.6" step="0.1" value="1"></label>
@@ -41,6 +45,34 @@
     import { TalkingHead } from "talkinghead";
     import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView }
       from "./patient_anims.mjs";
+
+    // [key, animation, label, group]
+    const ANIMS = [
+      ['1', 'confused',      'Confusion',              'face'],
+      ['2', 'lookAround',    'Disorientation',         'face'],
+      ['3', 'photophobia',   'Photophobia',            'face'],
+      ['4', 'painWince',     'Pain wave',              'face'],
+      ['5', 'fatigue',       'Exhaustion',             'face'],
+      ['6', 'chestClutch',   'Fist on chest (Levine)', 'hand'],
+      ['7', 'chestRub',      'Rubs chest',             'hand'],
+      ['8', 'breathless',    'Short of breath',        'hand'],
+      ['9', 'cough',         'Cough',                  'hand'],
+      ['0', 'leftArmPain',   'Left shoulder pain',     'hand'],
+      ['q', 'stomachHold',   'Holds stomach',          'hand'],
+      ['w', 'handOverMouth', 'Nausea (hand on mouth)', 'hand'],
+      ['e', 'wipeSweat',     'Wipes sweat',            'hand'],
+      ['r', 'headInHands',   'Head in hands',          'hand'],
+      ['t', 'templeRub',     'Rubs temples',           'hand'],
+      ['y', 'neckRub',       'Rubs neck',              'hand'],
+      ['u', 'shiver',        'Chills / shivering',     'hand'],
+    ];
+    for (const [key, anim, label, group] of ANIMS) {
+      const b = document.createElement('button');
+      b.dataset.anim = anim;
+      if (group === 'hand') b.className = 'hand';
+      b.innerHTML = `<kbd>${key.toUpperCase()}</kbd>${label}`;
+      document.getElementById(group === 'face' ? 'faceAnims' : 'handAnims').append(b);
+    }
 
     // URL parameters: ?avatar=./avatars/mpfb.glb&body=M&sit=./animations/sitting.fbx
     const P = new URLSearchParams(location.search);
@@ -94,13 +126,13 @@
       moodBtn.textContent = 'Mood: ' + next + ' → ' + (next === 'migraine' ? 'neutral' : 'migraine');
     });
 
-    // Auto demo: a random animation every 3–6 s (good for recording video).
+    // Auto demo: a random animation every 4–7 s (good for recording video).
     let timer = null;
     const autoBtn = document.getElementById('auto');
-    const names = ['confused', 'lookAround', 'photophobia', 'painWince', 'fatigue'];
+    const names = ANIMS.map(a => a[1]);
     const tick = () => {
       playPatientAnim(head, names[Math.floor(Math.random() * names.length)], opts());
-      timer = setTimeout(tick, 3000 + Math.random() * 3000);
+      timer = setTimeout(tick, 4000 + Math.random() * 3000);
     };
     autoBtn.addEventListener('click', () => {
       if (timer) { clearTimeout(timer); timer = null; autoBtn.textContent = 'Auto demo: OFF'; }
@@ -110,10 +142,11 @@
     document.getElementById('camy').addEventListener('input', e =>
       head.setView(window.__view || 'upper', { cameraY: +e.target.value }));
 
-    // Keys 1–5 for quick testing
+    // Keyboard shortcuts (shown on the buttons)
     document.addEventListener('keydown', e => {
-      const i = '12345'.indexOf(e.key);
-      if (i !== -1) playPatientAnim(head, names[i], opts());
+      if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const a = ANIMS.find(a => a[0] === e.key.toLowerCase());
+      if (a) playPatientAnim(head, a[1], opts());
     });
 
     document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? head.start() : head.stop());
