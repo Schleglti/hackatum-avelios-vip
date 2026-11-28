@@ -1,0 +1,5 @@
+{"title": "Mr. Miller · case presentation", "subtitle": "SAMPLE DATA", "items": [
+  {"type": "asked", "text": "Medication, after the diabetes cue", "at": "1:30"},
+  {"type": "not_noticed", "text": "Sweating and pallor from question 8", "critical": true, "at": "1:52"},
+  {"type": "prioritised", "text": "\"Reflux\" (his own theory) named over a heart attack", "critical": true, "at": "1:08"}
+]}

@@ -1,0 +1,7 @@
+{"runs": 40, "judge_kappa": null, "sample_data": true,
+ "tiles": [
+  {"value": "0.4 %", "label": "invented turns", "ref": "target ≤ 1 %", "ok": true},
+  {"value": "0", "label": "hidden facts leaked", "ref": "target 0", "ok": true},
+  {"value": "0", "label": "numbers contradicted", "ref": "target 0", "ok": true},
+  {"value": "1.0 s", "label": "median response", "ref": "target ≤ 1.2 s", "ok": true}
+ ]}

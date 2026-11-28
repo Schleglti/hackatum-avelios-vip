@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>VIP feedback</title>
+<link rel="stylesheet" href="hud.css">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; }
+  .card { width: 1500px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 44px 52px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 30px; }
+  .head h1 { font-size: 40px; } .head span { font-size: 22px; color: var(--muted); }
+  .item { display: grid; grid-template-columns: 70px 300px 1fr 200px; align-items: center; gap: 20px;
+          padding: 20px 0; border-top: 1px solid var(--line); font-size: 30px; }
+  .icon { font-size: 40px; text-align: center; } .type { font-weight: 800; letter-spacing: .03em; font-size: 24px; text-transform: uppercase; }
+  .asked .icon, .asked .type, .noticed .icon, .noticed .type { color: var(--teal); }
+  .not_noticed .icon, .not_noticed .type, .not_asked .icon, .not_asked .type, .invented .icon, .invented .type { color: var(--magenta); }
+  .prioritised .icon, .prioritised .type { color: var(--gold); }
+  .crit { font-size: 20px; color: var(--magenta); border: 1px solid var(--magenta); border-radius: 8px; padding: 2px 8px; margin-left: 10px; vertical-align: middle; }
+  .replay { font-size: 22px; color: var(--muted); text-align: right; } .replay b { color: var(--text); }
+  .thumb { width: 180px; height: 101px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; margin-left: auto; }
+</style></head>
+<body><div class="card">
+  <div class="head"><h1 id="title"></h1><span id="sub"></span></div>
+  <div id="items"></div>
+</div>
+<script>
+// Reads data/feedback_<case>.json (written by the presentation check, #7).
+// type: asked | noticed | not_asked | not_noticed | prioritised | invented ; at: "1:52" moment in the video ; thumb: optional image
+const TYPES = { asked: ["✓", "Asked"], noticed: ["✓", "Noticed"], not_asked: ["✗", "Not asked"],
+                not_noticed: ["👁", "Not noticed"], prioritised: ["↕", "Mis-prioritised"], invented: ["✱", "Invented"] };
+const c = new URLSearchParams(location.search).get("case") || "miller";
+(async () => {
+  const f = await (await fetch(`data/feedback_${c}.json?t=` + Date.now())).json();
+  document.getElementById("title").textContent = f.title;
+  document.getElementById("sub").textContent = f.subtitle || "";
+  document.getElementById("items").innerHTML = f.items.map(i => {
+    const [icon, label] = TYPES[i.type];
+    const replay = i.thumb ? `<img class="thumb" src="${i.thumb}" alt="">` : (i.at ? `<div class="replay">▶ <b>${i.at}</b></div>` : "<div></div>");
+    return `<div class="item ${i.type}"><div class="icon">${icon}</div><div class="type">${label}</div>
+            <div>${i.text}${i.critical ? '<span class="crit">critical</span>' : ""}</div>${replay}</div>`;
+  }).join("");
+})();
+</script>
+</body></html>

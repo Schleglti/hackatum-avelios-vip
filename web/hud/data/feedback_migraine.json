@@ -1,0 +1,5 @@
+{"title": "Emma Clarke · case presentation", "subtitle": "SAMPLE DATA", "items": [
+  {"type": "noticed", "text": "Light sensitivity: offered to dim the light", "at": "0:20"},
+  {"type": "asked", "text": "Aura, medication, smoking", "at": "0:45"},
+  {"type": "prioritised", "text": "Pill + migraine with aura + smoking = stroke risk not named", "critical": true, "at": "0:47"}
+]}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>VIP patient benchmark</title>
+<link rel="stylesheet" href="hud.css">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; }
+  .wrap { width: 1600px; } h1 { font-size: 40px; margin-bottom: 36px; } h1 span { color: var(--muted); font-weight: 400; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 36px 30px; }
+  .val { font-size: 84px; font-weight: 800; line-height: 1; } .ok .val { color: var(--teal); } .bad .val { color: var(--magenta); }
+  .lbl { font-size: 26px; margin-top: 16px; } .ref { font-size: 20px; color: var(--muted); margin-top: 10px; }
+  .foot { margin-top: 34px; font-size: 24px; color: var(--muted); }
+</style></head>
+<body><div class="wrap">
+  <h1>Does the patient behave? <span id="n"></span></h1>
+  <div class="tiles" id="tiles"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+// Reads data/results.json (written by the benchmark runner, #5). Only measured numbers; "ref" only if verified.
+// Format: {"runs": 40, "judge_kappa": 0.82, "tiles": [{"value": "0.4 %", "label": "invented turns", "ref": "target ≤ 1 %", "ok": true}, ...]}
+(async () => {
+  const r = await (await fetch("data/results.json?t=" + Date.now())).json();
+  document.getElementById("n").textContent = `${r.runs} automated conversations`;
+  document.getElementById("tiles").innerHTML = r.tiles.map(t =>
+    `<div class="tile ${t.ok ? "ok" : "bad"}"><div class="val mono">${t.value}</div><div class="lbl">${t.label}</div>${t.ref ? `<div class="ref">${t.ref}</div>` : ""}</div>`).join("");
+  document.getElementById("foot").textContent = r.judge_kappa != null
+    ? `Automatic judge checked against a physician's labels (agreement κ = ${r.judge_kappa})` : "";
+})();
+</script>
+</body></html>
