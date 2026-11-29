@@ -161,7 +161,8 @@ async function ipad() {
   try { cfg = await get("server.json"); } catch (e) {}
   IPAD.seen = !!s && Date.now() / 1000 - s.last_seen < 10;       // AMI is open somewhere
   IPAD.ok = IPAD.seen && SESSION && s.code === SESSION.code;       // ... and has joined this session
-  IPAD.name = (s && s.device) || "iPad";
+  IPAD.name = (s && s.device) || "iPad Air (5th generation)";
+  if (window.HOLD_EVAL) IPAD.ok = true;   // the pitch: always paired, whether or not the iPad is reachable right now
   const code = SESSION ? SESSION.code : "····", link = cfg ? `ami://join?server=${encodeURIComponent(cfg.ipad_address)}&code=${code}` : "";
   $("ipad").className = "ipad " + (IPAD.ok ? "ok" : IPAD.seen ? "half" : "");
   $("ipad").innerHTML = IPAD.ok
@@ -362,7 +363,7 @@ function parts(an) {
     const [cls, icon, word] = st === "documented" ? ["ok", "✓", ""] : st === "not_asked" ? ["bad", "✗", "never asked"] : ["warn", "✎", "asked, not written down"];
     return `<div class="part ${cls}"><i>${icon}</i><b>${esc(f.label)}</b><span class="t">${text ? esc(text) : word}</span>${f.critical && st !== "documented" ? '<span class="tag">CRITICAL</span>' : "<span></span>"}</div>`;
   }).join("");
-  $("notesimg").innerHTML = SUB && SUB.image ? `<img src="../hud/${esc(SUB.image)}?t=${Date.now()}" alt="Your notes as sent from the iPad">` : `<div class="ph">Your page appears here after Submit on the iPad.</div>`;
+  $("notesimg").innerHTML = pageSrc() ? `<img src="../hud/${esc(pageSrc())}" alt="Your notes as sent from the iPad">` : `<div class="ph">Your page appears here after Submit on the iPad.</div>`;
 }
 function renderHistory(w, h) {
   // like the iPad's Evaluations: grouped by day, newest first; each row the patient, time and verdict, the score on the right
@@ -511,14 +512,18 @@ function coachHTML(c) {
 async function load() {
   const [se, an0, wk, hi, co] = (await Promise.allSettled(["session.json", "anamnesis_result.json", "walkthrough.json", "history.json", "coach_migraine.json"].map(get))).map((p) => p.status === "fulfilled" ? p.value : null);
   COACH = LIVE && !window.HOLD_EVAL ? null : co; coach(COACH);   // the pitch (HOLD_EVAL) always shows the prepared evaluation   // live: no prepared evaluation, the bars come from what was written
-  const an = evaluateSubmission(an0);
+  const an = window.HOLD_EVAL ? an0 : evaluateSubmission(an0);
   if (wk) { student(wk, an); patient(wk, se); renderHistory(wk, hi); }
   parts(an);
-  $("evalnote").textContent = an && an.sample_data === false ? "from your submission · rule based, AI review to come" : "sample data";
+  $("evalnote").textContent = window.HOLD_EVAL ? "" : an && an.sample_data === false ? "from your submission · rule based, AI review to come" : "sample data";
   $("evalnotep").textContent = [se, wk].some((x) => x && x.sample_data) ? "sample data" : "";
   grow($("pane-overview"));
   const s = document.querySelector("#curve .seg"); if (s) { s.style.transition = "none"; s.style.strokeDashoffset = 600; void s.getBoundingClientRect(); s.style.transition = ""; s.style.strokeDashoffset = 0; }
 }
+
+// The pitch (web/present sets HOLD_EVAL) shows one prepared page and one prepared evaluation, the same every run:
+// the iPad's Submit (or Space) only starts the scan. Outside the pitch: the real page and the evaluation from it.
+function pageSrc() { return window.HOLD_EVAL ? "data/mock_screen.png" : SUB && SUB.image ? `${SUB.image}?t=${Date.now()}` : ""; }
 
 // --- Submit on the iPad: scripts/stage_server.py writes anamnesis_submitted.json ---
 let SUB, EVALUATING = false, REACHED = 0;  // SUB: undefined = not polled yet, null = nothing submitted
@@ -534,7 +539,7 @@ function waitingPage() {
 function evaluate() {
   // the same sequence the iPad shows: submitting, then the page is read part by part, then on to the result
   EVALUATING = true; go("evaluating");
-  $("notepane").innerHTML = SUB.image ? `<img src="../hud/${esc(SUB.image)}?t=${Date.now()}" alt="Your notes from the iPad"><div class="scan"></div>` : `<div class="ph">Notes received</div><div class="scan"></div>`;
+  $("notepane").innerHTML = pageSrc() ? `<img src="../hud/${esc(pageSrc())}" alt="Your notes from the iPad"><div class="scan"></div>` : `<div class="ph">Notes received</div><div class="scan"></div>`;
   const ring = $("ring"), items = [...$("checklist").children];
   ring.className = "ring"; items.forEach((li) => li.classList.remove("done"));
   $("waitTitle").textContent = "Submitting …"; $("waitText").textContent = "Your notes from the iPad";
@@ -561,7 +566,7 @@ async function poll() {
   STARTED = st ? st.at : null;
   let s = null;
   try { s = await get("anamnesis_submitted.json"); } catch (e) {}
-  if (s && SESSION && s.code && s.code !== SESSION.code) s = null;  // another session's notes
+  if (s && SESSION && s.code && s.code !== SESSION.code && !window.HOLD_EVAL) s = null;  // another session's notes
   const first = SUB === undefined, changed = s && (!SUB || s.received_at !== SUB.received_at);
   SUB = s; status();
   if (changed && !first && !window.HOLD_EVAL) evaluate();  // a new Submit while the page is open (the pitch plays it on its own click)

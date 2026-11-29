@@ -555,6 +555,8 @@ async function poll() {
 // The site inside listens for keys too; forward the presenter keys from it so focus inside the iframe does not trap them.
 $("site").addEventListener("load", () => {
   try { site().HOLD_EVAL = true; site().document.documentElement.classList.add("pitch"); } catch (e) {}
+  // the prepared evaluation and the prepared page, ready before the scan (nothing is built when the notes arrive); the iPad shows as paired
+  run("load(); ipad().then(status); new Image().src = '../hud/data/mock_screen.png'");
   // the pitch: Start interview always blue and usable (the real site waits for the iPad to connect first)
   run("IPAD.skip = true; document.querySelectorAll('[data-go=\"interview\"]').forEach((b) => b.removeAttribute('aria-disabled'))");
   setTimeout(() => run("$('patientpane').firstChild || patientPane()"), 300);   // preload Emma (dark hair) now, not at the interview   // the evaluation plays and stops on our clicks, never by itself
