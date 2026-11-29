@@ -348,8 +348,9 @@ function cameoEnd(replay) {
       let talking = false; try { talking = !!w.head.isSpeaking; } catch (e) {}
       if (talking) started = true;
       if ((started && !talking && Date.now() - t0 > 900) || Date.now() - t0 > 6000) {
-        clearInterval(waitDone); setTimeout(() => $("cameo").classList.remove("on"), 450);
-        setTimeout(() => { void sl.offsetWidth; sl.classList.remove("paused"); }, 1100);
+        // she has finished: a full second of quiet, then she slides away and the slide comes back
+        clearInterval(waitDone); setTimeout(() => $("cameo").classList.remove("on"), 1000);
+        setTimeout(() => { void sl.offsetWidth; sl.classList.remove("paused"); }, 1500);
         setTimeout(() => { try { w.head.setMood("neutral"); } catch (e) {} }, 2200);   // back to normal once hidden
       }
     }, 100);
