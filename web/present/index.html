@@ -242,7 +242,6 @@ const BEATS = [
   { live: () => veiled(() => { run("focusMode(false)"); playEvaluation(); }) },
   // the evaluation: score, progress and the five bars (feedback stays closed)
   { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite("#heroTitle", 1600, 150, false, 24); } },                             // score today and progress, title in view
-  { live: () => { run("$('moreDetails').open = true"); scrollSite("#coach-h", 1600); } },                                              // the stats with their text: the feedback
   { slide: "bench", cameo: true },   // 10 s in, Emma's voice once: "Can we stick to my headache?"
   { slide: "end" },
 ];
