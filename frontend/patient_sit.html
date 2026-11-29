@@ -168,6 +168,10 @@
     const think = on => onUE() ? (on ? UE.reaction('thinking') : UE.stopReaction('thinking'))
                                : (on ? playReaction(head, 'thinking') : stopReaction(head, 'thinking'));
     window.ue = UE;
+    if (UE) {   // the browser plays Emma's voice: wake its audio on the first click / key press
+      const wake = () => head.audioCtx.resume().catch(() => {});
+      addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
+    }
 
 
 
@@ -443,6 +447,14 @@
       }
         if (viaUE) {
             UE.line(line.id, dur);
+            // Voice from the browser, delayed by the video's lag so it lines up with her lips.
+            try { playLine.src?.stop(); } catch (_) {}
+            const src = head.audioCtx.createBufferSource();
+            src.buffer = audio;
+            src.connect(head.audioCtx.destination);
+            src.start(head.audioCtx.currentTime + UE.latency / 1000);
+            playLine.src = src;
+            log('unreal', `${line.id}: voice from the browser (audio ${head.audioCtx.state}), face in Unreal`);
             line.words.forEach((w, i) => setTimeout(() => {
                 if (version === lineVersion) subs.textContent += (i ? ' ' : '') + sayAsShown(w);
             }, (line.wtimes[i] || 0) + UE.latency));
