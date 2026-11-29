@@ -86,8 +86,7 @@
   #heard i { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); flex: none; animation: pulse 1.2s infinite; }
   @keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
   /* a caption over the live site (self-check) */
-  #nav { position: fixed; right: 18px; bottom: 18px; z-index: 50; display: flex; gap: 8px; opacity: .25; transition: opacity .2s; }
-  #nav:hover { opacity: 1; }
+  #nav { position: fixed; right: 18px; bottom: 18px; z-index: 50; display: flex; gap: 8px; opacity: 0; }   /* invisible: click the bottom-right corner */
   #nav button { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(2,11,48,.75); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
   #cold { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .8s ease; background: #f3f6f8; }
   #cold.on { opacity: 1; }
@@ -312,6 +311,12 @@ $("site").addEventListener("load", () => {
   setTimeout(() => run("$('patientpane').firstChild || patientPane()"), 300);   // preload Emma (dark hair) now, not at the interview   // the evaluation plays and stops on our clicks, never by itself
 });
 fetch("/api/reset", { method: "POST" }).catch(() => {});   // the pitch starts clean: no notes from an earlier run
+// Ask for the microphone (and speech recognition) once, now, before the pitch: the browser's question comes up while the
+// title is on screen, and the talk later starts without any prompt. Released at once; the talk opens it again.
+(async () => {
+  try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); } catch (e) {}
+  try { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (SR) { const r = new SR(); r.onerror = r.onend = () => {}; r.start(); setTimeout(() => { try { r.abort(); } catch (e) {} }, 400); } } catch (e) {}
+})();
 show(0); poll();
 </script>
 </body>
