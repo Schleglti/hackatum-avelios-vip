@@ -91,6 +91,13 @@
                  box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.12); transition: background .3s; }
   /* Avelios colours (navy #001233, blue #0058dc), brighter with the voice level (dB) */
   #heard { --lvl: 0; }
+  /* ?rec=1: what the doctor says, as a caption (nobody speaks during the recording) */
+  #recq { position: fixed; left: 50%; bottom: 7vh; z-index: 60; max-width: min(64vw, 1100px); padding: 16px 28px 18px; border-radius: 20px;
+          background: rgba(11,20,48,.84); color: #fff; font: 500 clamp(18px, 1.5vw, 28px)/1.4 Inter, system-ui, sans-serif; text-align: center;
+          backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 20px 60px rgba(0,0,0,.35);
+          opacity: 0; transform: translate(-50%, 10px); transition: opacity .5s cubic-bezier(.22,.61,.36,1), transform .5s cubic-bezier(.22,.61,.36,1); pointer-events: none; }
+  #recq.on { opacity: 1; transform: translate(-50%, 0); }
+  #recq::before { content: attr(data-who); display: block; margin-bottom: 6px; font-size: .55em; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8fb3ff; }
   #heard .dot { width: 12px; height: 12px; border-radius: 50%;
                 background: color-mix(in srgb, #4d8dff calc(var(--lvl) * 100%), #0058dc);
                 box-shadow: 0 0 calc(4px + var(--lvl) * 18px) calc(var(--lvl) * 5px) rgba(77,141,255,calc(.35 + var(--lvl) * .6));
@@ -175,6 +182,7 @@
 
 <div id="veil"></div>
 <div id="live"><iframe id="site" src="../site/index.html#case" allow="microphone; autoplay; fullscreen" title="The AMI website"></iframe>
+  <div id="recq" data-who="Doctor"></div>
   <div id="heard"><div class="pill"><span class="dot"></span><span class="bars"><i></i><i></i><i></i><i></i></span><span id="micLabel">Listening</span></div></div>
 </div>
 
@@ -288,17 +296,17 @@ function heard(on) {
 }
 
 const BEATS = [
-  { slide: "title" },
+  { slide: "title", rec: 4500 },
   { cold: true },                                                                                        // cold open: flat clip, then frozen
-  { slide: "why" },
-  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 2600, 1400); } },     // the website: the hero first, then a slow glide down to the dashboard
-  { fresh: true, live: () => { run("focusMode(false); IPAD.skip = true; go('interview')"); fitView(".app", ".app", 24, 24); }, fit: true },   // the interview: from the top, a slow glide down to Emma
+  { slide: "why", rec: 7000 },
+  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 2600, 1400); }, rec: 7000 },     // the website: the hero first, then a slow glide down to the dashboard
+  { fresh: true, live: () => { run("focusMode(false); IPAD.skip = true; go('interview')"); fitView(".app", ".app", 24, 24); }, fit: true, rec: 3500 },   // the interview: from the top, a slow glide down to Emma
   { live: () => { veiled(() => run("document.documentElement.style.zoom = ''; focusMode(true)")); startEmma(); }, voice: true, fit: true },   // Emma fills the window (no native full screen: no lag)                                         // full screen, mic on: talk until the next click
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
   // not yet: the waiting page, and the website plays it the moment the iPad submits.
   { live: () => veiled(() => { run("focusMode(false)"); playEvaluation(); }), fit: true },
   // the evaluation: score, progress and the five bars (feedback stays closed)
-  { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); fitResult(); }, fit: true },                             // score today and progress, title in view
+  { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); fitResult(); }, fit: true, rec: 9000 },                             // score today and progress, title in view
   { slide: "bench", cameo: true },   // 5 s in, Emma's voice once: "Can we stick to my headache?"
   { slide: "end" },
 ];
@@ -329,6 +337,7 @@ function cameoStart() {
   cameoGiveUp = setTimeout(() => cameoEnd(true), 16000);   // nobody answered: she leaves anyway
 }
 function listenForOk() {
+  if (REC) return recCameo();
   if (!cameoOn) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
   try {
@@ -397,10 +406,11 @@ function show(i) {
   if (prev.cold && !b.cold) voice(coldWin(), false);
   if (b.cold) voice(coldWin(), true);
   document.querySelectorAll(".slide").forEach((s) => s.classList.toggle("on", !b.live && s.dataset.k === b.slide));
-  live(!!b.live); heard(!!b.voice); cold(!!b.cold);
+  live(!!b.live); heard(!!b.voice && !REC); cold(!!b.cold);
   fetch("/api/present", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ talk: !!b.voice }) }).catch(() => {});
   if (b.live && !b.fit) run("document.documentElement.style.zoom = ''");
   if (b.live) b.live();
+  if (REC && recGo) recStep(i);
 }
 const notesIn = () => !!run("!!SUB");
 // in the talk step, Next waits for the iPad's Submit (key N forces it); Submit itself moves on
@@ -422,6 +432,79 @@ setInterval(() => {
 
 // The Mac drives everything with Space (or → / PageDown / a clicker). At the talk, if the iPad has sent nothing yet,
 // Space sends the prepared, filled notes from the website itself; the scan and the evaluation follow on their own.
+// ?rec=1 — RECORDING: the whole pitch plays by itself, nobody speaks. Press Space once (that click also lets the browser
+// play sound), then every step moves on by itself. In the talk the doctor's questions (the script's own example
+// questions) are typed into Emma and shown as captions; she answers as she would to speech. Then the prepared notes are
+// submitted, the scanner and the evaluation play, and in the benchmark the cameo gets its "Yes, in a bit." as a caption.
+const REC = new URLSearchParams(location.search).has("rec");
+let recGo = false, recRun = 0;
+const REC_Q = [
+  "Before we jump to conclusions, let me ask you a few questions. The light seems to bother you. Let me dim it for you.",
+  "I'm sorry to hear about your headaches. Can you describe what the pain feels like?",
+  "Did anything happen before the headache?",
+  "And you had a fever with it?",
+  "What do you think caused it?",
+  "Do you take any medication?",
+  "You look a bit sick. Are you nauseous?",
+  "Let me quickly follow up on the medication. Are you taking any contraception, like the pill?",
+  "It does, and it's important. Do you smoke? And if yes, how many cigarettes a day?",
+  "Because you get these zigzag lights before the headache, what we call an aura, it seems you are having a migraine. The pill raises your risk of a stroke, and smoking adds to it.",
+  "I know that sounds really frightening, but it's still very rare. The flickering that went away is typical for a migraine. We'll find a safer contraception together.",
+];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function caption(text, who = "Doctor") { const c = $("recq"); if (text) { c.dataset.who = who; c.textContent = text; } c.classList.toggle("on", !!text); }
+// until she has said her line: starts (at most `startMs` to begin), then stops
+async function saidLine(w, startMs = 6000, maxMs = 25000) {
+  const t0 = Date.now(); let started = false;
+  while (Date.now() - t0 < maxMs) {
+    let t = false; try { t = !!w.head.isSpeaking; if (w.head.audioCtx.state === "suspended" && !w.__silenced) w.head.audioCtx.resume(); } catch (e) {}   // a suspended clock never ends her line
+    if (t) started = true;
+    if (started && !t) return true;
+    if (!started && Date.now() - t0 > startMs) return false;
+    await sleep(100);
+  }
+  return started;
+}
+function recStep(i) {
+  const run_ = ++recRun, b = BEATS[i]; caption("");
+  const later = (ms) => setTimeout(() => { if (run_ === recRun && at === i) show(i + 1); }, ms);
+  if (b.rec) return later(b.rec);
+  if (b.cold) {   // the cold-open clip, then a short hold on her frozen face
+    const v = $("coldvid"), go = () => later(Math.max(5000, (v.duration || 12) * 1000 + 2500));
+    return v.readyState ? go() : v.addEventListener("loadedmetadata", go, { once: true });
+  }
+  if (b.voice) return recTalk(run_);   // ends with the notes submitted: the deck moves on when they arrive
+  // the scanner opens the evaluation by itself; the benchmark moves on after the cameo (recCameo); the end stays
+}
+async function recTalk(run_) {
+  let w = null;
+  for (let n = 0; n < 150; n++) { w = emma(); if (w && w.__ready && w.document.getElementById("say")) break; await sleep(200); }
+  if (!w || run_ !== recRun) return;
+  await sleep(1200);   // the full-screen fade
+  run("$('startover').hidden = true");
+  w.document.getElementById("startDemo").click();   // her opening line
+  await saidLine(w, 8000);
+  for (const q of REC_Q) {
+    if (run_ !== recRun) return;
+    await sleep(900);
+    caption(q); await sleep(Math.min(5200, 1300 + q.length * 30));   // time to read the question
+    if (run_ !== recRun) return caption("");
+    const say = w.document.getElementById("say");
+    say.value = q; say.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await saidLine(w, 8000); caption("");
+  }
+  await sleep(1800);
+  if (run_ === recRun) run("mockSubmit()");
+}
+async function recCameo() {
+  const run_ = recRun;
+  await saidLine(cameoWin(), 2000);
+  await sleep(700); if (!cameoOn) return;
+  caption("Yes, in a bit.", "Presenter"); await sleep(1700); caption("");
+  cameoEnd(true);
+  await sleep(8000); if (run_ === recRun && BEATS[at]?.cameo) show(at + 1);
+}
+
 function macNext() {
   if (cameoOn) { cameoEnd(true); return; }
   if (BEATS[at]?.voice && !notesIn()) { run("mockSubmit()"); return; }
@@ -437,6 +520,7 @@ function wakeAudio() {
 document.addEventListener("pointerdown", wakeAudio, true);
 function keys(e) {
   wakeAudio();
+  if (REC && !recGo) { recGo = true; recStep(at < 0 ? 0 : at); if (at < 0) show(0); return; }   // the first key press starts the recording run
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || "")) return;
   let used = true;
   if (["ArrowRight", "PageDown", " "].includes(e.key)) macNext();
