@@ -202,19 +202,20 @@ function live(on) { $("live").classList.toggle("on", on); document.body.classLis
 // scroll the website so the part that matters fills the screen (the app card, Emma, the review)
 // the evaluation as one still picture: title, text and button down to "Feedback and details", no scrolling;
 // the website is scaled down just enough to fit the screen
-function fitResult() {
-  const fit = () => { try {
+function fitView(topSel, botSel, padTop = 36, padBottom = 28) {
+  const fit = (n = 30) => { try {
     const w = site(), d = w.document, z = d.documentElement;
-    const a = d.getElementById("heroTitle"), b = d.getElementById("moreDetails");
-    if (!a || !b || b.offsetParent === null) return setTimeout(fit, 120);
+    const a = d.querySelector(topSel), b = d.querySelector(botSel);
+    if (!a || !b || b.offsetParent === null) return n && setTimeout(() => fit(n - 1), 100);
     z.style.zoom = 1;
-    const top = a.getBoundingClientRect().top + w.scrollY - 36, bottom = b.getBoundingClientRect().bottom + w.scrollY + 28;
+    const top = a.getBoundingClientRect().top + w.scrollY - padTop, bottom = b.getBoundingClientRect().bottom + w.scrollY + padBottom;
     const k = Math.min(1, w.innerHeight / (bottom - top));
     z.style.zoom = k;
-    w.scrollTo({ top: d.getElementById("heroTitle").getBoundingClientRect().top + w.scrollY - 36 * k, behavior: "instant" });
+    w.scrollTo({ top: a.getBoundingClientRect().top + w.scrollY - padTop * k, behavior: "instant" });
   } catch (e) {} };
-  setTimeout(fit, 60);
+  setTimeout(fit, 40);
 }
+const fitResult = () => fitView("#heroTitle", "#moreDetails");
 // fade to navy, change behind it, fade back in (into and out of Emma's full screen)
 function veiled(fn) {
   $("veil").classList.add("on");
@@ -237,12 +238,12 @@ let evalWait = null;
 function playEvaluation(tries = 200) {
   clearTimeout(evalWait);
   if (run("!!SUB")) {
-    run("evaluate()"); scrollSite("#notepane", 1200, 50, true);
+    run("evaluate()"); fitView(".app", ".app", 0, 0);
     const here = at;   // the scan ends ("Evaluated"), then the evaluation opens by itself (only going forward: back stays here)
     if (FORWARD) evalWait = setTimeout(() => { if (at === here) show(at + 1); }, 4500);
     return;
   }
-  if (tries === 200) run("EVALUATING = true; go('evaluating'); EVALUATING = false; waitingPage()");   // show the waiting scanner meanwhile
+  if (tries === 200) { run("EVALUATING = true; go('evaluating'); EVALUATING = false; waitingPage()"); fitView(".app", ".app", 0, 0); }   // show the waiting scanner meanwhile
   if (tries) evalWait = setTimeout(() => playEvaluation(tries - 1), 300);
 }
 // Emma's page loads in its own frame: wait for it, then start the conversation (mic on) once
@@ -290,12 +291,12 @@ const BEATS = [
   { slide: "title" },
   { cold: true },                                                                                        // cold open: flat clip, then frozen
   { slide: "why" },
-  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 3200, 1400); } },     // the website: the hero first, then a slow glide down to the dashboard
-  { fresh: true, live: () => { run("focusMode(false); IPAD.skip = true; go('interview')"); run("scrollTo(0, 0)"); scrollSite(".stagewrap", 3000, 700, true); } },   // the interview: from the top, a slow glide down to Emma
-  { live: () => { veiled(() => run("focusMode(true)")); startEmma(); }, voice: true },   // Emma fills the window (no native full screen: no lag)                                         // full screen, mic on: talk until the next click
+  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 1100, 350); } },     // the website: the hero first, then a slow glide down to the dashboard
+  { fresh: true, live: () => { run("focusMode(false); IPAD.skip = true; go('interview')"); fitView(".app", ".app", 24, 24); }, fit: true },   // the interview: from the top, a slow glide down to Emma
+  { live: () => { veiled(() => run("document.documentElement.style.zoom = ''; focusMode(true)")); startEmma(); }, voice: true, fit: true },   // Emma fills the window (no native full screen: no lag)                                         // full screen, mic on: talk until the next click
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
   // not yet: the waiting page, and the website plays it the moment the iPad submits.
-  { live: () => veiled(() => { run("focusMode(false)"); playEvaluation(); }) },
+  { live: () => veiled(() => { run("focusMode(false)"); playEvaluation(); }), fit: true },
   // the evaluation: score, progress and the five bars (feedback stays closed)
   { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); fitResult(); }, fit: true },                             // score today and progress, title in view
   { slide: "bench", cameo: true },   // 5 s in, Emma's voice once: "Can we stick to my headache?"
