@@ -108,13 +108,11 @@ struct NotesView: View {
                     .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.glass)
-            // Presentation branch only: the pitch's slides on the Mac (web/present), from the headache case.
-            if (session.wrappedValue.problem == .headache || session.wrappedValue.problem == .migraine) && !Self.isSimulator {
-                Button { slide("back", session) } label: { Image(systemName: "chevron.left").font(.headline).frame(width: 50, height: 50) }
-                    .buttonStyle(.glass).accessibilityLabel(Text(tr("Vorherige Folie", "Previous slide")))
-                Button { slide("next", session) } label: {
-                    Label(tr("Folie", "Slide"), systemImage: "chevron.right").labelStyle(.titleAndIcon)
-                        .font(.headline).frame(minWidth: 110, minHeight: 50)
+            // The prepared case (Emma): all her notes at once, for showing the finished page
+            if session.wrappedValue.isDemo == true {
+                Button { fillPrepared(session) } label: {
+                    Label(tr("Alle ausfüllen", "Fill all"), systemImage: "text.badge.checkmark").labelStyle(.titleAndIcon)
+                        .font(.headline).frame(minWidth: 140, minHeight: 50)
                 }
                 .buttonStyle(.glass)
             }
@@ -124,31 +122,13 @@ struct NotesView: View {
         .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 1) }
     }
 
-    // the slide buttons only on the real iPad; the simulator makes the app screenshots for the slides
-    #if targetEnvironment(simulator)
-    private static let isSimulator = true
-    #else
-    private static let isSimulator = false
-    #endif
-
-    /// The prepared case: every handwritten answer and the diagnosis, written in (shown for a moment before sending).
+    /// The prepared case: every handwritten answer and the diagnosis, written in at once (the aura stays empty on purpose).
     private func fillPrepared(_ session: Binding<NoteSession>) {
         withAnimation(.easeInOut(duration: 1.1)) {
             for i in session.wrappedValue.questions.indices where i < Demo.answers.count && !Demo.answers[i].isEmpty && session.wrappedValue.questions[i].answer.isEmpty {
                 session.wrappedValue.questions[i].answer = Demo.answers[i]
             }
             if (session.wrappedValue.extra ?? "").isEmpty { session.wrappedValue.extra = Demo.extra }
-        }
-    }
-
-    /// The slide buttons. At the conversation the deck waits for the notes: there Next sends them (Submit) and the deck moves on.
-    private func slide(_ cmd: String, _ session: Binding<NoteSession>) {
-        guard let api = try? APIClient(store.serverURL) else { return }
-        Task {
-            let talk = (try? await api.presentation(cmd)) ?? false
-            guard cmd == "next", talk, session.wrappedValue.status == .draft else { return }
-            if session.wrappedValue.isDemo == true { fillPrepared(session); try? await Task.sleep(for: .seconds(0.8)) }   // never send an empty page
-            startSubmit(session.wrappedValue)
         }
     }
 

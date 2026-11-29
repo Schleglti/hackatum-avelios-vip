@@ -156,14 +156,6 @@ extension APIClient {
         return (text, r.audio_base64)
     }
 
-    /// Presentation remote: "next" / "back" moves the pitch slides on the Mac (stage_server /api/present).
-    /// Returns whether the deck is at the conversation (then Next means: send the notes).
-    @discardableResult func presentation(_ cmd: String) async throws -> Bool {
-        struct Reply: Decodable { var talk: Bool? }
-        let data = try await post("api/present", ["cmd": cmd])
-        return (try? JSONDecoder().decode(Reply.self, from: data))?.talk ?? false
-    }
-
     /// Live: starting the notes starts the conversation with the patient on the website.
     func startConversation(code: String) async throws {
         try await post("api/start", ["code": code])
