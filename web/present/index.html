@@ -219,8 +219,8 @@ const BEATS = [
   { slide: "title" },
   { cold: true },                                                                                        // cold open: flat clip, then frozen
   { slide: "why" },
-  { live: () => { run("go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 3200, 1400); } },     // the website: the hero first, then a slow glide down to the dashboard
-  { live: () => { run("IPAD.skip = true; go('interview')"); run("scrollTo(0, 0)"); scrollSite(".stagewrap", 3000, 700, true); } },   // the interview: from the top, a slow glide down to Emma
+  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 3200, 1400); } },     // the website: the hero first, then a slow glide down to the dashboard
+  { fresh: true, live: () => { run("focusMode(false); IPAD.skip = true; go('interview')"); run("scrollTo(0, 0)"); scrollSite(".stagewrap", 3000, 700, true); } },   // the interview: from the top, a slow glide down to Emma
   { live: () => { click("full"); startEmma(); }, voice: true },                                         // full screen, mic on: talk until the next click
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
   // not yet: the waiting page, and the website plays it the moment the iPad submits.
@@ -239,6 +239,7 @@ function show(i) {
   const prev = BEATS[at] || {};
   FORWARD = i > at; clearTimeout(evalWait);
   at = i; const b = BEATS[i];
+  if (!FORWARD && b.fresh) freshStart();   // back to the website steps: as if the run never happened
   // leaving a step where Emma speaks: she stops at once, mic off, nothing late can play (no overlap with the next step)
   if (prev.voice && !b.voice) voice(emma(), false);
   if (b.voice) voice(emma(), true);
@@ -253,7 +254,14 @@ const notesIn = () => !!run("!!SUB");
 // in the talk step, Next waits for the iPad's Submit (key N forces it); Submit itself moves on
 const next = (force) => { if (BEATS[at]?.voice && !notesIn() && force !== true) return; show(at + 1); };
 const back = () => show(at - 1);
-let usedSub = null;   // the submission that already moved the deck on
+let usedSub = null;
+// Going back to the case or the interview starts the run over: notes gone, Emma loaded fresh (not yet speaking),
+// full screen off; the steps then play their glide from the top again.
+function freshStart() {
+  usedSub = null; clearTimeout(evalWait);
+  fetch("/api/reset", { method: "POST" }).catch(() => {});
+  run("SUB = null; EVALUATING = false; REACHED = 0; focusMode(false); $('startover').hidden = false; $('micBtn').hidden = true; $('patientpane').innerHTML = ''; patientPane()");
+}   // the submission that already moved the deck on
 setInterval(() => {
   if (!BEATS[at]?.voice || !notesIn()) return;
   const stamp = run("SUB && SUB.received_at");
