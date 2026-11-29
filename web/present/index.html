@@ -55,6 +55,7 @@
   .stats b { display: block; font-size: clamp(30px, 3vw, 46px); font-weight: 700; letter-spacing: -.03em; color: var(--mint); line-height: 1.1; }
   .stats span { display: block; font-size: 18px; font-weight: 600; margin-top: 6px; }
   .stats small { display: block; color: var(--soft); font-size: 14px; margin-top: 4px; }
+  .stats small.kappa { margin-top: 10px; color: var(--mint); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4vw; margin-top: 10px; }
   .three b { display: block; font-size: clamp(80px, 9vw, 140px); font-weight: 700; color: var(--mint); line-height: 1; letter-spacing: -.05em; }
   .three span { display: block; font-size: clamp(24px, 2.2vw, 34px); font-weight: 600; margin-top: 18px; }
@@ -165,7 +166,7 @@
     <p class="kicker">How we test it</p>
     <h2>Blinded, against <em>our physician</em>.</h2>
     <div class="stats">
-      <div><div class="ring" style="--off:22.1"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>43/46</b></div><span>Judge agrees with physician</span><small>Emma's answers, physician-labelled</small></div>
+      <div><div class="ring" style="--off:22.1"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>43/46</b></div><span>Judge agrees with physician</span><small>Emma's answers, physician-labelled</small><small class="kappa">Cohen's κ 0.85 · 95% CI 0.70–0.97</small></div>
       <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>25/25</b></div><span>Turn-taking</span><small>pauses, "mhm", topic changes</small></div>
       <div><div class="ring" style="--off:0.0"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg><b>15/15</b></div><span>Live scorer = physician</span><small>field by field</small></div>
     </div>

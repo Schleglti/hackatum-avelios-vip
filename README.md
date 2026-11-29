@@ -55,7 +55,7 @@ Every number reruns from this repository.
 
 | Evaluation | Result | Where |
 |---|---|---|
-| **Judge vs physician:** does the patient judge see leaks, inventions, contradictions and jargon like a physician? 46 answers, physician-labelled | **43 of 46** (93%), kappa 0.85 | `bench/gold/` |
+| **Judge vs physician:** does the patient judge see leaks, inventions, contradictions and jargon like a physician? 46 answers, physician-labelled | **43 of 46** (93%), Cohen's κ 0.85 (95% CI 0.70 to 0.97) | `bench/gold/` |
 | **Latency:** end of the student's speech to Emma's voice, measured live | **median 0.62 s**, 90% within 1.72 s | `bench/latency/` |
 | **Turn-taking:** pauses, "mhm", self-corrections, topic changes | **25 of 25** (with `patches/matcher_turntaking.patch`), 9 of 10 on new scenarios | `bench/turntaking/` |
 | **Live scorer vs physician:** the rule-based scorer against the physician's hand evaluation | **15 of 15** fields | `src/vip/scoring.py` |

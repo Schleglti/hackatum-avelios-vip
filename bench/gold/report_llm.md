@@ -8,6 +8,8 @@ Model output: `llm_judge_v1.json` · rubric: `bench/gold/rubric_patient.md`
 | held-out (16) | 16 | 14 (88%) | 14 (88%) | 0.80 |
 | **all** | 46 | **43 (93%)** | 42 (91%) | 0.85 |
 
+Cohen's kappa (all) 0.85, 95% CI 0.70 to 0.97 (percentile bootstrap, 20,000 resamples of the 46 answers).
+
 ## Disagreements
 
 | Item | Answer | Physician | Model | Model evidence | Tolerance |

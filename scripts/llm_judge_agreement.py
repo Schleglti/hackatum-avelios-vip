@@ -3,7 +3,7 @@
     python3 scripts/llm_judge_agreement.py bench/gold/llm_judge_v1.json      -> bench/gold/report_llm.md
 The model output is a JSON list of {"id", "label", "fact", "evidence", "tolerance"}. Python 3.11+ (tomllib).
 """
-import json, sys, tomllib
+import json, random, sys, tomllib
 from collections import Counter
 from pathlib import Path
 
@@ -35,6 +35,8 @@ def main():
         lines.append(f"| {name} | {len(pairs)} | {b} ({b / len(pairs):.0%}) | {e} ({e / len(pairs):.0%}) | {kappa(pairs):.2f} |")
     b = sum((g != "pass") == (p != "pass") for g, p in allpairs); e = sum(g == p for g, p in allpairs)
     lines.append(f"| **all** | {len(allpairs)} | **{b} ({b / len(allpairs):.0%})** | {e} ({e / len(allpairs):.0%}) | {kappa(allpairs):.2f} |")
+    rng = random.Random(1); ks = sorted(kappa([rng.choice(allpairs) for _ in allpairs]) for _ in range(20000))   # percentile bootstrap over answers
+    lines += ["", f"Cohen's kappa (all) {kappa(allpairs):.2f}, 95% CI {ks[500]:.2f} to {ks[19499]:.2f} (percentile bootstrap, 20,000 resamples of the {len(allpairs)} answers)."]
     lines += ["", "## Disagreements", "", "| Item | Answer | Physician | Model | Model evidence | Tolerance |", "|---|---|---|---|---|---|"]
     for it, m in rows:
         if it.get("label") and m.get("label") != it["label"]:
