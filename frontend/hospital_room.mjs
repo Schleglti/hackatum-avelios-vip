@@ -131,5 +131,6 @@ export function orbitAroundPatient(head, done) {
   c.minPolarAngle = Math.PI / 2 - 0.35; c.maxPolarAngle = Math.PI / 2 + 0.15;
   c.minAzimuthAngle = -Infinity; c.maxAzimuthAngle = Infinity;
   c.minDistance = 1.0; c.maxDistance = 2.6;
+  c.saveState();   // controls.reset() brings back exactly this front view (the pitch resets it on every step)
   if (done) done();
 }
