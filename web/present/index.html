@@ -329,7 +329,16 @@ function macNext() {
   if (BEATS[at]?.voice && !notesIn()) { run("mockSubmit()"); return; }
   next();
 }
+// Safari lets a frame play sound only inside a real key press or click. Emma's frames never get one (the deck does),
+// so every press here also wakes their audio, while it still counts as the presenter's gesture.
+function wakeAudio() {
+  for (const w of [coldWin(), emma(), cameoWin()]) {
+    try { if (w && w.head && !w.__silenced && w.head.audioCtx.state !== "running") w.head.audioCtx.resume(); } catch (e) {}
+  }
+}
+document.addEventListener("pointerdown", wakeAudio, true);
 function keys(e) {
+  wakeAudio();
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || "")) return;
   let used = true;
   if (["ArrowRight", "PageDown", " "].includes(e.key)) macNext();
