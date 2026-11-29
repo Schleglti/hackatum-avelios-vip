@@ -282,7 +282,7 @@
    "once": true,
    "priority": false,
    "patient": "...Five a day. I know, I know.",
-   "example": "It definitely does and is quite important to mention. Regarding your habits, do you smoke? And if yes, how many cigarettes a day?"
+   "example": "It definitely does, and it's quite important to mention. Regarding your habits, do you smoke? And if yes, how many cigarettes a day?"
   },
   {
    "step": 8,
@@ -340,7 +340,7 @@
    "once": true,
    "priority": false,
    "patient": "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?",
-   "example": "Because you get these zigzag lights before the headache, what we call an aura, it seems you are having a migraine. The pill raises your risk of a stroke, and smoking adds to it."
+   "example": "Because you get these zigzag lights before the headache, what we call an aura, it seems you are having a migraine. The pill could raise your stroke risk, and smoking adds to it."
   },
   {
    "step": 9,
