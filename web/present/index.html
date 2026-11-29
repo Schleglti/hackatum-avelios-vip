@@ -77,6 +77,9 @@
   /* the live website */
   #live { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .6s ease; background: #fff; }
   #live.on { opacity: 1; pointer-events: auto; }
+  /* a short dark crossfade over the switch into and out of Emma's full screen: the jump happens behind it */
+  #veil { position: fixed; inset: 0; z-index: 50; background: var(--navy0); opacity: 0; pointer-events: none; transition: opacity .28s ease; }
+  #veil.on { opacity: 1; }
   #live iframe { width: 100%; height: 100%; border: 0; display: block; }
   /* what Emma heard, so everyone sees the voice being processed */
   #heard { position: absolute; left: 50%; bottom: 28px; transform: translate(-50%, 20px); max-width: min(900px, 86vw); padding: 12px 20px 12px 16px;
@@ -152,6 +155,7 @@
 
 <div id="cold"><video id="coldvid" src="img/cold_open.mp4" preload="auto" playsinline aria-label="Emma, cold open"></video></div>
 
+<div id="veil"></div>
 <div id="live"><iframe id="site" src="../site/index.html#case" allow="microphone; autoplay; fullscreen" title="The AMI website"></iframe>
   <div id="heard"><i></i><span id="heardTxt"></span></div>
 </div>
@@ -178,12 +182,17 @@ function cold(on) {
 
 function live(on) { $("live").classList.toggle("on", on); document.body.classList.toggle("lit", on); }
 // scroll the website so the part that matters fills the screen (the app card, Emma, the review)
-function scrollSite(sel, ms = 900, delay = 150, center = false) {
+// fade to navy, change behind it, fade back in (into and out of Emma's full screen)
+function veiled(fn) {
+  $("veil").classList.add("on");
+  setTimeout(() => { try { fn(); } catch (e) {} setTimeout(() => $("veil").classList.remove("on"), 380); }, 300);
+}
+function scrollSite(sel, ms = 900, delay = 150, center = false, offset = 0) {
   const go = (n) => { try {
     const w = site(), el = w.document.querySelector(sel);
     if (!el || el.offsetParent === null) { if (n) setTimeout(() => go(n - 1), 250); return; }
     const r = el.getBoundingClientRect(), from = w.scrollY, t0 = performance.now();
-    const to = from + r.top - (center ? Math.max(0, (w.innerHeight - r.height) / 2) : 0);   // center: the element in the middle of the screen
+    const to = from + r.top - offset - (center ? Math.max(0, (w.innerHeight - r.height) / 2) : 0);   // center: the element in the middle of the screen
     const step = (t) => { const u = Math.min(1, (t - t0) / ms), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // ease in-out
       w.scrollTo(0, from + (to - from) * e); if (u < 1) w.requestAnimationFrame(step); };
     w.requestAnimationFrame(step);
@@ -227,12 +236,12 @@ const BEATS = [
   { slide: "why" },
   { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 3200, 1400); } },     // the website: the hero first, then a slow glide down to the dashboard
   { fresh: true, live: () => { run("focusMode(false); IPAD.skip = true; go('interview')"); run("scrollTo(0, 0)"); scrollSite(".stagewrap", 3000, 700, true); } },   // the interview: from the top, a slow glide down to Emma
-  { live: () => { click("full"); startEmma(); }, voice: true },                                         // full screen, mic on: talk until the next click
+  { live: () => { veiled(() => run("focusMode(true)")); startEmma(); }, voice: true },   // Emma fills the window (no native full screen: no lag)                                         // full screen, mic on: talk until the next click
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
   // not yet: the waiting page, and the website plays it the moment the iPad submits.
-  { live: () => { run("focusMode(false)"); playEvaluation(); } },
+  { live: () => veiled(() => { run("focusMode(false)"); playEvaluation(); }) },
   // the evaluation: score, progress and the five bars (feedback stays closed)
-  { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite(".app", 1600); } },                             // score today and progress
+  { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite("#heroTitle", 1600, 150, false, 24); } },                             // score today and progress, title in view
   { live: () => { run("$('moreDetails').open = true"); scrollSite("#coach-h", 1600); } },                                              // the stats with their text: the feedback
   { slide: "bench", cameo: true },   // 10 s in, Emma's voice once: "Can we stick to my headache?"
   { slide: "end" },
