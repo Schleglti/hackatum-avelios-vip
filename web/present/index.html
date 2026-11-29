@@ -291,7 +291,7 @@ const BEATS = [
   { slide: "title" },
   { cold: true },                                                                                        // cold open: flat clip, then frozen
   { slide: "why" },
-  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 1100, 350); } },     // the website: the hero first, then a slow glide down to the dashboard
+  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 2000, 900); } },     // the website: the hero first, then a slow glide down to the dashboard
   { fresh: true, live: () => { run("focusMode(false); IPAD.skip = true; go('interview')"); fitView(".app", ".app", 24, 24); }, fit: true },   // the interview: from the top, a slow glide down to Emma
   { live: () => { veiled(() => run("document.documentElement.style.zoom = ''; focusMode(true)")); startEmma(); }, voice: true, fit: true },   // Emma fills the window (no native full screen: no lag)                                         // full screen, mic on: talk until the next click
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
