@@ -1,0 +1,233 @@
+<title>AMI Winning Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column; judges as a row of cards; ideas as ranked rows with effort chips; a copy block for Devpost. */
+:root {
+  --bg: #f6f7fb; --paper: #ffffff; --ink: #0b1430; --ink2: #5b6478; --hair: #e3e6ee;
+  --navy: #061650; --blue: #2a5bff; --mint: #0f9e78; --mintbg: #e3f6ef; --warn: #a8630a; --warnbg: #fbf1e1;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif; --body: "Inter", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #050c26; --paper: #0b1638; --ink: #eef1fa; --ink2: #a4adc6; --hair: #1d2a55;
+  --navy: #9fb2ff; --blue: #7f9cff; --mint: #37d6a6; --mintbg: #0d2f2a; --warn: #f0b35a; --warnbg: #2e2412; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #050c26; --paper: #0b1638; --ink: #eef1fa; --ink2: #a4adc6; --hair: #1d2a55;
+  --navy: #9fb2ff; --blue: #7f9cff; --mint: #37d6a6; --mintbg: #0d2f2a; --warn: #f0b35a; --warnbg: #2e2412; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); margin: 0; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 40px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 48px; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; }
+h2 { font-size: clamp(22px, 2.6vw, 30px); margin-bottom: 14px; }
+h3 { font-size: 18px; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mint); font-weight: 600; margin-bottom: 10px; }
+.lead { color: var(--ink2); font-size: 18px; margin-top: 14px; }
+.thesis { margin-top: 22px; padding: 18px 20px; border-left: 4px solid var(--mint); background: var(--paper); border-radius: 0 12px 12px 0; font-size: 19px; font-weight: 500; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.card { background: var(--paper); border: 1px solid var(--hair); border-radius: 14px; padding: 18px 18px 20px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card .who { font-size: 13px; color: var(--ink2); }
+.card ul { margin: 0; padding-left: 18px; color: var(--ink2); font-size: 14.5px; }
+.card .hook { font-size: 14.5px; background: var(--mintbg); color: var(--ink); border-radius: 8px; padding: 8px 10px; }
+.tablewrap { overflow-x: auto; background: var(--paper); border: 1px solid var(--hair); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 15px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.us { color: var(--mint); font-weight: 600; }
+.ideas { display: grid; gap: 12px; }
+.idea { background: var(--paper); border: 1px solid var(--hair); border-radius: 14px; padding: 18px 20px; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; }
+.rank { font-family: var(--display); font-size: 26px; font-weight: 700; color: var(--blue); line-height: 1.1; grid-row: span 3; }
+.idea h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chip { font-family: var(--body); font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--mintbg); color: var(--mint); letter-spacing: 0; }
+.chip.vision { background: var(--warnbg); color: var(--warn); }
+.idea .why { color: var(--ink2); font-size: 15px; }
+.idea dl { margin: 6px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
+.idea dt { color: var(--ink2); font-weight: 600; }
+.idea dd { margin: 0; }
+.copy { background: var(--paper); border: 1px solid var(--hair); border-radius: 14px; padding: 18px 20px; display: grid; gap: 12px; }
+.copy pre { margin: 0; white-space: pre-wrap; font: 15px/1.6 var(--body); color: var(--ink); max-height: 420px; overflow: auto; }
+.copy button { justify-self: start; font: 600 14px var(--body); color: #fff; background: var(--blue); border: 0; border-radius: 9px; padding: 9px 16px; cursor: pointer; }
+.copy button:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+.qa { display: grid; gap: 10px; }
+.qa div { background: var(--paper); border: 1px solid var(--hair); border-radius: 12px; padding: 12px 16px; }
+.qa b { display: block; margin-bottom: 2px; }
+.src { font-size: 13.5px; color: var(--ink2); columns: 2 320px; column-gap: 28px; padding-left: 18px; margin: 0; }
+.src li { break-inside: avoid; margin-bottom: 6px; }
+a { color: var(--blue); }
+.note { font-size: 14px; color: var(--ink2); }
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">AMI · hackaTUM 2026 · Avelios challenge</p>
+  <h1>How AMI stands out from 45 teams</h1>
+  <p class="lead">Research on the judges, the field and the evidence, turned into what to build before the 10:00 deadline and what to pitch as the vision.</p>
+  <p class="thesis">Every team will build a talking patient. AMI is the one that measures what the student did (with their eyes, their voice and their pen) and can prove every score and every word the patient said.</p>
+</header>
+
+<section>
+  <h2>Who decides, and what they care about</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Avelios</h3>
+      <p class="who">Challenge judges: Muhammed Göktepe, Marten Müller (no public profiles found)</p>
+      <ul>
+        <li>Builds an AI-native hospital information system around structured data: about 2,000 data points per patient and treatment.</li>
+        <li>Automated letters and smart input fields. Claimed 20% less admin time.</li>
+        <li>Customers: Sana, LMU Klinikum, MHH. €30M Series A (Sequoia), plus SAP and Fresenius.</li>
+      </ul>
+      <p class="hook">Hook: AMI trains the documentation habit their system depends on, and exports it as structured data.</p>
+    </div>
+    <div class="card">
+      <h3>Prof. Florian Matthes</h3>
+      <p class="who">Overall final · TUM sebis (business information systems)</p>
+      <ul>
+        <li>NLP in medical, legal and enterprise settings.</li>
+        <li>RAG pipelines evaluated with humans in the loop. SAP collaboration lab.</li>
+        <li>Privacy-enhancing technologies.</li>
+      </ul>
+      <p class="hook">Hook: facts released by our engine, not invented by the model; physician-labelled evaluation; on-device speech.</p>
+    </div>
+    <div class="card">
+      <h3>Prof. Alexander Pretschner</h3>
+      <p class="who">Overall final · TUM software &amp; systems engineering</p>
+      <ul>
+        <li>Testing and accountability; information security.</li>
+        <li>Founding director of bidt; scientific director of fortiss.</li>
+      </ul>
+      <p class="hook">Hook: a test suite against a physician gold set, and an audit trail for every fact and every score.</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px">Judging criteria for every round: innovation and ambition, UI/UX, overall quality (works end to end, no bugs in the demo), quality of the presentation.</p>
+</section>
+
+<section>
+  <h2>What most teams will show, and what we show</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Expected in the field</th><th>AMI</th></tr>
+    <tr><td>Chatbot or avatar patient that answers questions</td><td class="us">A patient who shows signs before she says them (light, temple, nausea, fear) and only releases facts when asked</td></tr>
+    <tr><td>LLM feedback text at the end</td><td class="us">Scores per criterion with evidence, from the student's handwritten notes on the iPad</td></tr>
+    <tr><td>"It feels realistic"</td><td class="us">Benchmarks against our physician: 43/46, 25/25, 15/15, reply delay 0.62 s median</td></tr>
+    <tr><td>A web page</td><td class="us">The real ward workflow: talk, write on the iPad, submit, get scored</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Ranked ideas</h2>
+  <p class="note" style="margin-bottom:14px">Ranked by how memorable they are for these judges and how well they fit what is already built. <b>Tonight</b> means it fits before the 10:00 deadline; <b>Vision</b> goes on Devpost and into the last pitch line.</p>
+  <div class="ideas">
+
+    <div class="idea"><span class="rank">1</span>
+      <h3>Emma grades you back <span class="chip">Tonight · ~1 h</span></h3>
+      <p class="why">After the score, the patient herself speaks: "You noticed the light, so I trusted you. But you never asked if my arm went numb, and I was too scared to say it." Students value patient-perspective feedback because no examiner can give it.</p>
+      <dl><dt>Judges</dt><dd>Everyone: emotional, memorable, unique in the field.</dd><dt>Build</dt><dd>A card in the evaluation, written from the existing evaluation data; her voice needs the ElevenLabs key, otherwise text.</dd></dl>
+    </div>
+
+    <div class="idea"><span class="rank">2</span>
+      <h3>"Every word has a source": the audit trail <span class="chip">Tonight · ~1–2 h</span></h3>
+      <p class="why">A panel listing every fact Emma revealed, with its case-file ID, the second it was said and which question triggered it, plus "0 invented". Each score links to the quote it is based on.</p>
+      <dl><dt>Judges</dt><dd>Pretschner (accountability, testing), Matthes (grounded generation, human review).</dd><dt>Build</dt><dd>The fact IDs are already logged as events (fact:D01 …); show them on the evaluation page.</dd></dl>
+    </div>
+
+    <div class="idea"><span class="rank">3</span>
+      <h3>Notes straight into the hospital system <span class="chip">Tonight · ~1 h</span></h3>
+      <p class="why">One button exports the anamnesis as a FHIR QuestionnaireResponse, the standard structured format hospital systems import. "What you write in training is what lands in Avelios."</p>
+      <dl><dt>Judges</dt><dd>Avelios directly: structured data is their product.</dd><dt>Build</dt><dd>The website already has the fields; map them to FHIR JSON and show it.</dd></dl>
+    </div>
+
+    <div class="idea"><span class="rank">4</span>
+      <h3>The anchoring trap <span class="chip">Tonight · ~30 min</span></h3>
+      <p class="why">Emma opens with her own wrong diagnosis ("It's my sinuses"). The review names whether the student anchored on it or asked what happened before. Premature closure and anchoring appear in about 3 of 4 simulated cases in a residents' study.</p>
+      <dl><dt>Judges</dt><dd>Medical credibility; turns an existing line into a measured skill.</dd><dt>Build</dt><dd>One line in the feedback, triggered by the step-3 question.</dd></dl>
+    </div>
+
+    <div class="idea"><span class="rank">5</span>
+      <h3>"Did you look?" measured with the webcam <span class="chip vision">Vision</span></h3>
+      <p class="why">Face landmarks in the browser measure eye contact with the patient and how many seconds after each sign the student reacted. In an RCT, eye gaze was the one behaviour that correlated with the empathy score. This is our pitch line ("nobody teaches them to look"), made measurable.</p>
+      <dl><dt>Judges</dt><dd>Innovation; no other team measures the student's nonverbal behaviour.</dd></dl>
+    </div>
+
+    <div class="idea"><span class="rank">6</span>
+      <h3>Thin-slice voice check <span class="chip vision">Vision</span></h3>
+      <p class="why">Rate the warmth and dominance of the student's tone in the first 10 seconds. In Ambady's study, surgeons rated as dominant from 10-second voice clips were more likely to have malpractice claims (odds ratio 2.7). This ties into the closing line we already use.</p>
+    </div>
+
+    <div class="idea"><span class="rank">7</span>
+      <h3>Harder patients, same story <span class="chip vision">Vision</span></h3>
+      <p class="why">Low health literacy (she only understands plain words, so the student has to use teach-back), a language barrier with an interpreter, an exhausted or angry Emma. Many schools have no interpreter training, and residents used teach-back in only 2.5% of visits before a one-hour training.</p>
+    </div>
+
+    <div class="idea"><span class="rank">8</span>
+      <h3>Beyond medical school <span class="chip vision">Vision</span></h3>
+      <p class="why">The same engine for residents' onboarding inside the hospital system, nurses' triage and breaking bad news. Hospital doctors in Germany spend about 1.5 to 3 hours a day documenting; AMI's document scoring can run on real notes as a completeness check before the letter goes out.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Devpost: "What's next"</h2>
+  <div class="copy">
+    <pre id="devpost">Every hackathon team can make a patient talk. We built one that is honest about what she knows and measures what the student does.
+
+What's next for AMI:
+- Emma grades you back: after the score, the patient tells you in her own words how the conversation felt, the feedback no examiner can give.
+- Every word has a source: an audit trail that ties each fact Emma reveals to the physician's case file and each score to the quote it is based on. Built for accountability from the start.
+- Straight into the hospital system: the notes leave AMI as a FHIR QuestionnaireResponse, so what students practise is the structured documentation an AI-native system like Avelios runs on.
+- Did you look? With the webcam, AMI will measure eye contact and how fast a student reacts to the signs a patient shows, the nonverbal skills medicine has never been able to train at scale.
+- Harder patients: low health literacy, language barriers with an interpreter, fear and anger; the same physician-written case, a different person.
+- Beyond the classroom: onboarding for new residents inside the hospital's own system, and the same scoring as a completeness check on real notes, where German hospital doctors already spend up to three hours a day.
+
+Measured, not claimed: a physician-labelled gold set (judge agrees 43 of 46), turn-taking 25 of 25, live scorer matches the physician 15 of 15, median reply delay 0.62 s.</pre>
+    <button id="copyBtn" type="button">Copy text</button>
+  </div>
+</section>
+
+<section>
+  <h2>One line per judge, for Q&amp;A</h2>
+  <div class="qa">
+    <div><b>Avelios: "Why does this matter for a hospital system?"</b>Your system runs on structured data. AMI trains doctors to produce it before they ever touch a real chart, and exports it in FHIR.</div>
+    <div><b>Prof. Matthes: "How do you stop the model from making things up?"</b>The model never decides what is true. Facts come from the physician's case file through our engine; the model only phrases them, and a physician-labelled set checks it.</div>
+    <div><b>Prof. Pretschner: "How do you know the scores are right?"</b>We test against a physician gold set, blinded, with the rubric fixed before each run, and every score points to the quote it is based on.</div>
+  </div>
+</section>
+
+<section>
+  <h2>Sources</h2>
+  <ul class="src">
+    <li><a href="https://www.munich-startup.de/en/news/avelios-medical-digitizing-the-hospital-of-the-future">Avelios: digitising the hospital of the future (Munich Startup)</a></li>
+    <li><a href="https://cordis.europa.eu/project/id/190154650/reporting">Avelios EU project: structured data, 20% less admin time (CORDIS)</a></li>
+    <li><a href="https://www.healthcareittoday.com/2025/03/21/modular-data-driven-connected-avelios-medical-secures-e30-million-from-sequoia-capital-for-its-next-generation-hospital-information-system/">Avelios €30M Series A (Healthcare IT Today)</a></li>
+    <li><a href="https://www.cs.cit.tum.de/sebis/team/prof-dr-florian-matthes/">Prof. Florian Matthes, sebis</a></li>
+    <li><a href="https://www.cs.cit.tum.de/en/sse/people/alexander-pretschner/">Prof. Alexander Pretschner, TUM</a></li>
+    <li><a href="https://caiml.dbai.tuwien.ac.at/dighum/speakers/alexander-pretschner">Pretschner: testing and accountability (TU Wien DIGHUM)</a></li>
+    <li><a href="https://medinform.jmir.org/2026/1/e79039/XML">LLM virtual patients for history taking: systematic review (JMIR Med Inform 2026)</a></li>
+    <li><a href="https://arxiv.org/abs/2409.18924v4">AIPatient (arXiv)</a></li>
+    <li><a href="https://arxiv.org/html/2503.05793v2">MedSimAI (arXiv)</a></li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/12158756/">AMIE, conversational diagnostic AI (Nature 2025)</a></li>
+    <li><a href="https://arxiv.org/html/2405.07960v5">AgentClinic: biases in simulated clinics (arXiv)</a></li>
+    <li><a href="https://www.uni-wuerzburg.de/en/news-and-events/einblick/single/news/ukw-kips/">KIPS, AI patient simulation at Würzburg</a></li>
+    <li><a href="https://arxiv.org/pdf/2007.00809">Automated empathy detection in oncology encounters (arXiv)</a></li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7786748">Eye gaze and perceived empathy, RCT</a></li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/12110787/">Surgeons' tone of voice and malpractice (Ambady 2002)</a></li>
+    <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5299766/">Cognitive errors in simulated critical care (premature closure, anchoring)</a></li>
+    <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11527660/">Patient feedback in medical education</a></li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6590951">Teach-back training in residents</a></li>
+    <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12827796/">Interpreter-use curriculum gap</a></li>
+    <li><a href="https://build.fhir.org/branches/master/questionnaireresponse.html">FHIR QuestionnaireResponse</a></li>
+    <li><a href="https://heise.de/-9828201">German hospital doctors: ~2.9 h/day documentation (heise)</a></li>
+    <li><a href="https://thieme-connect.de/products/all/doi/10.1055/s-0041-1739519">Physicians' EHR time at a German university hospital</a></li>
+  </ul>
+</section>
+
+</div>
+<script>
+document.getElementById("copyBtn").addEventListener("click", async (e) => {
+  const t = document.getElementById("devpost").textContent, b = e.currentTarget;
+  try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+  catch (err) { const r = document.createRange(); r.selectNodeContents(document.getElementById("devpost")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected: press ⌘C"; }
+  setTimeout(() => (b.textContent = "Copy text"), 2200);
+});
+</script>
