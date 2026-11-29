@@ -1194,18 +1194,21 @@
   {
    "id": "cameo_ok",
    "step": "-",
-   "text": "Okay.",
+   "text": "Hmm… okay.",
    "events": [],
    "voice": "default",
    "audio": "audio/emma/cameo_ok.mp3",
    "words": [
-    "Okay."
+    "Hmm…",
+    "okay."
    ],
    "wtimes": [
-    100
+    60,
+    1180
    ],
    "wdurations": [
-    400
+    700,
+    620
    ]
   }
  ]
