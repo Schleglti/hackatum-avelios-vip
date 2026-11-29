@@ -284,6 +284,12 @@ const unlockCameo = () => { cameoAudio.muted = true; cameoAudio.play().then(() =
 document.addEventListener("keydown", unlockCameo, { once: true }); document.addEventListener("pointerdown", unlockCameo, { once: true });
 // Emma's own window inside the website (interview), and her voice control
 const emma = () => { try { return site().document.querySelector("#patientpane iframe")?.contentWindow; } catch (e) { return null; } };
+// In the pitch nobody steers Emma's camera: clicks and swipes on the screen must not turn her around. Locked, and
+// put back to her front view whenever the interview or the talk opens.
+function lockCamera(w, reset) {
+  try { const c = w && w.head && w.head.controls; if (!c) return; c.enabled = false; if (reset && c.reset) c.reset(); } catch (e) {}
+}
+setInterval(() => { lockCamera(emma(), false); lockCamera(cameoWin(), false); }, 500);
 function voice(w, on) { try { on ? w?.unsilence?.() : w?.silence?.(); } catch (e) {} }
 function show(i) {
   i = Math.max(0, Math.min(BEATS.length - 1, i)); if (i === at) return;
@@ -291,6 +297,7 @@ function show(i) {
   FORWARD = i > at; clearTimeout(evalWait);
   at = i; const b = BEATS[i];
   if (!FORWARD && b.fresh) freshStart();   // back to the website steps: as if the run never happened
+  if (b.live) lockCamera(emma(), true);
   clearTimeout(cameoTimer); cameoEnd(false);
   if (b.cameo) cameoTimer = setTimeout(cameoStart, 10000);
   // leaving a step where Emma speaks: she stops at once, mic off, nothing late can play (no overlap with the next step)
