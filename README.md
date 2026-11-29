@@ -68,14 +68,15 @@ Every number reruns from this repository.
 
 ## Run it
 
-Needs macOS with Python 3.11+. The live patient is `frontend/`. The pitch deck (a mock-up presentation around the product) stays on branch
-`feature/app-presentation`. Each command starts the server on port 8000, stopping whatever ran there, and opens the right
+Needs macOS with Python 3.11+. The live patient is `frontend/`. Each command starts the server on port 8000, stopping whatever ran there, and opens the right
 window. Ctrl+C stops it.
 
 | | Command | What it is |
 |---|---|---|
 | **Test** | `./run/test.sh` | The scripted demo: Emma's lines on the arrow keys, prepared evaluation. No iPad needed. |
 | **Product** | `./run/product.sh` | The real thing: talk to Emma, take notes in AMI on the iPad, Submit, get scored from those notes. |
+| **Pitch** | `./run/pitch.sh` | The presentation around the live product, full screen in the AMI Pitch app (Space, a clicker or the iPad's slide buttons). Microphone and sound are pre-allowed; the evaluation and the iPad pairing are prepared, so it runs the same every time. |
+| **Record** | `./run/record.sh` | The whole pitch plays by itself for a screen recording: press Space once, nobody speaks. Emma's conversation runs with the doctor's questions as captions. About 4 minutes. |
 
 **The iPad app:** open `ipad/Anamnese.xcodeproj` in Xcode, pick your iPad and Run. In the app, Settings → server address
 = the address the server prints (for example `http://192.168.1.23:8000`). Details in [`ipad/README.md`](ipad/README.md).
@@ -136,6 +137,7 @@ flowchart LR
 |---|---|
 | [`cases/`](cases/) | The case files, the source of truth: `migraine.toml` (Emma), `miller.toml` (Mr. Miller), physician review sheets |
 | [`web/site/`](web/site/) | The website: practice flow, live patient, scanner and evaluation |
+| [`web/present/`](web/present/) | The pitch deck around the live product, recording mode (`?rec=1`), run sheet |
 | [`web/hud/`](web/hud/) | Earlier stage screens and the data files the website reads (`web/hud/data/`) |
 | [`ipad/`](ipad/) | AMI, the anamnesis app for the iPad (SwiftUI) |
 | `frontend/` | Emma, the live patient: avatar, voice, lip sync, speech matching (Unreal MetaHuman stream optional, `?ue=1`) |
@@ -147,6 +149,7 @@ flowchart LR
 | [`pitch/`](pitch/) | Pitch script and the Devpost text |
 | [`docs/`](docs/) | How things work: live demo, evaluation, data format, references ([index](docs/README.md)) |
 | [`run/`](run/) | The four launchers above |
+| [`tools/pitch-app/`](tools/pitch-app/) | The AMI Pitch app: the deck full screen with microphone and sound allowed |
 | [`tests/`](tests/), [`patches/`](patches/) | Tests; the turn-taking patch for the matcher |
 
 ---
