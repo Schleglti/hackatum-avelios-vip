@@ -14,3 +14,6 @@ web/hud/data/session_code.json
 web/hud/data/score_live.json
 web/hud/data/conversation_start.json
 web/hud/data/present.json
+
+# built locally by tools/pitch-app/build.sh
+tools/pitch-app/AMI Pitch.app/
