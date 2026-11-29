@@ -106,7 +106,7 @@
     import { HAND_ANIMS, releaseHeldSign, stopHandAnim } from "./patient_anims.mjs";
     import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView, waitForPose }
       from "./patient_anims.mjs";
-
+    import { UnrealAvatar } from "./unreal_avatar.mjs";
     // [key, animation, label, group]
     const ANIMS = [
       ['1', 'confused',      'Confusion',              'face'],
@@ -150,6 +150,28 @@
       cameraRotateEnable: true
     });
     window.head = head; // for debugging from the console
+
+// ?ue=1: from "come alive" / Start demo on, Emma is the Unreal MetaHuman (Pixel Streaming + Remote Control,
+    // frontend/unreal_avatar.mjs). The cold open stays TalkingHead. ?ue_stream=<player url> ?ue_rc=<url> ?ue_lat=<ms>
+    const UE = P.get('ue') === '1' ? new UnrealAvatar({ stream: P.get('ue_stream') || undefined,
+      rc: P.get('ue_rc') || undefined, latency: +(P.get('ue_lat') ?? 200),
+      after: document.getElementById('avatar') }) : null;
+    let ueLive = !!UE;                       // ?ue=1: this page is the Unreal patient from the start
+    if (UE) { document.getElementById('avatar').style.visibility = 'hidden'; UE.show(); UE.setup(); }    const onUE = () => !!UE && ueLive;
+    const speaking = () => head.isSpeaking || (onUE() && UE.isSpeaking);
+    const react = audio => {
+      if (!onUE()) return reactToLine(head, audio);
+      const b = behaviorFor(audio);
+      if (b.react) UE.reaction(b.react, b.delay || 0);
+      return b.react || null;
+    };
+    const think = on => onUE() ? (on ? UE.reaction('thinking') : UE.stopReaction('thinking'))
+                               : (on ? playReaction(head, 'thinking') : stopReaction(head, 'thinking'));
+    window.ue = UE;
+
+
+
+
 
     await head.showAvatar({ url: AVATAR, body: BODY, avatarMood: 'neutral', lipsyncLang: 'en' },
       ev => { if (ev.lengthComputable) status.textContent = 'Loading ' + Math.round(ev.loaded / ev.total * 100) + '%'; });
@@ -326,7 +348,8 @@
       clearTimeout(heldCue.timer);
       heldCue = null;
       // Visual fallback only. Recognition and scoring belong to dialog events.
-      releaseHeldSign(head, name, (name === 'shieldLight' ? 850 : 980) / opts().speed);
+        if (onUE()) UE.release(name);
+        else releaseHeldSign(head, name, (name === 'shieldLight' ? 850 : 980) / opts().speed);
     }
     function scheduleRelease(cue, remainingAudio = 0) {
       clearTimeout(cue.timer);
@@ -336,8 +359,8 @@
     }
     function holdHand(name) {
       if (heldCue) lowerHand(heldCue.name);
-      playPatientAnim(head, name, opts());
-      heldCue = { name, version: lineVersion };
+        if (onUE()) UE.gesture(name); else playPatientAnim(head, name, opts());
+        heldCue = { name, version: lineVersion };
       scheduleRelease(heldCue);
     }
     const fireEvent = ev => {
@@ -349,11 +372,10 @@
         clearTimeout(afterTimer);
         lowerHand('nauseaHeld');
       }
-      if (EVENT_ANIMS[ev]) playPatientAnim(head, EVENT_ANIMS[ev], opts());
-    };
+        if (EVENT_ANIMS[ev]) { if (onUE()) UE.anim(EVENT_ANIMS[ev]); else playPatientAnim(head, EVENT_ANIMS[ev], opts()); }    };
     // --- Conversation timer and reply latency (demo_metrics.mjs; definition in docs/benchmark.md) -------------
     const metrics = new SessionMetrics();
-    const vad = new VoiceActivity({ isMuted: () => head.isSpeaking || performance.now() < muteUntil });
+    const vad = new VoiceActivity({ isMuted: () => speaking() || performance.now() < muteUntil });
     window.__vad = vad;   // for tests / the console
     const tone = x => x == null ? '' : x <= TARGET_S ? 'ok' : x <= BENCH.p90 ? 'warn' : 'bad';
     const sec = x => x == null ? '–' : x.toFixed(1) + ' s';
@@ -398,14 +420,14 @@
       head.stopSpeaking();
       subs.textContent = '';
       log('patient', `${line.id}: "${line.text}"` + (gap ? ` (after ${gap} ms)` : ''));
-      lastPatient = line.text;
+        lastPatient = line.text;
+        const viaUE = onUE() && UE.hasLine(line.id);   // Unreal plays this line; its voice comes with the stream
       // Signs tied to a word of the line ("Here.", "Then this.") start exactly on that word.
       for (const ev of wordEvents.splice(0)) {
         const i = line.words.findIndex(w => w.toLowerCase().replace(/[^a-z]/g, '') === WORD_EVENTS[ev]);
         const at = i >= 0 ? line.wtimes[i] : 0;
-        setTimeout(() => { if (version === lineVersion) fireEvent(ev); }, at);
-      }
-      const dur = audio.duration * 1000;
+          setTimeout(() => { if (version === lineVersion) fireEvent(ev); }, at + (viaUE ? UE.latency : 0));      }
+        const dur = audio.duration * 1000 + (viaUE ? UE.latency : 0);
       if (heldCue?.name === 'shieldLight' && heldCue.version === version) scheduleRelease(heldCue, dur);
       // Warm start: the recogniser needs a moment to connect after a restart, so a student who starts right after
       // Emma lost the first words ("Do you take any..." heard as "any..."). Start it 0.4 s BEFORE her line ends;
@@ -419,8 +441,15 @@
         log('latency', `${sec(turn.latency_s)} (system ${sec(turn.system_s)}${turn.acted_s ? `, acted pause ${sec(turn.acted_s)}` : ''}; end of speech: ${turn.end_of_speech})`);
         renderMetrics(); publishSession();
       }
-      head.speakAudio({ audio, words: line.words, wtimes: line.wtimes, wdurations: line.wdurations },
-        { lipsyncLang: 'en' }, w => { subs.textContent += sayAsShown(w); });
+        if (viaUE) {
+            UE.line(line.id, dur);
+            line.words.forEach((w, i) => setTimeout(() => {
+                if (version === lineVersion) subs.textContent += (i ? ' ' : '') + sayAsShown(w);
+            }, (line.wtimes[i] || 0) + UE.latency));
+        } else {
+            head.speakAudio({ audio, words: line.words, wtimes: line.wtimes, wdurations: line.wdurations },
+                { lipsyncLang: 'en' }, w => { subs.textContent += sayAsShown(w); });
+        }
       clearTimeout(playLine.clear);
       playLine.clear = setTimeout(() => { subs.textContent = ''; },
         (line.wtimes.at(-1) || 0) + (line.wdurations.at(-1) || 0) + 1500);
@@ -462,8 +491,8 @@
         const m = dialog.match(text);
         if (!m || (early && early.index === m.index) || lineProgress(text, m.line) < REACT_AT) return;
         early = { index: m.index, line: m.line, events: new Set() };
-        const r = reactToLine(head, m.line.audio);
-        log('early', `step ${m.line.step} at ~${Math.round(Math.min(1, lineProgress(text, m.line)) * 100)}% ("${m.trigger}")` + (r ? ` -> ${r}` : ''));
+          const r = react(m.line.audio);
+          log('early', `step ${m.line.step} at ~${Math.round(Math.min(1, lineProgress(text, m.line)) * 100)}% ("${m.trigger}")` + (r ? ` -> ${r}` : ''));
         for (const ev of m.line.events) if (VISUAL.test(ev) && !WORD_EVENTS[ev]) { early.events.add(ev); fireEvent(ev); }
       };
       const dialog = new DemoDialog(demo, {
@@ -482,8 +511,8 @@
           studentEnd = null;
           if (id) convo.push({ student: said || '', patient: byId(id).text });   // context for the AI replies
           if (early?.line !== line) {                       // not already reacting since mid-sentence
-            const r = reactToLine(head, line.audio);
-            if (r) log('react', r);
+              const r = react(line.audio);
+              if (r) log('react', r);
           }
           // No acted pause before her voice: the system already takes ~0.4 s, the hesitation shows in her face (it
           // starts mid sentence) and in the recordings ("...The pill"). ?pauses=1 brings the pauses back.
@@ -596,8 +625,7 @@
         const t0 = performance.now();
         const end = studentEnd; studentEnd = null;
         if (end) metrics.studentDone({ endAt: end.endAt, source: end.source, label: said.toLowerCase().slice(0, 40), kind: 'off_script' });
-        playReaction(head, 'thinking');         // A03: eyes up and away while she works out what to say
-        const pre = takePrefetch(said);
+          think(true);                            // A03: eyes up and away while she works out what to say        const pre = takePrefetch(said);
         const pending = pre ? pre.promise : requestReply(said);
         let answer = null;
         pending.then(j => { answer = j; });
@@ -608,8 +636,8 @@
           const fear = dialog.emotions.has('EM1');
           const f = byId(fear ? 'filler_uh' : ['filler_hm', 'filler_well'][fillerIdx++ % 2]);
           if (f) {
-            stopReaction(head, 'thinking');
-            playReaction(head, 'thinking');      // keep looking up while she says it
+              think(false);
+              think(true);                         // keep looking up while she says it
             await playLine(f, { events: false });
             fillerEnds = performance.now() + (f.wtimes.at(-1) + f.wdurations.at(-1)) + 60;
           }
@@ -629,8 +657,8 @@
         // Canned line: a real sentence she did not take in -> steer back; only a short unclear bit -> "what was that?"
         line = line || byId(nWords(said) >= 4 ? ['offscript_this', 'offscript_back'][cannedIdx++ % 2] : 'offscript_what');
         if (fillerEnds) await sleep(Math.max(0, fillerEnds - performance.now()));
-        stopReaction(head, 'thinking');
-        log('off-script', `answer starts ${Math.round(performance.now() - (end?.endAt ?? t0))} ms after the end of speech` + (fillerEnds ? ' (after a thinking sound)' : ''));
+          think(false);
+          log('off-script', `answer starts ${Math.round(performance.now() - (end?.endAt ?? t0))} ms after the end of speech` + (fillerEnds ? ' (after a thinking sound)' : ''));
         convo.push({ student: said, patient: line.text });
         await playLine(line, { events: false });
         offBusy = false;
@@ -710,8 +738,14 @@
         }
       }
       function goFlat() {
-        if (flatState) return;
-        stopHandAnim(head); if (heldCue) lowerHand(heldCue.name);
+          if (flatState) return;
+          if (onUE()) {                            // cold open again: back from Unreal to the TalkingHead patient
+              if (heldCue) lowerHand(heldCue.name);
+              ueLive = false; UE.reset(); UE.hide();
+              document.getElementById('avatar').style.opacity = 1;
+              log('unreal', 'back to TalkingHead (cold open)');
+          }
+          stopHandAnim(head); if (heldCue) lowerHand(heldCue.name);
         flatState = { mood: head.moodName, randomized: head.mtRandomized, vol: head.volumeHeadVelocity,
                       opt: ['avatarIdleEyeContact', 'avatarSpeakingEyeContact', 'avatarIdleHeadMove', 'avatarSpeakingHeadMove'].map(k => [k, head.opt[k]]) };
         const moodAnims = new Set(head.mood.anims.map(a => a.name));
@@ -750,8 +784,15 @@
         await sleep(line.wtimes.at(-1) + line.wdurations.at(-1) + 1000);   // hold the last frame a moment...
         if (run === coldRun && flatState) { head.stop(); frozen = window.__frozen = true; log('cold open', 'frozen'); }   // ...then freeze
       }
-      function comeAlive() {
-        coldRun++;
+        function goLiveUE() {                      // ?ue=1: the living patient is the Unreal MetaHuman
+            if (!UE || ueLive) return;
+            ueLive = true;
+            UE.show(); UE.setup();
+            document.getElementById('avatar').style.opacity = 0;
+            log('unreal', 'Emma is now the Unreal MetaHuman');
+        }
+        window.goLiveUE = goLiveUE;
+        function comeAlive() {        coldRun++;
         if (frozen) { head.start(); frozen = window.__frozen = false; }
         if (!flatState) return;
         head.opt.update = flatState.update;                          // her own posture again
@@ -766,6 +807,7 @@
         head.animQueue.push(head.animFactory({ name: 'react_awake', dt: [160, 180, 700],
           vs: { eyeBlinkLeft: [1, 0, 0], eyeBlinkRight: [1, 0, 0], chestInhale: [0.5, 0.6, 0], headRotateX: [-0.03, -0.02, 0] } }, false, 1, 1));
         log('cold open', 'alive');
+            goLiveUE();
       }
       window.coldOpen = coldOpen; window.comeAlive = comeAlive; window.goFlat = goFlat;
       document.getElementById('coldOpen').addEventListener('click', () => coldOpen());
@@ -786,13 +828,14 @@
       if (P.get('cold') === '1') goFlat();
 
       document.getElementById('startDemo').addEventListener('click', () => {
-        if (flatState || frozen) comeAlive();   // the demo always starts with the living patient
-        logEl.innerHTML = ''; heard.textContent = '';
+          if (flatState || frozen) comeAlive();   // the demo always starts with the living patient
+          goLiveUE();
+          logEl.innerHTML = ''; heard.textContent = '';
         log('demo', 'start');
         wordEvents = []; early = null;
-        if (heldCue) lowerHand(heldCue.name);
-        stopHandAnim(head);
-        metrics.start('opening'); studentEnd = null; renderMetrics(); publishSession();
+          if (heldCue) lowerHand(heldCue.name);
+          if (onUE()) UE.reset(); else stopHandAnim(head);
+          metrics.start('opening'); studentEnd = null; renderMetrics(); publishSession();
         dialog.start();
       });
       const say = document.getElementById('say');
@@ -812,8 +855,7 @@
                   'how many cigarettes a day', 'aura', 'stroke', 'smoking adds to it', 'safer contraception', 'together',
                   'migraine', 'zigzag lights', 'headache', 'frightening', 'flickering', 'ibuprofen'].map(t => [t, +(P.get('boost') ?? 0)])
                   .filter(([, b]) => b > 0),
-        isMuted: () => head.isSpeaking || performance.now() < muteUntil,
-        // The mic level still hears the student (within 0.45 s): do not end the turn yet, even if the recogniser has
+          isMuted: () => speaking() || performance.now() < muteUntil,        // The mic level still hears the student (within 0.45 s): do not end the turn yet, even if the recogniser has
         // delivered no new words (it stalls now and then). At most 2.5 s extra (?hold=ms), in case of a noisy room.
         isVoiceActive: () => vad.on && performance.now() - vad.lastVoiceAt < 450,
         maxHoldMs: +(P.get('hold') || 2500),
