@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "1 · Test (scripted demo)", "runtimeExecutable": "sh", "runtimeArgs": ["run/test.sh"], "port": 8000 },
+    { "name": "2 · Product (live)", "runtimeExecutable": "sh", "runtimeArgs": ["run/product.sh"], "port": 8000 },
+    { "name": "3 · Pitch", "runtimeExecutable": "sh", "runtimeArgs": ["run/pitch.sh"], "port": 8000 }
+  ]
+}

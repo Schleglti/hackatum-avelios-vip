@@ -8,4 +8,12 @@ results/
 logs/
 web/hud/data/anamnesis_submitted.json
 web/hud/data/app_submitted.png
+web/hud/data/ipad.json
+web/hud/data/server.json
+web/hud/data/session_code.json
 web/hud/data/score_live.json
+web/hud/data/conversation_start.json
+web/hud/data/present.json
+
+# built locally by tools/pitch-app/build.sh
+tools/pitch-app/AMI Pitch.app/

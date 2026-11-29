@@ -1,72 +1,169 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VIP · Virtual Interview Patient</title>
+<title>AMI · Virtual Interview Patient</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<!-- The website: the live patient, then the evaluation of the student (from the iPad notes) and of the patient model.
-     Same data contract and look as web/hud/stage.html (see web/hud/HANDOFF.md), as a normal page instead of a pitch screen.
-     Serve with: python3 scripts/stage_server.py  ->  http://localhost:8000/web/site/   (?app=<avatar app url> overrides the patient) -->
-<header>
-  <a class="brand" href="#patient"><span class="dot"></span>VIP <small>Virtual Interview Patient</small></a>
-  <nav role="tablist">
-    <button role="tab" data-tab="patient">Patient</button>
-    <button role="tab" data-tab="you">Your history</button>
-    <button role="tab" data-tab="model">The patient model</button>
-  </nav>
-  <span class="status" id="status" aria-live="polite"></span>
-</header>
-
-<main>
-  <section id="tab-patient" class="tab">
-    <div class="leftcol">
-      <div class="label">The patient · Emma Clarke, 28 · persona: irritable lawyer</div>
-      <div class="device tall" id="patientpane"></div>
-    </div>
-    <div class="rightcol">
-      <h1>Talk to a patient who <em>talks back</em>.</h1>
-      <p class="lead">Interview Emma out loud. She only tells you what you ask for, in her own words. Take your notes on the iPad and tap <b>Send</b>: your history is scored here.</p>
-      <div class="feature"><span class="num">1</span><div><b>A medical background story</b><span>Written by a physician; facts only when asked</span></div></div>
-      <div class="feature"><span class="num">2</span><div><b>A distinct personality</b><span>In her words, her voice and her face</span></div></div>
-      <div class="feature"><span class="num">3</span><div><b>A conversation that flows</b><span>Live speech, lay language, at conversation speed</span></div></div>
-      <div class="feature"><span class="num">4</span><div><b>Feedback</b><span>For you, and for the patient model</span></div></div>
-    </div>
-  </section>
-
-  <section id="tab-you" class="tab waiting">
-    <div class="leftcol">
-      <div class="label">Anamnesis app (iPad) · your handwritten notes <span class="scanstate" id="scanstate"></span></div>
-      <div class="device" id="notepane"></div>
-    </div>
-    <div class="rightcol" id="right">
-      <div class="label" id="evalnote"></div><h2>Your history taking, <em>scored</em>.</h2>
-      <div class="card scorebox">
-        <div class="scoreleft"><div class="label">Score today</div><div class="big"><span id="total">-</span><small>/100</small></div>
-          <div class="chips"><span class="chip up" id="delta"></span><span class="chip bad" id="critn"></span></div></div>
-        <div class="scoreright"><div class="label">Learning curve · sessions</div><svg id="curve" viewBox="0 0 600 150" width="100%" role="img" aria-label="Score per session"></svg><div class="curvenote" id="curvenote"></div></div>
+<!-- The website: a navy header and hero, then the page turns white and the app card carries the flow
+     (1 case, 2 interview with Emma, 3 evaluating after Submit on the iPad, 4 your evaluation; history and the patient model as extras).
+     Data contract as web/hud/stage.html (web/hud/HANDOFF.md). Serve: python3 scripts/stage_server.py -> /web/site/ -->
+<div class="navy">
+  <div class="frame">
+    <header class="top">
+      <a class="brand" href="#case" data-go="case"><img class="brandcap" src="ami-cap.png" alt="">AMI</a>
+      <nav class="menu" aria-label="Main">
+        <a href="#case" data-go="case" data-tab="practice"><span data-t="Practice">Practice</span> <span class="plus">+</span></a>
+        <a href="#evaluations" data-go="evaluations" data-tab="evaluations"><span data-t="Evaluations">Evaluations</span> <span class="plus">+</span></a>
+        <a href="#dashboard" data-go="dashboard" data-tab="dashboard" data-t="Dashboard">Dashboard</a>
+      </nav>
+      <button class="lang" id="lang" aria-label="Language"><span id="langNow">EN</span> <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+      <button class="btn" data-go="interview" data-t="Start interview">Start interview</button>
+    </header>
+    <section class="hero">
+      <h1 id="heroTitle"></h1>
+      <div class="herofoot">
+        <p class="lead" id="heroLead"></p>
+        <button class="btn cta" id="heroCta"></button>
       </div>
-      <div class="card rows" id="rows-student"></div>
-      <div class="legend"><span class="lg"></span>last session</div>
-    </div>
-  </section>
+    </section>
+  </div>
+</div>
 
-  <section id="tab-model" class="tab">
-    <div class="leftcol">
-      <div class="label">The patient · Emma Clarke, 28 · persona: irritable lawyer</div>
-      <div class="device tall" id="avatarpane"><img src="../hud/data/avatar.png" alt="Emma Clarke" onerror="this.outerHTML='<div class=ph>Avatar image<br><small>web/hud/data/avatar.png</small></div>'"></div>
-    </div>
-    <div class="rightcol">
-      <div class="label" id="evalnotep"></div><h2>The patient is <em>scored</em> too.</h2>
-      <div class="card scorebox">
-        <div class="scoreleft"><div class="label">Checks passed</div><div class="big"><span id="ptotal">-</span><small id="pof"></small></div>
-          <div class="chips"><span class="chip pend" id="ppend"></span></div></div>
-        <div class="scoreright"><div class="label">The model</div><div class="checks" id="pchecks"></div><div class="curvenote" id="pnote"></div></div>
+<div class="below">
+  <div class="shell">
+    <div class="app">
+      <div class="appbar">
+        <img class="mark cap" src="ami-cap.png" alt="AMI">
+        <span class="sep"></span>
+        <span class="sessionbar"><b id="pName">Clarke, Emma</b><span class="sep"></span><span id="pSex">F</span><span class="sep"></span><span id="pAge">28</span><span class="sep"></span>
+        <span class="chip2" id="pComplaint">Headache</span><span class="chip2" id="pPersona">Irritable lawyer</span></span>
+        <span class="scopebar" hidden><button class="pchip" id="pPatient" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.9-3.2 3.2-5 6-5s5.1 1.8 6 5M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.5.7 2.5 2.4 3 4.7"/></svg><span>All patients</span></button></span>
+        <span class="grow"></span><span class="status" id="status" aria-live="polite"></span>
       </div>
-      <div class="card rows" id="rows-patient"></div>
+      <div class="appbody">
+        <!-- one sidebar per top-bar tab: only what belongs to that tab -->
+        <nav class="side" aria-label="Practice" data-for="practice">
+          <div class="sidehead"><p class="cap live" title="Session in progress"><i aria-hidden="true"></i><span data-t="Practice">Practice</span></p>
+            <button class="collapse" id="collapse" aria-label="Collapse the steps" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15"/></svg></button></div>
+          <a href="#case" data-go="case"><i>1</i><span data-t="Case">Case</span></a>
+          <a href="#interview" data-go="interview"><i>2</i><span data-t="Interview">Interview</span></a>
+          <a href="#evaluating" data-go="evaluating"><i>3</i><span data-t="Evaluating">Evaluating</span></a>
+          <a href="#result" data-go="result"><i>4</i><span data-t="Your evaluation">Your evaluation</span></a>
+          <a href="#result" class="sub resultonly" data-pane="overview" data-jump="parts" data-t="Part by part" data-t="Part by part">Part by part</a>
+          <a href="#result" class="sub resultonly" data-pane="overview" data-jump="notes" data-t="Your notes page" data-t="Your notes page">Your notes page</a>
+        </nav>
+
+        <div class="content">
+          <!-- 1 · case -->
+          <section class="step" id="step-case">
+            <div class="ipad" id="ipad"></div>
+            <p class="cap head"><span data-t="What do you want to practice?">What do you want to practice?</span></p>
+            <div class="dxfield" id="dxfield">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>
+              <input id="cSearch" type="text" placeholder="Search a diagnosis …" aria-label="Diagnosis to practice" autocomplete="off">
+            </div>
+            <div class="dxlist" id="dxlist"></div>
+            <p class="cap head"><span data-t="Patient">Patient</span> <span class="sample" id="cCount"></span></p>
+            <div class="cases" id="cases"></div>
+            <p class="note left soonnote" id="pairNote"></p>
+            <div class="actions">
+              <button class="btn dark" data-go="interview">Start interview <span aria-hidden="true">›</span></button>
+              <button class="btn line" id="random" title="A random patient for this diagnosis" data-t="Random patient">Random patient</button>
+            </div>
+          </section>
+
+          <!-- 2 · interview: Emma -->
+          <section class="step" id="step-interview">
+            <button class="btn small exitfull" id="exitFull"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="Exit full screen">Exit full screen</span></button>
+            <div class="stagewrap">
+              <div class="stage" id="patientpane"></div>
+              <div class="startover" id="startover">
+                <button class="btn big" id="startConvo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span data-t="Start conversation">Start conversation</span></button>
+                <p data-t="Emma starts, then listens. Talk to her as you would on the ward.">Emma starts, then listens. Talk to her as you would on the ward.</p>
+              </div>
+            </div>
+            <div class="dock">
+              <button class="btn line small micbtn" id="micBtn" aria-pressed="false" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="micText">Listening</span></button>
+              <span class="docktext" id="heardText">Taking notes on the iPad · tap <b>Submit</b> when you are done</span>
+              <button class="btn line small" id="full" title="Only Emma on the screen; Esc to leave"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-t="Full screen">Full screen</span></button>
+              <button class="btn line small wand" id="wand" aria-pressed="false" title="Settings: demo or live, test controls" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+            </div>
+          </section>
+
+          <!-- 3 · evaluating: the same sequence as the iPad -->
+          <section class="step" id="step-evaluating">
+            <div class="evalwait">
+              <div class="paper" id="notepane"></div>
+              <div class="progress">
+                <div class="ring" id="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/></svg><i>✓</i></div>
+                <h2 id="waitTitle">Waiting for your notes</h2>
+                <p id="waitText">Tap Submit on the iPad</p>
+                <ol class="checklist" id="checklist"><li data-t="Notes received">Notes received</li><li data-t="Reading your handwriting">Reading your handwriting</li><li data-t="Checking every part">Checking every part</li><li data-t="Scoring">Scoring</li></ol>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4 · your evaluation -->
+          <section class="step" id="step-result">
+            <div class="pane" id="pane-overview">
+              <!-- first glance: the score with its trend, then the five bars; the text waits behind "Feedback and details" -->
+              <div class="scorebox glance">
+                <div class="kpi big"><p class="cap" data-t="Score today">Score today</p><b><span id="total">–</span><small>/100</small></b>
+                  <div class="chips row"><span class="chip up" id="delta"></span><span class="chip bad" id="critn"></span></div></div>
+                <div class="kpi"><p class="cap" data-t="Progress">Progress</p><svg id="curve2" viewBox="0 0 600 150" width="100%" role="img" aria-label="Score per session"></svg></div>
+              </div>
+              <div class="table rows" id="rows-student"></div>
+              <details class="more" id="moreDetails">
+                <summary><span data-t="Feedback and details">Feedback and details</span></summary>
+                <p class="cap head" id="coach-h">Feedback</p>
+                <div id="coach"></div>
+                <p class="cap head" id="parts-h" data-t="Part by part">Part by part</p>
+                <div class="table parts" id="parts"></div>
+                <p class="cap head" id="notes-h" data-t="Your notes page">Your notes page</p>
+                <div class="notespage" id="notesimg"></div>
+              </details>
+              <span id="evalnote" hidden></span>
+            </div>
+          </section>
+
+          <!-- evaluations: the log of every session over time; open one to see its criteria -->
+          <section class="step" id="step-evaluations">
+            <div class="filters">
+              <input id="fSearch" type="search" placeholder="Search: patient, persona, verdict …" aria-label="Search evaluations">
+              <button class="pchip" id="pDate" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Any date</span></button>
+              <button class="pchip" id="pScore" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>Any score</span></button>
+              <button class="pchip" id="pSort" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg><span>Newest first</span></button>
+            </div>
+            <p class="cap head first"><span data-t="All evaluations">All evaluations</span> <span class="sample" id="histnote"></span></p>
+            <div id="history"></div>
+          </section>
+
+          <!-- dashboard: progress over sessions and the patient model, apart from the flow -->
+          <section class="step" id="step-dashboard">
+            <p class="cap head first" id="dash-progress" data-t="Your progress">Your progress</p>
+            <div class="kpis">
+              <div class="kpi"><p class="cap" data-t="Sessions">Sessions</p><b id="dSessions">–</b></div>
+              <div class="kpi"><p class="cap" data-t="Average">Average</p><b id="dAvg">–</b></div>
+              <div class="kpi"><p class="cap" data-t="Last score">Last score</p><b id="dLast">–</b></div>
+            </div>
+            <div class="kpi wide"><p class="cap" data-t="Learning curve · sessions">Learning curve · sessions</p><svg id="curve" viewBox="0 0 600 150" width="100%" role="img" aria-label="Score per session"></svg><p class="note" id="curvenote"></p></div>
+            <div hidden><!-- the patient model's self-check: for the team, not shown to students -->
+            <p class="cap head" id="dash-model"><span data-t="The patient model · self-check">The patient model · self-check</span> <span class="sample" id="evalnotep"></span></p>
+            <div class="scorebox">
+              <div class="kpi big"><p class="cap" data-t="Checks passed">Checks passed</p><b><span id="ptotal">–</span><small id="pof"></small></b><div class="chips"><span class="chip pend" id="ppend"></span></div></div>
+              <div class="kpi"><p class="cap">Speed · character · consistency · realism</p><div class="checks" id="pchecks"></div><p class="note" id="pnote"></p></div>
+            </div>
+            <div class="table rows patientrows" id="rows-patient"></div>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
-  </section>
-</main>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="site.js"></script>
 </body></html>
