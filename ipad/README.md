@@ -18,7 +18,7 @@ the 4-digit code / QR code shown on the website.
 - **Headache** opens the prepared demo (Emma Clarke, 28): prewritten questions; **Next question** writes the prepared
   handwritten answers one by one, ending with *Possible diagnoses → Migraine*.
 - **Live mode** (server started with `--live`): Start notes starts the conversation with Emma on the website.
-- **Pitch:** on the real iPad, slide buttons move the pitch deck on the Mac (`POST /api/present`); hidden in the simulator.
+- **Fill all** writes every prepared answer at once, to show the finished page.
 
 The project is generated from `project.yml` (`xcodegen generate`). Developed in its own repo
 (Zukipany/anamnesis-oberarzt, `main`); this folder is a copy of its `ios/` folder.
