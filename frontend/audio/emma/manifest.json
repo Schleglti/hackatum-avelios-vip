@@ -1190,6 +1190,23 @@
     35,
     464
    ]
+  },
+  {
+   "id": "cameo_ok",
+   "step": "-",
+   "text": "Okay.",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/cameo_ok.mp3",
+   "words": [
+    "Okay."
+   ],
+   "wtimes": [
+    100
+   ],
+   "wdurations": [
+    400
+   ]
   }
  ]
 }
