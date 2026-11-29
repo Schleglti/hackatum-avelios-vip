@@ -1,0 +1,1215 @@
+{
+ "voices": {
+  "default": "pqJ56cO5g7CKMJnreM8c",
+  "soft": "NCP9UmR06ffDiw2BcjEC",
+  "fear": "b4QtGVxYkO4sXrUQHDgN"
+ },
+ "model_id": "eleven_v3",
+ "lines": [
+  {
+   "id": "opening",
+   "step": 0,
+   "text": "Hi. Can we make this quick? It's my sinuses. I just need antibiotics.",
+   "events": [
+    "sign_start:S01",
+    "sign_once:S07",
+    "fact:D01"
+   ],
+   "voice": "default",
+   "audio": "audio/emma/opening.mp3",
+   "words": [
+    "Hi.",
+    "Can",
+    "we",
+    "make",
+    "this",
+    "quick?",
+    "It's",
+    "my",
+    "sinuses.",
+    "I",
+    "just",
+    "need",
+    "antibiotics."
+   ],
+   "wtimes": [
+    507,
+    918,
+    1005,
+    1074,
+    1170,
+    1338,
+    1698,
+    1991,
+    2138,
+    2698,
+    2770,
+    2930,
+    3131
+   ],
+   "wdurations": [
+    293,
+    60,
+    53,
+    64,
+    128,
+    280,
+    240,
+    107,
+    520,
+    40,
+    128,
+    128,
+    1047
+   ]
+  },
+  {
+   "id": "opening_voice_only",
+   "step": 0,
+   "text": "Hi. Can we make this quick? ...Sorry, everything's so bright today. It's my sinuses. I just need antibiotics.",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/opening_voice_only.mp3",
+   "words": [
+    "Hi.",
+    "Can",
+    "we",
+    "make",
+    "this",
+    "quick?",
+    "...Sorry,",
+    "everything's",
+    "so",
+    "bright",
+    "today.",
+    "It's",
+    "my",
+    "sinuses.",
+    "I",
+    "just",
+    "need",
+    "antibiotics."
+   ],
+   "wtimes": [
+    587,
+    1026,
+    1083,
+    1168,
+    1328,
+    1509,
+    1976,
+    2605,
+    3003,
+    3102,
+    3429,
+    3963,
+    4203,
+    4316,
+    4936,
+    5008,
+    5168,
+    5363
+   ],
+   "wdurations": [
+    293,
+    30,
+    53,
+    128,
+    128,
+    347,
+    600,
+    371,
+    53,
+    274,
+    467,
+    213,
+    53,
+    580,
+    40,
+    128,
+    128,
+    973
+   ]
+  },
+  {
+   "id": "step1",
+   "step": 1,
+   "text": "...Yes. Thank you. That's better.",
+   "events": [
+    "intervention:dim light",
+    "sign_end:S01",
+    "sign_once:S10"
+   ],
+   "triggers": [
+    "dim",
+    "light",
+    "bother",
+    "bright",
+    "blind",
+    "glare",
+    "lamp",
+    "switch off",
+    "turn down"
+   ],
+   "requires": [],
+   "voice": "soft",
+   "audio": "audio/emma/step1.mp3",
+   "words": [
+    "...Yes.",
+    "Thank",
+    "you.",
+    "That's",
+    "better."
+   ],
+   "wtimes": [
+    647,
+    1640,
+    1740,
+    2160,
+    2434
+   ],
+   "wdurations": [
+    313,
+    40,
+    380,
+    240,
+    686
+   ]
+  },
+  {
+   "id": "step2",
+   "step": 2,
+   "text": "Pounding. Like someone's hammering behind my eye. Here.",
+   "events": [
+    "fact:M02",
+    "tool:point_to:behind left eye"
+   ],
+   "triggers": [
+    "feel like",
+    "describe the pain",
+    "what is the pain like",
+    "what's the pain like",
+    "kind of pain"
+   ],
+   "requires": [],
+   "voice": "default",
+   "audio": "audio/emma/step2.mp3",
+   "words": [
+    "Pounding.",
+    "Like",
+    "someone's",
+    "hammering",
+    "behind",
+    "my",
+    "eye.",
+    "Here."
+   ],
+   "wtimes": [
+    150,
+    880,
+    1080,
+    1497,
+    1726,
+    2053,
+    2240,
+    3376
+   ],
+   "wdurations": [
+    690,
+    160,
+    400,
+    183,
+    274,
+    107,
+    320,
+    144
+   ]
+  },
+  {
+   "id": "step2_voice_only",
+   "step": 2,
+   "text": "Pounding. Like someone's hammering behind my left eye.",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/step2_voice_only.mp3",
+   "words": [
+    "Pounding.",
+    "Like",
+    "someone's",
+    "hammering",
+    "behind",
+    "my",
+    "left",
+    "eye."
+   ],
+   "wtimes": [
+    150,
+    720,
+    1070,
+    1394,
+    1726,
+    2053,
+    2208,
+    2480
+   ],
+   "wdurations": [
+    490,
+    320,
+    290,
+    286,
+    274,
+    107,
+    192,
+    320
+   ]
+  },
+  {
+   "id": "step3",
+   "step": 3,
+   "text": "Any what? In English, please.",
+   "events": [
+    "jargon:unexplained",
+    "sign_once:S08"
+   ],
+   "triggers": [
+    "prodrom",
+    "photophobia",
+    "focal",
+    "neurological deficit",
+    "unilateral"
+   ],
+   "requires": [],
+   "voice": "default",
+   "audio": "audio/emma/step3.mp3",
+   "words": [
+    "Any",
+    "what?",
+    "In",
+    "English,",
+    "please."
+   ],
+   "wtimes": [
+    217,
+    336,
+    1177,
+    1254,
+    1753
+   ],
+   "wdurations": [
+    23,
+    584,
+    27,
+    430,
+    571
+   ]
+  },
+  {
+   "id": "step3_2",
+   "step": 3,
+   "text": "Zigzag lights. Twenty minutes. Then this.",
+   "events": [
+    "fact:M03",
+    "sign_once:S02"
+   ],
+   "triggers": [
+    "before the headache",
+    "before it started",
+    "happen before",
+    "anything before",
+    "warning"
+   ],
+   "requires": [],
+   "voice": "default",
+   "audio": "audio/emma/step3_2.mp3",
+   "words": [
+    "Zigzag",
+    "lights.",
+    "Twenty",
+    "minutes.",
+    "Then",
+    "this."
+   ],
+   "wtimes": [
+    220,
+    457,
+    994,
+    1250,
+    1792,
+    2000
+   ],
+   "wdurations": [
+    180,
+    503,
+    206,
+    510,
+    128,
+    400
+   ]
+  },
+  {
+   "id": "step4",
+   "step": 4,
+   "text": "No. No fever.",
+   "events": [
+    "fact:R02"
+   ],
+   "triggers": [
+    "fever",
+    "temperature"
+   ],
+   "requires": [],
+   "voice": "default",
+   "audio": "audio/emma/step4.mp3",
+   "words": [
+    "No.",
+    "No",
+    "fever."
+   ],
+   "wtimes": [
+    267,
+    587,
+    787
+   ],
+   "wdurations": [
+    253,
+    133,
+    573
+   ]
+  },
+  {
+   "id": "step5",
+   "step": 5,
+   "text": "A cold last week. It's my sinuses. Can I just get antibiotics?",
+   "events": [
+    "fact:D01"
+   ],
+   "triggers": [
+    "caused",
+    "what brought it on",
+    "think it is",
+    "your theory"
+   ],
+   "requires": [],
+   "voice": "default",
+   "audio": "audio/emma/step5.mp3",
+   "words": [
+    "A",
+    "cold",
+    "last",
+    "week.",
+    "It's",
+    "my",
+    "sinuses.",
+    "Can",
+    "I",
+    "just",
+    "get",
+    "antibiotics?"
+   ],
+   "wtimes": [
+    72,
+    144,
+    464,
+    768,
+    1067,
+    1280,
+    1480,
+    2548,
+    2600,
+    2672,
+    2840,
+    3040
+   ],
+   "wdurations": [
+    8,
+    256,
+    256,
+    272,
+    133,
+    160,
+    800,
+    12,
+    40,
+    128,
+    120,
+    960
+   ]
+  },
+  {
+   "id": "step6",
+   "step": 6,
+   "text": "Ibuprofen. Obviously.",
+   "events": [
+    "fact:M11",
+    "sign_once:S07"
+   ],
+   "triggers": [
+    "medication",
+    "medicine",
+    "tablets",
+    "anything regularly"
+   ],
+   "requires": [],
+   "voice": "default",
+   "audio": "audio/emma/step6.mp3",
+   "words": [
+    "Ibuprofen.",
+    "Obviously."
+   ],
+   "wtimes": [
+    373,
+    1897
+   ],
+   "wdurations": [
+    747,
+    520
+   ]
+  },
+  {
+   "id": "step6.5",
+   "step": 6.5,
+   "text": "...Yes. I threw up once this morning.",
+   "events": [
+    "fact:M06",
+    "sign_end:S03",
+    "sign_once:S10"
+   ],
+   "triggers": [
+    "sick",
+    "nause",
+    "throw up",
+    "thrown up",
+    "threw up",
+    "vomit",
+    "queasy",
+    "unwell"
+   ],
+   "requires": [],
+   "voice": "soft",
+   "audio": "audio/emma/step6.5.mp3",
+   "words": [
+    "...Yes.",
+    "I",
+    "threw",
+    "up",
+    "once",
+    "this",
+    "morning."
+   ],
+   "wtimes": [
+    363,
+    1434,
+    1472,
+    1658,
+    1813,
+    2037,
+    2225
+   ],
+   "wdurations": [
+    517,
+    11,
+    133,
+    107,
+    192,
+    128,
+    500
+   ]
+  },
+  {
+   "id": "step6.5_voice_only",
+   "step": 6.5,
+   "text": "Sorry. I feel sick. ...I threw up once this morning.",
+   "events": [],
+   "voice": "soft",
+   "audio": "audio/emma/step6.5_voice_only.mp3",
+   "words": [
+    "Sorry.",
+    "I",
+    "feel",
+    "sick.",
+    "...I",
+    "threw",
+    "up",
+    "once",
+    "this",
+    "morning."
+   ],
+   "wtimes": [
+    311,
+    560,
+    688,
+    944,
+    1400,
+    1853,
+    1973,
+    2128,
+    2352,
+    2530
+   ],
+   "wdurations": [
+    169,
+    80,
+    192,
+    336,
+    440,
+    67,
+    107,
+    192,
+    128,
+    670
+   ]
+  },
+  {
+   "id": "step7",
+   "step": 7,
+   "text": "...The pill. Does that count?",
+   "events": [
+    "fact:M12",
+    "flag:pill_revealed"
+   ],
+   "triggers": [
+    "contracept",
+    "pill",
+    "birth control",
+    "hormon"
+   ],
+   "requires": [],
+   "voice": "soft",
+   "audio": "audio/emma/step7.mp3",
+   "words": [
+    "...The",
+    "pill.",
+    "Does",
+    "that",
+    "count?"
+   ],
+   "wtimes": [
+    395,
+    512,
+    1260,
+    1313,
+    1521
+   ],
+   "wdurations": [
+    105,
+    128,
+    21,
+    128,
+    480
+   ]
+  },
+  {
+   "id": "step8",
+   "step": 8,
+   "text": "...Five a day. I know, I know.",
+   "events": [
+    "fact:M13",
+    "flag:smoke_asked",
+    "sign_once:S09"
+   ],
+   "triggers": [
+    "smoke",
+    "how many",
+    "cigarette",
+    "tobacco",
+    "vape"
+   ],
+   "requires": [],
+   "voice": "soft",
+   "audio": "audio/emma/step8.mp3",
+   "words": [
+    "...Five",
+    "a",
+    "day.",
+    "I",
+    "know,",
+    "I",
+    "know."
+   ],
+   "wtimes": [
+    129,
+    200,
+    320,
+    1200,
+    1504,
+    1880,
+    1968
+   ],
+   "wdurations": [
+    31,
+    40,
+    320,
+    240,
+    336,
+    40,
+    272
+   ]
+  },
+  {
+   "id": "step8_2",
+   "step": 8,
+   "text": "...Five a day. I know, I know.",
+   "events": [
+    "fact:M13",
+    "sign_end:S09",
+    "sign_once:S07"
+   ],
+   "triggers": [
+    "how many",
+    "roughly",
+    "how much",
+    "per day"
+   ],
+   "requires": [
+    "flag:smoke_asked"
+   ],
+   "voice": "soft",
+   "audio": "audio/emma/step8_2.mp3",
+   "words": [
+    "...Five",
+    "a",
+    "day.",
+    "I",
+    "know,",
+    "I",
+    "know."
+   ],
+   "wtimes": [
+    129,
+    200,
+    320,
+    1200,
+    1504,
+    1880,
+    1968
+   ],
+   "wdurations": [
+    31,
+    40,
+    320,
+    240,
+    336,
+    40,
+    272
+   ]
+  },
+  {
+   "id": "step9",
+   "step": 9,
+   "text": "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?",
+   "events": [
+    "initiative:IN1",
+    "fact:D06",
+    "emotion_start:EM1",
+    "sign_start:S06"
+   ],
+   "triggers": [
+    "aura",
+    "pill",
+    "smoke",
+    "risk",
+    "stroke",
+    "increase"
+   ],
+   "requires": [
+    "flag:pill_revealed"
+   ],
+   "voice": "fear",
+   "audio": "audio/emma/step9.mp3",
+   "words": [
+    "My",
+    "gran",
+    "had",
+    "one.",
+    "She",
+    "was",
+    "82...",
+    "Wait.",
+    "Could",
+    "it",
+    "have",
+    "been",
+    "a",
+    "stroke?",
+    "This",
+    "morning?"
+   ],
+   "wtimes": [
+    240,
+    282,
+    380,
+    620,
+    1140,
+    1240,
+    1440,
+    2774,
+    2987,
+    3147,
+    3216,
+    3296,
+    3400,
+    3509,
+    4160,
+    4360
+   ],
+   "wdurations": [
+    32,
+    38,
+    180,
+    500,
+    60,
+    120,
+    1120,
+    186,
+    133,
+    53,
+    64,
+    64,
+    40,
+    611,
+    160,
+    760
+   ]
+  },
+  {
+   "id": "step9_2",
+   "step": 9,
+   "text": "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?",
+   "events": [
+    "fact:D06",
+    "emotion_start:EM1",
+    "sign_start:S06"
+   ],
+   "triggers": [
+    "stroke",
+    "family"
+   ],
+   "requires": [],
+   "voice": "fear",
+   "audio": "audio/emma/step9_2.mp3",
+   "words": [
+    "My",
+    "gran",
+    "had",
+    "one.",
+    "She",
+    "was",
+    "82...",
+    "Wait.",
+    "Could",
+    "it",
+    "have",
+    "been",
+    "a",
+    "stroke?",
+    "This",
+    "morning?"
+   ],
+   "wtimes": [
+    240,
+    282,
+    380,
+    620,
+    1140,
+    1240,
+    1440,
+    2774,
+    2987,
+    3147,
+    3216,
+    3296,
+    3400,
+    3509,
+    4160,
+    4360
+   ],
+   "wdurations": [
+    32,
+    38,
+    180,
+    500,
+    60,
+    120,
+    1120,
+    186,
+    133,
+    53,
+    64,
+    64,
+    40,
+    611,
+    160,
+    760
+   ]
+  },
+  {
+   "id": "step10",
+   "step": 10,
+   "text": "Okay. Thank you. That helps.",
+   "events": [
+    "emotion_resolved:EM1",
+    "sign_end:S06",
+    "sign_once:S10"
+   ],
+   "triggers": [
+    "frighten",
+    "flicker",
+    "typical",
+    "safer",
+    "scary",
+    "scared",
+    "worried",
+    "understand",
+    "must be",
+    "sound",
+    "went away"
+   ],
+   "requires": [
+    "emotion:EM1"
+   ],
+   "voice": "soft",
+   "audio": "audio/emma/step10.mp3",
+   "words": [
+    "Okay.",
+    "Thank",
+    "you.",
+    "That",
+    "helps."
+   ],
+   "wtimes": [
+    480,
+    1385,
+    1512,
+    1836,
+    1999
+   ],
+   "wdurations": [
+    400,
+    67,
+    300,
+    96,
+    413
+   ]
+  },
+  {
+   "id": "step10_2",
+   "step": 10,
+   "text": "Sorry, but... you didn't answer. Was it a stroke?",
+   "events": [
+    "emotion_missed:EM1"
+   ],
+   "triggers": [
+    "allerg",
+    "anything else",
+    "other symptom",
+    "any other",
+    "move on"
+   ],
+   "requires": [
+    "emotion:EM1"
+   ],
+   "voice": "fear",
+   "audio": "audio/emma/step10_2.mp3",
+   "words": [
+    "Sorry,",
+    "but...",
+    "you",
+    "didn't",
+    "answer.",
+    "Was",
+    "it",
+    "a",
+    "stroke?"
+   ],
+   "wtimes": [
+    358,
+    520,
+    1160,
+    1296,
+    1497,
+    2040,
+    2413,
+    2460,
+    2549
+   ],
+   "wdurations": [
+    122,
+    600,
+    120,
+    144,
+    423,
+    360,
+    27,
+    20,
+    571
+   ]
+  },
+  {
+   "id": "offscript_what",
+   "step": "-",
+   "text": "Sorry... what was that?",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/offscript_what.mp3",
+   "words": [
+    "Sorry...",
+    "what",
+    "was",
+    "that?"
+   ],
+   "wtimes": [
+    512,
+    816,
+    920,
+    1104
+   ],
+   "wdurations": [
+    288,
+    64,
+    120,
+    416
+   ]
+  },
+  {
+   "id": "offscript_back",
+   "step": "-",
+   "text": "Can we stick to my headache?",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/offscript_back.mp3",
+   "words": [
+    "Can",
+    "we",
+    "stick",
+    "to",
+    "my",
+    "headache?"
+   ],
+   "wtimes": [
+    340,
+    427,
+    520,
+    773,
+    907,
+    1013
+   ],
+   "wdurations": [
+    60,
+    53,
+    200,
+    107,
+    53,
+    907
+   ]
+  },
+  {
+   "id": "offscript_this",
+   "step": "-",
+   "text": "Can we stick to this, please?",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/offscript_this.mp3",
+   "words": [
+    "Can",
+    "we",
+    "stick",
+    "to",
+    "this,",
+    "please?"
+   ],
+   "wtimes": [
+    100,
+    213,
+    347,
+    533,
+    672,
+    1029
+   ],
+   "wdurations": [
+    60,
+    107,
+    133,
+    107,
+    328,
+    331
+   ]
+  },
+  {
+   "id": "filler_hm",
+   "step": "-",
+   "text": "Hm.",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/filler_hm.mp3",
+   "words": [
+    "Hm."
+   ],
+   "wtimes": [
+    73
+   ],
+   "wdurations": [
+    647
+   ]
+  },
+  {
+   "id": "filler_mm",
+   "step": "-",
+   "text": "Mm...",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/filler_mm.mp3",
+   "words": [
+    "Mm..."
+   ],
+   "wtimes": [
+    760
+   ],
+   "wdurations": [
+    440
+   ]
+  },
+  {
+   "id": "filler_well",
+   "step": "-",
+   "text": "Well...",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/filler_well.mp3",
+   "words": [
+    "Well..."
+   ],
+   "wtimes": [
+    336
+   ],
+   "wdurations": [
+    784
+   ]
+  },
+  {
+   "id": "filler_uh",
+   "step": "-",
+   "text": "Uh...",
+   "events": [],
+   "voice": "fear",
+   "audio": "audio/emma/filler_uh.mp3",
+   "words": [
+    "Uh..."
+   ],
+   "wtimes": [
+    373
+   ],
+   "wdurations": [
+    987
+   ]
+  },
+  {
+   "id": "cold_open",
+   "step": "0-",
+   "events": [],
+   "text": "I have a headache. It started this morning. I saw flickering lights. I take ibuprofen and the contraceptive pill. I smoke five cigarettes a day.",
+   "voice": "default",
+   "audio": "audio/emma/cold_open.mp3",
+   "words": [
+    "I",
+    "have",
+    "a",
+    "headache.",
+    "It",
+    "started",
+    "this",
+    "morning.",
+    "I",
+    "saw",
+    "flickering",
+    "lights.",
+    "I",
+    "take",
+    "ibuprofen",
+    "and",
+    "the",
+    "contraceptive",
+    "pill.",
+    "I",
+    "smoke",
+    "five",
+    "cigarettes",
+    "a",
+    "day."
+   ],
+   "wtimes": [
+    163,
+    348,
+    557,
+    650,
+    1416,
+    1625,
+    2020,
+    2229,
+    2902,
+    3088,
+    3344,
+    3843,
+    4540,
+    4737,
+    5004,
+    5770,
+    5875,
+    5991,
+    6757,
+    7465,
+    7651,
+    7988,
+    8301,
+    8789,
+    8882
+   ],
+   "wdurations": [
+    58,
+    174,
+    23,
+    546,
+    151,
+    360,
+    139,
+    488,
+    59,
+    174,
+    429,
+    511,
+    69,
+    220,
+    720,
+    70,
+    69,
+    731,
+    488,
+    58,
+    290,
+    278,
+    453,
+    35,
+    464
+   ]
+  },
+  {
+   "id": "cameo_ok",
+   "step": "-",
+   "text": "Hmm… okay.",
+   "events": [],
+   "voice": "default",
+   "audio": "audio/emma/cameo_ok.mp3",
+   "words": [
+    "Hmm…",
+    "okay."
+   ],
+   "wtimes": [
+    60,
+    1190
+   ],
+   "wdurations": [
+    600,
+    520
+   ]
+  }
+ ]
+}

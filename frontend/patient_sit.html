@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>VIP – seated patient animations</title>
+  <style>
+    body, html { margin:0; height:100%; background:#1d1f22; color:#eee; font-family: system-ui, sans-serif; }
+    #avatar { position:absolute; inset:0 0 0 0; }
+    #panel { position:absolute; left:12px; top:12px; display:flex; flex-direction:column; gap:5px; width:380px; max-width:calc(100vw - 24px); max-height:calc(100vh - 50px); overflow-y:auto; }
+    #panel .grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+    #panel h4 { margin:6px 0 0; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; opacity:.6; }
+    #panel button { padding:6px 8px; border:0; border-radius:6px; background:#2f6feb; color:#fff; cursor:pointer; text-align:left; font-size:12.5px; }
+    #panel button.hand { background:#1f8a5b; }
+    #panel button.alt { background:#444; }
+    #panel kbd { font:inherit; opacity:.7; margin-right:4px; }
+    #panel label { font-size:13px; display:flex; justify-content:space-between; gap:8px; }
+    #status { position:absolute; left:12px; bottom:12px; font-size:13px; opacity:.8; }
+    #panel button.line { background:#7a3fb0; }
+    #panel button.line.vo { background:#4b3366; }
+    #panel button.line.played { outline:2px solid #fff6; }
+    #subs { position:absolute; left:50%; bottom:44px; transform:translateX(-50%); max-width:min(720px, 90vw); text-align:center;
+            font-size:22px; line-height:1.35; text-shadow:0 2px 6px #000; pointer-events:none; }
+    #log { position:absolute; right:12px; top:12px; width:300px; max-width:40vw; max-height:45vh; overflow-y:auto;
+           font:12px/1.4 ui-monospace, Menlo, monospace; background:#0008; border-radius:6px; padding:6px 8px; }
+    #log:empty { display:none; }
+    #panel .row { display:flex; gap:5px; }
+    #panel .row > * { flex:1; }
+    #panel button.go { background:#b8572a; }
+    #panel button.mic.on { background:#c0392b; }
+    #say { padding:6px 8px; border-radius:6px; border:1px solid #555; background:#111; color:#eee; font-size:12.5px; }
+    #heard { font-size:12px; line-height:1.35; opacity:.85; min-height:1.35em; }
+    #heard .ok { color:#7ee787; } #heard .miss { color:#ff9b72; }
+    #metrics { font: 12px/1.45 ui-monospace, Menlo, monospace; background:#0006; border-radius:6px; padding:6px 8px; }
+    #metrics b { font-size:15px; } #metrics .ok { color:#7ee787; } #metrics .warn { color:#f2cc60; } #metrics .bad { color:#ff9b72; }
+    #metrics .row { display:flex; justify-content:space-between; gap:8px; }
+  </style>
+  <script>
+    // Show load errors on screen (a failed module import would otherwise leave "Loading…" forever).
+    const showErr = msg => {
+      const el = document.getElementById('status');
+      if (el) { el.style.color = '#ff9b72'; el.style.opacity = 1; el.textContent = 'Error: ' + msg; }
+      console.error(msg);
+    };
+    window.addEventListener('error', e => showErr((e.message || 'load error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')
+      + (e.target && e.target !== window && e.target.src ? ' ' + e.target.src : '')), true);
+    window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || String(e.reason)));
+    setTimeout(() => { if (!window.__ready && document.getElementById('status')?.textContent === 'Loading…')
+      showErr('still loading after 20 s: open the console (Cmd+Option+J) for details'); }, 20000);
+  </script>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186/build/three.module.js/+esm",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186/examples/jsm/",
+      "talkinghead": "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.8/modules/talkinghead.mjs"
+  } }
+  </script>
+</head>
+<body>
+  <div id="avatar"></div>
+  <div id="panel">
+    <h4>Face</h4>
+    <div class="grid" id="faceAnims"></div>
+    <h4>Hands &amp; body</h4>
+    <div class="grid" id="handAnims"></div>
+    <h4>Live demo: talk to Emma</h4>
+    <div class="row">
+      <button class="go" id="startDemo">▶ Start demo</button>
+      <button class="mic" id="mic">🎤 Mic: OFF</button>
+    </div>
+    <div class="row" id="asrRow" style="align-items:center;font-size:12px">
+      <span id="asrState" style="flex:1">Speech: …</span>
+      <button class="alt" id="asrInstall" style="display:none">⬇ Offline speech</button>
+    </div>
+    <div class="row">
+      <button class="alt" id="coldOpen" title="demo/cold_open.md · key C">❄ Cold open (flat)</button>
+      <button class="alt" id="comeAlive" title="key A">✨ Come alive</button>
+    </div>
+    <input id="say" placeholder="…or type the student's line + Enter">
+    <div id="heard"></div>
+    <label><span>AI reply when off script</span><input id="offscript" type="checkbox" checked></label>
+    <div id="metrics"></div>
+    <button class="alt" id="dlSession">⬇ session.json (reply times)</button>
+    <h4>Emma: demo lines (voice + lip sync)</h4>
+    <div class="grid" id="lines"></div>
+    <label><span>Voice-only variants</span><input id="vo" type="checkbox"></label>
+    <h4>Controls</h4>
+    <button class="alt" id="mood">Mood: neutral → migraine</button>
+    <button class="alt" id="auto">Auto demo: OFF</button>
+    <label>Intensity <input id="intensity" type="range" min="0.3" max="1.6" step="0.1" value="1"></label>
+    <label>Speed <input id="speed" type="range" min="0.5" max="1.5" step="0.1" value="1"></label>
+    <label>Camera Y <input id="camy" type="range" min="-1" max="3" step="0.05" value="0"></label>
+  </div>
+  <div id="status">Loading…</div>
+  <div id="subs"></div>
+  <div id="log"></div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { applyRealisticLook, shadowsOnProps, addAmbientOcclusion, addCameraFeel, fixHairClipping } from './look.mjs';
+    import { focusGaze } from './gaze.mjs';
+    import { addHospitalRoom, orbitAroundPatient, setRoomLight } from "./hospital_room.mjs";
+    import { TalkingHead } from "talkinghead";
+    import { DemoDialog, StudentListener, lineProgress, isEcho, isContinuation } from "./demo_dialog.mjs";
+    import { reactToLine, behaviorFor, WORD_EVENTS, registerDemoHandAnims, playReaction, stopReaction } from "./demo_reactions.mjs";
+    import { SessionMetrics, VoiceActivity, TARGET_S, BENCH, fmtTime } from "./demo_metrics.mjs";
+    import { HAND_ANIMS, releaseHeldSign, stopHandAnim } from "./patient_anims.mjs";
+    import { playPatientAnim, sitDown, sitDownBuiltin, addChair, addMigraineMood, setEyeContact, disableStandingPoses, headBoneY, fitView, waitForPose }
+      from "./patient_anims.mjs";
+
+    // [key, animation, label, group]
+    const ANIMS = [
+      ['1', 'confused',      'Confusion',              'face'],
+      ['2', 'lookAround',    'Disorientation',         'face'],
+      ['3', 'photophobia',   'Photophobia',            'face'],
+      ['4', 'painWince',     'Pain wave',              'face'],
+      ['5', 'fatigue',       'Exhaustion',             'face'],
+      ['6', 'chestClutch',   'Fist on chest (Levine)', 'hand'],
+      ['7', 'chestRub',      'Rubs chest',             'hand'],
+      ['8', 'breathless',    'Short of breath',        'hand'],
+      ['9', 'cough',         'Cough',                  'hand'],
+      ['0', 'leftArmPain',   'Holds left arm',         'hand'],
+      ['q', 'stomachHold',   'Holds stomach',          'hand'],
+      ['w', 'handOverMouth', 'Nausea (hand on mouth)', 'hand'],
+      ['e', 'wipeSweat',     'Wipes sweat',            'hand'],
+      ['r', 'headInHands',   'Head in hands',          'hand'],
+      ['t', 'templeRub',     'Rubs right temple',           'hand'],
+      ['y', 'neckRub',       'Rubs neck',              'hand'],
+      ['u', 'shiver',        'Chills / shivering',     'hand'],
+    ];
+    for (const [key, anim, label, group] of ANIMS) {
+      const b = document.createElement('button');
+      b.dataset.anim = anim;
+      if (group === 'hand') b.className = 'hand';
+      b.innerHTML = `<kbd>${key.toUpperCase()}</kbd>${label}`;
+      document.getElementById(group === 'face' ? 'faceAnims' : 'handAnims').append(b);
+    }
+
+    // URL parameters: ?avatar=./avatars/mpfb.glb&body=M&sit=./animations/sitting.fbx
+    const P = new URLSearchParams(location.search);
+    const AVATAR = P.get('avatar') || './avatars/brunette.glb';
+    const BODY   = P.get('body')   || 'F';
+    const SIT    = P.get('sit')    || './animations/sitting.fbx';
+    const status = document.getElementById('status');
+
+    // ?room=hospital (the website): stay hidden while she sits down and the camera settles, then fade in, framed.
+    const ROOM = P.get('room');
+    if (ROOM) { const av = document.getElementById('avatar'); av.style.opacity = 0; av.style.transition = 'opacity .6s ease'; }
+    const head = new TalkingHead(document.getElementById('avatar'), {
+      ttsEndpoint: "", lipsyncModules: ["en"], cameraView: "upper",
+      cameraRotateEnable: true
+    });
+    window.head = head; // for debugging from the console
+
+    await head.showAvatar({ url: AVATAR, body: BODY, avatarMood: 'neutral', lipsyncLang: 'en' },
+      ev => { if (ev.lengthComputable) status.textContent = 'Loading ' + Math.round(ev.loaded / ev.total * 100) + '%'; });
+
+    // Hair: the avatar's own dark hair by default. ?hair=blonde recolours the texture once (keeps strands, shading, alpha).
+    if (P.get('hair') === 'blonde') makeBlonde(head);
+    function makeBlonde(head) {
+      head.armature.parent.traverse(o => {
+        if (!o.isMesh || !/hair/i.test(o.name) || !o.material?.map?.image) return;
+        const map = o.material.map, img = map.image, c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, c.width, c.height), d = px.data, L = [];
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 20) L.push(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]);
+        L.sort((a, b) => a - b);
+        const lo = L[Math.floor(L.length * 0.02)] || 0, hi = L[Math.floor(L.length * 0.98)] || 255;
+        const dark = [104, 72, 40], light = [228, 198, 140];          // brown roots -> dark (honey) blonde highlights
+        for (let i = 0; i < d.length; i += 4) {
+          const t = Math.min(1, Math.max(0, (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] - lo) / (hi - lo + 1e-6)));
+          const k = 0.25 + 0.75 * t;
+          for (let j = 0; j < 3; j++) d[i + j] = dark[j] + (light[j] - dark[j]) * k;
+        }
+        g.putImageData(px, 0, 0);
+        const tex = new THREE.CanvasTexture(c);
+        for (const k of ['flipY', 'colorSpace', 'wrapS', 'wrapT', 'anisotropy', 'channel']) tex[k] = map[k];
+        o.material.map = tex; o.material.needsUpdate = true;
+      });
+    }
+
+    // Avelios outfit: the top in Avelios navy (avelios.com: #001233 navy, #0058dc blue), the white AVELIOS logo stays.
+    // ?outfit=teal keeps the original.
+    if ((P.get('outfit') || 'avelios') === 'avelios') recolorTop(head);
+    function recolorTop(head) {
+      head.armature.parent.traverse(o => {
+        if (!o.isMesh || !/outfit_top/i.test(o.name) || !o.material?.map?.image) return;
+        const map = o.material.map, img = map.image, c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, c.width, c.height), d = px.data, L = [];
+        const lum = i => 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+        const sat = i => Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+        for (let i = 0; i < d.length; i += 4) if (sat(i) > 40) L.push(lum(i));
+        L.sort((a, b) => a - b);
+        const mid = L[L.length >> 1] || 128, navy = [7, 17, 44];     // fabric at its median brightness
+        for (let i = 0; i < d.length; i += 4) {
+          if (sat(i) < 40 && lum(i) > 170) continue;                // logo (white): keep
+          const k = Math.min(1.8, lum(i) / mid);                    // keep folds and shading
+          for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, navy[j] * k);
+        }
+        g.putImageData(px, 0, 0);
+        const tex = new THREE.CanvasTexture(c);
+        for (const k of ['flipY', 'colorSpace', 'wrapS', 'wrapT', 'anisotropy', 'channel']) tex[k] = map[k];
+        o.material.map = tex; o.material.needsUpdate = true;
+      });
+    }
+
+    addMigraineMood(head);
+    disableStandingPoses(head);
+
+    // Sitting: Mixamo FBX if present (animations/sitting.fbx), otherwise the built-in 'chair' pose.
+    const standingY = headBoneY(head);
+    let src = 'built-in pose';
+    try {
+      const r = await fetch(SIT, { method: 'HEAD' });
+      if (r.ok) { await sitDown(head, SIT); src = SIT; } else sitDownBuiltin(head);
+    } catch (e) { sitDownBuiltin(head); }
+    status.textContent = 'Seated (' + src + ')';
+    { // frames per second next to the status (bottom left), to see if the graphics are too heavy for this computer
+      const base = status.textContent; let n = 0;
+      const tick = () => { n++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+      setInterval(() => { status.textContent = `${base} · ${n} fps`; status.style.color = n < 40 ? '#ff8a6a' : ''; n = 0; }, 1000);
+    }
+    // Once the pose has settled, add the chair and lower the camera to the head.
+    waitForPose(head).then(() => {
+      const chair = addChair(head, THREE);
+      const roomObj = ROOM === 'hospital' ? addHospitalRoom(head, THREE, chair) : null;   // ?room=hospital: examination room around her
+      // Eye contact with the student all the time, except while an animation plays (gaze.mjs). ?gaze=free: as before.
+      if (P.get('gaze') !== 'free') window.__gaze = focusGaze(head, THREE);
+      if (P.get('hairfix') !== '0') fixHairClipping(head, THREE);   // hair tips over the shoulders stay on top of the shirt (?look=flat too)
+      // Realistic look: portrait lighting, materials, soft shadows (look.mjs). ?look=flat = the look before it.
+      if (P.get('look') !== 'flat') {
+        applyRealisticLook(head, THREE, { room: ROOM === 'hospital', shadows: P.get('shadows') !== '0' });
+        if (P.get('pr')) head.renderer.setPixelRatio(+P.get('pr'));   // render resolution (1 = half the pixels on retina)
+        shadowsOnProps(chair); shadowsOnProps(roomObj);
+        if (P.get('ao') === '1' || P.get('ao') === 'force') addAmbientOcclusion(head, THREE, {   // ?ao=1: ambient occlusion (heavier)
+          force: P.get('ao') === 'force', q: JSON.parse(P.get('aoq') || '{}') });
+        if (P.get('grain') === '1') addCameraFeel(document.getElementById('avatar'));   // ?grain=1: vignette + film grain
+      }
+      const view = P.get('view') || 'upper';             // ?view=head | upper | full
+      // A little further away than the default framing (?zoomout=0 for the old one); fitView accounts for it.
+      head.opt.cameraDistance = +(P.get('zoomout') ?? 0.8);
+      if (view === 'full') head.setView('full');
+      else {
+        // Camera Y 25 % higher than the fitted value (?camy=1 for the fitted one).
+        const y = fitView(head, standingY, view) * +(P.get('camy') ?? 1.25);
+        head.setView(view, { cameraY: y });
+        document.getElementById('camy').value = y;
+      }
+      window.__standingY = standingY; window.__view = view;
+      window.__ready = true;
+      if (ROOM) {   // after the camera glide: rotate around her, then fade in (at the latest after 4 s)
+        const show = () => { document.getElementById('avatar').style.opacity = 1; };
+        orbitAroundPatient(head, show); setTimeout(show, 4000);
+      }
+    });
+
+    const opts = () => ({
+      intensity: +document.getElementById('intensity').value,
+      speed: +document.getElementById('speed').value
+    });
+    document.querySelectorAll('[data-anim]').forEach(b =>
+      b.addEventListener('click', () => playPatientAnim(head, b.dataset.anim, opts())));
+
+    const moodBtn = document.getElementById('mood');
+    moodBtn.addEventListener('click', () => {
+      const next = head.moodName === 'migraine' ? 'neutral' : 'migraine';
+      head.setMood(next);
+      if (next === 'migraine') setEyeContact(head, 0.05, 0.25); else setEyeContact(head, 0.2, 0.5);
+      moodBtn.textContent = 'Mood: ' + next + ' → ' + (next === 'migraine' ? 'neutral' : 'migraine');
+    });
+
+    // Auto demo: a random animation every 4–7 s (good for recording video).
+    let timer = null;
+    const autoBtn = document.getElementById('auto');
+    const names = ANIMS.map(a => a[1]);
+    const tick = () => {
+      playPatientAnim(head, names[Math.floor(Math.random() * names.length)], opts());
+      timer = setTimeout(tick, 4000 + Math.random() * 3000);
+    };
+    autoBtn.addEventListener('click', () => {
+      if (timer) { clearTimeout(timer); timer = null; autoBtn.textContent = 'Auto demo: OFF'; }
+      else { tick(); autoBtn.textContent = 'Auto demo: ON'; }
+    });
+
+    document.getElementById('camy').addEventListener('input', e =>
+      head.setView(window.__view || 'upper', { cameraY: +e.target.value }));
+
+    // Keyboard shortcuts (shown on the buttons)
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const a = ANIMS.find(a => a[0] === e.key.toLowerCase());
+      if (a) playPatientAnim(head, a[1], opts());
+    });
+
+    // --- Emma: pre-generated demo lines (scripts/gen_emma_voice.py -> audio/emma/manifest.json) -----------
+    // Each line plays with TalkingHead's speakAudio() using ElevenLabs word timings (exact lip sync),
+    // shows a subtitle and fires the line's events from demo/demo_lines.toml.
+    // Events that already have an animation trigger it; all events are logged with a timestamp.
+    registerDemoHandAnims(HAND_ANIMS);   // left temple signs for the demo (played by patient_anims' arm driver)
+    const EVENT_ANIMS = {
+      'sign_start:S01': 'photophobia',                    // A10 light sensitivity (face)
+      'sign_once:S02': 'templeRubLeft',                   // A11 rubs ONLY the left temple, on "Then this."
+      'tool:point_to:behind left eye': 'touchLeftTemple', // A14 "Here." (behind the left eye)
+      'sign_once:S08': 'confused',                        // A15 confusion at jargon
+    };
+    const logEl = document.getElementById('log'), subs = document.getElementById('subs');
+    const t0 = performance.now();
+    const log = (type, detail) => {
+      const t = ((performance.now() - t0) / 1000).toFixed(1).padStart(6);
+      logEl.insertAdjacentHTML('afterbegin', `<div>${t}s  ${type}  ${detail}</div>`);
+      console.log('[demo]', t, type, detail);
+    };
+    const audioCache = new Map();
+    async function loadAudio(url) {
+      if (!audioCache.has(url)) audioCache.set(url, fetch(url, { cache: 'no-store' }).then(r => r.arrayBuffer()).then(b => head.audioCtx.decodeAudioData(b)));
+      return audioCache.get(url);
+    }
+    let muteUntil = 0;                       // the microphone ignores speech until Emma has finished
+    let lastPatient = '';                    // Emma's last line (to ignore it if the mic picks it up)
+    const mic = { pause() {}, resume() {} }; // set to the speech listener below
+    let lineVersion = 0, afterTimer, heldCue;
+    function lowerHand(name) {
+      if (!heldCue || heldCue.name !== name) return;
+      clearTimeout(heldCue.timer);
+      heldCue = null;
+      // Visual fallback only. Recognition and scoring belong to dialog events.
+      releaseHeldSign(head, name, (name === 'shieldLight' ? 850 : 980) / opts().speed);
+    }
+    function scheduleRelease(cue, remainingAudio = 0) {
+      clearTimeout(cue.timer);
+      cue.timer = setTimeout(() => {
+        if (heldCue === cue) lowerHand(cue.name);
+      }, remainingAudio + 10000);
+    }
+    function holdHand(name) {
+      if (heldCue) lowerHand(heldCue.name);
+      playPatientAnim(head, name, opts());
+      heldCue = { name, version: lineVersion };
+      scheduleRelease(heldCue);
+    }
+    const fireEvent = ev => {
+      log('event', ev);
+      if (ev === 'sign_start:S01') { holdHand('shieldLight'); setRoomLight(head, 'glare', 900); }   // too bright: she shields her eyes
+      if (ev === 'intervention:dim light') setRoomLight(head, 'dim', 2200);                          // dimmed: "That's better."
+      if (ev === 'sign_start:S03') holdHand('nauseaHeld');
+      if (ev === 'sign_end:S01') lowerHand('shieldLight');
+      if (ev === 'sign_end:S03') {
+        clearTimeout(afterTimer);
+        lowerHand('nauseaHeld');
+      }
+      if (EVENT_ANIMS[ev]) playPatientAnim(head, EVENT_ANIMS[ev], opts());
+    };
+    // --- Conversation timer and reply latency (demo_metrics.mjs; definition in docs/benchmark.md) -------------
+    const metrics = new SessionMetrics();
+    const vad = new VoiceActivity({ isMuted: () => head.isSpeaking || performance.now() < muteUntil });
+    window.__vad = vad;   // for tests / the console
+    const tone = x => x == null ? '' : x <= TARGET_S ? 'ok' : x <= BENCH.p90 ? 'warn' : 'bad';
+    const sec = x => x == null ? '–' : x.toFixed(1) + ' s';
+    function renderMetrics() {
+      const m = metrics.summary(), el = document.getElementById('metrics');
+      if (!el) return;
+      el.innerHTML = `<div class="row"><span>⏱ <b>${fmtTime(m.duration_s || 0)}</b>${m.running ? '' : (metrics.startedAt ? ' (ended)' : '')}</span>
+          <span>replies <b>${m.replies}</b></span><span>last <b class="${tone(m.last_latency_s)}">${sec(m.last_latency_s)}</b></span></div>
+        <div class="row"><span>median <span class="${tone(m.median_s)}">${sec(m.median_s)}</span></span>
+          <span>p90 <span class="${tone(m.p90_s)}">${sec(m.p90_s)}</span></span><span>max <span class="${tone(m.max_s)}">${sec(m.max_s)}</span></span></div>
+        <div class="row"><span>≤ ${TARGET_S} s: ${m.under_target}/${m.replies}</span><span>system only: ${sec(m.system_median_s)}</span></div>`;
+    }
+    function publishSession() {
+      const session = metrics.toSessionJson();
+      window.__session = session;
+      if (window.parent !== window) window.parent.postMessage({ type: 'vip-session', session }, '*');  // website / stage
+    }
+    setInterval(() => { if (metrics.startedAt != null) renderMetrics(); }, 250);
+    let studentEnd = null;                   // end of the student's last utterance { endAt, source }
+    let wordEvents = [];                     // events to fire on a word of the next line (WORD_EVENTS)
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    /**
+     * Play one of Emma's lines. gap: silence before she starts (hesitation); after: events fired when the
+     * audio has finished (events_after_audio); events: also fire the line's own events (manual buttons).
+     */
+    // Subtitles show the real word where the audio was made from a spoken spelling (SAY_AS in gen_emma_voice.py).
+    const SAY_AS_SHOWN = [[/eye-byoo-proh-fen/i, m => (m[0] === 'E' ? 'Ibuprofen' : 'ibuprofen')]];
+    function sayAsShown(w) { for (const [re, f] of SAY_AS_SHOWN) w = w.replace(re, f); return w; }
+    async function playLine(line, { events = true, gap = 0, after = [] } = {}) {
+      const version = ++lineVersion;
+      wordEvents = []; // The dialog dispatches this line's events immediately after onReply.
+      clearTimeout(afterTimer);
+      mic.pause();                           // do not listen while Emma talks (her voice comes back via the speakers)
+      clearTimeout(playLine.resume);
+      if (window.__silenced) return;          // the pitch moved on: she says nothing more (window.silence)
+      await head.audioCtx.resume();          // browsers start audio only after a click
+      const audio = await loadAudio(line.audio);
+      if (version !== lineVersion) return;
+      if (events) for (const ev of line.events) WORD_EVENTS[ev] ? wordEvents.push(ev) : fireEvent(ev);
+      if (gap) await sleep(gap);
+      if (version !== lineVersion) return;
+      if (heldCue && heldCue.version !== version) lowerHand(heldCue.name);
+      head.stopSpeaking();
+      subs.textContent = '';
+      log('patient', `${line.id}: "${line.text}"` + (gap ? ` (after ${gap} ms)` : ''));
+      lastPatient = line.text;
+      // Signs tied to a word of the line ("Here.", "Then this.") start exactly on that word.
+      for (const ev of wordEvents.splice(0)) {
+        const i = line.words.findIndex(w => w.toLowerCase().replace(/[^a-z]/g, '') === WORD_EVENTS[ev]);
+        const at = i >= 0 ? line.wtimes[i] : 0;
+        setTimeout(() => { if (version === lineVersion) fireEvent(ev); }, at);
+      }
+      const dur = audio.duration * 1000;
+      if (heldCue?.name === 'shieldLight' && heldCue.version === version) scheduleRelease(heldCue, dur);
+      // Warm start: the recogniser needs a moment to connect after a restart, so a student who starts right after
+      // Emma lost the first words ("Do you take any..." heard as "any..."). Start it 0.4 s BEFORE her line ends;
+      // whatever it hears until 0.15 s after the end is ignored (her own voice), and a tail of her line glued to
+      // the start of the student's words is cut off (stripEcho).
+      muteUntil = performance.now() + dur + 150;
+      playLine.resume = setTimeout(() => mic.resume(), Math.max(0, dur - 400));
+      if (after.length) afterTimer = setTimeout(() => after.forEach(fireEvent), dur + 150);
+      const turn = metrics.patientStarts({ gapMs: gap, line: line.id });
+      if (turn) {
+        log('latency', `${sec(turn.latency_s)} (system ${sec(turn.system_s)}${turn.acted_s ? `, acted pause ${sec(turn.acted_s)}` : ''}; end of speech: ${turn.end_of_speech})`);
+        renderMetrics(); publishSession();
+      }
+      head.speakAudio({ audio, words: line.words, wtimes: line.wtimes, wdurations: line.wdurations },
+        { lipsyncLang: 'en' }, w => { subs.textContent += sayAsShown(w); });
+      clearTimeout(playLine.clear);
+      playLine.clear = setTimeout(() => { subs.textContent = ''; },
+        (line.wtimes.at(-1) || 0) + (line.wdurations.at(-1) || 0) + 1500);
+    }
+    try {
+      const manifest = await (await fetch('./audio/emma/manifest.json', { cache: 'no-store' })).json();
+      const box = document.getElementById('lines'), vo = document.getElementById('vo');
+      const demo = await (await fetch('./audio/emma/demo.json', { cache: 'no-store' })).json();
+      const previewLine = line => playLine(line, {
+        after: demo.lines.find(rule => rule.audio === line.id)?.events_after_audio || []
+      });
+      const render = () => {
+        box.innerHTML = '';
+        for (const line of manifest.lines) {
+          const isVo = line.id.endsWith('_voice_only');
+          if (isVo !== vo.checked && (isVo || manifest.lines.some(l => l.id === line.id + '_voice_only'))) continue;
+          const b = document.createElement('button');
+          b.className = 'line' + (isVo ? ' vo' : '');
+          b.title = line.text + (line.events?.length ? '\n' + line.events.join(', ') : '');
+          b.textContent = `${line.step} · ${line.text.length > 34 ? line.text.slice(0, 32) + '…' : line.text}`;
+          b.addEventListener('click', () => { b.classList.add('played'); previewLine(line); });
+          box.append(b);
+        }
+      };
+      vo.addEventListener('change', render);
+      render();
+      window.playLine = id => previewLine(manifest.lines.find(l => l.id === id)); // e.g. playLine('opening')
+
+      // --- Live dialog: speech (or typed text) -> demo_lines.toml rules -> Emma's reply + events -------
+      const byId = id => manifest.lines.find(l => l.id === id);
+      const heard = document.getElementById('heard');
+      // Early reaction: once the trigger is heard and the student is about half way through the scripted
+      // line (?react=0.5), Emma's animations for that line start; her voice follows when the sentence ends.
+      const REACT_AT = +(P.get('react') || 0.5);
+      const VISUAL = /^(sign_start|sign_end|sign_once|emotion_start|emotion_resolved|emotion_missed|tool):/;
+      let early = null;                      // { index, events: Set } fired for the current utterance
+      const preReact = text => {
+        if (isEcho(text, lastPatient)) return;   // Emma's own voice from the speakers
+        const m = dialog.match(text);
+        if (!m || (early && early.index === m.index) || lineProgress(text, m.line) < REACT_AT) return;
+        early = { index: m.index, line: m.line, events: new Set() };
+        const r = reactToLine(head, m.line.audio);
+        log('early', `step ${m.line.step} at ~${Math.round(Math.min(1, lineProgress(text, m.line)) * 100)}% ("${m.trigger}")` + (r ? ` -> ${r}` : ''));
+        for (const ev of m.line.events) if (VISUAL.test(ev) && !WORD_EVENTS[ev]) { early.events.add(ev); fireEvent(ev); }
+      };
+      const dialog = new DemoDialog(demo, {
+        onReply: (line, said, trigger) => {
+          if (said) {
+            log('student', `"${said}" -> step ${line.step} (${trigger})`);
+            heard.innerHTML = `<span class="ok">✓ step ${line.step}</span> “${said}”`;
+          }
+          const id = (vo.checked && line.audio_voice_only) || line.audio;
+          if (said && studentEnd) {              // reply time: from the end of this utterance to Emma's voice
+            const action = line.events.find(e => e.startsWith('intervention:'));
+            const label = action ? action.split(':')[1].replace(/^dim /, 'dims the ') : (line.example || said).toLowerCase().slice(0, 40);
+            const t = { endAt: studentEnd.endAt, source: studentEnd.source, label, kind: action ? 'action' : 'question', icon: action ? '🔆' : undefined };
+            if (id) metrics.studentDone(t); else { metrics.silentTurn(t); renderMetrics(); publishSession(); }
+          }
+          studentEnd = null;
+          if (id) convo.push({ student: said || '', patient: byId(id).text });   // context for the AI replies
+          if (early?.line !== line) {                       // not already reacting since mid-sentence
+            const r = reactToLine(head, line.audio);
+            if (r) log('react', r);
+          }
+          // No acted pause before her voice: the system already takes ~0.4 s, the hesitation shows in her face (it
+          // starts mid sentence) and in the recordings ("...The pill"). ?pauses=1 brings the pauses back.
+          const gap = P.get('pauses') === '1' ? behaviorFor(line.audio).gap || 0 : 0;
+          if (id) playLine(byId(id), { events: false, gap,
+                                       after: line.events_after_audio || [] });   // line events come from the dialog
+        },
+        onEvent: ev => {
+          if (ev === 'presentation') { metrics.finish(); renderMetrics(); publishSession(); log('demo', `conversation ${fmtTime(metrics.elapsedS())}`); }
+          if (early?.events.has(ev)) { log('event', ev + ' (already shown)'); return; }
+          if (WORD_EVENTS[ev]) { wordEvents.push(ev); log('event', `${ev} (on "${WORD_EVENTS[ev]}")`); return; }
+          fireEvent(ev);
+        },
+        onMiss: said => {
+          log('student', `"${said}" -> no trigger`);
+          heard.innerHTML = `<span class="miss">✗ off script</span> “${said}”`;
+          offScript(said);
+        }
+      });
+      window.dialog = dialog;
+
+      // --- Off script: the student said something no scripted line matches -----------------------------------
+      // scripts/demo_server.py answers as Emma (full case description + the conversation so far): from her story
+      // when it is in there, otherwise something brief and ordinary. To keep it fast:
+      //   1. prefetch: the request starts as soon as the student pauses on a line that matches nothing, before the
+      //      turn is over (the same line asked again later shares that call on the server);
+      //   2. at once: she looks up and away (thinking) and, if the answer is not there within ~200 ms, says a short
+      //      "Hm." / "Well..." so the first sound comes quickly; the answer follows right after it;
+      //   3. too slow (4 s), failed or over budget: a canned line. Never silence.
+      const convo = [];                       // exchanges so far, sent as context so she stays consistent
+      const offBox = document.getElementById('offscript');
+      if (P.get('offscript') === '0') offBox.checked = false;
+      let offBusy = false, cannedIdx = 0, fillerIdx = 0;
+      const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const nWords = t => norm(t).split(' ').filter(Boolean).length;
+      // Cut the end of Emma's last line off the start of what the student said (the recogniser may glue her last
+      // words to the student's first words): at least 2 words, or 1 long word, matching the end of her line.
+      function stripEcho(t) {
+        const w = norm(t).split(' ').filter(Boolean), e = norm(lastPatient || '').split(' ').filter(Boolean);
+        for (let k = Math.min(8, e.length, w.length - 1); k >= 1; k--) {
+          if (k === 1 && e.at(-1).length < 5) break;
+          if (w.slice(0, k).join(' ') === e.slice(-k).join(' ')) return w.slice(k).join(' ');
+        }
+        return t;
+      }
+      // Words a student says while getting ready to ask ("alright", "okay so", "um, right"): never a question.
+      const FILLERS = new Set('alright all right okay ok so right um uh erm er hmm mm well now good great then and yeah yes fine let me see thank you thanks cool sure'.split(' '));
+      const fillerOnly = t => { const w = norm(t).split(' ').filter(Boolean); return w.length > 0 && w.every(x => FILLERS.has(x)); };
+      const prefetches = new Map();           // normalised text -> { text, promise, at }
+      // Where the AI lives: this page's own server if it has the API (scripts/demo_server.py), else the demo server on
+      // port 8770 (the page may be opened from a plain file server, e.g. :18380), or ?api=<url>. If none answers, the
+      // panel says so instead of quietly playing the canned "Can we stick to this, please?" every time.
+      let API = null;
+      const apiReady = (async () => {
+        for (const base of [P.get('api'), '', 'http://127.0.0.1:8770'].filter(b => b != null)) {
+          try { const r = await fetch(base + '/api/usage', { cache: 'no-store' }); if (r.ok) { API = base; break; } } catch (_) {}
+        }
+        const lab = offBox.closest('label');
+        let warn = document.getElementById('aiWarn');
+        if (!warn) { warn = document.createElement('div'); warn.id = 'aiWarn'; warn.style.cssText = 'font-size:12px;margin:2px 0 6px'; lab.after(warn); }
+        warn.textContent = API == null ? '⚠ AI not reachable: run python3 scripts/demo_server.py (off-script lines get a canned reply)'
+                                       : (API ? 'AI via ' + API : '');
+        warn.style.color = API == null ? '#ff8a6a' : '#8fa3c0';
+        log('off-script', API == null ? 'AI server not reachable: canned replies only' : 'AI server ' + (API || location.host));
+      })();
+      function requestReply(said) {
+        if (API == null) return apiReady.then(() => (API == null ? { fallback: 'no AI server' } : requestReply(said)));
+        const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 6000);
+        return fetch(API + '/api/offscript', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+            body: JSON.stringify({ utterance: said, history: convo.slice(-20), fear: dialog.emotions.has('EM1') }) })
+          .then(r => (r.ok ? r.json() : { fallback: 'server ' + r.status }))
+          .catch(e => ({ fallback: e.name === 'AbortError' ? 'too slow' : 'no server' }))
+          .finally(() => clearTimeout(to));
+      }
+      // Called while the student is talking: a pause on a line that matches nothing starts the reply early.
+      let pauseTimer = null;
+      function maybePrefetch(text, final) {
+        clearTimeout(pauseTimer);
+        const go = () => {
+          if (!offBox.checked || nWords(text) < 3 || dialog.match(text) || isEcho(text, lastPatient)
+              || fillerOnly(text) || dialog.beginningOf(text)) return;
+          const k = norm(text);
+          if (prefetches.has(k) || prefetches.size > 4) return;
+          prefetches.set(k, { text, promise: requestReply(text), at: performance.now() });
+          log('off-script', `prefetch "${text}"`);
+        };
+        final ? go() : (pauseTimer = setTimeout(go, 300));
+      }
+      // The prefetched reply can be used when it was made for (almost) exactly what the student finally said.
+      function takePrefetch(said) {
+        const k = norm(said), w = k.split(' ');
+        let best = null;
+        for (const [pk, p] of prefetches) {
+          const pw = pk.split(' ');
+          const same = pk === k || (k.startsWith(pk) && w.length - pw.length <= 1) || (pk.startsWith(k) && pw.length - w.length <= 1);
+          if (same && (!best || pk.length > best.k.length)) best = { k: pk, p };
+        }
+        prefetches.clear();
+        return best?.p;
+      }
+      async function offScript(said) {
+        if (fillerOnly(said)) { log('mic', `ignored (only a filler): "${said}"`); return; }
+        const start = dialog.beginningOf(said);
+        if (start) { log('mic', `waiting for the rest of step ${start.line.step}: "${said}"`); return; }
+        const lastLine = dialog.lastIndex != null ? dialog.demo.lines[dialog.lastIndex] : null;
+        if (isContinuation(said, lastLine)) { log('mic', `ignored (rest of the question she just answered): "${said}"`); return; }
+        if (!offBox.checked || offBusy || nWords(said) < 2) return;     // ignore noise / single words
+        offBusy = true;
+        mic.pause();
+        const t0 = performance.now();
+        const end = studentEnd; studentEnd = null;
+        if (end) metrics.studentDone({ endAt: end.endAt, source: end.source, label: said.toLowerCase().slice(0, 40), kind: 'off_script' });
+        playReaction(head, 'thinking');         // A03: eyes up and away while she works out what to say
+        const pre = takePrefetch(said);
+        const pending = pre ? pre.promise : requestReply(said);
+        let answer = null;
+        pending.then(j => { answer = j; });
+        // First sound fast: if the answer is not there in ~200 ms, a short thinking sound now.
+        let fillerEnds = 0;
+        await sleep(200);
+        if (!answer) {
+          const fear = dialog.emotions.has('EM1');
+          const f = byId(fear ? 'filler_uh' : ['filler_hm', 'filler_well'][fillerIdx++ % 2]);
+          if (f) {
+            stopReaction(head, 'thinking');
+            playReaction(head, 'thinking');      // keep looking up while she says it
+            await playLine(f, { events: false });
+            fillerEnds = performance.now() + (f.wtimes.at(-1) + f.wdurations.at(-1)) + 60;
+          }
+        }
+        const j = await Promise.race([pending, sleep(4000).then(() => ({ fallback: 'too slow' }))]);
+        let line = null;
+        if (j.audio_base64) {
+          line = { id: 'offscript_live', step: '-', text: j.text, events: [], audio: 'data:audio/mpeg;base64,' + j.audio_base64,
+                   words: j.words, wtimes: j.wtimes, wdurations: j.wdurations };
+          log('off-script', `AI reply ${pre ? '(prefetched) ' : ''}(${j.tone}; server ${j.ms?.total} ms = LLM ${j.ms?.reply ?? j.ms?.llm} ms + voice ${j.ms?.tts} ms): "${j.text}"`);
+          if (j.facts?.length) {               // story facts she revealed: log them like scripted ones
+            j.facts.forEach(f => fireEvent('fact:' + f));
+            const steps = dialog.markFacts(j.facts);
+            if (steps.length) log('off-script', `covers scripted step ${steps.join(', ')} (marked as done)`);
+          }
+        } else log('off-script', 'canned reply (' + (j.fallback || 'no audio') + ')');
+        // Canned line: a real sentence she did not take in -> steer back; only a short unclear bit -> "what was that?"
+        line = line || byId(nWords(said) >= 4 ? ['offscript_this', 'offscript_back'][cannedIdx++ % 2] : 'offscript_what');
+        if (fillerEnds) await sleep(Math.max(0, fillerEnds - performance.now()));
+        stopReaction(head, 'thinking');
+        log('off-script', `answer starts ${Math.round(performance.now() - (end?.endAt ?? t0))} ms after the end of speech` + (fillerEnds ? ' (after a thinking sound)' : ''));
+        convo.push({ student: said, patient: line.text });
+        await playLine(line, { events: false });
+        offBusy = false;
+      }
+
+      // --- presenter mode: Space / → / PageDown plays Emma's next scripted line, ← replays the current one ---
+      // (exactly the order of demo.json, with the same reactions and events as when the line is triggered by speech)
+      // cues: the lines Emma speaks, in step order (demo.json lists rules by priority, not by step)
+      const CUES = demo.lines.map((l, i) => ({ l, i })).filter(x => x.l.audio).sort((a, b) => a.l.step - b.l.step).map(x => x.i);
+      let cue = -1;
+      const playCue = i => {
+        const line = demo.lines[i]; if (!line) return;
+        dialog.used.add(i);
+        dialog.onReply(line, '', 'presenter key'); dialog.fire(line.events || []);
+        log('presenter', `line ${i} (step ${line.step ?? '–'})`);
+      };
+      window.nextLine = () => {
+        if (cue < 0) { document.getElementById('startDemo').click(); cue = 0; return 'opening'; }   // her opening line
+        if (cue >= CUES.length) return 'end';
+        playCue(CUES[cue]); cue += 1; return demo.lines[CUES[cue - 1]].step;
+      };
+      window.replayLine = () => { if (cue > 0) playCue(CUES[cue - 1]); };
+      window.resetLines = () => { cue = -1; };
+      document.addEventListener('keydown', e => {   // ?mode=live (the website's live mode): she only reacts to speech
+        if (P.get('mode') === 'live' || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if ([' ', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); window.nextLine(); }
+        if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); window.replayLine(); }
+      });
+      // --- Cold open (demo/cold_open.md) ------------------------------------------------------------------------
+      // The SAME avatar, camera and voice, but lifeless: no idle sway, no gaze shifts, no blinking, no micro
+      // expressions, no pain face, eyes straight ahead; she reads every fact at once in a flat voice
+      // (audio/emma/cold_open.mp3, no emotion tags) and freezes. "Come alive" restores everything: same face, alive.
+      // Keys: C = cold open, A = come alive. URL ?cold=1 starts flat and waits. From a parent page (stage, website):
+      // postMessage({ type: 'vip', cmd: 'flat' | 'cold' | 'alive' | 'start' | 'next' }).
+      head.animMoods.flat = { baseline: {}, speech: { deltaRate: 0, deltaPitch: 0, deltaVolume: 0 },
+                              anims: [{ name: 'pose', delay: 1e9, dt: [], vs: {} }] };   // keep the seated pose
+      let flatState = null, frozen = false, coldRun = 0, flatPinned = [];
+      const FLAT_PIN = /^(head|body|eyes?|brow|cheek|nose|chest)|^eyeBlink|^eyeSquint|^eyeWide|^eyeLook/;
+      // Points a bone (along its child) in a world direction, keeping its twist; z = towards the camera, y = up.
+      const _q = () => new THREE.Quaternion(), _v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+      function aim(name, dir, tip) {   // tip: which child bone gives its direction (a hand's first child is the thumb)
+        const bone = head.armature.getObjectByName(name);
+        const child = tip ? head.armature.getObjectByName(tip) : bone?.children.find(c => c.isBone);
+        if (!child) return;
+        bone.parent.updateWorldMatrix(true, false);
+        const world = bone.getWorldQuaternion(_q());
+        const now = child.position.clone().normalize().applyQuaternion(world);
+        const want = world.premultiply(_q().setFromUnitVectors(now, dir.clone().normalize()));
+        bone.quaternion.copy(bone.parent.getWorldQuaternion(_q()).invert().multiply(want));
+        bone.updateWorldMatrix(false, true);
+      }
+      // Rotates a bone about its own length so the vector from bone `from` to bone `to` (descendants) points to `want`.
+      function twist(name, from, to, want) {
+        const bone = head.armature.getObjectByName(name), A = head.armature.getObjectByName(from), B = head.armature.getObjectByName(to);
+        const child = bone?.children.find(c => c.isBone);
+        if (!child || !A || !B) return;
+        const world = bone.getWorldQuaternion(_q()), axis = child.position.clone().normalize().applyQuaternion(world);
+        const cur = B.getWorldPosition(_v()).sub(A.getWorldPosition(_v())).projectOnPlane(axis).normalize();
+        const tgt = want.clone().projectOnPlane(axis).normalize();
+        const ang = Math.atan2(axis.dot(cur.clone().cross(tgt)), cur.dot(tgt));
+        world.premultiply(_q().setFromAxisAngle(axis, ang));
+        bone.quaternion.copy(bone.parent.getWorldQuaternion(_q()).invert().multiply(world));
+        bone.updateWorldMatrix(false, true);
+      }
+      function robotPose() {
+        if (!head.armature) return;
+        for (const n of ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head']) aim(n, _v(0, 1, 0));
+        for (const [side, x] of [['Left', 1], ['Right', -1]]) {
+          aim(side + 'Shoulder', _v(x, 0.05, 0));
+          const down = _v(x * 0.32, -1, 0);                // mannequin: arms straight down, a little away from the body
+          aim(side + 'Arm', down);
+          aim(side + 'ForeArm', down);
+          aim(side + 'Hand', down, side + 'HandMiddle1');  // straight wrist
+          // Palms towards the body: twist the forearm until the index knuckle points forward.
+          twist(side + 'ForeArm', side + 'HandPinky1', side + 'HandIndex1', _v(0, 0, 1));
+          aim(side + 'Hand', down, side + 'HandMiddle1');
+        }
+      }
+      function goFlat() {
+        if (flatState) return;
+        stopHandAnim(head); if (heldCue) lowerHand(heldCue.name);
+        flatState = { mood: head.moodName, randomized: head.mtRandomized, vol: head.volumeHeadVelocity,
+                      opt: ['avatarIdleEyeContact', 'avatarSpeakingEyeContact', 'avatarIdleHeadMove', 'avatarSpeakingHeadMove'].map(k => [k, head.opt[k]]) };
+        const moodAnims = new Set(head.mood.anims.map(a => a.name));
+        head.animQueue = head.animQueue.filter(a => !moodAnims.has(a.template.name) && !/^(react_|pt_)/.test(a.template.name));
+        head.setMood('flat');
+        // No random micro expressions. TalkingHead picks one entry of mtRandomized every frame, so the list must not
+        // be empty: use a blind morph target that drives no mesh (empty ms / is), so nothing on the face moves.
+        if (!head.mtAvatar.__flat) head.mtAvatar.__flat = { ...head.mtAvatar[head.mtRandomized[0]], ms: [], is: [],
+                                                            base: null, value: 0, applied: 0, needsUpdate: false, onchange: null };
+        head.mtRandomized = ['__flat'];
+        // Robot posture on top of the seated pose (GPT's pose code untouched): spine, neck and head dead straight,
+        // upper arms stiff along the body, forearms at 90 degrees straight forward, symmetric. Applied after every
+        // other per-frame hook, so nothing else moves the body while she is flat.
+        const prevUpdate = head.opt.update;
+        flatState.update = prevUpdate;
+        head.opt.update = dt => { prevUpdate?.(dt); if (flatState) robotPose(); };
+        head.volumeHeadVelocity = 0;            // no head bobbing with the voice
+        Object.assign(head.opt, { avatarIdleEyeContact: 1, avatarSpeakingEyeContact: 1, avatarIdleHeadMove: 0, avatarSpeakingHeadMove: 0 });
+        // Robot still at once: pin head, body, gaze, lids, brows, cheeks and breathing to 0 (fixed values beat every
+        // animation) and jump there now instead of easing, so she does not drift or drop her head. The mouth stays
+        // free for lip sync.
+        flatPinned = Object.keys(head.mtAvatar).filter(mt => FLAT_PIN.test(mt));
+        for (const mt of flatPinned) {
+          head.setFixedValue(mt, 0);
+          Object.assign(head.mtAvatar[mt], { value: 0, applied: 0, base: null, v: 0, needsUpdate: true });
+        }
+        log('cold open', 'flat patient');
+      }
+      async function coldOpen() {
+        const run = ++coldRun;
+        if (frozen) { head.start(); frozen = window.__frozen = false; }
+        goFlat();
+        const line = byId('cold_open');
+        if (!line) return log('cold open', 'audio/emma/cold_open.mp3 missing');
+        // Only the first sentences (?coldsentences=N, default 3: "...this morning. I saw flickering lights."), 0 = the whole clip.
+        const n = +(P.get('coldsentences') ?? 3);
+        let last = line.words.length - 1;
+        if (n > 0) { let seen = 0; last = line.words.findIndex(w => /[.!?]$/.test(w) && ++seen === n); if (last < 0) last = line.words.length - 1; }
+        await playLine(line, { events: false });
+        await sleep(line.wtimes[last] + line.wdurations[last] + 150);
+        if (run === coldRun && last < line.words.length - 1) { try { head.stopSpeaking(); } catch (e) {} }   // she stops after that sentence
+        await sleep(900);   // hold the last frame a moment...
+        if (run === coldRun && flatState) { head.stop(); frozen = window.__frozen = true; log('cold open', 'frozen'); }   // ...then freeze
+      }
+      function comeAlive() {
+        coldRun++;
+        if (frozen) { head.start(); frozen = window.__frozen = false; }
+        if (!flatState) return;
+        head.opt.update = flatState.update;                          // her own posture again
+        for (const mt of flatPinned) head.setFixedValue(mt, null);   // let her move again
+        flatPinned = [];
+        head.mtRandomized = flatState.randomized;
+        head.volumeHeadVelocity = flatState.vol;
+        flatState.opt.forEach(([k, v]) => { head.opt[k] = v; });
+        head.setMood(flatState.mood);           // brings back breathing, gaze, blinking, sway, her baseline face
+        flatState = null;
+        // Waking up: a blink, a breath, the head lifts a little.
+        head.animQueue.push(head.animFactory({ name: 'react_awake', dt: [160, 180, 700],
+          vs: { eyeBlinkLeft: [1, 0, 0], eyeBlinkRight: [1, 0, 0], chestInhale: [0.5, 0.6, 0], headRotateX: [-0.03, -0.02, 0] } }, false, 1, 1));
+        log('cold open', 'alive');
+      }
+      window.coldOpen = coldOpen; window.comeAlive = comeAlive; window.goFlat = goFlat;
+      document.getElementById('coldOpen').addEventListener('click', () => coldOpen());
+      document.getElementById('comeAlive').addEventListener('click', () => comeAlive());
+      document.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key.toLowerCase() === 'c') coldOpen();
+        if (e.key.toLowerCase() === 'a') comeAlive();
+      });
+      window.addEventListener('message', e => {
+        const cmd = e.data?.type === 'vip' && e.data.cmd;
+        if (cmd === 'flat') goFlat();
+        if (cmd === 'cold') coldOpen();
+        if (cmd === 'alive') comeAlive();
+        if (cmd === 'start') document.getElementById('startDemo').click();
+        if (cmd === 'next') window.nextLine?.();
+      });
+      if (P.get('cold') === '1') goFlat();
+
+      document.getElementById('startDemo').addEventListener('click', () => {
+        if (flatState || frozen) comeAlive();   // the demo always starts with the living patient
+        logEl.innerHTML = ''; heard.textContent = '';
+        log('demo', 'start');
+        wordEvents = []; early = null;
+        if (heldCue) lowerHand(heldCue.name);
+        stopHandAnim(head);
+        metrics.start('opening'); studentEnd = null; renderMetrics(); publishSession();
+        dialog.start();
+      });
+      const say = document.getElementById('say');
+      say.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && say.value.trim()) {
+          early = null; studentEnd = { endAt: performance.now(), source: 'typed' };
+          dialog.handle(say.value.trim()); say.value = '';
+        }
+        e.stopPropagation();                 // keep the animation shortcuts off while typing
+      });
+      const micBtn = document.getElementById('mic');
+      const listener = new StudentListener({
+        lang: P.get('lang') || 'en-GB',
+        // Words the on-device recogniser could catch more readily (the signal words). OFF by default: with boost 3 it
+        // "heard" contraception and migraine in speech that had neither (a false step 7). ?boost=1 to try it.
+        phrases: ['dim', 'let me dim it', 'feels like', 'medication', 'nauseous', 'contraception', 'the pill',
+                  'how many cigarettes a day', 'aura', 'stroke', 'smoking adds to it', 'safer contraception', 'together',
+                  'migraine', 'zigzag lights', 'headache', 'frightening', 'flickering', 'ibuprofen'].map(t => [t, +(P.get('boost') ?? 0)])
+                  .filter(([, b]) => b > 0),
+        isMuted: () => head.isSpeaking || performance.now() < muteUntil,
+        // The mic level still hears the student (within 0.45 s): do not end the turn yet, even if the recogniser has
+        // delivered no new words (it stalls now and then). At most 2.5 s extra (?hold=ms), in case of a noisy room.
+        isVoiceActive: () => vad.on && performance.now() - vad.lastVoiceAt < 450,
+        maxHoldMs: +(P.get('hold') || 2500),
+        onStall: () => log('mic', 'still hearing a voice but no words for 2.5 s: restarting the recogniser'),
+        onHold: ms => { if (ms > 200) log('mic', `waited ${(ms / 1000).toFixed(1)} s longer: the mic still heard a voice (noisy room? ?hold=0 turns this off)`); },
+        onInterim: t => { if (t) { heard.textContent = '… ' + t; preReact(t); } },
+        // Turn end (ms of silence before Emma answers):
+        //  - a scripted line whose signal word was heard (bold signal words sit at the END of the lines): 350, at once;
+        //    but if 4+ words of that line still follow the heard signal word ("That sounds really frightening...",
+        //    "...the light is really bothering you" before "Let me dim it"), 1200: the student is still talking;
+        //  - only fillers ("alright", "okay so", "um"): 2500, they merge with what comes next, never answered;
+        //  - off script, under 4 words: 1500; longer: 900.
+        // Tunable: ?quick=&partial=&filler=&offshort=&offwait=&silence= (ms).
+        quickMs: +(P.get('quick') || 350), silenceMs: +(P.get('silence') || 1000),
+        isComplete: t => {
+          t = stripEcho(t);
+          const m = dialog.match(t);
+          if (m) { const rest = dialog.wordsAfterSignal(m); return rest != null && rest >= 4 ? +(P.get('partial') || 1200) : true; }
+          if (fillerOnly(t)) return +(P.get('filler') || 2500);
+          if (dialog.beginningOf(t)) return +(P.get('preamble') || 2500);   // the start of a scripted line: wait for the rest
+          return nWords(t) < 4 ? +(P.get('offshort') || 1500) : +(P.get('offwait') || 900);
+        },
+        onPause: (t, final) => maybePrefetch(stripEcho(t), final),
+        onUtterance: (t, meta = {}) => {
+          if (isEcho(t, lastPatient)) { log('mic', `ignored (Emma's own voice): "${t}"`); early = null; return; }
+          const s = stripEcho(t);
+          if (s !== t) { log('mic', `cut Emma's own words off the start: "${t}" -> "${s}"`); t = s; }
+          // End of speech: last voiced sound on the mic (accurate); the recogniser's last word comes later.
+          const now = performance.now(), v = vad.lastVoiceAt;
+          studentEnd = vad.on && v && now - v < 4000 ? { endAt: v, source: 'mic level' }
+                                                    : { endAt: meta.lastHeardAt || now, source: 'last recognised word' };
+          dialog.handle(t); early = null;
+        },
+        onState: st => {
+          log('mic', st);
+          if (st.startsWith('error')) {
+            heard.innerHTML = '<span class="miss">Mic ' + st + '</span>';
+            micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF';
+          }
+        }
+      });
+      mic.pause = () => listener.pause();
+      // During an off-script turn the mic stays off from the thinking sound until her answer has finished.
+      mic.resume = () => { if (!offBusy) listener.resume(); };
+      if (!StudentListener.supported()) { micBtn.disabled = true; micBtn.textContent = '🎤 not supported (use Chrome)'; }
+      if (navigator.brave) heard.innerHTML = '<span class="miss">Brave cannot do speech recognition: open this page in Google Chrome</span> (typing below still works)';
+      // --- Speech recognition: on-device (offline, fast on a weak Wi-Fi) when Chrome has the language pack, else
+      // Google's cloud. ?asr=cloud forces the cloud, ?asr=local only on-device. The pack is downloaded once with
+      // "⬇ Offline speech" (needs internet that one time, ~ a minute). On-device also gets our key words (phrases).
+      const asrState = document.getElementById('asrState'), asrInstall = document.getElementById('asrInstall');
+      const ASR = P.get('asr') || 'auto';
+      async function refreshAsr() {
+        const st = await StudentListener.localStatus(listener.lang);
+        const local = ASR !== 'cloud' && st === 'available';
+        if (local !== listener.local) { listener.setLocal(local); log('mic', local ? 'on-device speech recognition (offline)' : 'cloud speech recognition (needs internet)'); }
+        asrState.textContent = local ? 'Speech: on-device ✓ (offline, fast)'
+          : st === 'downloading' ? 'Speech: cloud (offline pack downloading…)'
+          : st === 'downloadable' ? 'Speech: cloud (needs good internet)'
+          : 'Speech: cloud (no offline pack for ' + listener.lang + ')';
+        asrState.style.color = local ? '#8fe3b0' : '#ffb38a';
+        asrInstall.style.display = ASR !== 'cloud' && (st === 'downloadable' || st === 'downloading') ? '' : 'none';
+        asrInstall.disabled = st === 'downloading';
+        return st;
+      }
+      asrInstall.addEventListener('click', async () => {
+        asrInstall.disabled = true; asrState.textContent = 'Speech: downloading the offline pack…';
+        log('mic', 'downloading the on-device speech pack for ' + listener.lang);
+        const ok = await StudentListener.installLocal(listener.lang);
+        log('mic', ok ? 'on-device speech pack ready' : 'could not download the on-device pack (stays on the cloud)');
+        refreshAsr();
+      });
+      refreshAsr();
+      setInterval(() => { if (asrInstall.disabled) refreshAsr(); }, 3000);
+
+      // The pitch leaves the conversation: Emma stops mid word, the mic goes off, nothing queued or late (an off-script
+      // reply still loading) can play. window.unsilence() lets her speak again (going back to the talk).
+      window.silence = () => {
+        window.__silenced = true;
+        try { head.stopSpeaking(); } catch (e) {}
+        if (listener.on) { listener.stop(); vad.stop(); micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF'; }
+        head.audioCtx.suspend().catch(() => {});
+      };
+      window.unsilence = () => { window.__silenced = false; head.audioCtx.resume().catch(() => {}); };
+
+      micBtn.addEventListener('click', async () => {
+        if (window.__silenced) return;
+        await head.audioCtx.resume();
+        if (listener.on) { listener.stop(); vad.stop(); micBtn.classList.remove('on'); micBtn.textContent = '🎤 Mic: OFF'; }
+        else {
+          listener.start(); micBtn.classList.add('on'); micBtn.textContent = '🎤 Mic: ON';
+          vad.start().catch(e => log('mic', 'level meter unavailable (' + e.message + '): end of speech from the recogniser'));
+        }
+      });
+      document.getElementById('dlSession').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(metrics.toSessionJson(), null, 1)], { type: 'application/json' });
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'session.json' });
+        a.click(); URL.revokeObjectURL(a.href);
+      });
+      renderMetrics();
+    } catch (e) {
+      console.error(e);
+      document.getElementById('lines').textContent = 'No audio/emma/manifest.json (run scripts/gen_emma_voice.py lines)';
+    }
+
+    // (a frozen cold open stays frozen when the tab comes back)
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? (window.__frozen || head.start()) : head.stop());
+  </script>
+</body>
+</html>

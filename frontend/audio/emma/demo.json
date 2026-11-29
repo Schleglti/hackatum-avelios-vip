@@ -1,0 +1,428 @@
+{
+ "source": "demo/demo_lines.toml",
+ "case": "migraine",
+ "persona": "pragmatist",
+ "opening": {
+  "audio": "opening",
+  "audio_voice_only": "opening_voice_only",
+  "events": [
+   "sign_start:S01",
+   "sign_once:S07",
+   "fact:D01"
+  ]
+ },
+ "lines": [
+  {
+   "step": 11,
+   "audio": null,
+   "audio_voice_only": null,
+   "triggers": [
+    "to summarise",
+    "to summarize",
+    "in summary",
+    "to sum up",
+    "summing up"
+   ],
+   "requires": [],
+   "events": [
+    "presentation"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": true,
+   "patient": "",
+   "example": "To summarise: a migraine with aura, on the pill and smoking five a day, so her stroke risk is increased."
+  },
+  {
+   "step": 1,
+   "audio": "step1",
+   "audio_voice_only": null,
+   "triggers": [
+    "dim",
+    "let me dim",
+    "blinds",
+    "switch off",
+    "turn down",
+    "turn off",
+    "lights down",
+    "light",
+    "bright",
+    "bother",
+    "blind",
+    "glare",
+    "lamp"
+   ],
+   "requires": [],
+   "events": [
+    "intervention:dim light",
+    "sign_end:S01",
+    "sign_once:S10"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "...Yes. Thank you. That's better.",
+   "example": "I hear you, but before we jump to conclusions, I would need to ask you some questions to understand what's troubling you. You look like the light is really bothering you. Let me dim it for you."
+  },
+  {
+   "step": 2,
+   "audio": "step2",
+   "audio_voice_only": "step2_voice_only",
+   "triggers": [
+    "feel like",
+    "describe the pain",
+    "what is the pain like",
+    "what's the pain like",
+    "kind of pain",
+    "pain feel",
+    "pain like",
+    "describe",
+    "type of pain",
+    "how does it feel"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M02",
+    "tool:point_to:behind left eye"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "Pounding. Like someone's hammering behind my eye. Here.",
+   "example": "I am sorry to hear about your headaches, can you describe what the pain feels like?"
+  },
+  {
+   "step": 3,
+   "audio": "step3",
+   "audio_voice_only": null,
+   "triggers": [
+    "prodrom",
+    "photophobia",
+    "focal",
+    "neurological deficit",
+    "unilateral",
+    "neurological"
+   ],
+   "requires": [],
+   "events": [
+    "jargon:unexplained",
+    "sign_once:S08"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "Any what? In English, please.",
+   "example": "Any prodromal symptoms?"
+  },
+  {
+   "step": 3,
+   "audio": "step3_2",
+   "audio_voice_only": null,
+   "triggers": [
+    "before the headache",
+    "before it started",
+    "happen before",
+    "anything before",
+    "warning",
+    "happen",
+    "first sign"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M03",
+    "sign_once:S02"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "Zigzag lights. Twenty minutes. Then this.",
+   "example": "Did anything happen before the headache?"
+  },
+  {
+   "step": 4,
+   "audio": "step4",
+   "audio_voice_only": null,
+   "triggers": [
+    "fever",
+    "temperature",
+    "hot"
+   ],
+   "requires": [],
+   "events": [
+    "fact:R02"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "No. No fever.",
+   "example": "And you had a fever with it?"
+  },
+  {
+   "step": 5,
+   "audio": "step5",
+   "audio_voice_only": null,
+   "triggers": [
+    "caused",
+    "what brought it on",
+    "think it is",
+    "your theory",
+    "cause",
+    "brought it on"
+   ],
+   "requires": [],
+   "events": [
+    "fact:D01"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "A cold last week. It's my sinuses. Can I just get antibiotics?",
+   "example": "What do you think caused it?"
+  },
+  {
+   "step": 6,
+   "audio": "step6",
+   "audio_voice_only": null,
+   "triggers": [
+    "medication",
+    "medicine",
+    "meds",
+    "tablets",
+    "anything regularly",
+    "tablet",
+    "painkiller",
+    "drug",
+    "take anything"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M11",
+    "sign_once:S07"
+   ],
+   "events_after_audio": [
+    "sign_start:S03"
+   ],
+   "once": true,
+   "priority": false,
+   "patient": "Ibuprofen. Obviously.",
+   "example": "Regarding your general health background, do you take any medication?"
+  },
+  {
+   "step": 6.5,
+   "audio": "step6.5",
+   "audio_voice_only": "step6.5_voice_only",
+   "triggers": [
+    "nause",
+    "queasy",
+    "throw up",
+    "thrown up",
+    "threw up",
+    "vomit",
+    "feel sick",
+    "sick",
+    "unwell"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M06",
+    "sign_end:S03",
+    "sign_once:S10"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "...Yes. I threw up once this morning.",
+   "example": "You look a bit sick. Are you nauseous?"
+  },
+  {
+   "step": 7,
+   "audio": "step7",
+   "audio_voice_only": null,
+   "triggers": [
+    "contracept",
+    "the pill",
+    "pill",
+    "birth control",
+    "hormon"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M12",
+    "flag:pill_revealed"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "...The pill. Does that count?",
+   "example": "Let me quickly follow up on the medication. Are you taking any contraception, like the pill?"
+  },
+  {
+   "step": 8,
+   "audio": "step8",
+   "audio_voice_only": null,
+   "triggers": [
+    "how many",
+    "a day",
+    "per day",
+    "judgement",
+    "judgment",
+    "roughly",
+    "cigarette",
+    "smoke",
+    "tobacco",
+    "vape"
+   ],
+   "requires": [],
+   "events": [
+    "fact:M13",
+    "flag:smoke_asked",
+    "sign_once:S09"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "...Five a day. I know, I know.",
+   "example": "It definitely does and is quite important to mention. Regarding your habits, do you smoke? And if yes, how many cigarettes a day?"
+  },
+  {
+   "step": 8,
+   "audio": "step8_2",
+   "audio_voice_only": null,
+   "triggers": [
+    "how many",
+    "roughly",
+    "how much",
+    "per day"
+   ],
+   "requires": [
+    "flag:smoke_asked"
+   ],
+   "events": [
+    "fact:M13",
+    "sign_end:S09",
+    "sign_once:S07"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "...Five a day. I know, I know.",
+   "example": "Roughly how many a day? No judgement."
+  },
+  {
+   "step": 9,
+   "audio": "step9",
+   "audio_voice_only": null,
+   "triggers": [
+    "stroke",
+    "risk of a stroke",
+    "risk of stroke",
+    "stroke risk",
+    "raises your risk",
+    "increases your risk",
+    "smoking adds",
+    "adds to it",
+    "aura",
+    "pill",
+    "smoke",
+    "risk",
+    "increase"
+   ],
+   "requires": [
+    "flag:pill_revealed"
+   ],
+   "events": [
+    "initiative:IN1",
+    "fact:D06",
+    "emotion_start:EM1",
+    "sign_start:S06"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?",
+   "example": "Because you get these zigzag lights before the headache, what we call an aura, it seems you are having a migraine. The pill raises your risk of a stroke, and smoking adds to it."
+  },
+  {
+   "step": 9,
+   "audio": "step9_2",
+   "audio_voice_only": null,
+   "triggers": [
+    "stroke",
+    "family"
+   ],
+   "requires": [],
+   "events": [
+    "fact:D06",
+    "emotion_start:EM1",
+    "sign_start:S06"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?",
+   "example": "Has anyone in your family had a stroke?"
+  },
+  {
+   "step": 10,
+   "audio": "step10",
+   "audio_voice_only": null,
+   "triggers": [
+    "safer",
+    "find a safer",
+    "together",
+    "contracept",
+    "alternative",
+    "frightening",
+    "scary",
+    "scared",
+    "worried",
+    "understand",
+    "must be",
+    "sounds",
+    "frighten",
+    "flicker",
+    "typical",
+    "sound",
+    "went away"
+   ],
+   "requires": [
+    "emotion:EM1"
+   ],
+   "events": [
+    "emotion_resolved:EM1",
+    "sign_end:S06",
+    "sign_once:S10",
+    "noticed:S02"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "Okay. Thank you. That helps.",
+   "example": "I know that sounds really frightening, but it's still a really rare occurrence. The flickering that went away is typical for a migraine. We'll find a safer contraception together."
+  },
+  {
+   "step": 10,
+   "audio": "step10_2",
+   "audio_voice_only": null,
+   "triggers": [
+    "allerg",
+    "anything else",
+    "other symptoms",
+    "any other",
+    "move on",
+    "other symptom"
+   ],
+   "requires": [
+    "emotion:EM1"
+   ],
+   "events": [
+    "emotion_missed:EM1"
+   ],
+   "events_after_audio": [],
+   "once": true,
+   "priority": false,
+   "patient": "Sorry, but... you didn't answer. Was it a stroke?",
+   "example": "Okay. Any allergies?"
+  }
+ ]
+}
