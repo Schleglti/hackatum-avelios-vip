@@ -1032,13 +1032,15 @@ export function waitForPose(head, { minDrop = 0.15, maxMs = 8000 } = {}) {
   const pos = () => hips.getWorldPosition(hips.position.clone());
   const y0 = pos().y;
   return new Promise(resolve => {
-    let last = pos(), still = 0;
-    const t0 = performance.now();
+    let last = pos(), still = 0, clock = head.animClock;
+    const t0 = head.animClock;   // her animation time, not the wall clock: a hidden frame barely draws
     const id = setInterval(() => {
+      if (head.animClock === clock) return;   // no new frame drawn (hidden frame at ~2 fps): not "still", just not drawn yet
+      clock = head.animClock;
       const p = pos();
       still = p.distanceTo(last) < 0.001 ? still + 1 : 0;
       last = p;
-      if ((y0 - p.y > minDrop && still >= 3) || performance.now() - t0 > maxMs) { clearInterval(id); resolve(); }
+      if ((y0 - p.y > minDrop && still >= 3) || head.animClock - t0 > maxMs) { clearInterval(id); resolve(); }
     }, 150);
   });
 }
