@@ -138,14 +138,22 @@ extension APIClient {
     }
 
     /// Sends the notes and a picture of the page to the stage server; the website on the Mac shows "Received" and the evaluation.
-    @MainActor func sendToStage(_ s: NoteSession) async throws {
-        struct Body: Encodable { var session, `case`, submitted_at: String; var fields: [String: String]; var image: String? }
+    /// "AMI is open": the website waits for this before the interview starts.
+    func checkIn(code: String) async throws {
+        struct Body: Encodable { var device: String; var code: String }
+        try await post("api/ipad", Body(device: await UIDevice.current.name, code: code))
+    }
+
+    @MainActor func sendToStage(_ s: NoteSession, code: String = "") async throws {
+        // `asked`: the parts a question was written for, so the evaluation can tell "asked, not written down" from "never asked"
+        struct Body: Encodable { var session, `case`, submitted_at: String; var fields: [String: String]; var asked: [String]; var code: String; var image: String? }
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime, .withDashSeparatorInDate]
         let png = NotesPage.png(s)
         let body = Body(session: iso.string(from: s.created).replacingOccurrences(of: ":", with: "-"),
                         case: s.problem == .chestPain ? "miller" : "migraine",
                         submitted_at: iso.string(from: .now), fields: Self.teamFields(s),
+                        asked: Array(Set(s.questions.compactMap(\.field))).sorted(), code: code,
                         image: png.map { "data:image/png;base64," + $0.base64EncodedString() })
         try await post("api/anamnesis", body)
     }
@@ -164,21 +172,19 @@ struct NotesPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text(session.patientLabel).font(.system(size: 30, weight: .bold, design: .serif))
-            ForEach(Array(session.questions.enumerated()), id: \.element.id) { i, q in
+            ForEach(session.questions) { q in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(q.question).font(.system(size: 15, weight: .medium)).foregroundStyle(.gray)
-                    if q.answer.isEmpty {
-                        if session.questions[(i + 1)...].contains(where: { !$0.answer.isEmpty }) {
-                            Capsule().fill(Color.yellow.opacity(0.8)).frame(width: 170, height: 10).padding(.vertical, 10).padding(.leading, 6)
+                    if !q.answer.isEmpty {
+                        if Demo.ink[q.answer] != nil { Ink(text: q.answer, scale: 0.5) } else {
+                            Text(q.answer).font(.custom("HomemadeApple-Regular", size: 22)).underline(q.answer.hasSuffix("!"))
+                                .padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
                         }
-                    } else {
-                        Text(q.answer).font(.custom("HomemadeApple-Regular", size: 22)).underline(q.answer.hasSuffix("!"))
-                            .padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
             if let extra = session.extra, !extra.isEmpty {
-                Text(extra).font(.custom("HomemadeApple-Regular", size: 26)).padding(.horizontal, 6).padding(.top, 8)
+                Ink(text: extra, font: .custom("HomemadeApple-Regular", size: 26), scale: 0.5).padding(.horizontal, 6).padding(.top, 8)
             }
             ForEach(session.sections.filter { sec in sec.fields.contains(where: session.isFilled) }) { sec in
                 VStack(alignment: .leading, spacing: 4) {

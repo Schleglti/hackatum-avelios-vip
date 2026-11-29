@@ -2,7 +2,7 @@ import PencilKit
 import SwiftUI
 import Vision
 
-/// A paper-like pad for the Apple Pencil (or a finger). The ink is kept; "In Text umwandeln" reads the
+/// A paper-like pad for the Apple Pencil. The ink is kept; "In Text umwandeln" reads the
 /// handwriting with Apple's on-device text recognition and hands back typed sentences to edit.
 struct HandwritingPad: View {
     @Binding var drawingData: Data?
@@ -12,11 +12,10 @@ struct HandwritingPad: View {
     @State private var drawing = PKDrawing()
     @State private var reading = false
     @State private var note: String?
-    @State private var finger = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            CanvasView(drawing: $drawing, fingerDraws: finger)
+            CanvasView(drawing: $drawing)
                 .frame(height: height)
                 .background(PaperLines())
                 .clipShape(.rect(cornerRadius: 12))
@@ -34,7 +33,6 @@ struct HandwritingPad: View {
                 }
                 .buttonStyle(.glass)
                 .disabled(drawing.strokes.isEmpty)
-                FingerToggle(on: $finger)
                 if let note { Text(note).font(.caption).foregroundStyle(.secondary) }
             }
         }
@@ -127,16 +125,3 @@ struct CanvasView: UIViewRepresentable {
     }
 }
 
-/// Lets a finger draw (for iPads without a Pencil). Off by default so the page still scrolls.
-struct FingerToggle: View {
-    @Binding var on: Bool
-    var body: some View {
-        Toggle(isOn: $on) {
-            Label(tr("Mit Finger", "With finger"), systemImage: "hand.draw")
-        }
-        .toggleStyle(.button)
-        .font(.subheadline)
-        .frame(minHeight: Theme.minTapTarget)
-        .accessibilityHint(Text(tr("Ohne: nur der Apple Pencil zeichnet, der Finger scrollt.", "Off: only the Apple Pencil draws; a finger scrolls.")))
-    }
-}

@@ -1,13 +1,12 @@
 import PencilKit
 import SwiftUI
 
-/// "Schmerz einzeichnen": pick a figure, mark location and radiation in red with the pen or a finger.
+/// "Schmerz einzeichnen": pick a figure, mark location and radiation in red with the Apple Pencil.
 /// Each figure keeps its own marks (stored in the note's `drawings` under `body-<figure>`).
 struct BodyMapField: View {
     @Binding var session: NoteSession
     @State private var figure: BodyFigure = .front
     @State private var drawing = PKDrawing()
-    @State private var finger = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -23,7 +22,7 @@ struct BodyMapField: View {
                 BodyFigureView(figure: figure)
                 // shortcut: marks are stored in the canvas's points; the figure keeps its aspect ratio, so they line up
                 // as long as the field has the same width. Store them in 0…1 coordinates if widths start to differ.
-                CanvasView(drawing: $drawing, ink: .systemRed, width: 5, fingerDraws: finger)
+                CanvasView(drawing: $drawing, ink: .systemRed, width: 5)
             }
             .aspectRatio(figure.aspect, contentMode: .fit)
             .frame(maxWidth: .infinity, maxHeight: 440)
@@ -31,7 +30,6 @@ struct BodyMapField: View {
 
             HStack {
                 Spacer()
-                FingerToggle(on: $finger)
                 Button(role: .destructive) { drawing = PKDrawing() } label: {
                     Label(tr("Löschen", "Clear"), systemImage: "eraser").font(.subheadline)
                 }

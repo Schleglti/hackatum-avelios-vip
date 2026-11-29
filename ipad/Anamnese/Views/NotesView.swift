@@ -317,19 +317,21 @@ struct FieldEditor: View {
     var body: some View {
         switch field.kind {
         case .line:
-            VStack(alignment: .trailing, spacing: 6) {
-            HStack(spacing: 10) {
-                Text(field.label).foregroundStyle(Theme.ink)
+            // label above, text below and left-aligned (like the longer fields), so long entries wrap cleanly
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(field.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                    Spacer()
+                    accessories
+                }
                 // Writing with the Apple Pencil straight into the field turns it into text (Scribble).
-                TextField(field.hint.isEmpty ? "" : field.hint, text: text, axis: .vertical)
-                    .multilineTextAlignment(.trailing)
+                TextField(field.hint.isEmpty ? field.label : field.hint, text: text, axis: .vertical)
                     .foregroundStyle(Theme.ink)
                     .focused($focused)
                     .onChange(of: focused) { _, f in typeDemoNote(f) }
-                accessories
+                fromNotes
             }
-            fromNotes
-            }
+            .padding(.vertical, 2)
             if pen { pad }
         case .text:
             VStack(alignment: .leading, spacing: 6) {
@@ -470,20 +472,12 @@ struct QuestionsEditor: View {
         playing = true
         let binding = $session, i = nextDemoAnswer
         Task {
-            if let i {
-                for ch in Demo.answers[i] { binding.wrappedValue.questions[i].answer.append(ch); try? await Task.sleep(for: .milliseconds(45)) }
-            } else {
-                binding.wrappedValue.extra = ""
-                for ch in Demo.extra { binding.wrappedValue.extra?.append(ch); try? await Task.sleep(for: .milliseconds(60)) }
+            withAnimation(.easeInOut(duration: 1.1)) {
+                if let i { binding.wrappedValue.questions[i].answer = Demo.answers[i] } else { binding.wrappedValue.extra = Demo.extra }
             }
+            try? await Task.sleep(for: .seconds(1.1))
             playing = false
         }
-    }
-
-    /// Asked, but nothing written while a later answer was: the gap a highlighter marks on paper.
-    private func missed(_ q: AskedQuestion) -> Bool {
-        guard q.answer.isEmpty, let i = session.questions.firstIndex(where: { $0.id == q.id }) else { return false }
-        return session.questions[(i + 1)...].contains { !$0.answer.isEmpty }
     }
 
     @Binding var editing: AskedQuestion.ID?
@@ -500,16 +494,18 @@ struct QuestionsEditor: View {
                             Text(q.question.isEmpty ? tr("Deine Frage", "Your question") : q.question)
                                 .font(.headline)
                                 .foregroundStyle(q.question.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Theme.ink))
-                            if missed(q) {
-                                Capsule().fill(Color.yellow.opacity(0.75)).frame(width: 150, height: 9)
-                                    .rotationEffect(.degrees(-0.6)).padding(.vertical, 8).padding(.leading, 6)
-                                    .accessibilityLabel(Text(tr("Gefragt, keine Antwort notiert", "Asked, no answer noted")))
-                            } else {
-                                Text(q.answer.isEmpty ? tr("Antwort", "Answer") : q.answer)
-                                    .font(hand ? Self.scrawl(17) : .body)
-                                    .underline(q.answer.hasSuffix("!"))  // what the student marked as important
-                                    .foregroundStyle(q.answer.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(hand ? Self.ink : Color.secondary))
-                                    .padding(.horizontal, hand ? 8 : 0).padding(.vertical, hand ? 4 : 0)
+                            // An empty answer stays empty here; the evaluation marks what was asked but not written.
+                            Group {
+                                if hand, Demo.ink[q.answer] != nil {
+                                    Ink(text: q.answer, scale: 0.8).transition(.write)
+                                } else {
+                                    // Empty stays empty: no placeholder, just room to write.
+                                    Text(q.answer.isEmpty ? " " : q.answer)
+                                        .font(hand ? Self.scrawl(17) : .body)
+                                        .underline(q.answer.hasSuffix("!"))  // what the student marked as important
+                                        .foregroundStyle(q.answer.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(hand ? Self.ink : Color.secondary))
+                                        .padding(.horizontal, hand ? 8 : 0).padding(.vertical, hand ? 4 : 0)
+                                }
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -524,9 +520,13 @@ struct QuestionsEditor: View {
             .onDelete { session.questions.remove(atOffsets: $0) }
             VStack(alignment: .leading, spacing: 4) {
                 Text(tr("Extra", "Extra")).font(.headline).foregroundStyle(Theme.ink)
-                TextField(tr("Deine Einschätzung", "Your take on it"), text: Binding(get: { session.extra ?? "" }, set: { session.extra = $0 }), axis: .vertical)
+                if session.isDemo == true, let e = session.extra, Demo.ink[e] != nil {
+                    Ink(text: e, scale: 0.8).transition(.write)
+                } else {
+                TextField("", text: Binding(get: { session.extra ?? "" }, set: { session.extra = $0 }), axis: .vertical)
                     .font(session.isDemo == true ? Self.scrawl(19) : .body)
                     .padding(.horizontal, session.isDemo == true ? 8 : 0).padding(.vertical, session.isDemo == true ? 4 : 0)
+                }
             }
             .padding(.vertical, 2)
             if session.isDemo == true {
@@ -535,6 +535,16 @@ struct QuestionsEditor: View {
                         Label(tr("Nächste Antwort notieren", "Write next answer"), systemImage: "pencil.line")
                     }
                     .disabled(playing)
+                } else if Demo.notes.keys.contains(where: { (session.values[$0] ?? "").isEmpty }) {
+                    // The homework: every part of the template written up from the interview (the aura stays out, as in the notes).
+                    Button {
+                        withAnimation(.smooth) {
+                            for (id, note) in Demo.notes where (session.values[id] ?? "").isEmpty { session.values[id] = note.value }
+                            if session.medications.allSatisfy({ $0.wirkstoff.isEmpty }) { session.medications = [Demo.medication] }
+                        }
+                    } label: {
+                        Label(tr("Alle Teile ausformulieren", "Write up all parts"), systemImage: "doc.text")
+                    }
                 }
             } else {
                 Button {
@@ -546,8 +556,10 @@ struct QuestionsEditor: View {
             }
         } header: {
             Text(tr("Fragen & Antworten", "Questions & answers")).font(.display(.title2)).foregroundStyle(Theme.ink).textCase(nil)
+                .onAppear { QuestionTemplate.relocalize(&session) }
+                .onChange(of: AppSettings.shared.language) { QuestionTemplate.relocalize(&session) }
         } footer: {
-            Text(tr("Fragen vorab notieren, Antworten im Gespräch. Gelb: gefragt, aber nichts notiert.", "Questions written beforehand, answers during the talk. Yellow: asked, but nothing noted."))
+            Text(tr("Fragen vorab notieren, Antworten im Gespräch.", "Questions written beforehand, answers during the talk."))
         }
     }
 }
@@ -576,13 +588,14 @@ struct RecordAnswerButton: View {
 }
 
 /// One question on the whole screen, like a notes page: type with the keyboard, or write with the Pencil
-/// (or a finger) and convert it to text; dictate or record either way.
+/// via the pen circle and convert it to text; dictate or record either way.
 struct QuestionPage: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var q: AskedQuestion
     let hand: Bool
     let locale: String
-    @AppStorage("questionPen") private var pen = false
+    @State private var penQuestion = false
+    @State private var penAnswer = false
     // shortcut: the ink stays only while the page is open (the converted text is kept); persist it per question if wanted.
     @State private var questionInk: Data?
     @State private var answerInk: Data?
@@ -592,10 +605,10 @@ struct QuestionPage: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    part(tr("Frage", "Question"), text: $q.question, ink: $questionInk, size: 26, big: true) {
+                    part(tr("Frage", "Question"), text: $q.question, ink: $questionInk, pen: $penQuestion, size: 26, big: true) {
                         DictationButton(id: "q-\(q.id)", text: $q.question, locale: locale)
                     }
-                    part(tr("Antwort des Patienten", "Patient's answer"), text: $q.answer, ink: $answerInk, size: 22, big: false) {
+                    part(tr("Antwort des Patienten", "Patient's answer"), text: $q.answer, ink: $answerInk, pen: $penAnswer, size: 22, big: false) {
                         RecordAnswerButton(q: $q, locale: locale)
                     }
                 }
@@ -605,26 +618,20 @@ struct QuestionPage: View {
             .background(Theme.page.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Picker(tr("Eingabe", "Input"), selection: $pen) {
-                        Label(tr("Tastatur", "Keyboard"), systemImage: "keyboard").tag(false)
-                        Label(tr("Stift", "Pen"), systemImage: "applepencil.tip").tag(true)
-                    }
-                    .pickerStyle(.segmented).frame(width: 280)
-                }
                 ToolbarItem(placement: .confirmationAction) { Button(tr("Fertig", "Done")) { dismiss() }.bold() }
             }
-            .onChange(of: pen) { _, p in if p { focus = nil } }
-            .onAppear { if q.question.isEmpty && !pen { focus = true } }
+            .onAppear { if q.question.isEmpty { focus = true } }
         }
     }
 
-    private func part(_ title: String, text: Binding<String>, ink: Binding<Data?>, size: CGFloat, big: Bool, @ViewBuilder accessory: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
+    private func part(_ title: String, text: Binding<String>, ink: Binding<Data?>, pen penOn: Binding<Bool>, size: CGFloat, big: Bool, @ViewBuilder accessory: () -> some View) -> some View {
+        let pen = penOn.wrappedValue
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 4) {
                 Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
                 accessory()
+                PenButton(on: penOn, hasInk: ink.wrappedValue != nil)
             }
             TextEditor(text: text)
                 .font(hand && !big ? QuestionsEditor.scrawl(size) : (big ? .title2.weight(.semibold) : .title3))  // question typed, answer by hand
@@ -671,3 +678,30 @@ struct DictationButton: View {
         .accessibilityLabel(Text(on ? tr("Diktat beenden", "Stop dictation") : tr("Diktieren", "Dictate")))
     }
 }
+
+
+/// A note as it was written: the scanned ink when the demo has it, else the text in the given font.
+struct Ink: View {
+    let text: String
+    var font: Font = .body
+    var scale = 0.75
+
+    var body: some View {
+        if let name = Demo.ink[text], let img = UIImage(named: name) {
+            Image(uiImage: img).resizable().scaledToFit()
+                .frame(width: img.size.width * scale, height: img.size.height * scale, alignment: .leading)
+                .accessibilityLabel(Text(text))
+        } else {
+            Text(text).font(font)
+        }
+    }
+}
+
+/// Reveals a view from left to right, like a pen writing it.
+struct Wipe: ViewModifier {
+    var progress: CGFloat
+    func body(content: Content) -> some View {
+        content.mask(alignment: .leading) { GeometryReader { g in Rectangle().frame(width: g.size.width * progress) } }
+    }
+}
+extension AnyTransition { static var write: AnyTransition { .modifier(active: Wipe(progress: 0), identity: Wipe(progress: 1)) } }

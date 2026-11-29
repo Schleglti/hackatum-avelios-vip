@@ -34,6 +34,18 @@ struct NewSessionView: View {
     var body: some View {
         FormPage(title: tr("Neue Anamnese", "New history")) {
             Section {
+                // The website shows a 4-digit code (and a QR the Camera app opens AMI with); joined, it shows "paired".
+                HStack {
+                    Label(tr("Sitzung beitreten", "Join session"), systemImage: "link").foregroundStyle(Theme.ink)
+                    Spacer()
+                    TextField("0000", text: Binding(get: { store.sessionCode }, set: { store.sessionCode = String($0.filter(\.isNumber).prefix(4)) }))
+                        .keyboardType(.numberPad).multilineTextAlignment(.trailing).font(.body.monospacedDigit().weight(.semibold)).frame(maxWidth: 120)
+                }
+            } header: { Text(tr("Web-Anwendung", "Web app")) } footer: {
+                Text(store.sessionCode.count == 4 ? tr("Mit Sitzung \(store.sessionCode) verbunden. Die Website zeigt die Auswertung.", "Joined session \(store.sessionCode). The website shows the evaluation.")
+                     : tr("Code von der Website eingeben oder den QR-Code mit der Kamera scannen.", "Enter the code from the website, or scan its QR code with the camera."))
+            }
+            Section {
                 TextField(tr("z. B. Herr M., 65 J.", "e.g. Mr M., 65"), text: $label)
             } header: { Text(tr("Patient", "Patient")) } footer: { Text(tr("Nur Kürzel, kein Name.", "Initials only.")) }
 
@@ -87,6 +99,8 @@ struct NewSessionView: View {
                     var s = problem == .headache && format == Templates.germanAnamnese.id ? Demo.makeSession()
                         : NoteSession(patientLabel: label.isEmpty ? tr("Patient", "Patient") : label, templateIDs: [format], problem: problem, parts: parts)
                     if problem == .headache { s.hiddenSections = Set((Templates.byID(format)?.sections ?? []).map(\.id)).subtracting(parts) }
+                    // the demo is repeatable: a new demo replaces the previous demo note and its evaluation
+                    if s.isDemo == true { store.sessions.removeAll { $0.isDemo == true } }
                     store.sessions.append(s)
                     label = ""
                     onStart(s.id)

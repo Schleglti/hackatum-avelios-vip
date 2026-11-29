@@ -12,6 +12,6 @@ python3 scripts/stage_server.py                 # on the Mac; prints the address
 open ipad/Anamnese.xcodeproj                    # pick your iPad, Run (needs your Apple account in Xcode)
 ```
 In the app: Settings → server address = the printed address without `/api/anamnesis` (e.g. `http://192.168.1.23:8000`).
-Case **Headache** opens the prepared demo (Emma Clarke): prewritten questions, short handwritten answers, a yellow mark where an asked question has no note. The project is generated from `project.yml` (`xcodegen generate`).
+Case **Headache** opens the prepared demo (Emma Clarke): prewritten questions, the answers in real handwriting (cut from a real page), an empty line where an asked question has no note. The project is generated from `project.yml` (`xcodegen generate`).
 
 Developed in its own repo (Zukipany/anamnesis-oberarzt, branch feature/ipad-app); this folder is a snapshot.

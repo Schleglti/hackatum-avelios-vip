@@ -34,6 +34,10 @@ targets:
       path: Anamnese/Resources/Info.plist
       properties:
         CFBundleDisplayName: AMI
+        # ami://join?server=http://<mac>:8000&code=1234 — the QR on the website opens AMI paired with that session
+        CFBundleURLTypes:
+          - CFBundleURLName: com.christo.anamnese.join
+            CFBundleURLSchemes: [ami]
         CFBundleLocalizations: [de, en]
         UILaunchScreen: {}
         UIApplicationSceneManifest:
