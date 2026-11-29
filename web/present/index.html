@@ -97,7 +97,7 @@
   .slide[data-k="bench"].paused .ring .fg { stroke-dashoffset: 339.3; transition: none; }
   #cold { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .8s ease; background: #f3f6f8; }
   #cold.on { opacity: 1; }
-  #cold iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #cold video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   @media (prefers-reduced-motion: reduce) { .slide, #live, #heard { transition: none; } #heard i { animation: none; } }
 </style>
@@ -150,7 +150,7 @@
 <!-- the benchmark interruption: Emma slides in, waves, asks to get back to her headache, listens, slides out -->
 <div id="cameo"><iframe id="cameoframe" src="../../frontend/patient_sit.html?room=hospital&mode=live&hair=dark" allow="autoplay; microphone" title="Emma interrupts"></iframe></div>
 
-<div id="cold"><iframe id="coldframe" src="../../frontend/patient_sit.html?room=hospital&mode=live&cold=1" allow="autoplay" title="Emma, cold open"></iframe></div>
+<div id="cold"><video id="coldvid" src="img/cold_open.mp4" preload="auto" playsinline aria-label="Emma, cold open"></video></div>
 
 <div id="live"><iframe id="site" src="../site/index.html#case" allow="microphone; autoplay; fullscreen" title="The AMI website"></iframe>
   <div id="heard"><i></i><span id="heardTxt"></span></div>
@@ -166,17 +166,16 @@ const click = (id) => { try { site().document.getElementById(id)?.click(); } cat
 let heardTimer = null;
 
 // the cold open plays each time its step is shown; she stays frozen until the step is left
-const coldWin = () => $("coldframe").contentWindow;
+// The cold open is a recorded video (her real voice, no loading, no lag): it plays from the start on its step and
+// stops on her frozen face until the next press (tools/pitch-app record mode + ffmpeg, web/present/img/cold_open.mp4).
+const coldWin = () => null;
 function cold(on) {
+  const v = $("coldvid");
   $("cold").classList.toggle("on", on);
-  if (!on) return;
-  const play = (n) => { try { if (coldWin().coldOpen && coldWin().__ready) { coldWin().coldOpen(); return; } } catch (e) {} if (n) setTimeout(() => play(n - 1), 250); };
-  setTimeout(() => play(60), 700);   // after the fade-in
+  if (!on) { v.pause(); return; }
+  v.currentTime = 0; v.play().catch(() => {});
 }
-$("coldframe").addEventListener("load", () => {
-  try { const d = coldWin().document, st = d.createElement("style");
-    st.textContent = "#panel, #status, #log { display: none !important; }"; d.head.append(st); } catch (e) {}
-});
+
 function live(on) { $("live").classList.toggle("on", on); document.body.classList.toggle("lit", on); }
 // scroll the website so the part that matters fills the screen (the app card, Emma, the review)
 function scrollSite(sel, ms = 900, delay = 150, center = false) {
@@ -354,7 +353,7 @@ document.addEventListener("keydown", keys);
 // keys typed while the website or Emma has the focus (after a click into them) still drive the slides
 function hookKeys(doc) { if (doc && !doc.__pitchKeys) { doc.__pitchKeys = true; doc.addEventListener("keydown", keys, true); } }
 setInterval(() => { try {
-  hookKeys(site().document); hookKeys($("coldframe").contentDocument);
+  hookKeys(site().document); 
   hookKeys(site().document.querySelector("#patientpane iframe")?.contentDocument);
 } catch (e) {} }, 1000);
 document.addEventListener("click", (e) => { if (!$("live").classList.contains("on")) next(); });
