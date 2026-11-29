@@ -30,6 +30,16 @@ the patient model. Submission text: [pitch/devpost.md](pitch/devpost.md).
 | `scripts/` | `stage_server.py`, `judge_agreement.py`, `bench_matching.mjs` (`gen_emma_voice.py` on the frontend branch) | main |
 | `docs/` | Plan, evaluation, references, animations, anamnesis format, benchmark design | main (storyboard and timeline are from the earlier video plan) |
 
+## Run it: three versions
+
+| | Command | What it is |
+|---|---|---|
+| **1 · Test** | `./run/test.sh` | The scripted demo: Emma's lines on the arrow keys, prepared evaluation, test controls. No iPad, no keys. |
+| **2 · Product** | `./run/product.sh` | The real thing: talk to Emma, notes in AMI on the iPad, Submit, scored from those notes. |
+| **3 · Pitch** | `./run/pitch.sh` | The presentation around the live product, full screen in the AMI Pitch app (Space / clicker / iPad slide buttons). |
+
+Each starts the server on port 8000 (stopping whatever ran there) and opens the right window; Ctrl+C stops it.
+
 ## Quick start
 ```
 python3 scripts/stage_server.py                  # stage + evaluation: http://localhost:8000/web/hud/stage.html (keys: h)
