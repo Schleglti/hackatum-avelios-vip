@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP Model Slide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0}
+/* Layout: stage frame in Avelios navy; three white chart panels (latency wide on top, kappa + turn-taking below), big number
+   per panel first, then the chart. Deliberately one dark stage look; panels are white so axes and labels stay black. */
+:root {
+  --navy: #12164a; --navy2: #1d2263; --ink: #0b0d24; --ink2: #3a3f63; --paper: #ffffff; --muted: #aeb3d9; --rule: #d5d8ea;
+  --teal: #12a594; --mint: #74e0a6; --magenta: #d6336c; --gold: #c98a10; --grey: #9aa0c4;
+  --display: "Plus Jakarta Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+html, body { background: linear-gradient(160deg, var(--navy), var(--navy2)); color: #fff; font-family: var(--display); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 26px 34px; max-width: 1320px; margin: 0 auto; display: grid; gap: 20px; }
+header h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.2rem); font-weight: 800; text-wrap: balance; }
+header h1 em { font-style: normal; color: var(--mint); }
+header p { margin: 6px 0 0; color: var(--muted); max-width: 72ch; line-height: 1.5; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+.slide { max-width: 100%; display: grid; gap: 18px; }
+.panel { background: var(--paper); color: var(--ink); border-radius: 14px; padding: 18px 18px 12px; min-width: 0; display: grid; gap: 8px; align-content: start; }
+.panel.wide { grid-column: 1 / -1; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.big { font-family: var(--mono); font-weight: 600; font-size: clamp(2rem, 4.2vw, 2.9rem); line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.big small { font-size: .42em; color: var(--ink2); font-weight: 400; }
+.panel h2 { margin: 0; font-size: 1.02rem; font-weight: 800; }
+.sub { margin: 0; font-size: .86rem; color: var(--ink2); line-height: 1.45; max-width: 80ch; }
+.chart { position: relative; width: 100%; min-width: 0; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: var(--display); fill: var(--ink); font-size: 12px; }
+svg .mono { font-family: var(--mono); }
+svg .halo { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--ink); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.src { font-size: .72rem; color: #5a5f80; margin: 0; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: .78rem; line-height: 1.35; padding: 7px 9px; border-radius: 8px; max-width: 260px; transform: translate(-50%, calc(-100% - 10px)); white-space: normal; }
+.tip b { font-family: var(--mono); color: var(--mint); }
+@media (prefers-reduced-motion: no-preference) { .grow { transform-box: fill-box; transform-origin: bottom; animation: grow .7s ease-out both; } @keyframes grow { from { transform: scaleY(0); } } }
+</style>
+
+<div class="wrap"><div class="slide">
+  <header>
+    <h1>And the model? <em>Measured.</em></h1>
+    <p>How fast Emma answers, live, and how far our judge agrees with a physician. Raw data from the repository.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="head"><div class="big">0.62 s <small>system delay, median</small></div><h2>Latency, measured live</h2></div>
+      <p class="sub">Every reply in two live runs (19 replies): from the end of the student's speech to Emma's voice. Teal is the system. Grey on top is hesitation she acts on purpose before reluctant answers, as real patients do (pauses of 700 ms or more go with reluctant answers, Kendrick &amp; Torreira 2015).</p>
+      <div class="legend"><span><i class="sw" style="background:var(--teal)"></i>system delay</span><span><i class="sw" style="background:var(--grey)"></i>acted hesitation (on purpose)</span><span><i class="sw" style="border:2px dashed var(--magenta);height:0;width:16px;border-radius:0"></i>median 0.62 s</span><span><i class="sw" style="border:2px dashed var(--gold);height:0;width:16px;border-radius:0"></i>90th percentile 1.72 s</span></div>
+      <div class="chart" id="lat"></div>
+      <p class="src">bench/latency/run1.json, run2.json (frontend/demo_metrics.mjs: microphone level → audio start). System delay excludes the acted hesitation.</p>
+    </section>
+
+    <section class="panel">
+      <div class="head"><div class="big">κ 0.85 <small>95% CI 0.70 to 0.97</small></div><h2>Judge vs physician</h2></div>
+      <p class="sub">Cohen's kappa between the model judge and our physician on 46 patient answers, chance corrected. The histogram is 10,000 bootstrap resamples; the band is the 95% interval. In-sample: the rubric was calibrated on these labels.</p>
+      <div class="chart" id="kap"></div>
+      <p class="src">bench/gold (llm_judge_v1.json vs physician labels), bootstrap with seed 1. Bands: Landis &amp; Koch 1977.</p>
+    </section>
+
+  </div>
+</div>
+
+<script>
+const D = {"lat": [{"run": 1, "q": "dims the light", "sys": 0.03, "act": 0.35}, {"run": 1, "q": "what does the pain feel like?", "sys": 0.02, "act": 0}, {"run": 1, "q": "did anything happen before the headache?", "sys": 1.74, "act": 0}, {"run": 1, "q": "do you take any medication?", "sys": 0.03, "act": 0}, {"run": 1, "q": "you look a bit sick. are you nauseous?", "sys": 1.72, "act": 0.6}, {"run": 1, "q": "any contraception, like the pill?", "sys": 1.45, "act": 0.65}, {"run": 1, "q": "do you smoke? roughly how many a day?", "sys": 1.14, "act": 0.8}, {"run": 1, "q": "because you get these zigzag lights...", "sys": 0.98, "act": 0}, {"run": 1, "q": "that sounds really frightening...", "sys": 0.62, "act": 0.4}, {"run": 1, "q": "yeah I've already...", "sys": 0.23, "act": 0}, {"run": 2, "q": "dims the light", "sys": 0.03, "act": 0.35}, {"run": 2, "q": "what does the pain feel like?", "sys": 1.72, "act": 0}, {"run": 2, "q": "(misheard) anything prior to the pain?", "sys": 1.45, "act": 0}, {"run": 2, "q": "did anything happen before the headache?", "sys": 0.66, "act": 0}, {"run": 2, "q": "do you take any medication?", "sys": 1.27, "act": 0}, {"run": 2, "q": "you look a bit sick. are you nauseous?", "sys": 0.5, "act": 0.6}, {"run": 2, "q": "any contraception, like the pill?", "sys": 0.17, "act": 0.65}, {"run": 2, "q": "do you smoke? roughly how many a day?", "sys": 0.14, "act": 0.8}, {"run": 2, "q": "because you get these zigzag lights...", "sys": 0.49, "act": 0}],
+  "k": {"k": 0.855, "lo": 0.705, "hi": 0.966, "bins": [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 2, 3, 4, 10, 13, 23, 36, 48, 80, 108, 152, 217, 309, 381, 461, 563, 651, 739, 840, 872, 753, 909, 714, 601, 700, 79, 581, 4, 145], "start": 0.4, "w": 0.015}};
+const TT = [ // behaviour, main right/total, held-out right/total
+  ["thinking aloud", 8, 8, 3, 3], ["topic change", 6, 6, 3, 3], ["pause mid-question", 5, 5, 2, 3], ["backchannel (\"mhm\")", 6, 6, 1, 1]];
+const C = { teal: "#12a594", magenta: "#d6336c", gold: "#c98a10", grey: "#9aa0c4", ink: "#0b0d24", rule: "#d5d8ea", band: "#e6f6f3" };
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, at, parent, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; parent && parent.appendChild(e); return e; };
+function tipFor(box) {
+  const t = document.createElement("div"); t.className = "tip"; t.hidden = true; box.appendChild(t);
+  return { show(html, x, y) { t.innerHTML = html; t.style.left = x + "px"; t.style.top = y + "px"; t.hidden = false; }, hide() { t.hidden = true; } };
+}
+
+// ---- 1. Latency: stacked bars per reply, grouped by run ------------------------------------------------
+(function () {
+  const box = document.getElementById("lat"), W = 900, H = 330, m = { l: 52, r: 16, t: 16, b: 46 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Stacked bars of 19 live replies: system delay median 0.62 s, 90th percentile 1.72 s, acted hesitation on top." }, box);
+  const max = 2.6, y = v => m.t + ih - v / max * ih, gap = 26, n = D.lat.length, bw = (iw - gap) / n;
+  for (let v = 0; v <= 2.5; v += 0.5) { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: C.rule }, svg); el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "mono" }, svg, v.toFixed(1) + " s"); }
+  const tip = tipFor(box);
+  D.lat.forEach((d, i) => {
+    const x = m.l + i * bw + (d.run === 2 ? gap : 0) + bw * 0.18, w = bw * 0.64, g = el("g", {}, svg);
+    el("rect", { x, y: y(d.sys), width: w, height: Math.max(1.5, ih - (y(d.sys) - m.t)), rx: 3, fill: C.teal, class: "grow", style: `animation-delay:${i * 30}ms` }, g);
+    if (d.act) el("rect", { x, y: y(d.sys + d.act) , width: w, height: y(d.sys) - y(d.sys + d.act) - 2, rx: 3, fill: C.grey, class: "grow", style: `animation-delay:${i * 30 + 200}ms` }, g);
+    const hit = el("rect", { x: x - bw * 0.18, y: m.t, width: bw, height: ih, fill: "transparent" }, g);
+    hit.addEventListener("pointerenter", () => { const r = box.getBoundingClientRect(), s = r.width / W;
+      tip.show(`run ${d.run} · "${d.q}"<br>system <b>${d.sys.toFixed(2)} s</b>${d.act ? ` · acted <b>${d.act.toFixed(2)} s</b>` : ""}`, (x + w / 2) * s, y(d.sys + d.act) * s); });
+    hit.addEventListener("pointerleave", tip.hide);
+  });
+  const run2x = m.l + 10 * bw + gap;
+  el("text", { x: m.l + 5 * bw, y: H - 14, "text-anchor": "middle", "font-weight": 600 }, svg, "run 1 · 10 replies");
+  el("text", { x: run2x + 4.5 * bw, y: H - 14, "text-anchor": "middle", "font-weight": 600 }, svg, "run 2 · 9 replies");
+  el("line", { x1: run2x - gap / 2, x2: run2x - gap / 2, y1: m.t, y2: m.t + ih, stroke: C.rule, "stroke-dasharray": "3 4" }, svg);
+  [[0.62, C.magenta, "median 0.62 s"], [1.72, C.gold, "90th pct 1.72 s"]].forEach(([v, c, t]) => {
+    el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: c, "stroke-width": 2, "stroke-dasharray": "7 5" }, svg);
+    el("text", { x: W - m.r, y: y(v) - 6, "text-anchor": "end", "font-weight": 600, fill: c, class: "halo" }, svg, t);
+  });
+  el("line", { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: C.ink }, svg);
+})();
+
+// ---- 2. Kappa: bootstrap histogram with CI band and Landis & Koch bands --------------------------------
+(function () {
+  const box = document.getElementById("kap"), K = D.k, W = 600, H = 300, m = { l: 16, r: 16, t: 26, b: 64 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Bootstrap distribution of Cohen's kappa, point estimate ${K.k.toFixed(2)}, 95% interval ${K.lo.toFixed(2)} to ${K.hi.toFixed(2)}.` }, box);
+  const x = v => m.l + (v - 0.4) / 0.6 * iw, top = Math.max(...K.bins), y = c => m.t + ih - c / top * ih;
+  el("rect", { x: x(K.lo), y: m.t - 8, width: x(K.hi) - x(K.lo), height: ih + 8, fill: C.band }, svg);
+  el("text", { x: (x(K.lo) + x(K.hi)) / 2, y: m.t - 12, "text-anchor": "middle", "font-size": 11 }, svg, "95% interval");
+  const tip = tipFor(box);
+  K.bins.forEach((c, i) => {
+    const v0 = K.start + i * K.w, inCI = v0 + K.w / 2 >= K.lo && v0 + K.w / 2 <= K.hi;
+    if (!c) return;
+    const r = el("rect", { x: x(v0) + 1, y: y(c), width: Math.max(1, x(v0 + K.w) - x(v0) - 2), height: m.t + ih - y(c), rx: 2, fill: inCI ? C.teal : C.grey, class: "grow", style: `animation-delay:${i * 12}ms` }, svg);
+    r.addEventListener("pointerenter", () => { const s = box.getBoundingClientRect().width / W; tip.show(`κ ${v0.toFixed(3)} to ${(v0 + K.w).toFixed(3)}<br><b>${c}</b> of 10,000 resamples`, (x(v0) + 4) * s, y(c) * s); });
+    r.addEventListener("pointerleave", tip.hide);
+  });
+  el("line", { x1: x(K.k), x2: x(K.k), y1: m.t - 4, y2: m.t + ih, stroke: C.magenta, "stroke-width": 2.5 }, svg);
+  el("text", { x: x(K.k) - 6, y: m.t + 12, "text-anchor": "end", "font-weight": 800, fill: C.magenta, class: "halo" }, svg, "κ = 0.85");
+  el("line", { x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih, stroke: C.ink }, svg);
+  for (let v = 0.4; v <= 1.0001; v += 0.1) { el("line", { x1: x(v), x2: x(v), y1: m.t + ih, y2: m.t + ih + 5, stroke: C.ink }, svg); el("text", { x: x(v), y: m.t + ih + 18, "text-anchor": "middle", class: "mono", "font-size": 11 }, svg, v.toFixed(1)); }
+  [[0.41, 0.6, "moderate"], [0.61, 0.8, "substantial"], [0.81, 1.0, "almost perfect"]].forEach(([a, b, t], i) => {
+    el("rect", { x: x(a), y: m.t + ih + 28, width: x(b) - x(a) - 2, height: 6, rx: 3, fill: i === 2 ? C.teal : C.rule }, svg);
+    el("text", { x: (x(a) + x(b)) / 2, y: m.t + ih + 50, "text-anchor": "middle", "font-size": 11, "font-weight": i === 2 ? 800 : 400 }, svg, t);
+  });
+})();
+
+</script>
+
+</html>
