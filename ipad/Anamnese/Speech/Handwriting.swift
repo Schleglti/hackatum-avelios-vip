@@ -9,6 +9,7 @@ struct HandwritingPad: View {
     let languages: [String]
     var height: CGFloat = 200
     let onText: (String) -> Void
+    var onClear: () -> Void = {}   // Clear: the owner also takes back what this pad's conversions added
     @State private var drawing = PKDrawing()
     @State private var reading = false
     @State private var note: String?
@@ -28,7 +29,7 @@ struct HandwritingPad: View {
                 }
                 .buttonStyle(.glassProminent)
                 .disabled(drawing.strokes.isEmpty || reading)
-                Button(role: .destructive) { drawing = PKDrawing() } label: {
+                Button(role: .destructive) { drawing = PKDrawing(); onClear() } label: {
                     Label(tr("Löschen", "Clear"), systemImage: "eraser").frame(minHeight: Theme.minTapTarget).padding(.horizontal, 6)
                 }
                 .buttonStyle(.glass)

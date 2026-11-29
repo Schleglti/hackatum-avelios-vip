@@ -19,7 +19,7 @@ struct AnamneseApp: App {
                 .task(id: phase == .active) {
                     guard phase == .active else { return }
                     while !Task.isCancelled {
-                        if let api = try? APIClient(store.serverURL) { try? await api.checkIn(code: store.sessionCode) }
+                        if let api = try? APIClient(store.serverURL), let live = try? await api.checkIn(code: store.sessionCode) { store.live = live }
                         try? await Task.sleep(for: .seconds(3))
                     }
                 }

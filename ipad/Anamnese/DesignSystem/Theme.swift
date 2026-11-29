@@ -8,15 +8,21 @@ nonisolated enum Theme {
     static let spacing = 16.0
     static let minTapTarget = 44.0
 
-    static let med = Color.accentColor                    // royal blue #2D4DAB (dark: #8AA4F0)
-    static let ink = dynamic(light: (12, 27, 58), dark: (236, 241, 250))
-    static let card = dynamic(light: (246, 248, 254), dark: (24, 31, 48))
+    // The website's palette (web/site/site.css): mostly white, navy ink, the site blue for actions.
+    static let med = Color.accentColor                    // site blue #2A5BFF (dark: #8AA4F0)
+    static let ink = dynamic(light: (11, 20, 48), dark: (236, 241, 250))        // --ink #0b1430
+    static let ink2 = dynamic(light: (107, 115, 133), dark: (160, 170, 190))    // --ink2 #6b7385
+    static let card = dynamic(light: (250, 251, 252), dark: (24, 31, 48))      // --bg2 #fafbfc
+    static let panel = dynamic(light: (244, 245, 247), dark: (33, 42, 63))     // --panel #f4f5f7
     static let field = dynamic(light: (255, 255, 255), dark: (33, 42, 63))
-    static let hairline = dynamic(light: (212, 222, 244), dark: (52, 64, 92))
-    static let page = dynamic(light: (241, 244, 250), dark: (13, 18, 31))
-    static let redFlag = Color.red
-    static let partial = Color.orange
-    static let done = Color.green
+    static let hairline = dynamic(light: (231, 233, 238), dark: (52, 64, 92))  // --hair #e7e9ee
+    static let track = dynamic(light: (238, 240, 244), dark: (52, 64, 92))     // bar track #eef0f4
+    static let page = dynamic(light: (255, 255, 255), dark: (13, 18, 31))      // white page
+    static let redFlag = dynamic(light: (166, 44, 192), dark: (214, 120, 235))  // --crit #a62cc0
+    static let crit = redFlag
+    static let partial = dynamic(light: (178, 106, 0), dark: (240, 170, 70))    // --warn #b26a00
+    static let done = dynamic(light: (18, 146, 90), dark: (80, 200, 140))       // --ok #12925a
+    static let neutral = dynamic(light: (160, 167, 182), dark: (120, 130, 150)) // --neutral #a0a7b6
 
     /// The frame: where the cross sits, how wide the menu is, how far the frame is from the edge.
     static let crossCenter = CGPoint(x: 30, y: 52)

@@ -70,7 +70,7 @@ enum Exporter {
             rows.append(["\(n)", tr("Fragen", "Questions"), q.question, q.answer,
                          gap ? tr("🟨 gefragt, nicht notiert", "🟨 asked, not noted") : q.answer.isEmpty ? "–" : q.answer.hasSuffix("!") ? tr("! wichtig", "! important") : "✓"])
         }
-        if let e = s.extra, !e.isEmpty { n += 1; rows.append(["\(n)", "Extra", tr("Einschätzung", "Your take"), e, "✓"]) }
+        if let e = s.extra, !e.isEmpty { n += 1; rows.append(["\(n)", tr("Mögliche Diagnosen", "Possible diagnoses"), tr("Einschätzung", "Your take"), e, "✓"]) }
         for sec in s.sections {
             for f in sec.fields where s.isFilled(f) {
                 n += 1

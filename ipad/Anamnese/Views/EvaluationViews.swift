@@ -274,7 +274,7 @@ struct EvaluationsView: View {
                 PageTitle(title: s.patientLabel, subtitle: s.templates.map(\.title).joined(separator: " + "))
                 Spacer()
                 ShareMenu(session: s).buttonStyle(.glass)
-                if s.isSample != true {
+                if s.isSample != true, s.serverCode != nil, s.evaluation == nil {   // only when there is something to fetch
                     Button { Task { await fetch(s) } } label: {
                         Label(loading ? tr("Lädt …", "Loading …") : tr("Auswertung abrufen", "Fetch evaluation"), systemImage: "arrow.down.circle")
                             .frame(minHeight: Theme.minTapTarget).padding(.horizontal, 6)
@@ -285,62 +285,11 @@ struct EvaluationsView: View {
             }
             if let error { Text(error).foregroundStyle(Theme.redFlag) }
             if let e = s.evaluation {
-                if let sc = e.scorecard { ScorecardView(card: sc) }
-                HStack(spacing: 12) {
-                    StatTile(symbol: "doc.text", value: e.score.map { "\($0) %" } ?? "–", label: tr("Notizen", "Notes"))
-                    StatTile(symbol: "person.wave.2", value: e.presentationScore.map { "\($0) %" } ?? "–", label: tr("Vorstellung", "Presentation"))
-                    StatTile(symbol: verdictSymbol(e.verdict), value: verdictMark(e.verdict), label: e.verdict ?? tr("Urteil", "Verdict"))
-                }
-                if let d = e.diagnosis {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label((d.named == true ? tr("Verdachtsdiagnose passt", "Working diagnosis fits") : tr("Verdachtsdiagnose prüfen", "Check the working diagnosis")) + (d.expected.map { ": \($0)" } ?? ""),
-                              systemImage: d.named == true ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
-                            .font(.headline).foregroundStyle(d.named == true ? Theme.done : Theme.partial)
-                        if let c = d.comment, !c.isEmpty { Text(c).foregroundStyle(Theme.ink) }
-                    }
-                    .cardStyle()
-                }
-                if let f = e.presentationFeedback {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(tr("Der Oberarzt zu deiner Vorstellung", "The senior on your presentation")).font(.display(.title3)).foregroundStyle(Theme.ink)
-                        Text("„\(f)“").foregroundStyle(Theme.ink)
-                    }
-                    .cardStyle()
-                }
-                if let fu = e.follow_up, !fu.isEmpty {
-                    Text(tr("Diese Fragen haben gefehlt", "Questions you missed")).font(.display(.title3)).foregroundStyle(Theme.ink).padding(.top, 4)
-                    ForEach(fu, id: \.self) { q in
-                        HStack(alignment: .top, spacing: 12) {
-                            IconBadge(symbol: "questionmark.bubble", size: 32)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(q.question).font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
-                                if let w = q.why { Text(w).font(.subheadline).foregroundStyle(.secondary) }
-                                if let src = q.source { Text(tr("Quelle: ", "Source: ") + src).font(.caption).foregroundStyle(.tertiary) }
-                            }
-                        }
-                        .cardStyle()
-                    }
-                }
-                if let gaps = e.plan_gaps, !gaps.isEmpty {
-                    Text(tr("Fehlt im Prozedere", "Missing from the plan")).font(.display(.title3)).foregroundStyle(Theme.ink).padding(.top, 4)
-                    ForEach(gaps, id: \.self) { g in
-                        HStack(alignment: .top, spacing: 12) {
-                            IconBadge(symbol: "list.bullet.clipboard", size: 32)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(g.ask.replacingOccurrences(of: "(Plan) ", with: "")).font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
-                                if let c = g.cite { Text(tr("Quelle: ", "Source: ") + c).font(.caption).foregroundStyle(.tertiary) }
-                            }
-                        }
-                        .cardStyle()
-                    }
-                }
-                if let t = e.teaching_point {
-                    HStack(alignment: .top, spacing: 12) {
-                        IconBadge(symbol: "lightbulb.fill", size: 32)
-                        Text(t).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
-                    }
-                    .cardStyle()
-                }
+                // laid out like the website's evaluation: score and progress, five bars, the rest behind one toggle
+                WebEvaluationView(e: e, past: store.submitted
+                    .filter { $0.id != s.id && when($0) < when(s) }
+                    .sorted { when($0) < when($1) }
+                    .compactMap { $0.evaluation?.scorecard?.score ?? $0.evaluation?.score })
             } else {
                 Text(s.serverCode == nil ? tr("Ohne Sitzungscode abgesendet.", "Submitted without a session code.")
                                          : tr("Sitzung \(s.serverCode ?? ""): Auswertung noch nicht abgerufen.", "Session \(s.serverCode ?? ""): evaluation not fetched yet."))
