@@ -291,7 +291,7 @@ const BEATS = [
   { slide: "title" },
   { cold: true },                                                                                        // cold open: flat clip, then frozen
   { slide: "why" },
-  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 2000, 900); } },     // the website: the hero first, then a slow glide down to the dashboard
+  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 2600, 1400); } },     // the website: the hero first, then a slow glide down to the dashboard
   { fresh: true, live: () => { run("focusMode(false); IPAD.skip = true; go('interview')"); fitView(".app", ".app", 24, 24); }, fit: true },   // the interview: from the top, a slow glide down to Emma
   { live: () => { veiled(() => run("document.documentElement.style.zoom = ''; focusMode(true)")); startEmma(); }, voice: true, fit: true },   // Emma fills the window (no native full screen: no lag)                                         // full screen, mic on: talk until the next click
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
@@ -309,9 +309,18 @@ const cameoWin = () => $("cameoframe").contentWindow;
 let cameoOn = false, cameoRec = null, cameoGiveUp = null;
 // 10 s into the benchmark slide: Emma slides in, waves ("hello"), says her line, then listens for the presenter
 // ("yeah, of course", "in a bit", "sure" ...). Then she slides out and the rings fill again. Space also sends her off.
+// Her frame, from where she actually sits (not from the load-time camera): face in the upper third, shoulders and chest
+function frameCameo(w) {
+  try {
+    const h = w.head, c = h.controls, t = h.armature.getObjectByName("Head").getWorldPosition(h.camera.position.clone());
+    t.y -= 0.12;
+    const dir = h.camera.position.clone().sub(c.target); dir.y = 0; dir.setLength(2.0);
+    h.camera.position.copy(t).add(dir); c.target.copy(t); c.update(); c.saveState();
+  } catch (e) {}
+}
 function cameoStart() {
+  const w = cameoWin(); frameCameo(w);
   cameoOn = true; S("bench").classList.add("paused"); $("cameo").classList.add("on");
-  const w = cameoWin();
   setTimeout(() => { try { w.head.playGesture("handup", 2.6); } catch (e) {} }, 700);                  // the wave
   setTimeout(() => {
     try { w.head.audioCtx.resume(); w.playLine("offscript_back"); } catch (e) { cameoAudio.play().catch(() => {}); }   // "Can we stick to my headache?"
