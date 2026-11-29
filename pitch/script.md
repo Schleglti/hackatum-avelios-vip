@@ -1,6 +1,6 @@
 # Pitch script (live, hard limit 3:00)
 
-> **Version 2026-11-28 23:00 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
+> **Version 2026-11-29 08:30 CET** · matches `demo/demo_lines.toml` (signal words), `web/hud/stage.html` and the case files on `main`.
 > Anyone who changes this script: update the version line and add a row to the change log at the end, so the team sees what changed.
 
 Speaker: Christina (also plays the student). About 2.3 words per second. **Bold** = stress / signal word: short lines have one, long lines several (any one heard is enough, so a misheard word does not lose the line; wording may vary). In the demo table the bold words are the live matcher's signal words (any one heard is enough). Emma answers at once when the heard signal word is at the end of the line; after one earlier in the line (4+ words still to come) she waits 1.2 s, so a short pause mid sentence does not make her answer too soon (`demo/demo_lines.toml` triggers, `frontend/demo_dialog.mjs`): change them only together.
@@ -44,8 +44,8 @@ Clip: "I have a headache. It started this morning. I saw flickering lights. I ta
 | | *(pause, about 2 s: just watch her)* | *(silent: swallows hard, hand to her mouth, eyes closed for a moment)* | A sign to recognise: **nausea** |
 | 6.5 | "You look a bit **sick**. Are you **nauseous**?" | "...Yes. I threw up once this morning." (hand comes down) | Recognised, asked, vomiting disclosed; goes in the notes |
 | 7 | "Let me quickly follow up on the medication. Are you taking any **contraception**, like the **pill**?" | "...The pill. Does that count?" | Rephrasing |
-| 8 | "It definitely does and is quite important to mention. Regarding your habits, do you **smoke**? And if yes, **how many** cigarettes a day?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
-| 9 | "Because you get these zigzag lights before the headache, what we call an **aura**, it seems you are having a migraine. The **pill** raises your **risk** of a **stroke**, and **smoking** adds to it." | "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?" (fear) | **Initiative** + emotional switch |
+| 8 | "It definitely does, and it's quite important to mention. Regarding your habits, do you **smoke**? And if yes, how many **cigarettes** a day?" | "...Five a day. I know, I know." (looks away) | Uncomfortable topic |
+| 9 | "Because you get these zigzag lights before the headache, what we call an **aura**, it seems you are having a migraine. The pill could raise your **stroke risk**, and **smoking** adds to it." | "My gran had one. She was 82... Wait. Could it have been a stroke? This morning?" (fear) | **Initiative** + emotional switch |
 | 10 | "I know that sounds really frightening, but it's still a really rare occurrence. The **flickering** that went away is **typical** for a migraine. We'll find a **safer** contraception together." | "Okay. Thank you. That helps." (relief) | **Empathy**; names the one sided pain aloud (the temple counts as noticed, even if the jury missed the movement) |
 | 11 | *(press 4: screen 1 says "Waiting for your notes"; tap **Send** on the iPad and press → on the clicker at the same moment)* | *(silent)* | "Received", the scan reads the handwritten notes, the score appears (the iPad is a prop; the stage shows the prepared page) |
 
@@ -117,6 +117,8 @@ Not asked, but visible on screen: Foresight (screen 1). Beat 7 shows all of scre
 ## Change log
 | Version (CET) | Who | What changed |
 |---|---|---|
+| 2026-11-29 08:30 | gichbe (+ Claude) | Merged: Christina's steps 8 and 9 (23:16: 'cigarettes', 'stroke risk') with the step 10 wording from her docx and Emma's recorded step 9 line; the "no pause" notes are no longer needed (a pause after "smoke?" or "migraine." is handled: tested) |
+| 2026-11-28 23:16 | Christina | Step 8 signal word 'cigarettes', step 9 back to Christina's order with 'stroke risk'; both already matcher triggers ('cigarette', 'stroke risk'), checked live: all steps right; no pause inside steps 8 and 9 |
 | 2026-11-28 22:09 | Christina | Student lines reworded (steps 1, 2, 6, 7, 8, 9); checked with the live matcher, whole and split at pauses: all steps right; step 9 starts with the migraine sentence so a pause cannot trigger Emma early |
 | 2026-11-28 21:45 | Christina | Mr. Miller off the stage (backup only): unlock chip shows 'Emma, exhausted'; beat 7 sentence uses Emma's 37 of 38 |
 | 2026-11-28 21:43 | Christina | Oberarzt beats 7 + 8 merged: 'And the model? How did it do?', whole patient screen, one spoken sentence (under a second, 88 of 89 true to the case file); about +4 s |
