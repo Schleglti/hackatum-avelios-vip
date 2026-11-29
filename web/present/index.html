@@ -256,10 +256,13 @@ function playEvaluation(tries = 200) {
   if (tries) evalWait = setTimeout(() => playEvaluation(tries - 1), 300);
 }
 // Emma's page loads in its own frame: wait for it, then start the conversation (mic on) once
-function startEmma(tries = 60) {
+function startEmma(tries = 80) {
+  // start her only once her avatar is loaded (__ready) and faded in (opacity 1, after the camera glide in the room), so she
+  // never speaks before she is visible; after 20 s start anyway (fallback)
   try {
-    const d = site().document, a = d.querySelector("#patientpane iframe")?.contentDocument;
-    if (a && a.getElementById("startDemo")) { d.getElementById("startConvo")?.click(); return; }
+    const d = site().document, f = d.querySelector("#patientpane iframe"), a = f?.contentDocument;
+    const av = a && a.getElementById("avatar"), seen = f && f.contentWindow.__ready && (!av || +f.contentWindow.getComputedStyle(av).opacity >= 0.99);
+    if (a && a.getElementById("startDemo") && (seen || !tries)) { setTimeout(() => d.getElementById("startConvo")?.click(), 600); return; }
   } catch (e) {}
   if (tries) setTimeout(() => startEmma(tries - 1), 250);
 }
@@ -300,9 +303,9 @@ const BEATS = [
   { slide: "title", rec: 4500 },
   { cold: true },                                                                                        // cold open: flat clip, then frozen
   { slide: "why", rec: 7000 },
-  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 2600, 1400); }, rec: 7000 },     // the website: the hero first, then a slow glide down to the dashboard
-  { fresh: true, live: () => { run("focusMode(false); IPAD.skip = true; go('interview')"); fitView(".app", ".app", 24, 24); }, fit: true, rec: 3500 },   // the interview: from the top, a slow glide down to Emma
-  { live: () => { veiled(() => run("document.documentElement.style.zoom = ''; focusMode(true)")); startEmma(); }, voice: true, fit: true },   // Emma fills the window (no native full screen: no lag)                                         // full screen, mic on: talk until the next click
+  { fresh: true, live: () => { run("focusMode(false); go('case')"); run("scrollTo(0, 0)"); scrollSite(".app", 1600, 500); }, rec: 7000 },     // the website: the hero, then a glide down to the dashboard (shortened: starts after 0.5 s, 1.6 s long)
+  // next click: straight into Emma, full window (the interview page loads behind the veil, no intermediate step)
+  { live: () => { veiled(() => run("IPAD.skip = true; go('interview'); document.documentElement.style.zoom = ''; focusMode(true)")); startEmma(); }, voice: true, fit: true },   // Emma fills the window (no native full screen: no lag)                                         // full screen, mic on: talk until the next click
   // the scanner: the handwritten page is read part by part, then the evaluation opens. Notes already in: play it now;
   // not yet: the waiting page, and the website plays it the moment the iPad submits.
   { live: () => veiled(() => { run("focusMode(false)"); playEvaluation(); }), fit: true },
@@ -315,7 +318,7 @@ let at = -1, FORWARD = true;
 // Emma interrupts the numbers once (her own recorded voice; leaving the slide before 10 s cancels it)
 const cameoAudio = new Audio("../../frontend/audio/emma/offscript_back.mp3"); cameoAudio.preload = "auto"; let cameoTimer = null;
 const cameoWin = () => $("cameoframe").contentWindow;
-let cameoOn = false, cameoRec = null, cameoGiveUp = null;
+let cameoOn = false, cameoRec = null, cameoGiveUp = null, cameoDone = false;   // cameoDone: she interrupts once per run, never again
 // 10 s into the benchmark slide: Emma slides in, waves ("hello"), says her line, then listens for the presenter
 // ("yeah, of course", "in a bit", "sure" ...). Then she slides out and the rings fill again. Space also sends her off.
 // Her frame, from where she actually sits (not from the load-time camera): face in the upper third, shoulders and chest
@@ -329,7 +332,7 @@ function frameCameo(w) {
 }
 function cameoStart() {
   const w = cameoWin(); frameCameo(w);
-  cameoOn = true; S("bench").classList.add("paused"); $("cameo").classList.add("on");
+  cameoOn = true; cameoDone = true; S("bench").classList.add("paused"); $("cameo").classList.add("on");
   setTimeout(() => { try { w.head.playGesture("handup", 2.6); } catch (e) {} }, 700);                  // the wave
   setTimeout(() => {
     try { w.head.audioCtx.resume(); w.playLine("offscript_back"); } catch (e) { cameoAudio.play().catch(() => {}); }   // "Can we stick to my headache?"
@@ -369,14 +372,16 @@ function cameoEnd(replay) {
       if (talking) started = true;
       if ((started && !talking && Date.now() - t0 > 900) || Date.now() - t0 > 6000) {
         // she has finished: a full second of quiet, then she slides away and the slide comes back
-        clearInterval(waitDone); setTimeout(() => $("cameo").classList.remove("on"), 1000);
+        clearInterval(waitDone); setTimeout(() => { $("cameo").classList.remove("on"); cameoOff(); }, 1000);
         setTimeout(() => { void sl.offsetWidth; sl.classList.remove("paused"); }, 1500);
         setTimeout(() => { try { w.head.setMood("neutral"); } catch (e) {} }, 2200);   // back to normal once hidden
       }
     }, 100);
-  } else { try { cameoWin().head.stopSpeaking(); } catch (e) {} $("cameo").classList.remove("on"); }
+  } else { try { cameoWin().head.stopSpeaking(); } catch (e) {} $("cameo").classList.remove("on"); cameoOff(); }
   if (!replay) sl.classList.remove("paused");
 }
+// once she has gone: her window is switched off for good (mic off, audio suspended, no line can play: window.silence)
+function cameoOff() { try { cameoWin().silence?.(); } catch (e) {} }
 $("cameoframe").addEventListener("load", () => {
   try { const st = cameoWin().document.createElement("style"); st.textContent = "#panel, #status, #log, #subs { display: none !important; }"; cameoWin().document.head.append(st); } catch (e) {}
 });
@@ -400,7 +405,7 @@ function show(i) {
   if (!FORWARD && b.fresh) freshStart();   // back to the website steps: as if the run never happened
   if (b.live) lockCamera(emma(), true);
   clearTimeout(cameoTimer); cameoEnd(false);
-  if (b.cameo) cameoTimer = setTimeout(cameoStart, 5000);
+  if (b.cameo && !cameoDone) cameoTimer = setTimeout(cameoStart, 5000);
   // leaving a step where Emma speaks: she stops at once, mic off, nothing late can play (no overlap with the next step)
   if (prev.voice && !b.voice) voice(emma(), false);
   if (b.voice) voice(emma(), true);
