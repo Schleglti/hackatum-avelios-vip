@@ -12,5 +12,10 @@ package = true
 requires = ["hatchling==1.25.0"]
 build-backend = "hatchling.build"
 
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/vip"]

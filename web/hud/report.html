@@ -9,10 +9,10 @@
   .item { display: grid; grid-template-columns: 70px 300px 1fr 200px; align-items: center; gap: 20px;
           padding: 20px 0; border-top: 1px solid var(--line); font-size: 30px; }
   .icon { font-size: 40px; text-align: center; } .type { font-weight: 800; letter-spacing: .03em; font-size: 24px; text-transform: uppercase; }
-  .asked .icon, .asked .type, .noticed .icon, .noticed .type, .empathy .icon, .empathy .type, .initiative .icon, .initiative .type, .plain_language .icon, .plain_language .type, .prioritised_ok .icon, .prioritised_ok .type, .documented .icon, .documented .type { color: var(--teal); }
-  .not_noticed .icon, .not_noticed .type, .not_asked .icon, .not_asked .type, .invented .icon, .invented .type, .missed_emotion .icon, .missed_emotion .type { color: var(--magenta); }
+  .asked .icon, .asked .type, .noticed .icon, .noticed .type, .empathy .icon, .empathy .type, .initiative .icon, .initiative .type, .plain_language .icon, .plain_language .type, .prioritised_ok .icon, .prioritised_ok .type, .documented .icon, .documented .type, .communication .icon, .communication .type, .closing .icon, .closing .type { color: var(--teal); }
+  .not_noticed .icon, .not_noticed .type, .not_asked .icon, .not_asked .type, .invented .icon, .invented .type, .missed_emotion .icon, .missed_emotion .type, .no_communication .icon, .no_communication .type, .no_closing .icon, .no_closing .type { color: var(--magenta); }
   .jargon .icon, .jargon .type, .not_documented .icon, .not_documented .type, .documented_wrong .icon, .documented_wrong .type { color: var(--gold); }
-  .prioritised .icon, .prioritised .type { color: var(--gold); }
+  .prioritised .icon, .prioritised .type, .repeated .icon, .repeated .type { color: var(--gold); }
   .crit { font-size: 20px; color: var(--magenta); border: 1px solid var(--magenta); border-radius: 8px; padding: 2px 8px; margin-left: 10px; vertical-align: middle; }
   .replay { font-size: 22px; color: var(--muted); text-align: right; } .replay b { color: var(--text); }
   .thumb { width: 180px; height: 101px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; margin-left: auto; }
@@ -22,20 +22,25 @@
   <div id="items"></div>
 </div>
 <script>
-// Reads data/feedback_<case>.json (written by the presentation check, #7).
-// type: asked | noticed | not_asked | not_noticed | prioritised | invented | empathy | missed_emotion | initiative | plain_language | jargon | prioritised_ok | documented | not_documented | documented_wrong ; at: "1:52" moment in the video ; thumb: optional image
+// Reads data/feedback_<case>.json (written by vip.feedback #6 and the presentation check #7; both type sets).
 const TYPES = { asked: ["✓", "Asked"], noticed: ["✓", "Noticed"], not_asked: ["✗", "Not asked"],
                 not_noticed: ["👁", "Not noticed"], prioritised: ["↕", "Mis-prioritised"], invented: ["✱", "Invented"],
                 empathy: ["♥", "Empathy"], missed_emotion: ["♡", "Missed emotion"],
                 initiative: ["★", "Initiative"], plain_language: ["Aa", "Plain language"], jargon: ["Aa", "Jargon"],
                 prioritised_ok: ["↕", "Prioritised"], documented: ["✎", "Documented"],
-                not_documented: ["✎", "Asked, not documented"], documented_wrong: ["✎", "Documented wrong"] };
+                not_documented: ["✎", "Asked, not documented"], documented_wrong: ["✎", "Documented wrong"],
+                communication: ["✓", "Communication"], closing: ["✓", "Closing"], repeated: ["↻", "Repeated"],
+                no_communication: ["✗", "Communication"], no_closing: ["✗", "Closing"] };
+// grouped: all ✓ first, then the misses
+const ORDER = ["asked", "noticed", "empathy", "initiative", "plain_language", "prioritised_ok", "documented", "communication", "closing",
+               "not_asked", "not_noticed", "prioritised", "invented", "missed_emotion", "jargon", "not_documented", "documented_wrong",
+               "repeated", "no_communication", "no_closing"];
 const c = new URLSearchParams(location.search).get("case") || "miller";
 (async () => {
   const f = await (await fetch(`data/feedback_${c}.json?t=` + Date.now())).json();
   document.getElementById("title").textContent = f.title;
   document.getElementById("sub").textContent = f.subtitle || "";
-  document.getElementById("items").innerHTML = f.items.map(i => {
+  document.getElementById("items").innerHTML = [...f.items].sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type)).map(i => {
     const [icon, label] = TYPES[i.type];
     const replay = i.thumb ? `<img class="thumb" src="${i.thumb}" alt="">` : (i.at ? `<div class="replay">▶ <b>${i.at}</b></div>` : "<div></div>");
     return `<div class="item ${i.type}"><div class="icon">${icon}</div><div class="type">${label}</div>

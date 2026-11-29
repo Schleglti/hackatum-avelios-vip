@@ -10,7 +10,7 @@ Static pages for the submission video, sized for 1920x1080. Serve `web/` (`pytho
 | `banner.html?shot=E1` | Band at the top naming the function shown in this shot (texts per shot in `data/banners.json`, edit freely) | `data/banners.json` |
 | `ticker.html` | Live corner badge (bottom right): question number, consistency ✓, invented / contradicted counts, persona (transparent background) | `data/state.json` (fact gating server #14 / live monitor #5), polled every 0.5 s |
 | `scorecard.html` | Four big benchmark tiles + judge agreement with the physician | `data/results.json` (benchmark runner #5) |
-| `report.html?case=miller` / `?case=migraine` | Report card: asked, noticed, not noticed, mis-prioritised, invented; replay time or thumbnail | `data/feedback_<case>.json` (presentation check #7) |
+| `report.html?case=miller` / `?case=migraine` | Report card after the talk, ✓ rows first then misses: asked, not asked, repeated, noticed, not noticed, empathy, missed emotion, communication, closing, mis-prioritised, invented; replay time or thumbnail | `data/feedback_<case>.json`: `uv run python -m vip.feedback logs/<session>.jsonl --out web/hud/data/feedback_<case>.json` (#6; `--fake` offline), presentation check #7 merged in via `--presentation` |
 
 The files in `data/` are **sample data** (marked `SAMPLE DATA` / `sample_data`); replace them with real outputs before recording.
 Colours: teal = ok, magenta = missed / flagged, gold = prioritisation.

@@ -69,6 +69,24 @@ Every number reruns from the repository; results and data in the linked folders.
 
 Team board: https://github.com/users/Schleglti/projects/1
 
+Secrets (ElevenLabs, OpenAI keys) go in `.env`, never in git.
+
+## Fact gating server (custom LLM for the ElevenLabs agent, #14)
+Per student turn: router (small model, structured output) labels asked fact IDs, topics and flags → deterministic state
+(`vip.gating`) → turn prompt with only the eligible facts plus memory → generator streams back. Router slower than
+600 ms or failing → the full prompt (`vip.prompt`, same as `prompts/`). Log per session: `logs/<session>.jsonl`.
+
+```
+cp .env.example .env                                        # fill in the keys
+uv run --env-file .env python -m vip.server --port 8000     # or: uv run python -m vip.server --fake (offline)
+cloudflared tunnel --url http://localhost:8000              # public HTTPS (or: ngrok http 8000)
+uv run pytest                                               # offline tests
+uv run python -m vip.replay                                 # scripted run, 4 personas, median router time (--live: real LLM)
+```
+ElevenLabs agent → LLM → Custom LLM: server URL `https://<tunnel>/<case>/<persona>/v1` (e.g. `/miller/downplayer/v1`,
+`/migraine/exhausted/v1`), API key = `VIP_SERVER_KEY`. Pass `conversation_id` in the custom LLM extra body to keep
+parallel conversations apart. Benchmark: `vip.server.Session("miller", "downplayer").respond(history)` returns the gated reply.
+
 ## Change log
 | Version (CET) | What changed |
 |---|---|
