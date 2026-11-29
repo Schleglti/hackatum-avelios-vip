@@ -243,7 +243,7 @@ const BEATS = [
   { live: () => veiled(() => { run("focusMode(false)"); playEvaluation(); }) },
   // the evaluation: score, progress and the five bars (feedback stays closed)
   { live: () => { run("SUB && go('result')"); run("$('moreDetails').open = false"); scrollSite("#heroTitle", 1600, 150, false, 24); } },                             // score today and progress, title in view
-  { slide: "bench", cameo: true },   // 10 s in, Emma's voice once: "Can we stick to my headache?"
+  { slide: "bench", cameo: true },   // 5 s in, Emma's voice once: "Can we stick to my headache?"
   { slide: "end" },
 ];
 let at = -1, FORWARD = true;
@@ -282,11 +282,15 @@ function cameoEnd(replay) {
   if (!cameoOn) return;
   cameoOn = false;
   if (replay) {   // you answered: she says "Okay." and then goes
-    try { cameoWin().head.stopSpeaking(); cameoWin().playLine("cameo_ok"); } catch (e) {}
-    setTimeout(() => $("cameo").classList.remove("on"), 1300);
+    const w = cameoWin();   // irritated: angry face, a dismissive shrug, "Hmm… okay.", then gone
+    try { w.head.stopSpeaking(); w.head.setMood("angry"); } catch (e) {}
+    setTimeout(() => { try { w.head.playGesture("shrug", 1.8); } catch (e) {} }, 250);
+    setTimeout(() => { try { w.playLine("cameo_ok"); } catch (e) {} }, 350);
+    setTimeout(() => $("cameo").classList.remove("on"), 2700);
+    setTimeout(() => { try { w.head.setMood("neutral"); } catch (e) {} }, 4000);   // back to normal once hidden
   } else { try { cameoWin().head.stopSpeaking(); } catch (e) {} $("cameo").classList.remove("on"); }
   const sl = S("bench");
-  if (replay) setTimeout(() => { void sl.offsetWidth; sl.classList.remove("paused"); }, 1900); else sl.classList.remove("paused");
+  if (replay) setTimeout(() => { void sl.offsetWidth; sl.classList.remove("paused"); }, 3300); else sl.classList.remove("paused");
 }
 $("cameoframe").addEventListener("load", () => {
   try { const st = cameoWin().document.createElement("style"); st.textContent = "#panel, #status, #log, #subs { display: none !important; }"; cameoWin().document.head.append(st); } catch (e) {}
@@ -311,7 +315,7 @@ function show(i) {
   if (!FORWARD && b.fresh) freshStart();   // back to the website steps: as if the run never happened
   if (b.live) lockCamera(emma(), true);
   clearTimeout(cameoTimer); cameoEnd(false);
-  if (b.cameo) cameoTimer = setTimeout(cameoStart, 10000);
+  if (b.cameo) cameoTimer = setTimeout(cameoStart, 5000);
   // leaving a step where Emma speaks: she stops at once, mic off, nothing late can play (no overlap with the next step)
   if (prev.voice && !b.voice) voice(emma(), false);
   if (b.voice) voice(emma(), true);
