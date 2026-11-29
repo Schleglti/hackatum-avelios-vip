@@ -128,7 +128,7 @@ h1 em { font-style: normal; color: var(--mint); }
 .paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background-image: linear-gradient(rgba(42,91,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(42,91,255,.06) 1px, transparent 1px);
   background-size: 22px 22px; -webkit-mask-image: linear-gradient(#000, #000); }
-.scanning.paper::after, .paper.scanning::after { animation: readgrid 2.4s cubic-bezier(.45,0,.55,1) forwards; }
+.scanning.paper::after, .paper.scanning::after { animation: none; }   /* no grid squares while reading: only the scan line */
 @keyframes readgrid { 0% { opacity: 0; clip-path: inset(0 0 100% 0); } 15% { opacity: 1; } 100% { opacity: 1; clip-path: inset(0 0 0 0); } }
 /* the pitch (web/present): the scanner fills the screen */
 html.pitch .evalwait { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
