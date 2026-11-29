@@ -86,6 +86,15 @@
   #heard i { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); flex: none; animation: pulse 1.2s infinite; }
   @keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
   /* a caption over the live site (self-check) */
+  #cameo { position: fixed; right: 4vw; bottom: 6vh; width: 34vw; height: 62vh; z-index: 40; border-radius: 24px; overflow: hidden;
+           box-shadow: 0 40px 100px rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.18); background: #f3f6f8;
+           transform: translateX(130%) rotate(4deg); transition: transform .9s cubic-bezier(.2,.9,.25,1.1); pointer-events: none; }
+  #cameo.on { transform: none; }
+  #cameo iframe { width: 100%; height: 100%; border: 0; display: block; }
+  /* while she talks the numbers step back; when she leaves the rings fill again from zero */
+  .slide[data-k="bench"] .stats, .slide[data-k="bench"] .latency { transition: opacity .5s, filter .5s; }
+  .slide[data-k="bench"].paused .stats, .slide[data-k="bench"].paused .latency { opacity: .25; filter: blur(2px); }
+  .slide[data-k="bench"].paused .ring .fg { stroke-dashoffset: 339.3; transition: none; }
   #cold { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .8s ease; background: #f3f6f8; }
   #cold.on { opacity: 1; }
   #cold iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -138,6 +147,9 @@
 </section>
 
 <!-- the cold open: Emma flat and robotic, then frozen (how a patient conversation should NOT be); only her, no controls -->
+<!-- the benchmark interruption: Emma slides in, waves, asks to get back to her headache, listens, slides out -->
+<div id="cameo"><iframe id="cameoframe" src="../../frontend/patient_sit.html?room=hospital&mode=live&hair=dark" allow="autoplay; microphone" title="Emma interrupts"></iframe></div>
+
 <div id="cold"><iframe id="coldframe" src="../../frontend/patient_sit.html?room=hospital&mode=live&cold=1" allow="autoplay" title="Emma, cold open"></iframe></div>
 
 <div id="live"><iframe id="site" src="../site/index.html#case" allow="microphone; autoplay; fullscreen" title="The AMI website"></iframe>
@@ -228,6 +240,46 @@ const BEATS = [
 let at = -1, FORWARD = true;
 // Emma interrupts the numbers once (her own recorded voice; leaving the slide before 10 s cancels it)
 const cameoAudio = new Audio("../../frontend/audio/emma/offscript_back.mp3"); cameoAudio.preload = "auto"; let cameoTimer = null;
+const cameoWin = () => $("cameoframe").contentWindow;
+let cameoOn = false, cameoRec = null, cameoGiveUp = null;
+// 10 s into the benchmark slide: Emma slides in, waves ("hello"), says her line, then listens for the presenter
+// ("yeah, of course", "in a bit", "sure" ...). Then she slides out and the rings fill again. Space also sends her off.
+function cameoStart() {
+  cameoOn = true; S("bench").classList.add("paused"); $("cameo").classList.add("on");
+  const w = cameoWin();
+  setTimeout(() => { try { w.head.playGesture("handup", 2.6); } catch (e) {} }, 700);                  // the wave
+  setTimeout(() => {
+    try { w.head.audioCtx.resume(); w.playLine("offscript_back"); } catch (e) { cameoAudio.play().catch(() => {}); }   // "Can we stick to my headache?"
+  }, 1300);
+  setTimeout(listenForOk, 3400);
+  cameoGiveUp = setTimeout(() => cameoEnd(true), 16000);   // nobody answered: she leaves anyway
+}
+function listenForOk() {
+  if (!cameoOn) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  try {
+    cameoRec = new SR(); cameoRec.lang = "en-GB"; cameoRec.continuous = true; cameoRec.interimResults = true;
+    cameoRec.onresult = (e) => {
+      const said = [...e.results].map((r) => r[0].transcript).join(" ").toLowerCase();
+      if (/\b(of course|sure|in a (bit|second|minute|moment)|yeah|yes|okay|ok|later|soon|promise|absolutely)\b/.test(said)) cameoEnd(true);
+    };
+    cameoRec.onend = () => { if (cameoOn) try { cameoRec.start(); } catch (e) {} };
+    cameoRec.start();
+  } catch (e) {}
+}
+function cameoEnd(replay) {
+  clearTimeout(cameoGiveUp);
+  if (cameoRec) { const r = cameoRec; cameoRec = null; r.onend = null; try { r.abort(); } catch (e) {} }
+  if (!cameoOn) return;
+  cameoOn = false;
+  setTimeout(() => { try { cameoWin().head.stopSpeaking(); } catch (e) {} }, replay ? 900 : 0);   // she smiles and goes
+  $("cameo").classList.remove("on");
+  const sl = S("bench");
+  if (replay) setTimeout(() => { void sl.offsetWidth; sl.classList.remove("paused"); }, 700); else sl.classList.remove("paused");
+}
+$("cameoframe").addEventListener("load", () => {
+  try { const st = cameoWin().document.createElement("style"); st.textContent = "#panel, #status, #log, #subs { display: none !important; }"; cameoWin().document.head.append(st); } catch (e) {}
+});
 // browsers play sound only after a real key press or click: the first one unlocks the clip (silently) for later
 const unlockCameo = () => { cameoAudio.muted = true; cameoAudio.play().then(() => { cameoAudio.pause(); cameoAudio.currentTime = 0; cameoAudio.muted = false; }).catch(() => { cameoAudio.muted = false; }); };
 document.addEventListener("keydown", unlockCameo, { once: true }); document.addEventListener("pointerdown", unlockCameo, { once: true });
@@ -240,8 +292,8 @@ function show(i) {
   FORWARD = i > at; clearTimeout(evalWait);
   at = i; const b = BEATS[i];
   if (!FORWARD && b.fresh) freshStart();   // back to the website steps: as if the run never happened
-  clearTimeout(cameoTimer); cameoAudio.pause(); cameoAudio.currentTime = 0;
-  if (b.cameo) cameoTimer = setTimeout(() => cameoAudio.play().catch(() => {}), 10000);
+  clearTimeout(cameoTimer); cameoEnd(false);
+  if (b.cameo) cameoTimer = setTimeout(cameoStart, 10000);
   // leaving a step where Emma speaks: she stops at once, mic off, nothing late can play (no overlap with the next step)
   if (prev.voice && !b.voice) voice(emma(), false);
   if (b.voice) voice(emma(), true);
@@ -273,6 +325,7 @@ setInterval(() => {
 // The Mac drives everything with Space (or → / PageDown / a clicker). At the talk, if the iPad has sent nothing yet,
 // Space sends the prepared, filled notes from the website itself; the scan and the evaluation follow on their own.
 function macNext() {
+  if (cameoOn) { cameoEnd(true); return; }
   if (BEATS[at]?.voice && !notesIn()) { run("mockSubmit()"); return; }
   next();
 }
