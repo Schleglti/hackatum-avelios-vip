@@ -89,20 +89,19 @@
   #heard .pill { display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border-radius: 999px; font-size: 16px; font-weight: 500;
                  color: #fff; background: rgba(2,11,48,.72); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
                  box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.12); transition: background .3s; }
-  #heard .dot { width: 12px; height: 12px; border-radius: 50%; background: #30d158; box-shadow: 0 0 0 0 rgba(48,209,88,.6); animation: breathe 2.4s ease-in-out infinite; transition: background .25s; }
-  #heard .bars { display: none; align-items: center; gap: 3px; height: 16px; }
-  #heard .bars i { width: 3px; border-radius: 2px; background: #30d158; animation: lvl .9s ease-in-out infinite; }
-  #heard .bars i:nth-child(2) { animation-delay: .15s; } #heard .bars i:nth-child(3) { animation-delay: .3s; } #heard .bars i:nth-child(4) { animation-delay: .45s; }
-  #heard.speaking .dot { animation: none; box-shadow: 0 0 12px 3px rgba(48,209,88,.75); }
-  #heard.speaking .bars { display: flex; }
-  #heard.blocked .dot { background: #ff453a; animation: none; box-shadow: 0 0 10px 2px rgba(255,69,58,.6); }
-  #heard.blocked .pill { background: rgba(70,8,14,.78); }
-  #heard .said { max-width: min(560px, 46vw); padding: 12px 18px; border-radius: 18px; font-size: 19px; line-height: 1.4; color: #fff; text-align: right;
-                 background: rgba(2,11,48,.62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); opacity: 0; transform: translateY(-4px);
-                 transition: opacity .4s, transform .4s; }
-  #heard .said.on { opacity: 1; transform: none; }
-  @keyframes breathe { 50% { box-shadow: 0 0 0 7px rgba(48,209,88,0); transform: scale(.88); } }
-  @keyframes lvl { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+  /* Avelios colours (navy #001233, blue #0058dc), brighter with the voice level (dB) */
+  #heard { --lvl: 0; }
+  #heard .dot { width: 12px; height: 12px; border-radius: 50%;
+                background: color-mix(in srgb, #4d8dff calc(var(--lvl) * 100%), #0058dc);
+                box-shadow: 0 0 calc(4px + var(--lvl) * 18px) calc(var(--lvl) * 5px) rgba(77,141,255,calc(.35 + var(--lvl) * .6));
+                transform: scale(calc(.9 + var(--lvl) * .45)); transition: background .12s, box-shadow .12s, transform .12s; }
+  #heard .bars { display: flex; align-items: center; gap: 3px; height: 18px; }
+  #heard .bars i { width: 3px; border-radius: 2px; height: 4px; transition: height .09s ease-out, background .12s;
+                   background: color-mix(in srgb, #8fb6ff calc(var(--lvl) * 100%), #0058dc); }
+  #heard .pill { background: linear-gradient(90deg, rgba(0,18,51,.86), color-mix(in srgb, rgba(0,88,220,.55) calc(var(--lvl) * 100%), rgba(0,18,51,.86))); }
+  #heard.blocked .dot { background: #ff453a; box-shadow: 0 0 10px 2px rgba(255,69,58,.6); transform: none; }
+  #heard.blocked .bars { display: none; }
+  #heard.blocked .pill { background: rgba(70,8,14,.82); }
   @keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
   /* a caption over the live site (self-check) */
   #cameo { position: fixed; right: 4vw; bottom: 6vh; width: 34vw; height: 62vh; z-index: 40; border-radius: 24px; overflow: hidden;
@@ -113,7 +112,9 @@
   #cameo iframe { width: 100%; height: 100%; border: 0; display: block; }
   /* while she talks the numbers step back; when she leaves the rings fill again from zero */
   .slide[data-k="bench"] .stats, .slide[data-k="bench"] .latency { transition: opacity .5s, filter .5s; }
-  .slide[data-k="bench"].paused .stats, .slide[data-k="bench"].paused .latency { opacity: .25; filter: blur(2px); }
+  /* while Emma talks, the whole slide steps back (title, numbers, footer, frame): everyone looks at her */
+  .slide[data-k="bench"] .inner, .slide[data-k="bench"] .frame { transition: filter .9s cubic-bezier(.22,.61,.36,1), opacity .9s cubic-bezier(.22,.61,.36,1); }
+  .slide[data-k="bench"].paused .inner, .slide[data-k="bench"].paused .frame { filter: blur(10px); opacity: .35; }
   .slide[data-k="bench"].paused .ring .fg { stroke-dashoffset: 339.3; transition: none; }
   #cold { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .8s ease; background: #f3f6f8; }
   #cold.on { opacity: 1; }
@@ -174,7 +175,7 @@
 
 <div id="veil"></div>
 <div id="live"><iframe id="site" src="../site/index.html#case" allow="microphone; autoplay; fullscreen" title="The AMI website"></iframe>
-  <div id="heard"><div class="pill"><span class="dot"></span><span class="bars"><i></i><i></i><i></i><i></i></span><span id="micLabel">Listening</span></div><div class="said" id="heardTxt"></div></div>
+  <div id="heard"><div class="pill"><span class="dot"></span><span class="bars"><i></i><i></i><i></i><i></i></span><span id="micLabel">Listening</span></div></div>
 </div>
 
 <script>
@@ -237,31 +238,37 @@ function startEmma(tries = 60) {
   } catch (e) {}
   if (tries) setTimeout(() => startEmma(tries - 1), 250);
 }
+let micStream = null, micAnalyser = null;
+async function micLevel() {   // the presenter's voice level, 0..1, from the same microphone Emma listens to
+  if (!micAnalyser) {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const ctx = new AudioContext(); micAnalyser = ctx.createAnalyser(); micAnalyser.fftSize = 1024;
+    ctx.createMediaStreamSource(micStream).connect(micAnalyser);
+  }
+  const buf = new Float32Array(micAnalyser.fftSize); micAnalyser.getFloatTimeDomainData(buf);
+  let sum = 0; for (const v of buf) sum += v * v;
+  const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-8);   // about -70 (silence) … -15 (loud)
+  return Math.max(0, Math.min(1, (db + 60) / 42));
+}
 function heard(on) {
   clearInterval(heardTimer); $("heard").classList.remove("on", "speaking", "blocked");
   if (!on) return;
   $("heard").classList.add("on");
-  let last = "", lastChange = 0, typed = "", typeTimer = null, fadeTimer = null;
-  const typeOut = (text) => {   // the words appear as if typed
-    clearInterval(typeTimer); clearTimeout(fadeTimer);
-    const el = $("heardTxt"), start = text.startsWith(typed) ? typed.length : 0; if (!start) el.textContent = "";
-    el.classList.add("on"); let k = start;
-    typeTimer = setInterval(() => { k++; el.textContent = text.slice(0, k); typed = el.textContent; if (k >= text.length) clearInterval(typeTimer); }, 28);
-    fadeTimer = setTimeout(() => { el.classList.remove("on"); typed = ""; }, 5000);
-  };
-  heardTimer = setInterval(() => {
+  let smooth = 0;
+  const bars = [...$("heard").querySelectorAll(".bars i")];
+  heardTimer = setInterval(async () => {
     let d = null; try { d = emma().document; } catch (e) {}
     const micOn = !!d?.getElementById("mic")?.classList.contains("on");
     const raw = (d?.getElementById("heard")?.textContent || "").trim();
-    const blocked = /not.?allowed|denied|permission|mic error/i.test(raw);
-    $("heard").classList.toggle("blocked", blocked);
-    if (blocked) { $("micLabel").textContent = "Microphone not allowed"; $("heard").classList.remove("speaking"); return; }
-    const said = raw.replace(/^…\s*/, "").replace(/^Heard:\s*/i, "");
-    if (said && said !== last) { last = said; lastChange = Date.now(); typeOut(said); }
-    const speaking = micOn && Date.now() - lastChange < 1200;
-    $("heard").classList.toggle("speaking", speaking);
-    $("micLabel").textContent = !micOn ? "Mic off" : speaking ? "Hearing you" : "Listening";
-  }, 120);
+    let lvl = 0, denied = /not.?allowed|denied|permission|mic error/i.test(raw);
+    if (!denied) { try { lvl = await micLevel(); } catch (e) { denied = e && e.name === "NotAllowedError"; } }
+    $("heard").classList.toggle("blocked", denied);
+    if (denied) { $("micLabel").textContent = "Microphone not allowed"; return; }
+    smooth = smooth * .6 + lvl * .4;
+    $("heard").style.setProperty("--lvl", smooth.toFixed(3));
+    bars.forEach((b, k) => { b.style.height = (4 + smooth * 14 * (0.6 + 0.4 * Math.sin(Date.now() / 90 + k * 1.7))) + "px"; });
+    $("micLabel").textContent = !micOn ? "Mic off" : smooth > .25 ? "Hearing you" : "Listening";
+  }, 60);
 }
 
 const BEATS = [
@@ -314,16 +321,25 @@ function cameoEnd(replay) {
   if (cameoRec) { const r = cameoRec; cameoRec = null; r.onend = null; try { r.abort(); } catch (e) {} }
   if (!cameoOn) return;
   cameoOn = false;
+  const sl = S("bench");
   if (replay) {   // you answered: she says "Okay." and then goes
     const w = cameoWin();   // irritated: angry face, a dismissive shrug, "Hmm… okay.", then gone
     try { w.head.stopSpeaking(); w.head.setMood("angry"); } catch (e) {}
     setTimeout(() => { try { w.head.playGesture("shrug", 1.8); } catch (e) {} }, 250);
     setTimeout(() => { try { w.playLine("cameo_ok"); } catch (e) {} }, 350);
-    setTimeout(() => $("cameo").classList.remove("on"), 2700);
-    setTimeout(() => { try { w.head.setMood("neutral"); } catch (e) {} }, 4000);   // back to normal once hidden
+    // close only once she has finished speaking (checked, not guessed); 6 s at most
+    const t0 = Date.now(); let started = false;
+    const waitDone = setInterval(() => {
+      let talking = false; try { talking = !!w.head.isSpeaking; } catch (e) {}
+      if (talking) started = true;
+      if ((started && !talking && Date.now() - t0 > 900) || Date.now() - t0 > 6000) {
+        clearInterval(waitDone); setTimeout(() => $("cameo").classList.remove("on"), 450);
+        setTimeout(() => { void sl.offsetWidth; sl.classList.remove("paused"); }, 1100);
+        setTimeout(() => { try { w.head.setMood("neutral"); } catch (e) {} }, 2200);   // back to normal once hidden
+      }
+    }, 100);
   } else { try { cameoWin().head.stopSpeaking(); } catch (e) {} $("cameo").classList.remove("on"); }
-  const sl = S("bench");
-  if (replay) setTimeout(() => { void sl.offsetWidth; sl.classList.remove("paused"); }, 3300); else sl.classList.remove("paused");
+  if (!replay) sl.classList.remove("paused");
 }
 $("cameoframe").addEventListener("load", () => {
   try { const st = cameoWin().document.createElement("style"); st.textContent = "#panel, #status, #log, #subs { display: none !important; }"; cameoWin().document.head.append(st); } catch (e) {}
