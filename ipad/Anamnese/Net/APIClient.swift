@@ -139,9 +139,41 @@ extension APIClient {
 
     /// Sends the notes and a picture of the page to the stage server; the website on the Mac shows "Received" and the evaluation.
     /// "AMI is open": the website waits for this before the interview starts.
-    func checkIn(code: String) async throws {
+    /// The reply says how the Mac runs: true = live (stage_server.py --live), the headache note starts empty.
+    func checkIn(code: String) async throws -> Bool {
         struct Body: Encodable { var device: String; var code: String }
-        try await post("api/ipad", Body(device: await UIDevice.current.name, code: code))
+        struct Reply: Decodable { var mode: String? }
+        let data = try await post("api/ipad", Body(device: await UIDevice.current.name, code: code))
+        return (try? JSONDecoder().decode(Reply.self, from: data))?.mode == "live"
+    }
+
+    /// Live: the student's spoken question to Emma, answered by the website's /api/offscript (text and her voice as mp3).
+    func askPatient(_ utterance: String, history: [[String: String]]) async throws -> (text: String, audio: String?) {
+        struct Body: Encodable { var utterance: String; var history: [[String: String]] }
+        struct Reply: Decodable { var text: String?; var audio_base64: String?; var fallback: String? }
+        let r = try JSONDecoder().decode(Reply.self, from: try await post("api/offscript", Body(utterance: utterance, history: history)))
+        guard let text = r.text, !text.isEmpty else { throw Failure.server(r.fallback ?? "Emma did not answer") }
+        return (text, r.audio_base64)
+    }
+
+    /// Presentation remote: "next" / "back" moves the pitch slides on the Mac (stage_server /api/present).
+    /// Returns whether the deck is at the conversation (then Next means: send the notes).
+    @discardableResult func presentation(_ cmd: String) async throws -> Bool {
+        struct Reply: Decodable { var talk: Bool? }
+        let data = try await post("api/present", ["cmd": cmd])
+        return (try? JSONDecoder().decode(Reply.self, from: data))?.talk ?? false
+    }
+
+    /// Live: starting the notes starts the conversation with the patient on the website.
+    func startConversation(code: String) async throws {
+        try await post("api/start", ["code": code])
+    }
+
+    /// The app's screen at the moment of Submit (the filled question page); the website scans this picture.
+    @MainActor static var screen: Data?
+    @MainActor static func captureScreen() {
+        guard let w = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).flatMap(\.windows).first(where: \.isKeyWindow) else { screen = nil; return }
+        screen = UIGraphicsImageRenderer(bounds: w.bounds).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: false) }.pngData()
     }
 
     @MainActor func sendToStage(_ s: NoteSession, code: String = "") async throws {
@@ -149,7 +181,8 @@ extension APIClient {
         struct Body: Encodable { var session, `case`, submitted_at: String; var fields: [String: String]; var asked: [String]; var code: String; var image: String? }
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime, .withDashSeparatorInDate]
-        let png = NotesPage.png(s)
+        let png = Self.screen ?? NotesPage.png(s)   // the app's screen if captured at Submit, else the drawn notes page
+        Self.screen = nil
         let body = Body(session: iso.string(from: s.created).replacingOccurrences(of: ":", with: "-"),
                         case: s.problem == .chestPain ? "miller" : "migraine",
                         submitted_at: iso.string(from: .now), fields: Self.teamFields(s),
@@ -164,7 +197,8 @@ struct NotesPage: View {
     let session: NoteSession
 
     @MainActor static func png(_ s: NoteSession) -> Data? {
-        let r = ImageRenderer(content: NotesPage(session: s).frame(width: 900))
+        // a portrait sheet (A4 proportions), the page grows only when the notes are longer
+        let r = ImageRenderer(content: NotesPage(session: s).frame(width: 900).frame(minHeight: 1270, alignment: .top).background(Color.white))
         r.scale = 2
         return r.uiImage?.pngData()
     }
@@ -177,26 +211,16 @@ struct NotesPage: View {
                     Text(q.question).font(.system(size: 15, weight: .medium)).foregroundStyle(.gray)
                     if !q.answer.isEmpty {
                         if Demo.ink[q.answer] != nil { Ink(text: q.answer, scale: 0.5) } else {
-                            Text(q.answer).font(.custom("HomemadeApple-Regular", size: 22)).underline(q.answer.hasSuffix("!"))
+                            Text(q.answer).font(.system(size: 20)).underline(q.answer.hasSuffix("!"))
                                 .padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
             }
             if let extra = session.extra, !extra.isEmpty {
-                Ink(text: extra, font: .custom("HomemadeApple-Regular", size: 26), scale: 0.5).padding(.horizontal, 6).padding(.top, 8)
+                Ink(text: extra, font: .system(size: 22, weight: .medium), scale: 0.5).padding(.horizontal, 6).padding(.top, 8)
             }
-            ForEach(session.sections.filter { sec in sec.fields.contains(where: session.isFilled) }) { sec in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(sec.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(.gray)
-                    ForEach(sec.fields.filter(session.isFilled)) { f in
-                        let value = f.kind == .medications ? session.medications.map(\.line).joined(separator: "; ")
-                            : f.kind == .redFlag ? (session.redFlags[f.id] ?? .notAsked).label : (session.values[f.id] ?? "")
-                        Text("\(f.label): \(value)").font(.custom("HomemadeApple-Regular", size: 19))
-                            .padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
+            // only what was written by hand: the typed write-up (patient details, parts) goes to the website as fields
         }
         .foregroundStyle(.black)
         .padding(40)

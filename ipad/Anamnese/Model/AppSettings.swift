@@ -7,8 +7,9 @@ import Observation
 final class AppSettings {
     static let shared = AppSettings()
 
-    var language = UserDefaults.standard.string(forKey: "uiLanguage") ?? (Locale.current.language.languageCode?.identifier == "en" ? "en" : "de") {
-        didSet { UserDefaults.standard.set(language, forKey: "uiLanguage") }
+    // English by default (the pitch); German stays one switch away in Settings. New key: earlier saved choices start in English again.
+    var language = UserDefaults.standard.string(forKey: "uiLanguage2") ?? "en" {
+        didSet { UserDefaults.standard.set(language, forKey: "uiLanguage2") }
     }
 
     var isGerman: Bool { language == "de" }

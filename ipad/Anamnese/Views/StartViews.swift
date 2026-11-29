@@ -96,12 +96,19 @@ struct NewSessionView: View {
             Section {
                 Button {
                     // Headache opens the prepared case (Emma Clarke); for us, the audience sees a normal start.
+                    // live (the Mac runs stage_server.py --live): the same headache questions, nothing prepared
+                    // presentation branch: the headache case is always the prepared question path (Next question = checkpoints),
+                    // also live, where Emma answers by voice on the Mac
                     var s = problem == .headache && format == Templates.germanAnamnese.id ? Demo.makeSession()
                         : NoteSession(patientLabel: label.isEmpty ? tr("Patient", "Patient") : label, templateIDs: [format], problem: problem, parts: parts)
                     if problem == .headache { s.hiddenSections = Set((Templates.byID(format)?.sections ?? []).map(\.id)).subtracting(parts) }
                     // the demo is repeatable: a new demo replaces the previous demo note and its evaluation
                     if s.isDemo == true { store.sessions.removeAll { $0.isDemo == true } }
                     store.sessions.append(s)
+                    if store.live, s.isDemo != true, let api = try? APIClient(store.serverURL) {   // live: Emma starts talking (the pitch starts her from the slides)
+                        let code = store.sessionCode
+                        Task { try? await api.startConversation(code: code) }
+                    }
                     label = ""
                     onStart(s.id)
                 } label: {

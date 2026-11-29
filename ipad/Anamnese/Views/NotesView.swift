@@ -11,6 +11,9 @@ struct NotesView: View {
     @State private var submitting = false
     @State private var demoSubmitting = false
     @State private var editingQuestion: AskedQuestion.ID?
+    @State private var currentQuestion: AskedQuestion.ID?   // the question on display: highlighted in the list
+    @State private var byPencil = false                     // opened by pointing the Pencil at it: writing starts at once
+    @State private var submitAfterPage = false              // "Submit" on the last question: send once the page has closed
     @State private var editingParts = false
 
     private static let qa = "qa"
@@ -28,7 +31,7 @@ struct NotesView: View {
                         rail(session, compact: compact).frame(width: compact ? 56 : 220)
                         Form {
                             if selected == Self.qa {
-                                QuestionsEditor(session: session, editing: $editingQuestion)
+                                QuestionsEditor(session: session, editing: $editingQuestion, current: $currentQuestion, byPencil: $byPencil)
                             } else if let section = session.wrappedValue.sections.first(where: { $0.id == selected }) {
                                 SectionEditor(section: section, session: session)
                             }
@@ -39,6 +42,8 @@ struct NotesView: View {
                         .contentMargins(.top, 0, for: .scrollContent)
                         .id(selected)
                         .transition(.opacity)
+                        // Questions: Next and Add always in reach, pinned under the list
+                        .safeAreaInset(edge: .bottom) { if selected == Self.qa { questionBar(session) } }
                     }
                     .animation(.smooth(duration: 0.2), value: selected)
                 }
@@ -46,15 +51,104 @@ struct NotesView: View {
             .sheet(isPresented: $submitting) { SubmitSheet(session: session) }
             .fullScreenCover(isPresented: $demoSubmitting) { DemoSubmitFlow(session: session) }
             // Here, not inside the list: a list section is rebuilt when a row is added and would close the page.
-            .fullScreenCover(isPresented: Binding(get: { editingQuestion != nil }, set: { if !$0 { editingQuestion = nil } })) {
+            .fullScreenCover(isPresented: Binding(get: { editingQuestion != nil }, set: { if !$0 { editingQuestion = nil } }),
+                             onDismiss: { if submitAfterPage { submitAfterPage = false; startSubmit(session.wrappedValue) } }) {
                 if let qi = session.wrappedValue.questions.firstIndex(where: { $0.id == editingQuestion }) {
-                    QuestionPage(q: session.questions[qi], hand: session.wrappedValue.isDemo == true, locale: session.wrappedValue.language)
+                    let count = session.wrappedValue.questions.count
+                    QuestionPage(q: session.questions[qi], hand: session.wrappedValue.isDemo == true, locale: session.wrappedValue.language,
+                                 pencil: byPencil, position: "\(qi + 1) / \(count)", isLast: qi == count - 1) {
+                        // Next question: the following one, or a new empty one after the last
+                        if qi + 1 < session.wrappedValue.questions.count { editingQuestion = session.wrappedValue.questions[qi + 1].id }
+                        else { session.wrappedValue.questions.append(AskedQuestion()); editingQuestion = session.wrappedValue.questions.last?.id }
+                    } onSubmit: {
+                        submitAfterPage = true; editingQuestion = nil
+                    }
+                    .id(editingQuestion)   // a fresh page per question (pen state, focus)
                 }
             }
+            .onChange(of: editingQuestion) { _, id in if let id { currentQuestion = id } }
             .alert(tr("Spracherkennung", "Speech recognition"), isPresented: Binding(get: { dictation.error != nil }, set: { if !$0 { dictation.error = nil } })) {
                 Button("OK") { dictation.error = nil }
             } message: { Text(dictation.error ?? "") }
             .onDisappear { dictation.stop() }
+        }
+    }
+
+    private func startSubmit(_ s: NoteSession) {
+        APIClient.captureScreen()   // the filled page as it is on screen, before the sending screen covers it
+        if s.isDemo == true || store.live { demoSubmitting = true } else { submitting = true }   // both go to the website on the Mac
+    }
+
+    private func questionBar(_ session: Binding<NoteSession>) -> some View {
+        let open = { (id: AskedQuestion.ID) in byPencil = false; currentQuestion = id; editingQuestion = id }
+        return HStack(spacing: 12) {
+            Button {   // the question after the one on display (after the last: a new one)
+                if session.wrappedValue.isDemo == true {   // demo: each tap writes the next prepared answer, then the diagnosis
+                    let qs = session.wrappedValue.questions
+                    if let i = qs.indices.first(where: { $0 < Demo.answers.count && !Demo.answers[$0].isEmpty && qs[$0].answer.isEmpty }) {
+                        withAnimation(.easeInOut(duration: 1.1)) { session.wrappedValue.questions[i].answer = Demo.answers[i]; currentQuestion = qs[i].id }
+                    } else if (session.wrappedValue.extra ?? "").isEmpty {
+                        withAnimation(.easeInOut(duration: 1.1)) { session.wrappedValue.extra = Demo.extra }
+                    }
+                    return
+                }
+                let qs = session.wrappedValue.questions
+                let i = qs.firstIndex { $0.id == QuestionsEditor.shown(session.wrappedValue, currentQuestion) } ?? -1
+                if i + 1 < qs.count { open(qs[i + 1].id) }
+                else { session.wrappedValue.questions.append(AskedQuestion()); open(session.wrappedValue.questions.last!.id) }
+            } label: {
+                Label(tr("Nächste Frage", "Next question"), systemImage: "arrow.right").labelStyle(.titleAndIcon)
+                    .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.glassProminent)
+            Button {
+                session.wrappedValue.questions.append(AskedQuestion()); open(session.wrappedValue.questions.last!.id)
+            } label: {
+                Label(tr("Frage hinzufügen", "Add question"), systemImage: "plus.bubble").labelStyle(.titleAndIcon)
+                    .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.glass)
+            // Presentation branch only: the pitch's slides on the Mac (web/present), from the headache case.
+            if (session.wrappedValue.problem == .headache || session.wrappedValue.problem == .migraine) && !Self.isSimulator {
+                Button { slide("back", session) } label: { Image(systemName: "chevron.left").font(.headline).frame(width: 50, height: 50) }
+                    .buttonStyle(.glass).accessibilityLabel(Text(tr("Vorherige Folie", "Previous slide")))
+                Button { slide("next", session) } label: {
+                    Label(tr("Folie", "Slide"), systemImage: "chevron.right").labelStyle(.titleAndIcon)
+                        .font(.headline).frame(minWidth: 110, minHeight: 50)
+                }
+                .buttonStyle(.glass)
+            }
+        }
+        .padding(.horizontal, 20).padding(.vertical, 10)
+        .background(Theme.page)   // solid: the list's last lines never show through the buttons
+        .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 1) }
+    }
+
+    // the slide buttons only on the real iPad; the simulator makes the app screenshots for the slides
+    #if targetEnvironment(simulator)
+    private static let isSimulator = true
+    #else
+    private static let isSimulator = false
+    #endif
+
+    /// The prepared case: every handwritten answer and the diagnosis, written in (shown for a moment before sending).
+    private func fillPrepared(_ session: Binding<NoteSession>) {
+        withAnimation(.easeInOut(duration: 1.1)) {
+            for i in session.wrappedValue.questions.indices where i < Demo.answers.count && !Demo.answers[i].isEmpty && session.wrappedValue.questions[i].answer.isEmpty {
+                session.wrappedValue.questions[i].answer = Demo.answers[i]
+            }
+            if (session.wrappedValue.extra ?? "").isEmpty { session.wrappedValue.extra = Demo.extra }
+        }
+    }
+
+    /// The slide buttons. At the conversation the deck waits for the notes: there Next sends them (Submit) and the deck moves on.
+    private func slide(_ cmd: String, _ session: Binding<NoteSession>) {
+        guard let api = try? APIClient(store.serverURL) else { return }
+        Task {
+            let talk = (try? await api.presentation(cmd)) ?? false
+            guard cmd == "next", talk, session.wrappedValue.status == .draft else { return }
+            if session.wrappedValue.isDemo == true { fillPrepared(session); try? await Task.sleep(for: .seconds(0.8)) }   // never send an empty page
+            startSubmit(session.wrappedValue)
         }
     }
 
@@ -75,9 +169,7 @@ struct NotesView: View {
             ShareMenu(session: session.wrappedValue)
                 .buttonStyle(.glass)
             Button {
-                if session.wrappedValue.isDemo == true {
-                    demoSubmitting = true
-                } else { submitting = true }
+                startSubmit(session.wrappedValue)
             } label: {
                 Label(session.wrappedValue.status == .draft ? tr("Absenden", "Submit") : tr("Erneut senden", "Send again"), systemImage: "paperplane.fill")
             }
@@ -473,7 +565,8 @@ struct QuestionsEditor: View {
         let binding = $session, i = nextDemoAnswer
         Task {
             withAnimation(.easeInOut(duration: 1.1)) {
-                if let i { binding.wrappedValue.questions[i].answer = Demo.answers[i] } else { binding.wrappedValue.extra = Demo.extra }
+                if let i { binding.wrappedValue.questions[i].answer = Demo.answers[i]; current = binding.wrappedValue.questions[i].id }
+                else { binding.wrappedValue.extra = Demo.extra }
             }
             try? await Task.sleep(for: .seconds(1.1))
             playing = false
@@ -481,14 +574,47 @@ struct QuestionsEditor: View {
     }
 
     @Binding var editing: AskedQuestion.ID?
+    @Binding var current: AskedQuestion.ID?
+    @Binding var byPencil: Bool
+    @State private var hoverTask: Task<Void, Never>?
+    @State private var quietUntil = Date.distantPast   // just closed: a Pencil still over the row must not reopen it
+
+    /// The question on display: the one last opened, else the first without an answer.
+    static func shown(_ session: NoteSession, _ current: AskedQuestion.ID?) -> AskedQuestion.ID? {
+        if let current, session.questions.contains(where: { $0.id == current }) { return current }
+        return (session.questions.first { $0.answer.isEmpty } ?? session.questions.first)?.id
+    }
+    private var shown: AskedQuestion.ID? { Self.shown(session, current) }
+
+    private func open(_ id: AskedQuestion.ID, pencil: Bool) {
+        byPencil = pencil; current = id; editing = id
+    }
+
+    /// Pointing the Pencil at a question (hover, Apple Pencil Pro / USB-C on M2 iPads) opens it ready to write.
+    private func hover(_ id: AskedQuestion.ID, _ phase: HoverPhase) {
+        hoverTask?.cancel()
+        guard case .active = phase else { return }
+        hoverTask = Task {
+            try? await Task.sleep(for: .seconds(0.35))   // a short rest, not every fly-over
+            guard !Task.isCancelled, editing == nil, Date.now > quietUntil else { return }
+            open(id, pencil: true)
+        }
+    }
+
+    @Environment(Store.self) private var store
 
     var body: some View {
+        // Live (the website's default): talk to Emma; the prewritten next-question flow is the website's Demo box.
+        if store.live && session.isDemo != true {
+            Section { TalkToEmma(session: $session) }
+        }
         Section {
             ForEach($session.questions) { $q in
                 let hand = session.isDemo == true
+                let isShown = q.id == shown
                 HStack(alignment: .top) {
                     // Tap opens the whole screen for writing; the row only shows what is there.
-                    Button { editing = q.id } label: {
+                    Button { open(q.id, pencil: false) } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             // The question is prewritten, typed; the answer is what you noted during the talk.
                             Text(q.question.isEmpty ? tr("Deine Frage", "Your question") : q.question)
@@ -501,7 +627,7 @@ struct QuestionsEditor: View {
                                 } else {
                                     // Empty stays empty: no placeholder, just room to write.
                                     Text(q.answer.isEmpty ? " " : q.answer)
-                                        .font(hand ? Self.scrawl(17) : .body)
+                                        .font(.body)   // converted or typed: plain text; only real ink crops look handwritten
                                         .underline(q.answer.hasSuffix("!"))  // what the student marked as important
                                         .foregroundStyle(q.answer.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(hand ? Self.ink : Color.secondary))
                                         .padding(.horizontal, hand ? 8 : 0).padding(.vertical, hand ? 4 : 0)
@@ -512,30 +638,31 @@ struct QuestionsEditor: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
+                    .onContinuousHover { hover(q.id, $0) }
                     .accessibilityHint(Text(tr("Öffnet die Frage im Vollbild", "Opens the question full screen")))
                     RecordAnswerButton(q: $q, locale: session.language)
                 }
                 .padding(.vertical, 2)
+                .overlay(alignment: .leading) {   // the question on display
+                    if isShown { Capsule().fill(Theme.med).frame(width: 4).padding(.vertical, 2).offset(x: -14) }
+                }
+                .listRowBackground(isShown ? Theme.med.opacity(0.07) : nil)
+                .accessibilityAddTraits(isShown ? .isSelected : [])
             }
             .onDelete { session.questions.remove(atOffsets: $0) }
             VStack(alignment: .leading, spacing: 4) {
-                Text(tr("Extra", "Extra")).font(.headline).foregroundStyle(Theme.ink)
+                Text(tr("Mögliche Diagnosen", "Possible diagnoses")).font(.headline).foregroundStyle(Theme.ink)
                 if session.isDemo == true, let e = session.extra, Demo.ink[e] != nil {
                     Ink(text: e, scale: 0.8).transition(.write)
                 } else {
                 TextField("", text: Binding(get: { session.extra ?? "" }, set: { session.extra = $0 }), axis: .vertical)
-                    .font(session.isDemo == true ? Self.scrawl(19) : .body)
+                    .font(.body)
                     .padding(.horizontal, session.isDemo == true ? 8 : 0).padding(.vertical, session.isDemo == true ? 4 : 0)
                 }
             }
             .padding(.vertical, 2)
             if session.isDemo == true {
-                if !demoDone {
-                    Button { writeNextAnswer() } label: {
-                        Label(tr("Nächste Antwort notieren", "Write next answer"), systemImage: "pencil.line")
-                    }
-                    .disabled(playing)
-                } else if Demo.notes.keys.contains(where: { (session.values[$0] ?? "").isEmpty }) {
+                if demoDone, Demo.notes.keys.contains(where: { (session.values[$0] ?? "").isEmpty }) {
                     // The homework: every part of the template written up from the interview (the aura stays out, as in the notes).
                     Button {
                         withAnimation(.smooth) {
@@ -546,21 +673,17 @@ struct QuestionsEditor: View {
                         Label(tr("Alle Teile ausformulieren", "Write up all parts"), systemImage: "doc.text")
                     }
                 }
-            } else {
-                Button {
-                    withAnimation { session.questions.append(AskedQuestion()) }
-                    editing = session.questions.last?.id
-                } label: {
-                    Label(tr("Frage hinzufügen", "Add question"), systemImage: "plus.bubble")
-                }
             }
+
         } header: {
             Text(tr("Fragen & Antworten", "Questions & answers")).font(.display(.title2)).foregroundStyle(Theme.ink).textCase(nil)
                 .onAppear { QuestionTemplate.relocalize(&session) }
                 .onChange(of: AppSettings.shared.language) { QuestionTemplate.relocalize(&session) }
         } footer: {
-            Text(tr("Fragen vorab notieren, Antworten im Gespräch.", "Questions written beforehand, answers during the talk."))
+            Text(tr("Fragen vorab notieren, Antworten im Gespräch. Mit dem Stift auf eine Frage zeigen öffnet sie zum Schreiben.",
+                    "Questions written beforehand, answers during the talk. Point the Pencil at a question to write in it."))
         }
+        .onChange(of: editing) { _, id in if id == nil { quietUntil = .now.addingTimeInterval(1.5) } }
     }
 }
 
@@ -594,12 +717,18 @@ struct QuestionPage: View {
     @Binding var q: AskedQuestion
     let hand: Bool
     let locale: String
+    var pencil = false          // opened by the Pencil: the answer's writing pad is open at once
+    var position = ""
+    var isLast = false
+    var onNext: () -> Void = {}
+    var onSubmit: () -> Void = {}
     @State private var penQuestion = false
     @State private var penAnswer = false
     // shortcut: the ink stays only while the page is open (the converted text is kept); persist it per question if wanted.
     @State private var questionInk: Data?
     @State private var answerInk: Data?
     @FocusState private var focus: Bool?  // true = question, false = answer
+    @State private var converted: [Bool: String] = [:]  // per part (true = question): the text "Convert to text" appended
 
     var body: some View {
         NavigationStack {
@@ -611,6 +740,30 @@ struct QuestionPage: View {
                     part(tr("Antwort des Patienten", "Patient's answer"), text: $q.answer, ink: $answerInk, pen: $penAnswer, size: 22, big: false) {
                         RecordAnswerButton(q: $q, locale: locale)
                     }
+                    if isLast {   // the questions are done: send, ask one more, or look over everything
+                        HStack(spacing: 12) {
+                            Button(action: onNext) {
+                                Label(tr("Frage hinzufügen", "Add question"), systemImage: "plus.bubble").font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+                            }
+                            .buttonStyle(.glass)
+                            Button { dismiss() } label: {
+                                Label(tr("Übersicht", "Overview"), systemImage: "list.bullet").font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+                            }
+                            .buttonStyle(.glass)
+                            Button(action: onSubmit) {
+                                Label(tr("Absenden", "Submit"), systemImage: "paperplane.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+                            }
+                            .buttonStyle(.glassProminent)
+                        }
+                        .padding(.top, 6)
+                    } else {
+                        Button(action: onNext) {   // straight on to the next question
+                            Label(tr("Nächste Frage", "Next question"), systemImage: "arrow.right")
+                                .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .padding(.top, 6)
+                    }
                 }
                 .padding(24)
             }
@@ -618,9 +771,13 @@ struct QuestionPage: View {
             .background(Theme.page.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(tr("Fertig", "Done")) { dismiss() }.bold() }
+                ToolbarItem(placement: .principal) { Text(position).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary) }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("Fertig", "Done")) { dismiss() } }
             }
-            .onAppear { if q.question.isEmpty { focus = true } }
+            .onAppear {
+                if pencil { if q.question.isEmpty { penQuestion = true } else { penAnswer = true } }
+                else if q.question.isEmpty { focus = true }
+            }
         }
     }
 
@@ -634,7 +791,7 @@ struct QuestionPage: View {
                 PenButton(on: penOn, hasInk: ink.wrappedValue != nil)
             }
             TextEditor(text: text)
-                .font(hand && !big ? QuestionsEditor.scrawl(size) : (big ? .title2.weight(.semibold) : .title3))  // question typed, answer by hand
+                .font(big ? .title2.weight(.semibold) : .title3)   // "Convert to text" gives plain computer text
                 .foregroundStyle(Theme.ink)
                 .focused($focus, equals: big)
                 .scrollContentBackground(.hidden)
@@ -643,9 +800,17 @@ struct QuestionPage: View {
                 .frame(minHeight: pen ? 80 : (big ? 160 : 320))
                 .fixedSize(horizontal: false, vertical: pen)
                 .background(Theme.field, in: .rect(cornerRadius: Theme.cornerRadius))
+                .onContinuousHover { if case .active = $0, !penOn.wrappedValue { withAnimation(.smooth(duration: 0.25)) { penOn.wrappedValue = true } } }  // Pencil pointed at it: write
             if pen {
                 HandwritingPad(drawingData: ink, languages: [locale, "de-DE", "en-US"], height: big ? 220 : 320) { t in
-                    text.wrappedValue = text.wrappedValue.isEmpty ? t : text.wrappedValue + " " + t
+                    let add = text.wrappedValue.isEmpty ? t : " " + t
+                    text.wrappedValue += add
+                    converted[big, default: ""] += add
+                } onClear: {   // clearing the board takes its converted text out of the field again
+                    let add = converted[big] ?? ""
+                    if !add.isEmpty, text.wrappedValue.hasSuffix(add) { text.wrappedValue.removeLast(add.count) }
+                    else if !add.isEmpty { text.wrappedValue = text.wrappedValue.replacingOccurrences(of: add.trimmingCharacters(in: .whitespaces), with: "").trimmingCharacters(in: .whitespaces) }
+                    converted[big] = nil
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
@@ -682,13 +847,15 @@ struct DictationButton: View {
 
 /// A note as it was written: the scanned ink when the demo has it, else the text in the given font.
 struct Ink: View {
+    @Environment(\.colorScheme) private var scheme
     let text: String
     var font: Font = .body
     var scale = 0.75
 
     var body: some View {
         if let name = Demo.ink[text], let img = UIImage(named: name) {
-            Image(uiImage: img).resizable().scaledToFit()
+            Image(uiImage: img).renderingMode(scheme == .dark ? .template : .original).resizable().scaledToFit()
+                .foregroundStyle(.white)   // dark mode: the ink in white, like chalk on the dark page
                 .frame(width: img.size.width * scale, height: img.size.height * scale, alignment: .leading)
                 .accessibilityLabel(Text(text))
         } else {

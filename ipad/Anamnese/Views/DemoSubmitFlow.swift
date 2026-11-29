@@ -43,9 +43,9 @@ struct DemoSubmitFlow: View {
     private func submit() async {
         // The team's stage server first (the website on the Mac shows the evaluation); else this repo's server.py.
         if let api = try? APIClient(store.serverURL), (try? await api.sendToStage(session, code: store.sessionCode)) != nil {
-            session.status = .evaluated
             session.submitted = .now
-            if session.isDemo == true { session.evaluation = Demo.evaluation }   // shown in Evaluations, like on the website
+            // demo: the prepared evaluation, shown in Evaluations like on the website; live: the website evaluates
+            if session.isDemo == true { session.evaluation = Demo.evaluation; session.status = .evaluated } else { session.status = .submitted }
             withAnimation(.spring(duration: 0.5)) { sent = true }
             try? await Task.sleep(for: .seconds(1.4))
             dismiss()

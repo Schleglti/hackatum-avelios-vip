@@ -178,6 +178,8 @@ final class Store {
     var examiner = UserDefaults.standard.string(forKey: "examiner") ?? "" {
         didSet { UserDefaults.standard.set(examiner, forKey: "examiner") }
     }
+    /// The Mac runs live (real conversation, real notes, evaluation from them) instead of the prepared demo; from the check-in.
+    var live = false
     /// The practice session on the website this iPad has joined (4 digits); sent with every check-in and Submit.
     var sessionCode = UserDefaults.standard.string(forKey: "sessionCode") ?? "" {
         didSet { UserDefaults.standard.set(sessionCode, forKey: "sessionCode") }
