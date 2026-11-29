@@ -228,6 +228,9 @@ const BEATS = [
 let at = -1, FORWARD = true;
 // Emma interrupts the numbers once (her own recorded voice; leaving the slide before 10 s cancels it)
 const cameoAudio = new Audio("../../frontend/audio/emma/offscript_back.mp3"); cameoAudio.preload = "auto"; let cameoTimer = null;
+// browsers play sound only after a real key press or click: the first one unlocks the clip (silently) for later
+const unlockCameo = () => { cameoAudio.muted = true; cameoAudio.play().then(() => { cameoAudio.pause(); cameoAudio.currentTime = 0; cameoAudio.muted = false; }).catch(() => { cameoAudio.muted = false; }); };
+document.addEventListener("keydown", unlockCameo, { once: true }); document.addEventListener("pointerdown", unlockCameo, { once: true });
 // Emma's own window inside the website (interview), and her voice control
 const emma = () => { try { return site().document.querySelector("#patientpane iframe")?.contentWindow; } catch (e) { return null; } };
 function voice(w, on) { try { on ? w?.unsilence?.() : w?.silence?.(); } catch (e) {} }
