@@ -366,12 +366,7 @@ $("site").addEventListener("load", () => {
   setTimeout(() => run("$('patientpane').firstChild || patientPane()"), 300);   // preload Emma (dark hair) now, not at the interview   // the evaluation plays and stops on our clicks, never by itself
 });
 fetch("/api/reset", { method: "POST" }).catch(() => {});   // the pitch starts clean: no notes from an earlier run
-// Ask for the microphone (and speech recognition) once, now, before the pitch: the browser's question comes up while the
-// title is on screen, and the talk later starts without any prompt. Released at once; the talk opens it again.
-(async () => {
-  try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); } catch (e) {}
-  try { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (SR) { const r = new SR(); r.onerror = r.onend = () => {}; r.start(); setTimeout(() => { try { r.abort(); } catch (e) {} }, 400); } } catch (e) {}
-})();
+// The microphone: Safari asks per frame unless Safari ▸ Settings ▸ Websites ▸ Microphone ▸ localhost is set to Allow (do that once).
 show(0); poll();
 </script>
 </body>
