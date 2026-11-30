@@ -639,7 +639,8 @@
         const t0 = performance.now();
         const end = studentEnd; studentEnd = null;
         if (end) metrics.studentDone({ endAt: end.endAt, source: end.source, label: said.toLowerCase().slice(0, 40), kind: 'off_script' });
-          think(true);                            // A03: eyes up and away while she works out what to say        const pre = takePrefetch(said);
+          think(true);                            // A03: eyes up and away while she works out what to say
+        const pre = takePrefetch(said);
         const pending = pre ? pre.promise : requestReply(said);
         let answer = null;
         pending.then(j => { answer = j; });
